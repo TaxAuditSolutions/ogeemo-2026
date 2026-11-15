@@ -249,7 +249,7 @@ export default function FeaturesPage() {
                                 <ul className="list-disc pl-4 space-y-1">
                                     <li>Live Session Tracking</li>
                                     <li>Dynamic Time Slots</li>
-                                    <li>AI Dispatch Terminal</li>
+                                    <li>Co-Pilot Scheduling</li>
                                 </ul>
                             </CardContent>
                         </Card>
@@ -308,6 +308,88 @@ export default function FeaturesPage() {
                     </div>
                 </section>
 
+                {/* Co-Pilot Spotlight */}
+                <section id="co-pilot" aria-labelledby="co-pilot-heading" className="border-y bg-slate-950 py-24 text-white">
+                    <div className="container mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 lg:grid-cols-2 lg:gap-16">
+                        <div className="space-y-8">
+                            <div className="space-y-5">
+                                <Badge className="border border-primary/30 bg-primary/10 px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-primary hover:bg-primary/10">
+                                    Meet Ogeemo Co-Pilot
+                                </Badge>
+                                <h2 id="co-pilot-heading" className="text-4xl font-bold font-headline tracking-tight md:text-5xl">
+                                    Your next task is just a question away.
+                                </h2>
+                                <p className="text-lg leading-relaxed text-slate-300">
+                                    Spend less time searching menus and more time moving work forward. Ask in plain language, and Co-Pilot connects your request to the tools and information inside your Ogeemo workspace.
+                                </p>
+                            </div>
+
+                            <div className="grid gap-6 sm:grid-cols-2">
+                                <div className="space-y-2">
+                                    <ListChecks className="h-6 w-6 text-primary" />
+                                    <h3 className="font-bold">Turn words into action</h3>
+                                    <p className="text-sm leading-relaxed text-slate-400">Create tasks, to-dos, appointments, projects, and contacts without working through every form yourself.</p>
+                                </div>
+                                <div className="space-y-2">
+                                    <Search className="h-6 w-6 text-primary" />
+                                    <h3 className="font-bold">Get business answers</h3>
+                                    <p className="text-sm leading-relaxed text-slate-400">Find contacts and projects, review invoices and quotes, and total worked or unbilled hours.</p>
+                                </div>
+                                <div className="space-y-2">
+                                    <Bot className="h-6 w-6 text-primary" />
+                                    <h3 className="font-bold">Learn as you go</h3>
+                                    <p className="text-sm leading-relaxed text-slate-400">Get practical, step-by-step guidance grounded in Ogeemo's reviewed Knowledge Base.</p>
+                                </div>
+                                <div className="space-y-2">
+                                    <ShieldCheck className="h-6 w-6 text-primary" />
+                                    <h3 className="font-bold">Stay in control</h3>
+                                    <p className="text-sm leading-relaxed text-slate-400">Your workspace and role boundaries apply, and contact updates are previewed before you confirm them.</p>
+                                </div>
+                            </div>
+
+                            <Button asChild size="lg" className="font-bold">
+                                <Link href="/pricing">See Everything Included <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                            </Button>
+                        </div>
+
+                        <Card className="border-white/10 bg-card text-card-foreground shadow-2xl">
+                            <CardHeader className="border-b bg-primary/5">
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                        <Bot className="h-6 w-6" />
+                                    </div>
+                                    <div>
+                                        <CardTitle className="font-headline">Ogeemo Co-Pilot</CardTitle>
+                                        <CardDescription>Your AI partner for work, search, and operational guidance.</CardDescription>
+                                    </div>
+                                </div>
+                            </CardHeader>
+                            <CardContent className="space-y-5 p-6">
+                                <p className="text-sm font-medium text-muted-foreground">Ask something like:</p>
+                                <div className="space-y-3">
+                                    {[
+                                        'Who owes me money?',
+                                        'What is unbilled this week?',
+                                        'Book a meeting with Dana tomorrow at 3pm.',
+                                        'How do I create an invoice?',
+                                    ].map((prompt) => (
+                                        <div key={prompt} className="flex items-center gap-3 rounded-lg border border-primary/10 bg-primary/5 p-3">
+                                            <Search className="h-4 w-4 shrink-0 text-primary" />
+                                            <p className="text-sm font-medium">{prompt}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="flex gap-3 rounded-lg bg-muted/50 p-4">
+                                    <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
+                                    <p className="text-sm leading-relaxed text-muted-foreground">
+                                        Type or dictate your request. Co-Pilot answers in text and only confirms an action after it has been completed.
+                                    </p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </section>
+
                 {/* The "Spider Web" Integration Section */}
                 <section className="py-24 container px-4 mx-auto">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
@@ -346,8 +428,8 @@ export default function FeaturesPage() {
                                         <Bot className="h-5 w-5" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-lg">AI Dispatch Terminal</h4>
-                                        <p className="text-muted-foreground">Give commands instead of clicking buttons. "Start meeting with Acme" triggers the timer and opens the notes.</p>
+                                        <h4 className="font-bold text-lg">Ogeemo Co-Pilot</h4>
+                                        <p className="text-muted-foreground">Ask questions, find records, and turn plain-language requests into tasks, appointments, projects, and contacts.</p>
                                     </div>
                                 </div>
                             </div>

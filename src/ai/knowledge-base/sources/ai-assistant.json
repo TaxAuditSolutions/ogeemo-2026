@@ -67,6 +67,17 @@
       "sourceFiles": ["src/ai/agent-invoice-tool.ts", "src/ai/agent-quote-tool.ts", "src/ai/agent-access.ts", "src/lib/ai-invoices.ts", "src/lib/ai-quotes.ts", "src/lib/ai-menu-access.ts", "src/ai/flows/ogeemo-chat.ts", "src/lib/ai-runtime.ts", "src/lib/ai-input.ts", "src/app/api/ogeemo-assistant/route.ts"]
     },
     {
+      "id": "ai.copilot.voice-and-speech",
+      "module": "Co-Pilot",
+      "title": "Co-Pilot: voice dictation and why replies are not spoken aloud",
+      "routes": ["/knowledge-base", "/settings"],
+      "intents": ["how-to", "business-rule", "troubleshooting"],
+      "keywords": ["text to speech", "text-to-speech", "tts", "text to voice", "voice to text", "voice-to-text", "speech to text", "speech-to-text", "read aloud", "speak responses", "speak replies", "spoken replies", "talk back", "voice feedback", "voice", "speech", "dictation", "microphone", "mic", "screen reader", "accessibility", "co-pilot", "copilot"],
+      "audiences": ["all"],
+      "content": "Currently, the Co-Pilot accepts voice input but does not speak replies aloud: it answers in text only. Voice input: the microphone beside the Co-Pilot message field and the floating dictation microphone turn your speech into text. They need microphone permission and a browser that supports speech recognition, your browser's speech service may process the audio, and you can switch them off in Settings > Preferences > Voice Dictation. If you use a screen reader or read-aloud tool, your device's built-in one can read the Co-Pilot's text replies. Why there are no spoken replies for now: Privacy: audio in a shared office, client meeting or coffee shop can be overheard and broadcast sensitive business figures. Speed: ledger entries, invoice totals and similar data are quicker to scan on screen than to hear line by line. Responsiveness: text appears the moment it is ready, with no extra wait to generate and play audio. Cost: cloud voice services charge per character, and skipping them helps keep Ogeemo's flat $35/month price.",
+      "sourceFiles": ["src/components/co-pilot/copilot-mic-button.tsx", "src/components/ui/global-dictation-button.tsx", "src/hooks/use-speech-to-text.ts", "src/components/settings/preferences-card.tsx", "src/app/pricing/layout.tsx"]
+    },
+    {
       "id": "ai.image-generator.usage",
       "module": "Image Generator",
       "title": "Image Generator: how it works, limits and why an image may fail",

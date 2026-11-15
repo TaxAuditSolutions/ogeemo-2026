@@ -139,6 +139,7 @@
     "Query ledgers, bank, tax, inventory and payroll runs, or list individual time entries: these cannot be read by tools yet - point the user to the relevant report/screen from 03_operational_qna.md. Time TOTALS CAN be read with getTimeSummary, invoices with getInvoices, quotes with getQuotes, and the user's own Calendar with getCalendar.",
     "Create, edit, send, convert or post payments on invoices and quotes, or create receipts or payroll, directly as writes (invoices and quotes can only be READ with getInvoices and getQuotes). Adding a contact is possible (createContact) and so is changing a contact's plain details (updateContact), but notes, SIN, pay and dates are entered on the contact form, and Employees and Contractors are added, renamed and moved on the Workers page (/workers). A contact cannot be deleted by the Co-Pilot.",
     "Send emails, notifications or file changes; manage users, tenants or settings.",
-    "Delete a task, to-do, project or invoice, or change a task's title, client or project (changeEvent only MOVES or CANCELS the person's own scheduled calendar events, after a preview and a yes); point the user to the Calendar (/calendar), the To-Do List or the Project List. Invite or notify other people, or see anyone else's calendar."
+    "Delete a task, to-do, project or invoice, or change a task's title, client or project (changeEvent only MOVES or CANCELS the person's own scheduled calendar events, after a preview and a yes); point the user to the Calendar (/calendar), the To-Do List or the Project List. Invite or notify other people, or see anyone else's calendar.",
+    "Speak replies aloud (TTS); use searchKnowledge for ai.copilot.voice-and-speech."
   ]
 }

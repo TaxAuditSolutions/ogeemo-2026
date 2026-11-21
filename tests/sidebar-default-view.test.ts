@@ -20,3 +20,20 @@ test('the sidebar has a Save button that stores the shown view as the default (r
   const settings = read('src', 'app', '(app)', 'settings', 'page.tsx');
   assert.match(settings, /updatePreferences\(\{ defaultSidebarView: value \}\)/);
 });
+
+test('shortcut names connect the page, sidebar, settings, and Activity Manager', () => {
+  const dashboard = read('src', 'app', '(app)', 'action-manager', 'page.tsx');
+  assert.ok(dashboard.includes('My Shortcuts'));
+
+  const menu = read('src', 'components', 'layout', 'main-menu.tsx');
+  assert.ok(menu.includes("{ value: 'dashboard', label: 'Shortcuts', Icon: Star }"));
+  assert.ok(menu.includes('<span>Shortcuts</span>'));
+
+  const settings = read('src', 'app', '(app)', 'settings', 'page.tsx');
+  assert.ok(settings.includes("['dashboard', 'Shortcuts']"));
+  assert.ok(!settings.includes("['dashboard', 'Favorites']"));
+
+  const quickActions = read('src', 'components', 'time', 'favorite-actions-menu.tsx');
+  assert.ok(quickActions.includes('<DropdownMenuLabel>Shortcuts</DropdownMenuLabel>'));
+  assert.ok(quickActions.includes('Manage Shortcuts'));
+});

@@ -47,7 +47,7 @@ export const allMenuItems: MenuItem[] = [
   { href: "/action-manager", label: "My Shortcuts", icon: LayoutDashboard },
   { href: "/knowledge-base", label: "Knowledge Base", icon: BookOpen },
   { href: "/event-manager", label: "Activity Manager", icon: PlayCircle },
-  { href: "/action-manager/manage", label: "Customize My Shortcuts", icon: LayoutDashboard },
+  { href: "/action-manager/manage", label: "Manage Shortcuts", icon: LayoutDashboard },
   { href: "/workflows", label: "Workflows", icon: Workflow },
   { href: "/", label: "Ogeemo Web", icon: Globe },
   { href: "/hr-manager", label: "HR Hub", icon: Users2 },

@@ -55,7 +55,7 @@ Do not add instructions because the interface is unclear — fix the interface.
 | Guided path (8 steps) | `/learn` | Deep-link: `?topic=<step-id>` |
 | All tool guides (17) | `/learn/guides/<slug>` | Formerly 16 scattered `/…/instructions` routes + the inline Inventory card; old routes 302-redirect via `next.config.js` |
 | Help index | `/help` | Doorway to Learn; keeps the guide directory + principles |
-| Contextual help | `<HelpTip>` (`src/components/ui/help-tip.tsx`) | Placed only on priority screens: My Shortcuts, Customize Shortcuts, Invoices, Calendar |
+| Contextual help | `<HelpTip>` (`src/components/ui/help-tip.tsx`) | Placed only on priority screens: My Shortcuts, Manage Shortcuts, Invoices, Calendar |
 | Hover tips | `ui/tooltip.tsx` behind `showButtonTips` | Frozen: no new prose tooltips |
 
 ## Migration backlog (as screens are reviewed)

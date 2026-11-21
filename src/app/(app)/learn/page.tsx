@@ -44,8 +44,8 @@ const LEARN_STEPS: LearnStep[] = [
     description:
       'Shortcuts are one-click launchers that shape Ogeemo around the way you work. Learn them once, then shape the workspace around how you work.',
     links: [
-      { label: 'Customize Shortcuts', href: '/action-chips-info' },
-      { label: 'Customize My Shortcuts', href: '/action-manager/manage' },
+      { label: 'Shortcut Guide', href: '/action-chips-info' },
+      { label: 'Manage Shortcuts', href: '/action-manager/manage' },
     ],
   },
   {
@@ -110,7 +110,7 @@ const LEARN_GUIDES: { group: string; guides: { slug: string; title: string; desc
       { slug: 'meetings', title: 'Meetings & agendas', description: 'Build meeting agendas and send them to the calendar.' },
       { slug: 'projects', title: 'Projects', description: 'Group related work together and track it to completion.' },
       { slug: 'document-manager', title: 'Document Manager', description: 'Keep paperwork beside the records it belongs to.' },
-      { slug: 'customize-shortcuts', title: 'Customize My Shortcuts', description: 'Choose the Ogeemo tools you want available from My Shortcuts.' },
+      { slug: 'customize-shortcuts', title: 'Manage Shortcuts', description: 'Choose the Ogeemo tools you want available from My Shortcuts.' },
       { slug: 'rituals', title: 'Daily & weekly rituals', description: 'Set up the routines that keep your business on schedule.' },
     ],
   },

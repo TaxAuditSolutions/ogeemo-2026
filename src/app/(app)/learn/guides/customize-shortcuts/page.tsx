@@ -16,9 +16,9 @@ export default function ManageDashboardInstructionsPage() {
     return (
         <div className="p-4 sm:p-6 space-y-6">
             <SectionHeader
-                parent={{ label: 'Customize My Shortcuts', href: '/action-manager/manage' }}
-                title="How to Manage Your Dashboard"
-                description="A guide to customizing your shortcuts for a personalized workflow."
+                parent={{ label: 'Manage Shortcuts', href: '/action-manager/manage' }}
+                title="How to Manage Shortcuts"
+                description="A guide to choosing and organizing the shortcuts on your personal dashboard."
             />
 
             <Card className="max-w-4xl mx-auto">

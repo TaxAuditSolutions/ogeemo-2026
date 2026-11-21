@@ -53,7 +53,13 @@
         "business-rule"
       ],
       "keywords": [
+        "my favorite shortcuts",
+        "my favorites",
         "my shortcuts",
+        "shortcuts",
+        "manage shortcuts",
+        "favorite shortcuts",
+        "favorite actions",
         "custom url",
         "shortcut link",
         "add shortcut",
@@ -69,7 +75,7 @@
       "audiences": [
         "all"
       ],
-      "content": "On Customize My Shortcuts, Create Shortcut offers an Internal Page from a list or a Custom URL. A custom link is either a page path that starts with a single slash, such as /contacts, or a full http or https web address with a real site name, such as https://example.com. Anything else is refused with a message: a path that starts with two slashes (a browser reads it as another website), javascript: and data: links, other schemes, a bare word, a web address with no site name or with a user name and password in it, and links with spaces. A web address opens in a new tab. A label must not be blank, is trimmed to one line and can have at most 40 characters. If you already have a shortcut to the same page, ignoring capital letters and a trailing slash, you are told which one instead of getting a second. A shortcut already stored with an unsafe link does nothing when clicked. The same dialog is used for the Accounting and HR shortcut menus. Saving your daily or weekly planning ritual replaces only your own ritual entries, not other people's.",
+      "content": "On Manage Shortcuts, Create Shortcut offers an Internal Page from a list or a Custom URL. A custom link is either a page path that starts with a single slash, such as /contacts, or a full http or https web address with a real site name, such as https://example.com. Anything else is refused with a message: a path that starts with two slashes (a browser reads it as another website), javascript: and data: links, other schemes, a bare word, a web address with no site name or with a user name and password in it, and links with spaces. A web address opens in a new tab. A label must not be blank, is trimmed to one line and can have at most 40 characters. If you already have a shortcut to the same page, ignoring capital letters and a trailing slash, you are told which one instead of getting a second. A shortcut already stored with an unsafe link does nothing when clicked. The same dialog is used for the Accounting and HR shortcut menus. Saving your daily or weekly planning ritual replaces only your own ritual entries, not other people's.",
       "sourceFiles": [
         "src/lib/action-links.ts",
         "src/components/dashboard/AddActionDialog.tsx",

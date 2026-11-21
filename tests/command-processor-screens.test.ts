@@ -40,7 +40,7 @@ test('the screens that used to open a neighbour now open themselves', () => {
     ['Sales Tax Calculator', '/accounting/tax/sales-tax'],
     ['Accrual Accounting', '/accounting/accrual-accounting'],
     ['Income Statement', '/accounting/reports/income-statement'],
-    ['Customize My Shortcuts', '/action-manager/manage'],
+    ['Manage Shortcuts', '/action-manager/manage'],
   ];
   for (const [label, href] of expected) assert.equal(processCommand(`open ${label}`).target, href, label);
 });
@@ -64,6 +64,18 @@ test('the short aliases people use when they do not know the name still work', (
     ['open timelog', '/reports/time-log'],
     ['open backups', '/backup'],
     ['open to-do list', '/to-do'],
+    ['open shortcuts', '/action-manager'],
+    ['open my shortcuts', '/action-manager'],
+    ['open my favorite shortcuts', '/action-manager'],
+    ['open my favorites', '/action-manager'],
+    ['open favorites', '/action-manager'],
+    ['open favorite shortcuts', '/action-manager'],
+    ['open favorite actions', '/action-manager'],
+    ['open manage shortcuts', '/action-manager/manage'],
+    ['open customize shortcuts', '/action-manager/manage'],
+    ['open customize my favorite shortcuts', '/action-manager/manage'],
+    ['open customize my shortcuts', '/action-manager/manage'],
+    ['open manage favorites', '/action-manager/manage'],
   ];
   for (const [phrase, href] of aliases) assert.equal(processCommand(phrase).target, href, phrase);
 });

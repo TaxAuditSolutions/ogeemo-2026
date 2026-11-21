@@ -116,11 +116,11 @@ export default function ActionManagerDashboardPage() {
                 ) : (
                     <div className="text-center text-muted-foreground py-16 border-2 border-dashed rounded-lg bg-muted/20">
                         <p className="font-semibold mb-2">No shortcuts yet.</p>
-                        <p className="text-xs mb-6">Set up your dashboard by adding shortcuts.</p>
+                        <p className="text-xs mb-6">Set up your dashboard by choosing your shortcuts.</p>
                         <Button asChild>
                            <Link href="/action-manager/manage">
                              <Plus className="mr-2 h-4 w-4" />
-                             Manage My Shortcuts
+                             Manage Shortcuts
                            </Link>
                         </Button>
                     </div>

@@ -132,7 +132,7 @@ export default function FeaturesPage() {
             icon: Zap,
             overview: "Shortcuts are revolutionary control nodes that allow you to sculpt Ogeemo to match your exact business mind. They aren't just links; they are programmable entry points that carry your context across the platform, eliminating digital noise and maximizing navigation speed.",
             usageSteps: [
-                { title: "Personalize Your Hub", description: "Visit Customize My Shortcuts to view all available modules. Drag your most-used tools into the 'My Shortcuts' list.", icon: Settings },
+                { title: "Personalize Your Hub", description: "Visit Manage Shortcuts to view all available modules. Drag your most-used tools into the 'My Shortcuts' list.", icon: Settings },
                 { title: "One-Click Hub Pivots", description: "Your shortcuts automatically populate your dashboard and sidebar 'Command Strip'. Click a shortcut to jump between context hubs instantly.", icon: Zap },
                 { title: "Sculpt Your Focus", description: "Remove shortcuts for modules you don't use. This keeps your workspace clean, professional, and optimized for high-speed operation.", icon: Layers }
             ]

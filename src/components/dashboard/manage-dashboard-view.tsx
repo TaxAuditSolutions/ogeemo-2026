@@ -360,8 +360,8 @@ export function ManageDashboardView() {
       await updateAvailableActionChips(user.uid, chipsState.availableChips);
       window.dispatchEvent(new Event('chipsUpdated'));
       toast({
-        title: "Dashboard Order Saved",
-        description: "Your new dashboard layout has been saved.",
+        title: "Shortcut Order Saved",
+        description: "Your shortcut order has been saved.",
       });
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Save Failed', description: error.message });
@@ -382,11 +382,11 @@ export function ManageDashboardView() {
         <header className="flex items-center justify-between">
             <div className="text-center flex-1">
                 <div className="flex items-center justify-center gap-1">
-                    <h1 className="text-2xl font-bold font-headline text-primary">Customize My Shortcuts</h1>
+                    <h1 className="text-2xl font-bold font-headline text-primary">Manage Shortcuts</h1>
                     <HelpTip
-                        title="Customize My Shortcuts"
+                        title="Manage Shortcuts"
                         learnHref="/learn/guides/customize-shortcuts"
-                        learnLabel="Learn how to customize shortcuts"
+                        learnLabel="Learn how to manage shortcuts"
                     >
                         Choose the Ogeemo tools you want available from My Shortcuts. Drag to reorder them.
                     </HelpTip>
@@ -398,7 +398,7 @@ export function ManageDashboardView() {
             <div className="flex items-center gap-2">
                 <Button asChild variant="outline" className="h-6 px-2 py-1 text-xs">
                     <Link href="/action-chips-info">
-                        <Zap className="mr-2 h-4 w-4 text-primary" /> Customize Shortcuts
+                        <Zap className="mr-2 h-4 w-4 text-primary" /> Shortcut Guide
                     </Link>
                 </Button>
                 <Button asChild className="h-6 px-2 py-1 text-xs">

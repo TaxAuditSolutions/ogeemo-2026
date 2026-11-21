@@ -47,10 +47,29 @@ function cleanParam(param: string): string {
         .trim();
 }
 
+const shortcutsCommand = { target: '/action-manager', label: 'My Shortcuts', category: 'Workspace' };
+const manageShortcutsCommand = { target: '/action-manager/manage', label: 'Manage Shortcuts', category: 'Workspace' };
+
 const commandMap: Record<string, { target: string; label: string; category: string }> = {
-    // Workspace & Core Hubs
-    'actionmanager': { target: '/action-manager', label: 'My Shortcuts', category: 'Workspace' },
-    'dashboard': { target: '/action-manager', label: 'My Shortcuts', category: 'Workspace' },
+    // Workspace & Core Hubs. Keep former visible names as aliases so existing
+    // habits and saved instructions continue to reach the same screens.
+    'actionmanager': shortcutsCommand,
+    'dashboard': shortcutsCommand,
+    'shortcuts': shortcutsCommand,
+    'myshortcuts': shortcutsCommand,
+    'myfavoriteshortcuts': shortcutsCommand,
+    'myfavorites': shortcutsCommand,
+    'favoriteshortcuts': shortcutsCommand,
+    'favorites': shortcutsCommand,
+    'favoriteactions': shortcutsCommand,
+    'manageshortcuts': manageShortcutsCommand,
+    'managemyshortcuts': manageShortcutsCommand,
+    'customizeshortcuts': manageShortcutsCommand,
+    'customizemyshortcuts': manageShortcutsCommand,
+    'customizemyfavoriteshortcuts': manageShortcutsCommand,
+    'customizefavoriteshortcuts': manageShortcutsCommand,
+    'managefavorites': manageShortcutsCommand,
+    'managefavoriteshortcuts': manageShortcutsCommand,
     'copilot': { target: '/co-pilot', label: 'AI Co-Pilot', category: 'Intelligence' },
     'aidispatch': { target: '/co-pilot', label: 'AI Co-Pilot', category: 'Intelligence' },
     'dispatch': { target: '/co-pilot', label: 'AI Co-Pilot', category: 'Intelligence' },

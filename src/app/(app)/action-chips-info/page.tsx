@@ -30,7 +30,7 @@ export default function ActionChipsInfoPage() {
         <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
             <Zap className="h-12 w-12 text-primary" />
         </div>
-        <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary tracking-tight">Customize Shortcuts</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary tracking-tight">Shortcut Guide</h1>
         <p className="text-xl text-muted-foreground leading-relaxed">
             The Ogeemo shortcut is more than a button—it is the control node for your <strong>Spider Web</strong> of operations.
         </p>
@@ -80,7 +80,7 @@ export default function ActionChipsInfoPage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>How to Manage Your Shortcuts</CardTitle>
+                    <CardTitle>How to Manage Shortcuts</CardTitle>
                     <CardDescription>A simple drag-and-drop workflow to customize your hub.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -94,7 +94,7 @@ export default function ActionChipsInfoPage() {
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
-                                    <p>Go to the <strong>Customize My Shortcuts</strong>. You will see two panels:</p>
+                                    <p>Go to <strong>Manage Shortcuts</strong>. You will see two panels:</p>
                                     <ul>
                                         <li><strong>Available Shortcuts:</strong> A library of every Ogeemo module and your custom links.</li>
                                         <li><strong>My Shortcuts:</strong> The items currently active on your dashboard and sidebar.</li>
@@ -112,7 +112,7 @@ export default function ActionChipsInfoPage() {
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
-                                    <p>The order of shortcuts in your <strong>My Shortcuts</strong> panel determines their order on your main dashboard and in your sidebar "Favorites" menu.</p>
+                                    <p>The order of shortcuts in the <strong>My Shortcuts</strong> panel determines their order on your main dashboard and in your sidebar "Shortcuts" menu.</p>
                                     <p>Drag shortcuts up and down to prioritize the tools you use most frequently. Start each day with your most important tools at the top.</p>
                                 </div>
                             </AccordionContent>
@@ -166,7 +166,7 @@ export default function ActionChipsInfoPage() {
                 <CardFooter>
                     <Button asChild variant="secondary" className="w-full font-bold">
                         <Link href="/action-manager/manage">
-                            Manage My Shortcuts Now <ArrowRight className="ml-2 h-4 w-4" />
+                            Manage Shortcuts Now <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>
                     </Button>
                 </CardFooter>
@@ -180,7 +180,7 @@ export default function ActionChipsInfoPage() {
                 </CardHeader>
                 <CardContent>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                        Use the <strong>"Full Menu"</strong> view in the sidebar to see everything Ogeemo has to offer, then use <strong>"My Shortcuts"</strong> to build your perfect, high-speed <strong>"Favorites"</strong> list. This is the secret to true "Spider Web" efficiency.
+                        Use the <strong>"Full Menu"</strong> view in the sidebar to see everything Ogeemo has to offer, then use <strong>"Manage Shortcuts"</strong> to build your perfect, high-speed <strong>"Shortcuts"</strong> list. This is the secret to true "Spider Web" efficiency.
                     </p>
                 </CardContent>
             </Card>
@@ -193,7 +193,7 @@ export default function ActionChipsInfoPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="text-xs text-muted-foreground space-y-2">
-                        <p>1. Open <strong>My Shortcuts</strong>.</p>
+                        <p>1. Open <strong>Manage Shortcuts</strong>.</p>
                         <p>2. Click the <strong>"+ Create Shortcut"</strong> button.</p>
                         <p>3. Select <strong>Internal Page</strong> to bookmark an Ogeemo tool, or <strong>Custom URL</strong> for external sites.</p>
                         <p>4. Name your shortcut and click <strong>Save</strong>. It will appear in your "Available Shortcuts" library.</p>

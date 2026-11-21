@@ -106,7 +106,7 @@ export function TrashView() {
                 </p>
             </div>
             <Button asChild variant="outline">
-                <Link href="/action-manager/manage"><ArrowLeft className="mr-2 h-4 w-4"/> Back to Manage Dashboard</Link>
+                <Link href="/action-manager/manage"><ArrowLeft className="mr-2 h-4 w-4"/> Back to Manage Shortcuts</Link>
             </Button>
         </header>
 

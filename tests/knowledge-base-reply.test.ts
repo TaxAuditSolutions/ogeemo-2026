@@ -18,8 +18,8 @@ test('reply sanitizer keeps ordinary Markdown and valid Ogeemo routes', () => {
 });
 
 test('reply sanitizer removes model-added source appendices and HTML', () => {
-  const reply = 'Choose **Favorites**.\n\n<details><summary>Source IDs</summary><ul><li>navigation.sidebar.views</li></ul></details>';
-  assert.equal(sanitizeKnowledgeReply(reply), 'Choose **Favorites**.');
+  const reply = 'Choose **Shortcuts**.\n\n<details><summary>Source IDs</summary><ul><li>navigation.sidebar.views</li></ul></details>';
+  assert.equal(sanitizeKnowledgeReply(reply), 'Choose **Shortcuts**.');
 });
 
 test('reply sanitizer removes external and malformed links', () => {

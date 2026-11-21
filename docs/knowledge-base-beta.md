@@ -31,7 +31,7 @@ The comparison runner strips Admin credentials so the existing Co-Pilot cannot w
 
 - Activity Manager: Subject/Notes, When choices, next-free-slot rules, save controls, time sessions and billing
 - Calendar: quick entry, Add dialog, Done/Reopen, overdue rules, dragging
-- Navigation: All/Groups/Favorites, filtering/sorting, Workflows
+- Navigation: All/Groups/Shortcuts, filtering/sorting, Workflows
 - Contacts and Clients: creation and required fields, system/default folders, folder management, editing/deletion, merging duplicates (linked records are moved first), workflow actions, Client Record, document-folder provisioning, and worker-only HR fields
 - Projects: Project List, Project Board and Planner; creating from scratch or a template; statuses; register sorting; project actions; deletion (including that it removes linked tasks); the Task Board; planner steps and scheduling; and the Activity Manager project picker
 - Workflows: what a standard workflow is, creating/editing/sorting, the nine role templates, sidebar fallback rules, deletion, and Welcome-page integration

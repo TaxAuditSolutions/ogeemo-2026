@@ -231,7 +231,7 @@ export default function SettingsPage() {
                 {([
                   ['grouped', 'Groups'],
                   ['fullMenu', 'Full Menu'],
-                  ['dashboard', 'Favorite Actions'],
+                  ['dashboard', 'Shortcuts'],
                 ] as [SidebarViewType, string][]).map(([value, label]) => (
                   <Button
                     key={value}
@@ -266,7 +266,7 @@ export default function SettingsPage() {
                 </Button>
                 <Button asChild variant="outline" className="flex-1 min-w-[160px] font-bold">
                   <Link href="/action-manager/manage">
-                    Customize Shortcuts <ArrowRight className="ml-2 h-4 w-4" />
+                    Manage Shortcuts <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardFooter>

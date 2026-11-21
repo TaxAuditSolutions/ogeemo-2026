@@ -21,7 +21,7 @@ const WELCOME: ChatMessage = {
 };
 const SUGGESTED_QUESTIONS = [
   'How does Next free slot choose a time?',
-  'How do I switch the sidebar to Favorites?',
+  'How do I switch the sidebar to Shortcuts?',
   'Why did my unfinished calendar item turn amber?',
   'What is the difference between Save and Save & New?',
   'How do I add a contact?',

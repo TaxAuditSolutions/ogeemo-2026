@@ -114,7 +114,7 @@
         "does": "opens /event-manager"
       },
       {
-        "say": "my shortcuts, dashboard",
+        "say": "shortcuts, my shortcuts, my favorite shortcuts, my favorites, favorites, favorite actions, dashboard",
         "does": "opens /action-manager"
       },
       {

@@ -12,7 +12,7 @@ Ogeemo is a business operating system and operational intelligence layer: bookke
 
 ## Core Vocabulary (use these exact names)
 - **Activity Manager** (`/event-manager`): the primary operational workspace - sessions, timers, scheduling, billable time. (Never call it "Calendar"; the Calendar is a separate module at `/calendar`.)
-- **My Shortcuts** (`/action-manager`): the personal landing page built from **Shortcuts** - compact controls that launch navigation or workflows. Customize at `/action-manager/manage`.
+- **My Shortcuts** (`/action-manager`): personal shortcut landing page; customize at `/action-manager/manage`.
 - **Workflows** (`/workflows`): named, ordered sets of destinations (e.g. "Bookkeeping") that can be applied to the sidebar's Workspace group; the default Workspace is Contacts → Projects → Activity Manager → Calendar → Time Logs.
 - **BKS - Bookkeeping Kept Simple**: Ogeemo's cash-basis bookkeeping approach; the ledger area is the **BKS Ledger** (`/accounting/ledgers`).
 - **Audit-Ready Ledger**: records structured so work can be traced and reviewed (Receipt Intake turns scanned receipts into reviewed, audit-ready entries).

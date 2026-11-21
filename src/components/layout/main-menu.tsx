@@ -290,10 +290,10 @@ export function MainMenu() {
         }
     };
 
-    // Save the view currently shown (All / Groups / Favorites) as the one the
+    // Save the view currently shown (All / Groups / Shortcuts) as the one the
     // sidebar opens with on later visits. Same preference as Settings >
     // Sidebar Layout, so both places stay in step.
-    const VIEW_LABELS: Record<typeof view, string> = { fullMenu: 'All', grouped: 'Groups', dashboard: 'Favorites' };
+    const VIEW_LABELS: Record<typeof view, string> = { fullMenu: 'All', grouped: 'Groups', dashboard: 'Shortcuts' };
     const savedView = preferences?.defaultSidebarView || 'grouped';
     const isViewSaved = savedView === view;
 
@@ -343,7 +343,7 @@ export function MainMenu() {
                 {([
                     { value: 'fullMenu', label: 'All', Icon: Menu },
                     { value: 'grouped', label: 'Groups', Icon: Layers },
-                    { value: 'dashboard', label: 'Favorites', Icon: Star },
+                    { value: 'dashboard', label: 'Shortcuts', Icon: Star },
                 ] as const).map(({ value, label, Icon }) => (
                     <Button
                         key={value}

@@ -29,10 +29,10 @@ export function ActionChipMenu({ chips, isLoading }: ActionChipMenuProps) {
         return (
             <div className="text-center text-sm text-muted-foreground p-4 group-data-[collapsible=icon]:p-2">
                 <Wand2 className="mx-auto hidden h-4 w-4 group-data-[collapsible=icon]:block" aria-hidden="true" />
-                <p className="group-data-[collapsible=icon]:hidden">No dashboard actions found.</p>
+                <p className="group-data-[collapsible=icon]:hidden">No shortcuts yet.</p>
                 <Button variant="link" asChild className="p-1 h-auto group-data-[collapsible=icon]:hidden">
                     <Link href="/action-manager/manage">
-                        Add some shortcuts
+                        Add shortcuts
                     </Link>
                 </Button>
             </div>

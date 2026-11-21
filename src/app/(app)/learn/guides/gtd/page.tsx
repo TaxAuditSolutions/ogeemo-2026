@@ -116,10 +116,10 @@ export default function GtdInstructionsPage() {
                             <AccordionContent>
                                <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
                                    <p>
-                                      Set up your shortcuts and workspace around the tools you use most. Open <strong>Customize Shortcuts</strong> to get started.
+                                      Set up your shortcuts and workspace around the tools you use most. Open <strong>Manage Shortcuts</strong> to get started.
                                    </p>
                                     <ul>
-                                        <li>Go to <strong><Link href="/action-manager/manage" className="text-primary hover:underline">Customize My Shortcuts</Link></strong>.</li>
+                                        <li>Go to <strong><Link href="/action-manager/manage" className="text-primary hover:underline">Manage Shortcuts</Link></strong>.</li>
                                         <li>Drag only the tools you need into your "My Shortcuts" list.</li>
                                         <li>Your shortcuts appear in the sidebar, so the tools you use most are always one click away.</li>
                                     </ul>
@@ -155,7 +155,7 @@ export default function GtdInstructionsPage() {
                 <CardContent className="prose prose-sm dark:prose-invert max-w-none">
                     <h4>1. Choose Your Workspace</h4>
                     <p>
-                        Choose the navigation view that works best for you — Full Menu, Grouped or Favorites — and set up shortcuts to the tools you use most with <Link href="/action-manager/manage" className="text-primary hover:underline">My Shortcuts</Link>.
+                        Choose the navigation view that works best for you — All, Groups or Shortcuts — and set up shortcuts to the tools you use most with <Link href="/action-manager/manage" className="text-primary hover:underline">Manage Shortcuts</Link>.
                     </p>
                     
                     <h4>2. Set Up Your Business</h4>

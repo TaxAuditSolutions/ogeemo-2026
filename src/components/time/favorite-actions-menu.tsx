@@ -47,7 +47,7 @@ export function FavoriteActionsMenu({ onBeforeNavigate }: FavoriteActionsMenuPro
                     setLoadFailed(false);
                 }
             } catch (error) {
-                console.error('Failed to load Favorite Actions:', error);
+                console.error('Failed to load shortcuts:', error);
                 if (!cancelled) setLoadFailed(true);
             } finally {
                 if (!cancelled) setIsLoading(false);
@@ -86,13 +86,13 @@ export function FavoriteActionsMenu({ onBeforeNavigate }: FavoriteActionsMenuPro
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
-                <DropdownMenuLabel>Favorite Actions</DropdownMenuLabel>
+                <DropdownMenuLabel>Shortcuts</DropdownMenuLabel>
                 {isLoading ? (
-                    <DropdownMenuItem disabled>Loading favorites…</DropdownMenuItem>
+                    <DropdownMenuItem disabled>Loading shortcuts…</DropdownMenuItem>
                 ) : loadFailed ? (
-                    <DropdownMenuItem disabled>Favorites could not be loaded.</DropdownMenuItem>
+                    <DropdownMenuItem disabled>Shortcuts could not be loaded.</DropdownMenuItem>
                 ) : favorites.length === 0 ? (
-                    <DropdownMenuItem disabled>No favorites yet.</DropdownMenuItem>
+                    <DropdownMenuItem disabled>No shortcuts yet.</DropdownMenuItem>
                 ) : favorites.map((chip) => {
                     const Icon = chip.icon || LinkIcon;
                     const { mode } = openModeFor(chip.href);
@@ -111,7 +111,7 @@ export function FavoriteActionsMenu({ onBeforeNavigate }: FavoriteActionsMenuPro
                 })}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => openLink('/action-manager/manage')}>
-                    <Settings2 className="mr-2 h-4 w-4" /> Manage favorites
+                    <Settings2 className="mr-2 h-4 w-4" /> Manage Shortcuts
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

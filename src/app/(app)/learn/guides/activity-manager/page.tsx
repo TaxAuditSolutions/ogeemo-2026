@@ -52,7 +52,7 @@ export default function TimeManagerInstructionsPage() {
                                     <ul>
                                         <li>Use <strong>New activity</strong> to clear the form and start again.</li>
                                         <li>Use <strong>Select an existing activity</strong> to search open activities by subject, notes, client, or project. Turn on <strong>Show completed activities</strong> when you need a completed record.</li>
-                                        <li><strong>Quick actions</strong> (<Star className="inline h-4 w-4"/>) mirrors your Favorite Actions from My Shortcuts. Choose <strong>Manage favorites</strong> to customize the list and its order.</li>
+                                        <li><strong>Quick actions</strong> (<Star className="inline h-4 w-4"/>) mirrors the shortcuts on <strong>My Shortcuts</strong> in the same order. Choose <strong>Manage Shortcuts</strong> to customize the list and its order.</li>
                                     </ul>
                                     <p>Activity Manager asks for confirmation before a selection or internal shortcut discards unsaved edits.</p>
                                 </div>

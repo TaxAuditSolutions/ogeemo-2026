@@ -19,6 +19,7 @@ import { ensureSystemFolders } from '@/services/contact-folder-service';
 import { deleteContacts, mergeContacts, type MergeContactsResult } from '@/services/contact-service';
 import { omitUndefined, replaceUndefinedWithNull } from '@/lib/write-payload';
 import { todayDateKey } from '@/lib/ledger-date';
+import { isEmployeeWorker } from '@/lib/worker-list';
 import { alreadyPaid, alreadyPaidMessage, newestFirst } from '@/lib/payroll-history';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
@@ -93,8 +94,8 @@ const docToWorker = (doc: any): Worker => {
 };
 
 /**
- * Fetches all workers from the Contact Hub based strictly on folder assignment.
- * This adheres to the protocol: If they are in the Workers/Employees/Contractors folders, they are workers.
+ * Fetches all workers (employees) from the Contact Hub based on folder assignment and worker type.
+ * Contractors are Suppliers, so a contact still filed under Contractors is not returned.
  * Scoped strictly to the current user to prevent 'IN' comparison limit errors.
  */
 export async function getEmployees(userId: string): Promise<Employee[]> {
@@ -137,10 +138,11 @@ export async function getWorkers(userId: string): Promise<Worker[]> {
         );
 
         const snapshot = await getDocs(q);
-        // Explicitly filter for presence of worker metadata to be defensive
+        // Workers are employees. Contractors are Suppliers who invoice and track their own hours, so they
+        // are not offered for payroll, time logs or assigned work (their records are left untouched).
         return snapshot.docs
             .map(docToWorker)
-            .filter(w => w.workerType !== null && w.workerType !== undefined)
+            .filter(isEmployeeWorker)
             .sort((a, b) => a.name.localeCompare(b.name));
 
     } catch (error: any) {

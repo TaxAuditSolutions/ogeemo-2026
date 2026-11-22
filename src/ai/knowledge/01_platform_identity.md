@@ -23,7 +23,7 @@ Ogeemo is a business operating system and operational intelligence layer: bookke
 - **Orchestration**: manage many business threads from one command point.
 - **Audit-Ready**: keep records structured so they can be traced.
 - **Success-Scaled**: support grows with the operation without changing the workflow model.
-- **One workspace, honest defaults**: navigation follows the customer → project → work → schedule → billable-time workflow, not internal module names.
+- **One workspace, honest defaults**: navigation follows the client → project → work → schedule → billable-time workflow, not internal module names.
 
 ## How Co-Pilot Should Talk About the Product
 - Use module labels and routes exactly as documented in `02_ui_navigation_map.json`.

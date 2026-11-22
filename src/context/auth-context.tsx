@@ -189,7 +189,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Authenticated users may still need to process an emailed account action.
       if (user && isAuthEntryPath) {
-        router.push('/welcome');
+        router.push('/event-manager');
       }
 
       // If the user is NOT authenticated and NOT on a allowed path, send them to login

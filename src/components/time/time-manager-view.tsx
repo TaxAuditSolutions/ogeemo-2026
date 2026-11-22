@@ -657,7 +657,7 @@ export function TimeManagerView() {
                 <div className="w-full max-w-4xl space-y-6 !mt-3">
                     <Card className="shadow-md border-black/5">
                         <CardContent className="pt-4">
-                            <ActivityFormFields form={formForFields} data={refData} subjectInputRef={subjectInputRef} onOpenAgenda={() => setIsAgendaFormOpen(true)} />
+                            <ActivityFormFields form={formForFields} data={refData} subjectInputRef={subjectInputRef} onOpenAgenda={() => setIsAgendaFormOpen(true)} collapsibleWhen />
                         </CardContent>
                         {eventToEdit && (
                             <CardFooter className="border-t pt-4">

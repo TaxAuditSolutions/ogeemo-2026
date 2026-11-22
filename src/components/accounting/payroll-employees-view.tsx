@@ -23,7 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PlusCircle, MoreVertical, Pencil, Trash2, LoaderCircle, Info, ExternalLink, GitMerge, PlayCircle, UserPlus } from "lucide-react";
+import { PlusCircle, MoreVertical, Pencil, Trash2, LoaderCircle, Info, GitMerge, PlayCircle, UserPlus } from "lucide-react";
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getWorkers, addWorker, updateWorker, deleteWorker, type Worker, deleteWorkers, mergeWorkers } from '@/services/payroll-service';
@@ -31,6 +31,7 @@ import { blockedContactsFrom } from '@/components/contacts/contact-in-use-dialog
 import { getUsers } from '@/core/user-profile-service';
 import { AddUserDialog } from '@/components/data/add-user-dialog';
 import { WorkerFormDialog } from './WorkerFormDialog';
+import NewWorkerDialog from '@/components/contacts/new-worker-dialog';
 import { Badge } from '../ui/badge';
 import {
     AlertDialog,
@@ -59,6 +60,8 @@ export function PayrollEmployeesView() {
     const [workers, setWorkers] = useState<Worker[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
+    // Add Worker opens the Contacts "Add New Contact" form set to Individual -> Employee; the old form only edits.
+    const [isNewWorkerOpen, setIsNewWorkerOpen] = useState(false);
     const [workerToEdit, setWorkerToEdit] = useState<Worker | null>(null);
     const [workerToDelete, setWorkerToDelete] = useState<Worker | null>(null);
     const [isInfoDialogOpen, setIsInfoDialogOpen] = useState(false);
@@ -84,6 +87,7 @@ export function PayrollEmployeesView() {
                 getWorkers(user.uid),
                 getUsers().catch(() => []),
             ]);
+            // getWorkers already returns employees only (contractors are Suppliers).
             setWorkers(fetchedWorkers);
             setSignInEmails(new Set(fetchedUsers.map((u) => (u.email || '').toLowerCase()).filter(Boolean)));
         } catch (error: any) {
@@ -199,7 +203,7 @@ export function PayrollEmployeesView() {
                             <Info className="h-5 w-5 text-muted-foreground" />
                         </Button>
                     </div>
-                    <p className="text-muted-foreground">Add, edit, and manage your employee and contractor records.</p>
+                    <p className="text-muted-foreground">Add, edit, and manage your employee records.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <Button asChild variant="outline" size="sm">
@@ -214,7 +218,7 @@ export function PayrollEmployeesView() {
                 <CardHeader className="flex flex-row items-center justify-between bg-primary/5 border-b">
                     <div>
                         <CardTitle className="text-base">Worker List</CardTitle>
-                        <CardDescription>All employees and contractors in your organization.</CardDescription>
+                        <CardDescription>All employees in your organization.</CardDescription>
                     </div>
                      <div className="flex items-center gap-2">
                         {selectedWorkerIds.length > 0 && (
@@ -222,7 +226,7 @@ export function PayrollEmployeesView() {
                                 <Trash2 className="mr-2 h-4 w-4" /> Delete Selected ({selectedWorkerIds.length})
                             </Button>
                         )}
-                        <Button variant="outline" onClick={() => handleOpenForm()}>
+                        <Button variant="outline" onClick={() => setIsNewWorkerOpen(true)}>
                             <PlusCircle className="mr-2 h-4 w-4" /> Add Worker
                         </Button>
                     </div>
@@ -242,7 +246,6 @@ export function PayrollEmployeesView() {
                                 </TableHead>
                                 <TableHead>Name</TableHead>
                                 <TableHead>ID Number</TableHead>
-                                <TableHead>Type</TableHead>
                                 <TableHead>Role</TableHead>
                                 <TableHead>Pay Type</TableHead>
                                 <TableHead className="text-right">Pay Rate</TableHead>
@@ -265,7 +268,6 @@ export function PayrollEmployeesView() {
                                     </button>
                                 </TableCell>
                                 <TableCell>{emp.employeeNumber || 'N/A'}</TableCell>
-                                <TableCell><Badge variant={emp.workerType === 'employee' ? 'default' : 'secondary'}>{emp.workerType}</Badge></TableCell>
                                 <TableCell className="text-muted-foreground">{emp.jobRole || '—'}</TableCell>
                                 <TableCell className="capitalize">{emp.payType}</TableCell>
                                 <TableCell className="text-right font-mono">
@@ -313,6 +315,12 @@ export function PayrollEmployeesView() {
             onWorkerUpdate={handleWorkerUpdate}
         />
 
+        <NewWorkerDialog
+            isOpen={isNewWorkerOpen}
+            onOpenChange={setIsNewWorkerOpen}
+            onSaved={() => { toast({ title: 'Worker Added' }); void loadWorkers(); }}
+        />
+
         <AddUserDialog
             isOpen={!!signInPreset}
             onOpenChange={(open) => { if (!open) setSignInPreset(null); }}
@@ -342,30 +350,18 @@ export function PayrollEmployeesView() {
         <Dialog open={isInfoDialogOpen} onOpenChange={setIsInfoDialogOpen}>
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle>Employee vs. Independent Contractor</DialogTitle>
+                    <DialogTitle>About Workers</DialogTitle>
                     <DialogDescription>
-                        Understanding the difference is crucial for compliance. Here are some key factors based on CRA guidelines.
+                        Workers are the employees you pay through Ogeemo payroll and log time for.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4 space-y-4">
                     <div className="prose prose-sm dark:prose-invert max-w-none">
-                        <p>The CRA looks at the total working relationship to determine employment status. There is no single deciding factor, but here are the main things they consider:</p>
                         <ul>
-                            <li><strong>Control:</strong> Does the payer have the right to control what work is done and how it's done? (More control suggests an employee).</li>
-                            <li><strong>Tools and Equipment:</strong> Does the worker provide their own tools? (Using own tools suggests a contractor).</li>
-                            <li><strong>Financial Risk/Opportunity:</strong> Can the worker make a profit or incur a loss? (Financial risk suggests a contractor).</li>
-                            <li><strong>Integration:</strong> Is the worker's role a vital and integral part of the business? (High integration suggests an employee).</li>
+                            <li><strong>Employees:</strong> Payroll deductions (tax, CPP, EI) are calculated and remitted through the payroll system, and they receive a T4 slip.</li>
+                            <li><strong>Hours:</strong> Time is logged for employees in the Time Log and Activity Manager, and feeds each payroll run.</li>
+                            <li><strong>Adding someone:</strong> Add Worker opens the Add New Contact form set to Individual and Employee.</li>
                         </ul>
-                        <h4 className="font-semibold">Key Differences in Ogeemo</h4>
-                        <ul>
-                            <li><strong>Employees:</strong> Will have payroll deductions (tax, CPP, EI) calculated and remitted through the payroll system. They receive a T4 slip.</li>
-                            <li><strong>Independent Contractors:</strong> Are paid their full invoice amount. No deductions are taken. They are responsible for their own tax remittances and receive a T4A slip if they earn over $500.</li>
-                        </ul>
-                         <Button asChild variant="link" className="p-0 h-auto">
-                            <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4110.html" target="_blank" rel="noopener noreferrer">
-                                Read Official CRA Guide <ExternalLink className="ml-1 h-4 w-4" />
-                            </a>
-                        </Button>
                     </div>
                 </div>
                 <DialogFooter>

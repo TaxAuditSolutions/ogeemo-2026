@@ -91,6 +91,11 @@ const ContactFormDialog = dynamic(() => import('@/components/contacts/contact-fo
   loading: () => <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"><LoaderCircle className="h-10 w-10 animate-spin text-white" /></div>,
 });
 
+const NewContactPanel = dynamic(() => import('@/components/contacts/new-contact-panel'), {
+  ssr: false,
+  loading: () => <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"><LoaderCircle className="h-10 w-10 animate-spin text-white" /></div>,
+});
+
 const ItemTypes = {
   CONTACT: 'contact',
   FOLDER: 'folder',
@@ -692,7 +697,26 @@ export function ContactsView() {
           </ResizablePanelGroup>
         </div>
 
-        {isContactFormOpen && (
+        {isContactFormOpen && !contactToEdit && (
+          <NewContactPanel
+            onOpenChange={(open) => {
+              setIsContactFormOpen(open);
+              if (!open) {
+                setPrefillContactData(undefined);
+                if (searchParams?.get('action') === 'new' || searchParams?.get('action') === 'edit') {
+                  router.replace('/contacts');
+                }
+              }
+            }}
+            selectedFolderId={selectedFolderId}
+            folders={folders}
+            onSave={handleContactSave}
+            existingContacts={contacts}
+            initialData={prefillContactData}
+          />
+        )}
+
+        {isContactFormOpen && contactToEdit && (
           <ContactFormDialog
             isOpen={isContactFormOpen}
             displayMode="panel"

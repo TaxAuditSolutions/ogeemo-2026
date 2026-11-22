@@ -19,7 +19,7 @@ export function SiteHeader() {
 
   const handleAction = () => {
     if (user) {
-      router.push("/welcome");
+      router.push("/event-manager");
     } else {
       router.push("/login");
     }

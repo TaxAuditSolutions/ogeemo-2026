@@ -220,7 +220,7 @@ export function Gateway() {
                         <div className="mt-12 text-center">
                             {!isLoading && user ? (
                                 <Button asChild size="lg" className="h-14 px-10 text-lg font-bold shadow-lg">
-                                    <Link href="/welcome">Welcome back — Go to the Ogeemo Suite <ArrowRight className="ml-2 h-5 w-5" /></Link>
+                                    <Link href="/event-manager">Welcome back — Go to the Ogeemo Suite <ArrowRight className="ml-2 h-5 w-5" /></Link>
                                 </Button>
                             ) : (
                                 <Button asChild size="lg" variant="ghost" className="text-muted-foreground">

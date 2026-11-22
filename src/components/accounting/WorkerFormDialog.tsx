@@ -19,7 +19,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { type Worker } from '@/services/payroll-service';
 import { ScrollArea } from '../ui/scroll-area';
 
@@ -29,7 +28,7 @@ const workerSchema = z.object({
     employeeNumber: z.string().optional(), // New ID field
     jobRole: z.string().optional(),
     sin: z.string().optional(),
-    workerType: z.enum(["employee", "contractor"]),
+    workerType: z.literal("employee"),
     payType: z.enum(["hourly", "salary"]),
     payRate: z.coerce.number().min(0, "Pay rate must be positive."),
     address: z.string().optional(),
@@ -86,6 +85,9 @@ export function WorkerFormDialog({ isOpen, onOpenChange, workerToEdit, onWorkerS
         if (workerToEdit) {
             const formValues = {
                 ...workerToEdit,
+                // Workers are employees. getWorkers no longer returns contractors, so no page can open one
+                // here; if a contractor record ever did reach this form, saving would not keep it a contractor.
+                workerType: "employee" as const,
                 email: workerToEdit.email || "",
                 employeeNumber: workerToEdit.employeeNumber || "",
                 jobRole: workerToEdit.jobRole || "",
@@ -170,22 +172,7 @@ export function WorkerFormDialog({ isOpen, onOpenChange, workerToEdit, onWorkerS
           <form onSubmit={form.handleSubmit((data) => onSubmit(data, false))} className="flex-1 flex flex-col min-h-0">
             <ScrollArea className="flex-1">
               <div className="p-6 space-y-6">
-                <FormField
-                  control={form.control}
-                  name="workerType"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel>Worker Type</FormLabel>
-                      <FormControl>
-                        <RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-4">
-                          <FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="employee" /></FormControl><FormLabel className="font-normal">Employee</FormLabel></FormItem>
-                          <FormItem className="flex items-center space-x-3 space-y-0"><FormControl><RadioGroupItem value="contractor" /></FormControl><FormLabel className="font-normal">Independent Contractor</FormLabel></FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* Workers are employees: contractors are Suppliers, so there is no worker type to choose. */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
                   <div className="space-y-4">
                     <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />

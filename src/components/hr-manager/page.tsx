@@ -72,7 +72,7 @@ export default function HrHubPage() {
     {
       icon: Clock,
       title: "Log Employee Time",
-      description: "Enter hours worked for employees and contractors for payroll processing.",
+      description: "Enter hours worked by employees for payroll processing.",
       href: "/hr-manager/log-time",
       cta: "Log Time",
     },

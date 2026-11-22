@@ -70,6 +70,8 @@ interface ActivityFormFieldsProps {
     subjectInputRef?: React.Ref<HTMLInputElement>;
     /** When provided, a "More tools" menu (Meeting Agenda, Calendar link) is shown beside Notes. */
     onOpenAgenda?: () => void;
+    /** Show the When card only after the user clicks Set Time. */
+    collapsibleWhen?: boolean;
 }
 
 /**
@@ -78,7 +80,7 @@ interface ActivityFormFieldsProps {
  * Status controls. Rendered by the Activity Manager page and by the Calendar's
  * Add dialog; each host supplies its own footer and save handling.
  */
-export function ActivityFormFields({ form, data, subjectInputRef, onOpenAgenda }: ActivityFormFieldsProps) {
+export function ActivityFormFields({ form, data, subjectInputRef, onOpenAgenda, collapsibleWhen = false }: ActivityFormFieldsProps) {
     const { user } = useAuth();
     const { toast } = useToast();
     const {
@@ -117,6 +119,8 @@ export function ActivityFormFields({ form, data, subjectInputRef, onOpenAgenda }
     } = data;
 
     const [isContactFormOpen, setIsContactFormOpen] = React.useState(false);
+    const [isWhenExpanded, setIsWhenExpanded] = React.useState(false);
+    const whenPanelId = React.useId();
     const [isContactPopoverOpen, setIsContactPopoverOpen] = React.useState(false);
     const [isProjectPopoverOpen, setIsProjectPopoverOpen] = React.useState(false);
     const [isWorkerPopoverOpen, setIsWorkerPopoverOpen] = React.useState(false);
@@ -191,7 +195,25 @@ export function ActivityFormFields({ form, data, subjectInputRef, onOpenAgenda }
                     <Input id="subject" placeholder="e.g. Prepare design concept" value={subject} onChange={(e) => setSubject(e.target.value)} ref={subjectInputRef} />
                 </div>
                 {/* When: the time is part of the activity, so it sits right under the Subject. */}
-                <div className={cn('space-y-3 rounded-lg border p-4 transition-colors', whenMode !== 'none' ? WHEN_BAND_ACTIVE : 'border-border bg-card')}>
+                {collapsibleWhen && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="w-fit"
+                        aria-expanded={isWhenExpanded}
+                        aria-controls={whenPanelId}
+                        onClick={() => setIsWhenExpanded((expanded) => !expanded)}
+                    >
+                        <Clock className="mr-2 h-4 w-4" />
+                        {isWhenExpanded ? 'Hide Time' : 'Set Time'}
+                    </Button>
+                )}
+                <div
+                    id={whenPanelId}
+                    hidden={collapsibleWhen && !isWhenExpanded}
+                    className={cn('space-y-3 rounded-lg border p-4 transition-colors', whenMode !== 'none' ? WHEN_BAND_ACTIVE : 'border-border bg-card')}
+                >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                             <Clock className="h-4 w-4 text-muted-foreground" />
@@ -411,13 +433,13 @@ export function ActivityFormFields({ form, data, subjectInputRef, onOpenAgenda }
                                                 Me (Admin)
                                             </CommandItem>
                                             {workers.map(w => (
-                                                <CommandItem key={w.id} value={`${w.name} ${w.jobRole || ''} ${w.workerType || ''} ${w.id}`} onSelect={() => { setSelectedWorkerId(w.id); setIsWorkerPopoverOpen(false); }}>
+                                                <CommandItem key={w.id} value={`${w.name} ${w.jobRole || ''} ${w.id}`} onSelect={() => { setSelectedWorkerId(w.id); setIsWorkerPopoverOpen(false); }}>
                                                     <Check className={cn("mr-2 h-4 w-4", selectedWorkerId === w.id ? "opacity-100" : "opacity-0")} />
                                                     <span className="flex min-w-0 flex-col">
                                                         <span className="truncate">{w.name}</span>
-                                                        {(w.jobRole || w.workerType) && (
+                                                        {w.jobRole && (
                                                             <span className="truncate text-[10px] text-muted-foreground">
-                                                                {[w.jobRole, w.workerType].filter(Boolean).join(' · ')}
+                                                                {w.jobRole}
                                                             </span>
                                                         )}
                                                     </span>

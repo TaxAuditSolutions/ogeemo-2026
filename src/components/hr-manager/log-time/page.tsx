@@ -167,7 +167,7 @@ export default function LogEmployeeTimePage() {
         <div className="p-4 sm:p-6 flex flex-col items-center h-full">
             <header className="text-center mb-6">
                 <h1 className="text-3xl font-bold font-headline text-primary">Log Employee Time</h1>
-                <p className="text-muted-foreground">Log hours for an employee or contractor for payroll.</p>
+                <p className="text-muted-foreground">Log hours for an employee for payroll.</p>
             </header>
             <Card className="w-full max-w-4xl">
                 <CardHeader>
@@ -176,7 +176,7 @@ export default function LogEmployeeTimePage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="space-y-2 max-w-sm">
-                        <Label>Employee / Contractor</Label>
+                        <Label>Employee</Label>
                         <Popover open={isEmployeePopoverOpen} onOpenChange={setIsEmployeePopoverOpen}>
                             <PopoverTrigger asChild>
                                 <Button variant="outline" role="combobox" className="w-full justify-between">

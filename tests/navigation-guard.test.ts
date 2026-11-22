@@ -3,7 +3,7 @@ import test from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { allMenuItems, type MenuItem } from '../src/lib/menu-items';
+import { allMenuItems, WORKSPACE_GROUP_ITEMS, type MenuItem } from '../src/lib/menu-items';
 
 /**
  * Navigation contract for the global-navigation hierarchy (beta feedback:
@@ -61,6 +61,46 @@ test('shortcuts rename the existing destinations without duplicating them', () =
   assert.equal(shortcuts[0].label, 'My Shortcuts');
   assert.equal(manage.length, 1);
   assert.equal(manage[0].label, 'Manage Shortcuts');
+});
+
+test('Activity Manager is the default authenticated landing destination', () => {
+  const expectations = [
+    {
+      file: ['src', 'context', 'auth-context.tsx'],
+      expected: "router.push('/event-manager')",
+    },
+    {
+      file: ['src', 'app', '(app)', 'page.tsx'],
+      expected: "redirect('/event-manager')",
+    },
+    {
+      file: ['src', 'components', 'landing', 'gateway.tsx'],
+      expected: '<Link href="/event-manager">Welcome back',
+    },
+    {
+      file: ['src', 'components', 'landing', 'header.tsx'],
+      expected: 'router.push("/event-manager")',
+    },
+  ];
+
+  for (const { file, expected } of expectations) {
+    const source = readFileSync(path.join(REPO_ROOT, ...file), 'utf8');
+    assert.ok(
+      source.includes(expected),
+      `${file.join('/')} must send authenticated users to /event-manager`,
+    );
+  }
+});
+
+test('Your Day remains directly accessible from Workspace navigation', () => {
+  const yourDay = allMenuItems.filter((item) => item.href === '/welcome');
+  assert.equal(yourDay.length, 1);
+  assert.equal(yourDay[0].label, 'Your Day');
+  assert.ok(WORKSPACE_GROUP_ITEMS.includes('/welcome'));
+  assert.ok(
+    existsSync(path.join(REPO_ROOT, 'src', 'app', '(app)', 'welcome', 'page.tsx')),
+    'the direct /welcome destination must remain available',
+  );
 });
 
 test('retired entries are not in the sidebar menu', () => {
@@ -203,7 +243,7 @@ test("the welcome screen offers a one-click line to the user's workflow", () => 
 
 test('the welcome doors collapse behind an applied workflow', () => {
   // Once the user applies a workflow (Make It Your Own -> Your workflows),
-  // repeat logins go straight to the start button instead of re-prompting;
+  // opening Your Day goes straight to the start button instead of re-prompting;
   // the choice persists in the profile. Nothing about the doors is persisted
   // locally: the old restore override could never be cleared, trapping a
   // saved standard behind the doors even after a hard reset.

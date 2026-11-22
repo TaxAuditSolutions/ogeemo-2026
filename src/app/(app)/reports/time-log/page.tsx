@@ -67,7 +67,7 @@ import {
 import { format, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
-import { getWorkers, deleteWorker, addWorker, type Worker } from '@/services/payroll-service';
+import { getWorkers, deleteWorker, type Worker } from '@/services/payroll-service';
 import { getTimeLogs, deleteTimeLog } from '@/services/timelog-service';
 import { getTasksForUser } from '@/services/project-service';
 import { getContacts, type Contact } from '@/services/contact-service';
@@ -80,7 +80,7 @@ import { writeInvoiceDraftHandoff } from '@/lib/invoice-handoff';
 import { FileDigit } from 'lucide-react';
 import { ReportsPageHeader } from '@/components/reports/page-header';
 import { LogTimeDialog } from '@/components/reports/log-time-dialog';
-import { WorkerFormDialog } from '@/components/accounting/WorkerFormDialog';
+import NewWorkerDialog from '@/components/contacts/new-worker-dialog';
 import { findSelfContact } from '@/lib/self-contact';
 import { WorkerSelector } from '@/components/reports/WorkerSelector';
 import type { DateRange } from 'react-day-picker';
@@ -118,16 +118,11 @@ function WorkerTimeLogReportContent() {
 
     // Add Worker also lives on this report: it is where users hit the
     // "no workers to log time for" wall (beta feedback: no discoverable way
-    // to add a worker). Mirrors run-payroll-view's handler.
-    const handleWorkerSave = async (workerData: Omit<Worker, 'id' | 'userId'>) => {
-        if (!user) return;
-        try {
-            await addWorker({ ...workerData, userId: user.uid });
-            toast({ title: 'Worker added', description: `${workerData.name} is now available in the worker selector.` });
-            loadData();
-        } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Save Failed', description: error.message });
-        }
+    // to add a worker). It opens the Contacts "Add New Contact" form set to
+    // Individual -> Employee, which saves the worker itself.
+    const handleWorkerSaved = () => {
+        toast({ title: 'Worker added', description: 'The new worker is now available in the worker selector.' });
+        loadData();
     };
 
     const loadData = useCallback(async () => {
@@ -600,12 +595,10 @@ function WorkerTimeLogReportContent() {
                 </Card>
             </div>
             
-            <WorkerFormDialog
+            <NewWorkerDialog
                 isOpen={isWorkerFormOpen}
                 onOpenChange={setIsWorkerFormOpen}
-                workerToEdit={null}
-                onWorkerSave={handleWorkerSave}
-                onWorkerUpdate={async () => {}}
+                onSaved={handleWorkerSaved}
             />
             <LogTimeDialog 
                 isOpen={isLogTimeDialogOpen} 

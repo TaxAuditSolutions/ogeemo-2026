@@ -29,7 +29,8 @@ import {
   Inbox,
   Workflow,
   BookOpen,
-  Globe
+  Globe,
+  Sun
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { accountingMenuItems } from '@/data/accounting-menu-items';
@@ -45,6 +46,7 @@ export interface MenuItem {
 
 export const allMenuItems: MenuItem[] = [
   { href: "/action-manager", label: "My Shortcuts", icon: LayoutDashboard },
+  { href: "/welcome", label: "Your Day", icon: Sun },
   { href: "/knowledge-base", label: "Knowledge Base", icon: BookOpen },
   { href: "/event-manager", label: "Activity Manager", icon: PlayCircle },
   { href: "/action-manager/manage", label: "Manage Shortcuts", icon: LayoutDashboard },
@@ -115,6 +117,7 @@ export const CORE_WORKFLOW_DESTINATIONS = [
 export const WORKSPACE_GROUP_ITEMS = [
     ...CORE_WORKFLOW_DESTINATIONS,
     '/action-manager',
+    '/welcome',
     '/knowledge-base',
     '/workflows',
     '/to-do',

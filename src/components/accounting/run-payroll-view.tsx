@@ -77,6 +77,7 @@ import { blockedContactsFrom } from '@/components/contacts/contact-in-use-dialog
 import { getTimeLogs } from '@/services/timelog-service';
 import { getTasksForUser } from '@/services/project-service';
 import { WorkerFormDialog } from '@/components/accounting/WorkerFormDialog';
+import NewWorkerDialog from '@/components/contacts/new-worker-dialog';
 import { getUserProfile, getUsers } from '@/core/user-profile-service';
 import { cn } from '@/lib/utils';
 import { isScheduledPlaceholder } from '@/lib/duration-source';
@@ -145,6 +146,8 @@ export function RunPayrollView() {
   const [isLoading, setIsLoading] = useState(true);
   
   const [isWorkerFormOpen, setIsWorkerFormOpen] = useState(false);
+  // Add Worker opens the Contacts "Add New Contact" form set to Individual -> Employee; the old form only edits.
+  const [isNewWorkerOpen, setIsNewWorkerOpen] = useState(false);
   const [workerToEdit, setWorkerToEdit] = useState<Worker | null>(null);
   const [workerToDelete, setWorkerToDelete] = useState<Worker | null>(null);
 
@@ -409,7 +412,7 @@ export function RunPayrollView() {
                         <CardTitle className="text-base flex items-center gap-2">
                             2. Select Workers
                         </CardTitle>
-                        <Button variant="outline" size="sm" onClick={() => handleOpenWorkerForm()}>
+                        <Button variant="outline" size="sm" onClick={() => setIsNewWorkerOpen(true)}>
                             <Plus className="mr-2 h-4 w-4" /> Add Worker
                         </Button>
                     </div>
@@ -592,6 +595,12 @@ export function RunPayrollView() {
           workerToEdit={workerToEdit} 
           onWorkerSave={handleWorkerSave} 
           onWorkerUpdate={handleWorkerUpdate}
+      />
+
+      <NewWorkerDialog
+          isOpen={isNewWorkerOpen}
+          onOpenChange={setIsNewWorkerOpen}
+          onSaved={() => { toast({ title: "Worker Added" }); loadData(); }}
       />
 
       <AlertDialog open={!!workerToDelete} onOpenChange={() => setWorkerToDelete(null)}>

@@ -3,6 +3,7 @@ import { ogeemoAgent } from '@/ai/flows/ogeemo-chat';
 import { getCurrentSessionContext } from '@/app/actions';
 import { assistantLimiter, tooManyRequests } from '@/lib/ai-limits';
 import { checkPrompt, limitHistory } from '@/lib/ai-input';
+import { isOgeemoRelated, ogeemoOnlyRefusal } from '@/lib/ai-topic-guard';
 import { trustedRuntimeContext } from '@/lib/ai-runtime';
 
 /**
@@ -22,6 +23,12 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => null);
     const prompt = checkPrompt(body?.message, 4000);
     if (!prompt.ok) return NextResponse.json({ error: prompt.error }, { status: 400 });
+
+    // Topic guard: reject non-Ogeemo questions before calling the model,
+    // so no tokens are consumed and no cost is incurred.
+    if (!isOgeemoRelated(prompt.text)) {
+      return NextResponse.json({ answer: ogeemoOnlyRefusal() }, { status: 200 });
+    }
 
     const result = await ogeemoAgent({
       message: prompt.text,

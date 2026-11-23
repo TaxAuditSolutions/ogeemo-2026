@@ -5,6 +5,7 @@ import { getCurrentSessionContext } from '@/app/actions';
 import { getAdminDb } from '@/core/firebase-admin';
 import { assistantLimiter, tooManyRequests } from '@/lib/ai-limits';
 import { checkPrompt, limitHistory } from '@/lib/ai-input';
+import { isOgeemoRelated, ogeemoOnlyRefusal } from '@/lib/ai-topic-guard';
 import { recentUserText, selectCatalogContacts, trustedRuntimeContext } from '@/lib/ai-runtime';
 import { openActionFor, openedFormNote } from '@/lib/ai-open-record';
 import { markChatOpenings, withoutFalseOpening } from '@/lib/capability-claims';
@@ -76,6 +77,12 @@ export async function POST(request: NextRequest) {
         const prompt = checkPrompt(body?.question ?? body?.message, 4000);
         if (!prompt.ok) return NextResponse.json({ error: prompt.error }, { status: 400 });
         const question = prompt.text;
+
+        // Topic guard: reject non-Ogeemo questions before calling the model,
+        // so no tokens are consumed and no cost is incurred.
+        if (!isOgeemoRelated(question)) {
+          return NextResponse.json({ answer: ogeemoOnlyRefusal() }, { status: 200 });
+        }
         // The chat's own "Opening ..." replies are marked as the chat's, so the assistant does not copy their wording and
         // claim to have opened something (see src/lib/capability-claims.ts).
         const history = markChatOpenings(limitHistory(body?.history));

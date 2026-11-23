@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ogeemoAgent, ogeemoGeneralKnowledgeFallbackAgent, orchestrateContactCapability } from '@/ai/flows/ogeemo-chat';
+import { ogeemoAgent, orchestrateContactCapability } from '@/ai/flows/ogeemo-chat';
 import { buildDeterministicContactDraft, reconcileContactDraftAction, resolveAssistantCapabilityActionWithRepair, type AssistantMessageAction } from '@/ai/assistant-actions';
 import { getCurrentSessionContext } from '@/app/actions';
 import { getAdminDb } from '@/core/firebase-admin';
@@ -7,7 +7,6 @@ import { assistantLimiter, tooManyRequests } from '@/lib/ai-limits';
 import { checkPrompt, limitHistory } from '@/lib/ai-input';
 import { recentUserText, selectCatalogContacts, trustedRuntimeContext } from '@/lib/ai-runtime';
 import { openActionFor, openedFormNote } from '@/lib/ai-open-record';
-import { fallbackAnswer } from '@/lib/ai-fallback-note';
 import { markChatOpenings, withoutFalseOpening } from '@/lib/capability-claims';
 
 const FUNCTIONS_REFUSAL_PATTERNS = [
@@ -202,42 +201,11 @@ export async function POST(request: NextRequest) {
             console.warn('/api/ogeemo-assistant genkit operational assistant failed', fallbackError);
         }
 
-        let generalOutcome: 'accepted' | 'empty_reply' | 'refusal_pattern' | 'error' = 'error';
-        try {
-            const generalResult = await ogeemoGeneralKnowledgeFallbackAgent({
-                message: question,
-                history,
-                runtimeContext,
-            });
-
-            const generalAnswer = normalizeAnswerText(generalResult?.reply);
-            if (generalAnswer && !hasLegacyRefusalPattern(generalAnswer)) {
-                console.info('/api/ogeemo-assistant source', {
-                    source: 'genkit_general_knowledge_accepted',
-                    genkitOperationalOutcome: operationalOutcome,
-                });
-                // The fallback has no tools. When the main assistant did not answer, say so in the server's own words, so a
-                // reply like "Requested to save the changes" can never leave someone believing something was saved.
-                return NextResponse.json({ answer: fallbackAnswer(withoutFalseOpening(generalAnswer), operationalOutcome) }, { status: 200 });
-            }
-
-            generalOutcome = generalAnswer ? 'refusal_pattern' : 'empty_reply';
-            console.info('/api/ogeemo-assistant genkit-general-knowledge-miss', { genkitGeneralKnowledgeOutcome: generalOutcome });
-        } catch (fallbackError) {
-            generalOutcome = 'error';
-            console.warn('/api/ogeemo-assistant genkit general knowledge assistant failed', fallbackError);
-        }
-
-        return NextResponse.json(
-            {
-                error: 'Ogeemo Assistant could not provide an answer.',
-                details: {
-                    genkitOperationalOutcome: operationalOutcome,
-                    genkitGeneralKnowledgeOutcome: generalOutcome,
-                },
-            },
-            { status: 502 }
-        );
+        // The operational assistant did not answer. Revert to Ogeemo-only: refuse
+        // non-Ogeemo questions gracefully instead of falling back to general knowledge.
+        return NextResponse.json({
+            answer: 'I can only answer questions about Ogeemo.',
+        }, { status: 200 });
     } catch (error) {
         console.error("/api/ogeemo-assistant error", error);
         return NextResponse.json(

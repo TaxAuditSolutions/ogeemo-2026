@@ -75,11 +75,11 @@ export default function DocumentManagerInstructionsPage() {
                                 </AccordionTrigger>
                                 <AccordionContent>
                                     <div className="prose prose-sm dark:prose-invert max-w-none pl-9">
-                                        <p>Ogeemo has 14 "Protected" folders that cannot be deleted, renamed or moved (Employees and Contractors sit inside Workers). You must create matching folders inside your GDrive "Ogeemo" folder:</p>
+                                        <p>Ogeemo has 14 "Protected" folders that cannot be deleted, renamed or moved. Personal contains Friends and Family as subfolders. You must create matching folders inside your GDrive "Ogeemo" folder:</p>
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-4">
                                             {[
                                                 "Clients", "Family", "Friends", "Miscellaneous", "Ogeemo Users", 
-                                                "Prospects", "Suppliers", "Workers", "Employees", "Contractors", 
+                                                "Prospects", "Suppliers", "Employees", "Admin", "Personal",
                                                 "Images", "Marketing", "Ogeemo Notes", "Knowledge Base"
                                             ].map(f => (
                                                 <div key={f} className="flex items-center gap-2 text-xs font-mono bg-muted p-1 rounded">

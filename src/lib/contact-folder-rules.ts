@@ -11,14 +11,13 @@
 /** The mandated system folders, in the order they are created. `parent` is another system folder's name. */
 export const SYSTEM_FOLDERS: readonly { name: string; parent: string | null }[] = [
   { name: 'Admin', parent: null },
-  { name: 'Workers', parent: null },
-  { name: 'Employees', parent: 'Workers' },
-  { name: 'Contractors', parent: 'Workers' },
-  { name: 'Suppliers', parent: null },
   { name: 'Clients', parent: null },
+  { name: 'Suppliers', parent: null },
   { name: 'Prospects', parent: null },
-  { name: 'Family', parent: null },
-  { name: 'Friends', parent: null },
+  { name: 'Employees', parent: null },
+  { name: 'Personal', parent: null },
+  { name: 'Friends', parent: 'Personal' },
+  { name: 'Family', parent: 'Personal' },
   { name: 'Miscellaneous', parent: null },
 ];
 

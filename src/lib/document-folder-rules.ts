@@ -11,14 +11,14 @@ import { checkFolderName, descendantFolderIds, type FolderLike } from '@/lib/con
 
 /** The mandated system folders, parents first. `parent` is another system folder's name. */
 export const DOCUMENT_SYSTEM_FOLDERS: readonly { name: string; parent: string | null }[] = [
-  { name: 'Workers', parent: null },
-  { name: 'Employees', parent: 'Workers' },
-  { name: 'Contractors', parent: 'Workers' },
+  { name: 'Admin', parent: null },
   { name: 'Clients', parent: null },
-  { name: 'Prospects', parent: null },
   { name: 'Suppliers', parent: null },
-  { name: 'Family', parent: null },
-  { name: 'Friends', parent: null },
+  { name: 'Prospects', parent: null },
+  { name: 'Employees', parent: null },
+  { name: 'Personal', parent: null },
+  { name: 'Friends', parent: 'Personal' },
+  { name: 'Family', parent: 'Personal' },
   { name: 'Miscellaneous', parent: null },
   { name: 'Ogeemo Users', parent: null },
   { name: 'Images', parent: null },

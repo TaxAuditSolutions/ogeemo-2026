@@ -8,8 +8,8 @@ test('the master system folder is the one already marked system, then the right 
   const sys = { id: 's', name: 'Clients', parentId: null, isSystem: true, createdAt: new Date('2026-03-01') };
   assert.equal(pickMasterFolder([old, sys], null)?.id, 's');
   const nested = { id: 'n', name: 'Employees', parentId: 'elsewhere', createdAt: new Date('2025-01-01') };
-  const right = { id: 'r', name: 'Employees', parentId: 'workers', createdAt: new Date('2026-01-01') };
-  assert.equal(pickMasterFolder([nested, right], 'workers')?.id, 'r');
+  const right = { id: 'r', name: 'Employees', parentId: null, createdAt: new Date('2026-01-01') };
+  assert.equal(pickMasterFolder([nested, right], null)?.id, 'r');
   const a = { id: 'a', name: 'X', parentId: null, createdAt: new Date('2026-01-02') };
   const b = { id: 'b', name: 'X', parentId: null, createdAt: new Date('2026-01-01') };
   assert.equal(pickMasterFolder([a, b], null)?.id, 'b');

@@ -119,9 +119,7 @@ export async function getWorkers(userId: string): Promise<Worker[]> {
         // Find the specific worker-related nodes within the user's taxonomy
         const workerFolderIds = userFolders
             .filter(f => f.isSystem && (
-                f.name.toLowerCase() === 'employees' ||
-                f.name.toLowerCase() === 'contractors' ||
-                f.name.toLowerCase() === 'workers'
+                f.name.toLowerCase() === 'employees'
             ))
             .map(f => f.id);
 
@@ -162,8 +160,7 @@ async function resolveWorkerFolderId(workerType?: Worker['workerType']): Promise
     const folders = await ensureSystemFolders(currentUser.uid);
     const wanted = workerType === 'contractor' ? 'contractors' : 'employees';
     const target =
-        folders.find((f) => f.name?.toLowerCase() === wanted) ||
-        folders.find((f) => f.name?.toLowerCase() === 'workers');
+        folders.find((f) => f.name?.toLowerCase() === wanted);
     if (!target) {
         throw new Error('Worker system folders are unavailable; cannot file this worker.');
     }
@@ -175,8 +172,8 @@ export async function addWorker(data: Omit<Worker, 'id'>): Promise<Worker> {
     const orgId = await getCurrentOrgId();
     const currentUser = getCurrentAuthContext();
     const now = new Date();
-    // Workers must live in the Workers taxonomy or getWorkers cannot see them
-    // (beta gap: workers added through the UI were invisible). File by type.
+    // Workers must live in the Employees folder or getWorkers cannot see them
+    // (beta gap: workers added through the UI were invisible).
     const folderId = data.folderId || (await resolveWorkerFolderId(data.workerType));
     // Firestore rejects `undefined` field values outright (the SDK throws
     // "Unsupported field value: undefined", failing the save) - the worker
@@ -210,12 +207,12 @@ export async function updateWorker(id: string, data: Partial<Omit<Worker, 'id' |
     const patch: Record<string, unknown> = { ...data };
     const finalWorkerType = data.workerType !== undefined ? data.workerType : before?.workerType;
     if (finalWorkerType) {
-        // Self-heal: a worker record outside the Workers taxonomy is invisible
+        // Self-heal: a worker record outside the Employees folder is invisible
         // to getWorkers. Re-file it (also converts plain contacts on demand).
         const folders = await ensureSystemFolders(currentUser.uid);
         const workerFolderIds = new Set(
             folders
-                .filter((f) => ['employees', 'contractors', 'workers'].includes(String(f.name || '').toLowerCase()))
+                .filter((f) => ['employees'].includes(String(f.name || '').toLowerCase()))
                 .map((f) => f.id),
         );
         const currentFolder = data.folderId !== undefined ? data.folderId : before?.folderId;

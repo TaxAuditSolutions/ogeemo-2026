@@ -324,7 +324,7 @@ export async function findOrCreateFileFolder(userId: string, folderName: string)
 }
 
 /**
- * Provisions (or keeps) a worker's folder in the Document Manager: Workers -> [Employees/Contractors] -> [Name].
+ * Provisions (or keeps) an employee's folder in the Document Manager: Employees -> [Name].
  * A contact that already has a folder keeps it, renamed or moved to the new role, so its files stay with it.
  * Returns the folder id, or null when the role does not get a folder.
  */
@@ -347,7 +347,7 @@ export async function provisionWorkerDocumentNode(
     if (roleName !== 'Employees' && roleName !== 'Contractors') return null;
 
     const docFolders = await ensureDocumentSystemFolders(userId);
-    const workersRoot = docFolders.find(f => f.name === 'Workers' && f.isSystem);
+    const workersRoot = docFolders.find(f => f.name === 'Employees' && f.isSystem);
     if (!workersRoot) return null;
     const typeFolder = docFolders.find(f => f.name === roleName && f.parentId === workersRoot.id);
     if (!typeFolder) return null;

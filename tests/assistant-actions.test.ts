@@ -255,12 +255,11 @@ test('repairs a contact patch folder name to its tenant folder ID', () => {
         patch: { folderId: 'clients-id' },
     });
 
-    // Supports hierarchical folder names like "Workers / Employees"
+    // Supports matching a folder by name
     assert.deepEqual(resolveAssistantCapabilityActionWithRepair({
         type: 'update_contact_draft',
-        patch: { folderId: 'Workers / Employees' },
+        patch: { folderId: 'Employees' },
     }, [
-        { id: 'workers-id', name: 'Workers' },
         { id: 'emp-id', name: 'Employees' },
     ]), {
         type: 'update_contact_draft',

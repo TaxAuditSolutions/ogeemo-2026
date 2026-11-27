@@ -17,9 +17,9 @@
       "title": "Contact folders, roles and the Miscellaneous default",
       "routes": ["/contacts"],
       "intents": ["business-rule", "folders", "organization"],
-      "keywords": ["folder", "role", "miscellaneous", "default", "system", "clients", "workers", "employees", "contractors", "suppliers", "prospects", "family", "friends", "admin", "no folder", "not choose", "unfiled", "where do new contacts go", "default folder", "system folders"],
+      "keywords": ["folder", "role", "miscellaneous", "default", "system", "clients", "employees", "suppliers", "prospects", "personal", "friends", "family", "admin", "no folder", "not choose", "unfiled", "where do new contacts go", "default folder", "system folders"],
       "audiences": ["all"],
-      "content": "A contact's Role Assignment is its Contacts Hub folder. Ogeemo ensures these system folders exist: Admin; Workers with Employees and Contractors beneath it; Suppliers; Clients; Prospects; Family; Friends; and Miscellaneous. When a new contact has no selected or forced folder, Miscellaneous is the neutral default rather than an arbitrary first folder. The folder must resolve to a valid folder in the active organization before the contact can be saved.",
+      "content": "A contact's Role Assignment is its Contacts Hub folder. Ogeemo ensures these system folders exist: Admin; Clients; Suppliers; Prospects; Employees; Personal with Friends and Family beneath it; and Miscellaneous. When a new contact has no selected or forced folder, Miscellaneous is the neutral default rather than an arbitrary first folder. The folder must resolve to a valid folder in the active organization before the contact can be saved.",
       "sourceFiles": ["src/services/contact-folder-service.ts", "src/lib/contact-folders.ts", "src/components/contacts/contact-form-dialog.tsx"]
     },
     {

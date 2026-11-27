@@ -5,12 +5,12 @@ import { getFirestore } from "firebase-admin/firestore";
 dotenv.config({ path: ".env.local" });
 
 /**
- * REPAIR (additive): worker contacts that sit outside the Workers taxonomy are
- * invisible to getWorkers. This re-files them into the Employees/Contractors/
- * Workers system folder of their own org (mirrors getWorkers' matching rules).
+ * REPAIR (additive): worker contacts that sit outside the Employees folder are
+ * invisible to getWorkers. This re-files them into the Employees system folder
+ * of their own org (mirrors getWorkers' matching rules).
  * Contacts without workerType are never touched.
  */
-const WORKER_NAMES = ["employees", "contractors", "workers"];
+const WORKER_NAMES = ["employees"];
 
 async function main() {
     const key = (process.env.FIREBASE_SERVICE_ACCOUNT_KEY || "").trim();
@@ -51,8 +51,7 @@ async function main() {
         }
         const wanted = c.workerType === "contractor" ? "contractors" : "employees";
         const target =
-            workerFolders.find((f) => f.name === wanted) ||
-            workerFolders.find((f) => f.name === "workers");
+            workerFolders.find((f) => f.name === wanted);
         if (!target) {
             skipped.push(`${d.id} "${c.name}" (org ${org}: no worker folders)`);
             continue;
@@ -64,10 +63,10 @@ async function main() {
     }
     if (pending > 0) await batch.commit();
 
-    console.log(`Workers already filed correctly: ${ok}`);
-    console.log(`Workers re-filed into the taxonomy: ${repaired}`);
+    console.log(`Employees already filed correctly: ${ok}`);
+    console.log(`Employees re-filed into the Employees folder: ${repaired}`);
     if (skipped.length) {
-        console.log("Skipped (org lacks system worker folders - create them first):");
+        console.log("Skipped (org lacks system Employees folder - create it first):");
         skipped.forEach((s) => console.log(`  ${s}`));
     }
 }

@@ -186,7 +186,7 @@ export default function ContactFormDialog({
         const selectedFolder = folders.find(f => f.id === watchFolderId);
         if (!selectedFolder) return false;
         const name = selectedFolder.name.toLowerCase();
-        return name === 'workers' || name === 'employees' || name === 'contractors';
+        return name === 'employees';
     }, [watchFolderId, folders]);
 
     useEffect(() => {
@@ -341,7 +341,7 @@ export default function ContactFormDialog({
                 // If the contact is not a worker, strip all HR/Payroll metadata to prevent list pollution.
                 const scrubbedValues: any = { ...valuesWithAssignedFolder };
                 const selectedFolderName = assignedFolder.name.toLowerCase();
-                if (!selectedFolderName || !['workers', 'employees', 'contractors'].includes(selectedFolderName)) {
+                if (!selectedFolderName || !['employees'].includes(selectedFolderName)) {
                     const hrFields = ['sin', 'workerType', 'payType', 'payRate', 'hireDate', 'startDate', 'emergencyContactName', 'emergencyContactPhone', 'hasContract', 'specialNeeds'];
                     hrFields.forEach(f => delete scrubbedValues[f]);
                     scrubbedValues.workerType = null;

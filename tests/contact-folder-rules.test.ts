@@ -13,7 +13,9 @@ import { contactMatchesQuery, filterContacts } from '../src/lib/contact-search';
 const folders = [
   { id: 'clients', name: 'Clients', parentId: null, isSystem: true },
   { id: 'misc', name: 'Miscellaneous', parentId: null, isSystem: true },
-  { id: 'workers', name: 'Workers', parentId: null, isSystem: true },
+  { id: 'personal', name: 'Personal', parentId: null, isSystem: true },
+  { id: 'friends', name: 'Friends', parentId: 'personal', isSystem: true },
+  { id: 'family', name: 'Family', parentId: 'personal', isSystem: true },
   { id: 'a', name: 'Acme', parentId: 'clients' },
   { id: 'b', name: 'Acme East', parentId: 'a' },
   { id: 'c', name: 'Acme East Dock', parentId: 'b' },

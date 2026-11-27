@@ -247,6 +247,48 @@ export async function ensureSystemFolders(userId: string): Promise<FolderData[]>
         }
     }
 
+    // Migrate old "Workers" folder (removed from SYSTEM_FOLDERS) into "Employees"
+    const oldWorkers = currentFolders.find(f => f.isSystem && f.name.toLowerCase() === 'workers');
+    if (oldWorkers) {
+        const newEmployees = currentFolders.find(f => f.isSystem && f.name.toLowerCase() === 'employees' && f.id !== oldWorkers.id);
+        const suppliers = currentFolders.find(f => f.isSystem && f.name.toLowerCase() === 'suppliers');
+        const workersChildren = currentFolders.filter(f => f.parentId === oldWorkers.id);
+        const oldEmployeesChild = workersChildren.find(f => f.name.toLowerCase() === 'employees');
+        const oldContractorsChild = workersChildren.find(f => f.name.toLowerCase() === 'contractors');
+
+        if (newEmployees) {
+            // Move contacts from old Workers folder -> new Employees folder
+            const workersContacts = await getDocs(query(collection(db, CONTACTS_COLLECTION), where('orgId', '==', orgId), where('folderId', '==', oldWorkers.id)));
+            workersContacts.forEach(c => batch.update(c.ref, { folderId: newEmployees.id }));
+
+            // Move contacts from old Employees (child) folder -> new Employees folder
+            if (oldEmployeesChild) {
+                const empContacts = await getDocs(query(collection(db, CONTACTS_COLLECTION), where('orgId', '==', orgId), where('folderId', '==', oldEmployeesChild.id)));
+                empContacts.forEach(c => batch.update(c.ref, { folderId: newEmployees.id }));
+            }
+
+            // Move contacts from old Contractors (child) folder -> Suppliers folder
+            if (oldContractorsChild && suppliers) {
+                const conContacts = await getDocs(query(collection(db, CONTACTS_COLLECTION), where('orgId', '==', orgId), where('folderId', '==', oldContractorsChild.id)));
+                conContacts.forEach(c => batch.update(c.ref, { folderId: suppliers.id }));
+            }
+
+            // Re-parent any remaining subfolders of old Workers to top level
+            const otherChildren = workersChildren.filter(f => f.id !== oldEmployeesChild?.id && f.id !== oldContractorsChild?.id);
+            for (const child of otherChildren) {
+                batch.update(doc(db, FOLDERS_COLLECTION, child.id), { parentId: null });
+            }
+
+            // Delete old Workers folder and its children
+            const toDelete = [oldWorkers, ...(oldEmployeesChild ? [oldEmployeesChild] : []), ...(oldContractorsChild ? [oldContractorsChild] : [])];
+            for (const f of toDelete) {
+                batch.delete(doc(db, FOLDERS_COLLECTION, f.id));
+            }
+
+            hasChanges = true;
+        }
+    }
+
     if (hasChanges) {
         await batch.commit();
     }

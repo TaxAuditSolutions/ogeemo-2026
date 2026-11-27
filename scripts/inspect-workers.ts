@@ -9,14 +9,14 @@ dotenv.config({ path: ".env.local" });
  * READ-ONLY diagnostic: why is the worker list empty?
  *
  * getWorkers() (src/services/payroll-service.ts) shows a contact only when ALL
- * hold: (1) a system contactFolder named employees/contractors/workers exists
+ * hold: (1) a system contactFolder named employees exists
  * for the contact's orgId, (2) contact.folderId is in that set, (3) contact
  * orgId matches the caller's claim, (4) contact.workerType is set.
  * This script evaluates every gate across the database and reports which one
  * filters the existing workers out. No writes are performed.
  */
 
-const WORKER_FOLDER_NAMES = ["employees", "contractors", "workers"];
+const WORKER_FOLDER_NAMES = ["employees"];
 
 async function main() {
     const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY || process.env.SERVICE_ACCOUNT_KEY;
@@ -67,7 +67,7 @@ async function main() {
         }
     }
     console.log(`=== contactFolders: ${allFolders.length} total`);
-    console.log("=== Folders named employees/contractors/workers (per org):");
+    console.log("=== Folders named employees (per org):");
     console.log(JSON.stringify(workerFoldersByOrg, null, 2));
 
     const nearMisses = allFolders.filter((f) => /work|employ|contract|staff|team|crew/i.test(String(f.name || "")) && !WORKER_FOLDER_NAMES.includes(String(f.name || "").toLowerCase()));

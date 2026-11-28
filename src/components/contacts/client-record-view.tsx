@@ -24,6 +24,8 @@ import {
   Phone,
   Plus,
   Receipt,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -194,10 +196,12 @@ export function ClientRecordView() {
   const params = useParams();
   const contactId = params?.id as string;
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isOrgAdmin } = useAuth();
   const { toast } = useToast();
 
   const [isLoading, setIsLoading] = useState(true);
+  const [showSin, setShowSin] = useState(false);
+  const [showDob, setShowDob] = useState(false);
   const [contact, setContact] = useState<Contact | null>(null);
   const [folders, setFolders] = useState<FolderData[]>([]);
   const [tasks, setTasks] = useState<TaskEvent[]>([]);
@@ -608,6 +612,58 @@ export function ClientRecordView() {
                 <span className="min-w-0 break-all">{contact.email || '—'}</span>
                 <span className="text-muted-foreground">Phone</span>
                 <span>{phone || '—'}</span>
+                {isOrgAdmin && (folderName.toLowerCase() === 'employees' || contact.birthDate) && (
+                  <>
+                    <span className="text-muted-foreground">Date of Birth</span>
+                    <span className="flex items-center gap-2">
+                      <span className="font-mono">
+                        {contact.birthDate
+                          ? showDob
+                            ? contact.birthDate
+                            : '••••-••-••'
+                          : '—'}
+                      </span>
+                      {contact.birthDate && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                          aria-label={showDob ? 'Hide Date of Birth' : 'Show Date of Birth'}
+                          onClick={() => setShowDob((prev) => !prev)}
+                        >
+                          {showDob ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        </Button>
+                      )}
+                    </span>
+                  </>
+                )}
+                {isOrgAdmin && (folderName.toLowerCase() === 'employees' || contact.sin) && (
+                  <>
+                    <span className="text-muted-foreground">SIN</span>
+                    <span className="flex items-center gap-2">
+                      <span className="font-mono">
+                        {contact.sin
+                          ? showSin
+                            ? contact.sin.replace(/^(\d{3})(\d{3})(\d{3})$/, '$1-$2-$3')
+                            : `•••-•••-${contact.sin.slice(-3)}`
+                          : '—'}
+                      </span>
+                      {contact.sin && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                          aria-label={showSin ? 'Hide SIN' : 'Show SIN'}
+                          onClick={() => setShowSin((prev) => !prev)}
+                        >
+                          {showSin ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        </Button>
+                      )}
+                    </span>
+                  </>
+                )}
               </CardContent>
             </Card>
 

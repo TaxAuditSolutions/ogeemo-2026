@@ -10,7 +10,7 @@ dotenv.config({ path: ".env.local" });
  * of their own org (mirrors getWorkers' matching rules).
  * Contacts without workerType are never touched.
  */
-const WORKER_NAMES = ["employees"];
+const WORKER_NAMES = ["employees", "suppliers"];
 
 async function main() {
     const key = (process.env.FIREBASE_SERVICE_ACCOUNT_KEY || "").trim();
@@ -53,7 +53,7 @@ async function main() {
         const target =
             workerFolders.find((f) => f.name === wanted);
         if (!target) {
-            skipped.push(`${d.id} "${c.name}" (org ${org}: no worker folders)`);
+            skipped.push(`${d.id} "${c.name}" (org ${org}: no Employees or Suppliers folder)`);
             continue;
         }
         batch.update(d.ref, { folderId: target.id });
@@ -66,7 +66,7 @@ async function main() {
     console.log(`Employees already filed correctly: ${ok}`);
     console.log(`Employees re-filed into the Employees folder: ${repaired}`);
     if (skipped.length) {
-        console.log("Skipped (org lacks system Employees folder - create it first):");
+        console.log("Skipped (org lacks system Employees/Suppliers folder - create it first):");
         skipped.forEach((s) => console.log(`  ${s}`));
     }
 }

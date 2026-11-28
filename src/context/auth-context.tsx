@@ -135,6 +135,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setTimeout(() => reject(new Error('Profile provisioning timed out')), 5000)
           );
           const profile = await Promise.race([getUserProfile(currentUser.uid), timeout]);
+          if (!normalizedTokenAccessLevel && profile?.accessLevel) {
+            setAccessLevel(profile.accessLevel);
+          }
           const needsProvisioning = !profile;
           const missingAccessLevel = !!profile && !profile.accessLevel;
           const missingOrgId = !!profile && !profile.orgId;

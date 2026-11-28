@@ -19,6 +19,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Eye, EyeOff } from 'lucide-react';
+import { useAuth } from '@/context/auth-context';
 import { type Worker } from '@/services/payroll-service';
 import { ScrollArea } from '../ui/scroll-area';
 
@@ -34,6 +36,7 @@ const workerSchema = z.object({
     address: z.string().optional(),
     homePhone: z.string().optional(),
     cellPhone: z.string().optional(),
+    birthDate: z.string().optional(),
     hireDate: z.string().optional(),
     startDate: z.string().optional(),
     emergencyContactName: z.string().optional(),
@@ -58,6 +61,7 @@ const defaultFormValues: WorkerFormData = {
     address: "",
     homePhone: "",
     cellPhone: "",
+    birthDate: "",
     hireDate: "",
     startDate: "",
     emergencyContactName: "",
@@ -75,6 +79,9 @@ interface WorkerFormDialogProps {
 }
 
 export function WorkerFormDialog({ isOpen, onOpenChange, workerToEdit, onWorkerSave, onWorkerUpdate }: WorkerFormDialogProps) {
+  const { isOrgAdmin } = useAuth();
+  const [showSin, setShowSin] = useState(false);
+  const [showDob, setShowDob] = useState(false);
   const form = useForm<WorkerFormData>({
     resolver: zodResolver(workerSchema),
     defaultValues: defaultFormValues,
@@ -99,6 +106,7 @@ export function WorkerFormDialog({ isOpen, onOpenChange, workerToEdit, onWorkerS
                 emergencyContactPhone: workerToEdit.emergencyContactPhone || "",
                 specialNeeds: workerToEdit.specialNeeds || "",
                 notes: workerToEdit.notes || "",
+                birthDate: toDateInputValue(workerToEdit.birthDate),
                 hireDate: toDateInputValue(workerToEdit.hireDate),
                 startDate: toDateInputValue(workerToEdit.startDate),
             };
@@ -117,7 +125,7 @@ export function WorkerFormDialog({ isOpen, onOpenChange, workerToEdit, onWorkerS
         let currentValue = data[formKey];
 
         const optionalStringFields: (keyof WorkerFormData)[] = ['email', 'employeeNumber', 'jobRole', 'sin', 'address', 'homePhone', 'cellPhone', 'emergencyContactName', 'emergencyContactPhone', 'specialNeeds', 'notes'];
-        const dateFields: (keyof WorkerFormData)[] = ['hireDate', 'startDate'];
+        const dateFields: (keyof WorkerFormData)[] = ['birthDate', 'hireDate', 'startDate'];
 
         if (optionalStringFields.includes(formKey) && currentValue === '') {
             currentValue = undefined;
@@ -186,7 +194,68 @@ export function WorkerFormDialog({ isOpen, onOpenChange, workerToEdit, onWorkerS
                     </div>
                   </div>
                   <div className="space-y-4">
-                    <FormField control={form.control} name="sin" render={({ field }) => ( <FormItem><FormLabel>Social Insurance Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    {isOrgAdmin && (
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField control={form.control} name="birthDate" render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Date of Birth (DOB)</FormLabel>
+                            <div className="relative">
+                              <FormControl>
+                                <Input
+                                  type={showDob ? 'date' : 'password'}
+                                  autoComplete="new-password"
+                                  data-lpignore="true"
+                                  data-1p-ignore
+                                  placeholder="••••-••-••"
+                                  className="pr-9"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute right-0 top-0 h-full px-2.5 text-muted-foreground hover:text-foreground"
+                                aria-label={showDob ? 'Hide Date of Birth' : 'Show Date of Birth'}
+                                onClick={() => setShowDob((prev) => !prev)}
+                              >
+                                {showDob ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              </Button>
+                            </div>
+                            <FormMessage />
+                          </FormItem>
+                        )} />
+                        <FormField control={form.control} name="sin" render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Social Insurance Number</FormLabel>
+                            <div className="relative">
+                              <FormControl>
+                                <Input
+                                  type={showSin ? 'text' : 'password'}
+                                  autoComplete="new-password"
+                                  data-lpignore="true"
+                                  data-1p-ignore
+                                  placeholder="••• ••• •••"
+                                  className="pr-9"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute right-0 top-0 h-full px-2.5 text-muted-foreground hover:text-foreground"
+                                aria-label={showSin ? 'Hide SIN' : 'Show SIN'}
+                                onClick={() => setShowSin((prev) => !prev)}
+                              >
+                                {showSin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              </Button>
+                            </div>
+                            <FormMessage />
+                          </FormItem>
+                        )} />
+                      </div>
+                    )}
                     <div className="grid grid-cols-2 gap-4">
                       <FormField control={form.control} name="payType" render={({ field }) => ( <FormItem><FormLabel>Pay Type</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent><SelectItem value="hourly">Hourly</SelectItem><SelectItem value="salary">Salary</SelectItem></SelectContent></Select><FormMessage /></FormItem> )} />
                       <FormField control={form.control} name="payRate" render={({ field }) => ( <FormItem><FormLabel>Pay Rate</FormLabel><div className="relative"><span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span><FormControl><Input type="number" className="pl-7" {...field} /></FormControl></div><FormMessage /></FormItem> )} />

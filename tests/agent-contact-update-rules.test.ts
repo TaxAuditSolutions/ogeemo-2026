@@ -59,9 +59,9 @@ test('a clear removes only that detail, and the name and folder can never be cle
 
 test('a move to another folder uses a folder of THIS workspace only', async () => {
   const db = fakeDb(seed());
-  const done = await apply(db, { contactId: 'c1', folder: 'Miscellaneous' });
+  const done = await apply(db, { contactId: 'c1', folder: 'Other' });
   assert.equal(done.status, 'done');
-  assert.equal(db.store.contacts.c1.folderId, 'fMisc');
+  assert.equal(db.store.contacts.c1.folderId, 'fOther');
   const wrong = await run(fakeDb(seed()), { contactId: 'c1', folder: 'Other Workspace Folder' });
   assert.equal(wrong.status, 'refused', "another workspace's folder is not offered");
   assert.match(wrong.message, /no folder called/);

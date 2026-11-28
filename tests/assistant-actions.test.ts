@@ -283,10 +283,10 @@ test('repairs a contact patch folder name to its tenant folder ID', () => {
     }, [{ id: 'clients-id', name: 'Clients' }]), undefined);
 });
 
-test('repairs an unmatched contact form folder into Miscellaneous', () => {
+test('repairs an unmatched contact form folder into Other', () => {
     const folders = [
-        { id: 'admin-id', name: 'Admin', isSystem: true },
-        { id: 'misc-id', name: 'Miscellaneous', isSystem: true },
+        { id: 'clients-id', name: 'Clients', isSystem: true },
+        { id: 'other-id', name: 'Other', isSystem: true },
     ];
 
     assert.deepEqual(resolveAssistantCapabilityActionWithRepair({
@@ -294,14 +294,14 @@ test('repairs an unmatched contact form folder into Miscellaneous', () => {
         draft: { name: 'Ada Lovelace', folderId: 'Unknown' },
     }, folders), {
         type: 'open_contact_form',
-        draft: { name: 'Ada Lovelace', folderId: 'misc-id' },
+        draft: { name: 'Ada Lovelace', folderId: 'other-id' },
     });
 });
 
-test('defaults an open contact form to Miscellaneous when no folder was chosen', () => {
+test('defaults an open contact form to Other when no folder was chosen', () => {
     const folders = [
-        { id: 'admin-id', name: 'Admin', isSystem: true },
-        { id: 'misc-id', name: 'Miscellaneous', isSystem: true },
+        { id: 'clients-id', name: 'Clients', isSystem: true },
+        { id: 'other-id', name: 'Other', isSystem: true },
     ];
 
     assert.deepEqual(resolveAssistantCapabilityActionWithRepair({
@@ -309,7 +309,7 @@ test('defaults an open contact form to Miscellaneous when no folder was chosen',
         draft: { name: 'Ada Lovelace' },
     }, folders), {
         type: 'open_contact_form',
-        draft: { name: 'Ada Lovelace', folderId: 'misc-id' },
+        draft: { name: 'Ada Lovelace', folderId: 'other-id' },
     });
 });
 
@@ -532,7 +532,7 @@ test('returns no draft when no contact name can be extracted', () => {
     assert.equal(buildDeterministicContactDraft('', folders), undefined);
 });
 
-test('falls back to the first tenant folder when the tenant has no Miscellaneous folder', () => {
+test('falls back to the first tenant folder when the tenant has no Other folder', () => {
     const folders = [
         { id: 'clients', name: 'Clients' },
         { id: 'vendors', name: 'Vendors' },
@@ -550,15 +550,15 @@ test('falls back to the first tenant folder when the tenant has no Miscellaneous
     assert.equal(buildDeterministicContactDraft('Create a contact for Bob Example', []), undefined);
 });
 
-test('files a deterministic draft with no folder mention into Miscellaneous', () => {
+test('files a deterministic draft with no folder mention into Other', () => {
     const folders = [
-        { id: 'admin-id', name: 'Admin', isSystem: true },
-        { id: 'misc-id', name: 'Miscellaneous', isSystem: true },
+        { id: 'clients-id', name: 'Clients', isSystem: true },
+        { id: 'other-id', name: 'Other', isSystem: true },
     ];
 
     assert.deepEqual(buildDeterministicContactDraft('Create a contact for Bob Example', folders), {
         type: 'open_contact_form',
-        draft: { name: 'Bob Example', folderId: 'misc-id' },
+        draft: { name: 'Bob Example', folderId: 'other-id' },
     });
 });
 
@@ -583,7 +583,7 @@ test('handles folder-first phrasing with the name in a follow-up fragment', () =
     const action = buildDeterministicContactDraft(
         'create a new contact in the friends folder.  John Test with email address John@gmail.com',
         [
-            { id: 'misc', name: 'Miscellaneous' },
+            { id: 'other', name: 'Other' },
             { id: 'friends', name: 'Friends' },
         ],
     );

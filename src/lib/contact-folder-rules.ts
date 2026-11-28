@@ -10,7 +10,6 @@
 
 /** The mandated system folders, in the order they are created. `parent` is another system folder's name. */
 export const SYSTEM_FOLDERS: readonly { name: string; parent: string | null }[] = [
-  { name: 'Admin', parent: null },
   { name: 'Clients', parent: null },
   { name: 'Suppliers', parent: null },
   { name: 'Prospects', parent: null },
@@ -18,7 +17,7 @@ export const SYSTEM_FOLDERS: readonly { name: string; parent: string | null }[] 
   { name: 'Personal', parent: null },
   { name: 'Friends', parent: 'Personal' },
   { name: 'Family', parent: 'Personal' },
-  { name: 'Miscellaneous', parent: null },
+  { name: 'Other', parent: null },
 ];
 
 export interface FolderLike {
@@ -26,6 +25,18 @@ export interface FolderLike {
   name: string;
   parentId?: string | null;
   isSystem?: boolean;
+}
+
+export function sortContactFolders<T extends FolderLike>(folders: readonly T[]): T[] {
+  const rank = new Map(SYSTEM_FOLDERS.map((folder, index) => [folder.name.toLowerCase(), index]));
+  return [...folders].sort((a, b) => {
+    const aSystem = rank.get(a.name.trim().toLowerCase());
+    const bSystem = rank.get(b.name.trim().toLowerCase());
+    if (aSystem !== undefined && bSystem !== undefined) return aSystem - bSystem;
+    if (aSystem !== undefined) return -1;
+    if (bSystem !== undefined) return 1;
+    return a.name.localeCompare(b.name);
+  });
 }
 
 const norm = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -93,7 +104,7 @@ export type FolderDeletePlan =
 
 /**
  * How to delete a folder without losing anything inside it: its contacts move up to the parent
- * folder (or to Miscellaneous at the top level) and its subfolders move up one level.
+ * folder (or to Other at the top level) and its subfolders move up one level.
  */
 export function planFolderDelete(folders: readonly FolderLike[], folderId: string): FolderDeletePlan {
   const folder = folders.find((f) => f.id === folderId);
@@ -101,8 +112,8 @@ export function planFolderDelete(folders: readonly FolderLike[], folderId: strin
   if (folder.isSystem) return { error: `"${folder.name}" is a system folder and cannot be deleted.` };
 
   const parent = folder.parentId ? folders.find((f) => f.id === folder.parentId) : undefined;
-  const miscellaneous = folders.find((f) => f.isSystem && norm(f.name) === 'miscellaneous');
-  const contactsTo = parent?.id ?? miscellaneous?.id;
+  const other = folders.find((f) => f.isSystem && norm(f.name) === 'other');
+  const contactsTo = parent?.id ?? other?.id;
   if (!contactsTo) return { error: 'There is no folder to move its contacts into. Reload and try again.' };
 
   return {

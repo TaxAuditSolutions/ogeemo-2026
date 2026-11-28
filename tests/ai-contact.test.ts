@@ -7,7 +7,7 @@ import { generateContactKeywords } from '../src/lib/contact-keywords';
 const NOW = new Date('2026-11-10T12:00:00Z');
 const ctx = { userId: 'u1', orgId: 'orgA', now: NOW };
 const folders = [
-  { id: 'f-misc', name: 'Miscellaneous', isSystem: true },
+  { id: 'f-other', name: 'Other', isSystem: true },
   { id: 'f-clients', name: 'Clients' },
   { id: 'f-emp', name: 'Employees', isSystem: true },
   { id: 'f-con', name: 'Contractors', isSystem: true },
@@ -17,13 +17,13 @@ test('a contact is built with every field the app expects, trimmed, with the def
   const built = buildAiContact({ name: '  Jane   Doe ', email: ' Jane@Acme.COM ', businessName: 'Acme', cellPhone: '705-555-0100' }, ctx, folders);
   assert.equal(built.ok, true);
   if (!built.ok) return;
-  assert.equal(built.folderName, 'Miscellaneous');
+  assert.equal(built.folderName, 'Other');
   assert.deepEqual(built.contact, {
     name: 'Jane Doe',
     email: 'jane@acme.com',
     businessName: 'Acme',
     cellPhone: '705-555-0100',
-    folderId: 'f-misc',
+    folderId: 'f-other',
     userId: 'u1',
     orgId: 'orgA',
     createdBy: 'u1',

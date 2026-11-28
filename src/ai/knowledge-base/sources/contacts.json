@@ -14,12 +14,12 @@
     {
       "id": "contacts.folders.defaults-and-system",
       "module": "Contacts",
-      "title": "Contact folders, roles and the Miscellaneous default",
+      "title": "Contact folders, roles and the Other default",
       "routes": ["/contacts"],
       "intents": ["business-rule", "folders", "organization"],
-      "keywords": ["folder", "role", "miscellaneous", "default", "system", "clients", "employees", "suppliers", "prospects", "personal", "friends", "family", "admin", "no folder", "not choose", "unfiled", "where do new contacts go", "default folder", "system folders"],
+      "keywords": ["folder", "role", "other", "default", "system", "clients", "employees", "suppliers", "prospects", "personal", "friends", "family", "no folder", "not choose", "unfiled", "where do new contacts go", "default folder", "system folders"],
       "audiences": ["all"],
-      "content": "A contact's Role Assignment is its Contacts Hub folder. Ogeemo ensures these system folders exist: Admin; Clients; Suppliers; Prospects; Employees; Personal with Friends and Family beneath it; and Miscellaneous. When a new contact has no selected or forced folder, Miscellaneous is the neutral default rather than an arbitrary first folder. The folder must resolve to a valid folder in the active organization before the contact can be saved.",
+      "content": "A contact's Role Assignment is its Contacts Hub folder. Ogeemo ensures these system folders exist in this order: Clients; Suppliers; Prospects; Employees; Personal with Friends and Family beneath it; and Other. When a new contact has no selected or forced folder, Other is the neutral default rather than an arbitrary first folder. The folder must resolve to a valid folder in the active organization before the contact can be saved.",
       "sourceFiles": ["src/services/contact-folder-service.ts", "src/lib/contact-folders.ts", "src/components/contacts/contact-form-dialog.tsx"]
     },
     {
@@ -30,7 +30,7 @@
       "intents": ["how-to", "folders", "organization"],
       "keywords": ["folder", "subfolder", "move", "drag", "rename", "delete", "protected", "all contacts", "descendants", "browse"],
       "audiences": ["all"],
-      "content": "Use All Contacts or select a folder in the Contacts Hub left panel. Selecting a parent also includes contacts in its descendant folders. New Folder creates a top-level folder; a folder menu can create subfolders or rename a non-system folder. Drag a contact onto a folder to change its Role Assignment. Non-system folders can be moved by dragging; protected system folders cannot be moved or renamed. Deleting a folder asks for confirmation. Its contacts move up to the parent folder (or to Miscellaneous for a top-level folder) and its subfolders move up one level, so nothing inside it is lost or left pointing at a folder that no longer exists. System folders cannot be deleted. A folder cannot be moved into itself or one of its own subfolders, and a folder name cannot repeat a sibling or copy a system folder name such as Clients.",
+      "content": "Use All Contacts or select a folder in the Contacts Hub left panel. Selecting a parent also includes contacts in its descendant folders. The default system hierarchy is Clients, Suppliers, Prospects, Employees, Personal (with Friends and Family subfolders), and Other. New Folder creates a top-level folder; a folder menu can create subfolders or rename a non-system folder. Drag a contact onto a folder to change its Role Assignment. Non-system folders can be moved by dragging; protected system folders cannot be moved or renamed. Deleting a folder asks for confirmation. Its contacts move up to the parent folder (or to Other for a top-level folder) and its subfolders move up one level, so nothing inside it is lost or left pointing at a folder that no longer exists. System folders cannot be deleted. A folder cannot be moved into itself or one of its own subfolders, and a folder name cannot repeat a sibling or copy a system folder name such as Clients.",
       "sourceFiles": ["src/components/contacts/contacts-view.tsx", "src/services/contact-folder-service.ts"]
     },
     {

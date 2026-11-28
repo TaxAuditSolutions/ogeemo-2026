@@ -8,7 +8,7 @@ export const NOW = new Date('2026-11-11T15:00:00Z');
 export const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000);
 
 export const folders = [
-  { id: 'fMisc', name: 'Miscellaneous', isSystem: true },
+  { id: 'fOther', name: 'Other', isSystem: true },
   { id: 'fClients', name: 'Clients' },
   { id: 'fEmp', name: 'Employees', isSystem: true },
   { id: 'fCon', name: 'Contractors', isSystem: true },
@@ -33,11 +33,11 @@ export const refused = (input: any, current = dana) => {
 export const seed = () => ({
   users: { u1: {}, u2: {} },
   contactFolders: {
-    fMisc: { orgId: 'orgA', name: 'Miscellaneous', isSystem: true },
+    fOther: { orgId: 'orgA', name: 'Other', isSystem: true },
     fClients: { orgId: 'orgA', name: 'Clients' },
     fEmp: { orgId: 'orgA', name: 'Employees', isSystem: true },
     fCon: { orgId: 'orgA', name: 'Contractors', isSystem: true },
-    fOther: { orgId: 'orgB', name: 'Other Workspace Folder' },
+    fOtherB: { orgId: 'orgB', name: 'Other Workspace Folder' },
   },
   contacts: {
     c1: { orgId: 'orgA', name: 'Dana Whitfield', email: 'dana@acme.com', folderId: 'fClients', cellPhone: '(705) 555-0142', businessName: 'Acme', notes: 'KEEP THESE NOTES', sin: '046454286', keywords: ['dana'] },

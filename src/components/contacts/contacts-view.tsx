@@ -34,7 +34,7 @@ import { type Contact } from '@/data/contacts';
 import { useToast } from '@/hooks/use-toast';
 import { getContacts, getContactById, deleteContacts, updateContact, addContact, mergeContacts } from '@/services/contact-service';
 import { summarizeReassignments } from '@/lib/contact-merge';
-import { descendantFolderIds, wouldCreateCycle } from '@/lib/contact-folder-rules';
+import { descendantFolderIds, sortContactFolders, wouldCreateCycle } from '@/lib/contact-folder-rules';
 import { filterContacts } from '@/lib/contact-search';
 import { ContactInUseDialog, blockedContactsFrom } from '@/components/contacts/contact-in-use-dialog';
 import type { BlockedContact } from '@/lib/contact-links';
@@ -241,7 +241,7 @@ const FolderTreeItem = ({
           </DropdownMenu>
         </div>
       </div>
-      {isExpanded && allFolders.filter(f => f.parentId === folder.id).sort((a, b) => a.name.localeCompare(b.name)).map(child => (
+      {isExpanded && sortContactFolders(allFolders.filter(f => f.parentId === folder.id)).map(child => (
         <FolderTreeItem
           key={child.id}
           folder={child}
@@ -359,15 +359,15 @@ export function ContactsView() {
     if (!user) { setIsLoading(false); return; }
     setIsLoading(true);
     try {
-      const fetchedContacts = await getContacts(user.uid);
-      setContacts(fetchedContacts);
-
       try {
         const allFolders = await ensureSystemFolders(user.uid);
         setFolders(allFolders);
       } catch (error: any) {
         console.warn('Contacts bootstrap: folder load failed, keeping the folders already loaded.', error);
       }
+
+      const fetchedContacts = await getContacts(user.uid);
+      setContacts(fetchedContacts);
 
       const fetchedCompanies = await getCompanies(user.uid);
       setCompanies(fetchedCompanies);
@@ -583,7 +583,7 @@ export function ContactsView() {
                 <div className="p-2"><Button className="w-full" onClick={() => { setNewFolderParentId(null); setNewFolderName(''); setIsNewFolderDialogOpen(true); }}><FolderPlus className="mr-2 h-4 w-4" /> New Folder</Button></div>
                 <nav className="flex flex-col gap-1 py-2 px-1 overflow-y-auto">
                   <Button variant={selectedFolderId === 'all' ? "secondary" : "ghost"} className="w-full justify-start gap-3" onClick={() => handleSelectFolder('all')}><Users className="h-4 w-4" /><span>All Contacts</span></Button>
-                  {folders.filter(f => !f.parentId).sort((a, b) => a.name.localeCompare(b.name)).map(folder => (
+                  {sortContactFolders(folders.filter(f => !f.parentId)).map(folder => (
                     <FolderTreeItem
                       key={folder.id} folder={folder} allFolders={folders} level={0} selectedFolderId={selectedFolderId} expandedFolders={expandedFolders}
                       onSelectFolder={handleSelectFolder} onToggleExpand={handleToggleExpand} onRenameStart={(f) => { setRenamingFolder(f); setRenameInputValue(f.name); }}
@@ -603,6 +603,9 @@ export function ContactsView() {
                     <div className="relative w-56">
                       <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
+                        type="search"
+                        name="contacts-hub-search"
+                        autoComplete="off"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search name, email, phone..."

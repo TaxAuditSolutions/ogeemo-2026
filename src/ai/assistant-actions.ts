@@ -263,7 +263,7 @@ function findMatchingTenantFolder(
  * Resolves a capability action like `resolveAssistantCapabilityAction`, but
  * repairs the most common model slip first: echoing the folder NAME (or an
  * unknown id) instead of a real tenant folder id, or flattening patch fields
- * to the top level. Falls back to the system "Miscellaneous" folder for
+ * to the top level. Falls back to the system "Other" folder for
  * open_contact_form so the form action survives; the user can still change the
  * folder inside the form before saving.
  */
@@ -533,7 +533,7 @@ const DETERMINISTIC_FOLDER_PHRASE_PATTERN = /\bcontact\s+in\s+(?:the\s+)?([^.!?]
  * optional email/phone) from a plain sentence such as "Make a contact for Nick
  * Illiopoulos email address of nick@ogeemo.com" or "create a contact for Sam
  * Sneed, cell #4166666797", and returns an `open_contact_form` action using
- * the "Miscellaneous" folder (falling back to the first tenant folder) as the
+ * the "Other" folder (falling back to the first tenant folder) as the
  * default. Returns `undefined` when no usable contact name can be extracted.
  */
 export function buildDeterministicContactDraft(

@@ -43,9 +43,9 @@ test('a detail can be cleared, but the name and the folder never can', () => {
 });
 
 test('moving to another folder uses a folder of THIS workspace by name, and shows names not ids', () => {
-  const p = plan({ folder: 'miscellaneous' });
-  assert.equal(p.patch.folderId, 'fMisc');
-  assert.deepEqual([p.changes[0].from, p.changes[0].to], ['Clients', 'Miscellaneous']);
+  const p = plan({ folder: 'other' });
+  assert.equal(p.patch.folderId, 'fOther');
+  assert.deepEqual([p.changes[0].from, p.changes[0].to], ['Clients', 'Other']);
   assert.match(refused({ folder: 'Nowhere' }), /no folder called "Nowhere".*The folders are/);
   assert.match(refused({ folder: '' }), /no folder called/);
 });

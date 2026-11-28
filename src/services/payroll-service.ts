@@ -88,6 +88,7 @@ const docToWorker = (doc: any): Worker => {
         updatedAt: toDate(data.updatedAt) ?? data.updatedAt,
         // Normalize date fields at the boundary so consumers never see raw
         // Timestamps (the Edit Worker form converts them to input values).
+        birthDate: toDate(data.birthDate) ?? data.birthDate,
         hireDate: toDate(data.hireDate) ?? data.hireDate,
         startDate: toDate(data.startDate) ?? data.startDate,
     } as Worker;

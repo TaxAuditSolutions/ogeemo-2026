@@ -14,7 +14,7 @@ import {
     Timestamp
 } from 'firebase/firestore';
 import { getFirebaseServices } from '@/firebase';
-import { SYSTEM_FOLDERS, checkFolderName, planFolderDelete, wouldCreateCycle } from '@/lib/contact-folder-rules';
+import { SYSTEM_FOLDERS, checkFolderName, planFolderDelete, sortContactFolders, wouldCreateCycle } from '@/lib/contact-folder-rules';
 
 export interface FolderData {
     id: string;
@@ -69,7 +69,7 @@ export async function getFolders(_userId?: string): Promise<FolderData[]> {
     const orgId = await getCurrentOrgId();
     const q = query(collection(db, FOLDERS_COLLECTION), where("orgId", "==", orgId));
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(docToFolder).sort((a, b) => a.name.localeCompare(b.name));
+    return sortContactFolders(snapshot.docs.map(docToFolder));
 }
 
 export async function addFolder(folderData: Omit<FolderData, 'id' | 'createdAt'>): Promise<FolderData> {
@@ -121,7 +121,7 @@ export async function updateFolder(folderId: string, folderData: Partial<Omit<Fo
 
 /**
  * Deletes folders without losing what is inside them. A folder's contacts move up to its parent folder
- * (or Miscellaneous at the top level) and its subfolders move up one level, all in one batch with the
+ * (or Other at the top level) and its subfolders move up one level, all in one batch with the
  * delete, so no contact is left pointing at a folder that no longer exists.
  */
 export async function deleteFolders(folderIds: string[]): Promise<void> {
@@ -131,7 +131,7 @@ export async function deleteFolders(folderIds: string[]): Promise<void> {
     const all = await getFolders();
     const batch = writeBatch(db);
     const deleting = new Set(folderIds);
-    const miscellaneousId = all.find((folder) => folder.isSystem && folder.name.toLowerCase() === 'miscellaneous')?.id;
+    const otherId = all.find((folder) => folder.isSystem && folder.name.toLowerCase() === 'other')?.id;
 
     for (const id of folderIds) {
         const plan = planFolderDelete(all, id);
@@ -139,7 +139,7 @@ export async function deleteFolders(folderIds: string[]): Promise<void> {
         // Where things go must not be a folder that is being deleted in the same call.
         let contactsTo: string | undefined = plan.contactsTo;
         while (contactsTo && deleting.has(contactsTo)) {
-            contactsTo = all.find((folder) => folder.id === contactsTo)?.parentId || miscellaneousId;
+            contactsTo = all.find((folder) => folder.id === contactsTo)?.parentId || otherId;
         }
         let childrenTo: string | null = plan.childrenTo;
         while (childrenTo && deleting.has(childrenTo)) {
@@ -175,6 +175,25 @@ export async function ensureSystemFolders(userId: string): Promise<FolderData[]>
     const batch = writeBatch(db);
     let hasChanges = false;
     const currentFolders = [...existing];
+
+    // One-time contact taxonomy migrations for existing tenants.
+    const oldMiscellaneous = currentFolders.find(f => f.name.toLowerCase() === 'miscellaneous');
+    if (oldMiscellaneous) {
+        const existingOther = currentFolders.find(f => f.id !== oldMiscellaneous.id && f.name.toLowerCase() === 'other');
+        if (existingOther) {
+            const contacts = await getDocs(query(collection(db, CONTACTS_COLLECTION), where('orgId', '==', orgId), where('folderId', '==', oldMiscellaneous.id)));
+            contacts.forEach(contactDoc => batch.update(contactDoc.ref, { folderId: existingOther.id }));
+            batch.delete(doc(db, FOLDERS_COLLECTION, oldMiscellaneous.id));
+            const index = currentFolders.findIndex(f => f.id === oldMiscellaneous.id);
+            if (index >= 0) currentFolders.splice(index, 1);
+        } else {
+            batch.update(doc(db, FOLDERS_COLLECTION, oldMiscellaneous.id), { name: 'Other', parentId: null, isSystem: true });
+            oldMiscellaneous.name = 'Other';
+            oldMiscellaneous.parentId = null;
+            oldMiscellaneous.isSystem = true;
+        }
+        hasChanges = true;
+    }
 
     for (const config of systemFoldersConfig) {
         // Find ALL folders matching this name (case-insensitive)
@@ -244,6 +263,23 @@ export async function ensureSystemFolders(userId: string): Promise<FolderData[]>
                 masterFolder.parentId = parentMatch.id;
                 hasChanges = true;
             }
+        }
+    }
+
+    const oldAdmin = currentFolders.find(f => f.isSystem && f.name.toLowerCase() === 'admin');
+    if (oldAdmin) {
+        const employees = currentFolders.find(f => f.name.toLowerCase() === 'employees');
+        if (employees) {
+            const contacts = await getDocs(query(collection(db, CONTACTS_COLLECTION), where('orgId', '==', orgId), where('folderId', '==', oldAdmin.id)));
+            contacts.forEach(contactDoc => batch.update(contactDoc.ref, { folderId: employees.id }));
+            currentFolders.filter(f => f.parentId === oldAdmin.id).forEach(child => {
+                batch.update(doc(db, FOLDERS_COLLECTION, child.id), { parentId: null });
+                child.parentId = null;
+            });
+            batch.delete(doc(db, FOLDERS_COLLECTION, oldAdmin.id));
+            const index = currentFolders.findIndex(f => f.id === oldAdmin.id);
+            if (index >= 0) currentFolders.splice(index, 1);
+            hasChanges = true;
         }
     }
 

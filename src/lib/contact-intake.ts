@@ -9,14 +9,15 @@
 import { checkContactName, validateSin } from '@/lib/contact-clean';
 
 export type ContactKind = 'business' | 'individual';
-export type ContactCategory = 'client' | 'supplier' | 'employee' | 'prospect' | 'miscellaneous';
+export type ContactCategory = 'client' | 'supplier' | 'employee' | 'prospect' | 'personal' | 'other';
 
 export const CATEGORY_LABELS: Record<ContactCategory, string> = {
   client: 'Client',
   supplier: 'Supplier',
   employee: 'Employee',
   prospect: 'Prospect',
-  miscellaneous: 'Miscellaneous',
+  personal: 'Personal',
+  other: 'Other',
 };
 
 /** The system contact folder each category files into. */
@@ -25,11 +26,12 @@ export const CATEGORY_FOLDER_NAMES: Record<ContactCategory, string> = {
   supplier: 'Suppliers',
   employee: 'Employees',
   prospect: 'Prospects',
-  miscellaneous: 'Miscellaneous',
+  personal: 'Personal',
+  other: 'Other',
 };
 
-export const BUSINESS_CATEGORIES: readonly ContactCategory[] = ['client', 'supplier', 'prospect', 'miscellaneous'];
-export const INDIVIDUAL_CATEGORIES: readonly ContactCategory[] = ['client', 'supplier', 'employee', 'prospect', 'miscellaneous'];
+export const BUSINESS_CATEGORIES: readonly ContactCategory[] = ['client', 'supplier', 'prospect', 'other'];
+export const INDIVIDUAL_CATEGORIES: readonly ContactCategory[] = ['client', 'supplier', 'employee', 'prospect', 'personal', 'other'];
 
 export const CANADIAN_PROVINCES: readonly string[] = [
   'Alberta',
@@ -174,11 +176,11 @@ export function validateIntake(form: ContactIntakeForm, people: readonly Contact
 export const isEmployeeForm = (form: ContactIntakeForm): boolean => form.kind === 'individual' && form.category === 'employee';
 
 /**
- * Admin-only fields. A non-admin never sees the SIN on the form, and this also removes it from what is
- * saved (so a Co-Pilot draft or an earlier admin session can never leave one behind).
+ * Admin-only fields. A non-admin never sees or saves SIN or DOB
+ * (so a Co-Pilot draft or an earlier admin session can never leave one behind).
  */
 export function applyRoleLimits(form: ContactIntakeForm, isAdmin: boolean): ContactIntakeForm {
-  return isAdmin ? form : { ...form, sin: '' };
+  return isAdmin ? form : { ...form, sin: '', birthDate: '' };
 }
 
 function employeeFields(form: ContactIntakeForm): Record<string, unknown> {

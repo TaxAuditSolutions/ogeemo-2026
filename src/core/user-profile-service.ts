@@ -210,7 +210,7 @@ export async function updateUserProfile(
     if (shouldSyncContactProfile) {
         try {
             const allFolders = await ensureSystemFolders(userId);
-            const adminFolder = allFolders.find(f => f.name === 'Admin' && f.isSystem);
+            const employeesFolder = allFolders.find(f => f.name === 'Employees' && f.isSystem);
             const contactId = docSnap.exists() ? docSnap.data().contactId : null;
 
             if (contactId) {
@@ -235,7 +235,7 @@ export async function updateUserProfile(
                     });
                 }
             } else {
-                const contactFolderId = adminFolder?.id ?? resolveDefaultContactFolderId(allFolders);
+                const contactFolderId = employeesFolder?.id ?? resolveDefaultContactFolderId(allFolders);
                 if (!contactFolderId) {
                     throw new Error('Cannot create the profile contact without an assigned folder.');
                 }

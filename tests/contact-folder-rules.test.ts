@@ -12,7 +12,7 @@ import { contactMatchesQuery, filterContacts } from '../src/lib/contact-search';
 
 const folders = [
   { id: 'clients', name: 'Clients', parentId: null, isSystem: true },
-  { id: 'misc', name: 'Miscellaneous', parentId: null, isSystem: true },
+  { id: 'other', name: 'Other', parentId: null, isSystem: true },
   { id: 'personal', name: 'Personal', parentId: null, isSystem: true },
   { id: 'friends', name: 'Friends', parentId: 'personal', isSystem: true },
   { id: 'family', name: 'Family', parentId: 'personal', isSystem: true },
@@ -51,8 +51,8 @@ test('a folder name is required, short, and has no slashes', () => {
 test('a name that matches a system folder is refused anywhere, ignoring case and spaces', () => {
   assert.match(checkFolderName('clients', null, folders)!, /system folder name/);
   assert.match(checkFolderName(' FRIENDS ', 'a', folders)!, /system folder name/);
-  assert.match(checkFolderName('Admin', 'b', folders)!, /"Admin" is a system folder name/);
-  assert.equal(SYSTEM_FOLDERS.some((f) => f.name === 'Miscellaneous'), true);
+  assert.match(checkFolderName('Other', 'b', folders)!, /"Other" is a system folder name/);
+  assert.equal(SYSTEM_FOLDERS.some((f) => f.name === 'Other'), true);
 });
 
 test('a duplicate name is refused among siblings only, and a folder keeps its own name when renamed', () => {
@@ -67,9 +67,9 @@ test('deleting a folder moves its contacts to the parent and its subfolders up o
   assert.deepEqual(plan, { error: null, contactsTo: 'clients', childrenTo: 'clients', childIds: ['b'] });
 });
 
-test('deleting a top-level folder sends its contacts to Miscellaneous and its subfolders to the top', () => {
+test('deleting a top-level folder sends its contacts to Other and its subfolders to the top', () => {
   const withChild = [...folders, { id: 'p1', name: 'Phase 1', parentId: 'top' }];
-  assert.deepEqual(planFolderDelete(withChild, 'top'), { error: null, contactsTo: 'misc', childrenTo: null, childIds: ['p1'] });
+  assert.deepEqual(planFolderDelete(withChild, 'top'), { error: null, contactsTo: 'other', childrenTo: null, childIds: ['p1'] });
 });
 
 test('a system folder or a missing folder cannot be deleted, and there must be somewhere to move contacts', () => {

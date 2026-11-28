@@ -9,43 +9,42 @@ import {
     resolveDefaultContactFolderId,
 } from '../src/lib/contact-folders';
 
-test('prefers the system Miscellaneous folder over the alphabetically first folder', () => {
-    // getFolders() sorts by name, so folders[0] would be "Admin" here.
+test('prefers the system Other folder over the alphabetically first folder', () => {
+    // getFolders() must prefer the explicit Other default.
     const folders = [
-        { id: 'admin', name: 'Admin', isSystem: true },
         { id: 'clients', name: 'Clients', isSystem: true },
-        { id: 'misc', name: 'Miscellaneous', isSystem: true },
+        { id: 'other', name: 'Other', isSystem: true },
     ];
 
-    assert.equal(resolveDefaultContactFolderId(folders), 'misc');
-    assert.equal(DEFAULT_CONTACT_FOLDER_NAME, 'Miscellaneous');
+    assert.equal(resolveDefaultContactFolderId(folders), 'other');
+    assert.equal(DEFAULT_CONTACT_FOLDER_NAME, 'Other');
 });
 
-test('prefers the system Miscellaneous folder over a user folder with the same name', () => {
+test('prefers the system Other folder over a user folder with the same name', () => {
     const folders = [
-        { id: 'user-misc', name: 'Miscellaneous' },
-        { id: 'system-misc', name: 'Miscellaneous', isSystem: true },
+        { id: 'user-other', name: 'Other' },
+        { id: 'system-other', name: 'Other', isSystem: true },
     ];
 
-    assert.equal(resolveDefaultContactFolderId(folders), 'system-misc');
+    assert.equal(resolveDefaultContactFolderId(folders), 'system-other');
 });
 
-test('matches the Miscellaneous folder name case-insensitively and ignores padding', () => {
+test('matches the Other folder name case-insensitively and ignores padding', () => {
     const folders = [
-        { id: 'admin', name: 'Admin', isSystem: true },
-        { id: 'misc', name: '  miscellaneous  ' },
+        { id: 'clients', name: 'Clients', isSystem: true },
+        { id: 'other', name: '  other  ' },
     ];
 
-    assert.equal(resolveDefaultContactFolderId(folders), 'misc');
+    assert.equal(resolveDefaultContactFolderId(folders), 'other');
 });
 
-test('falls back to the first folder when no Miscellaneous folder exists', () => {
+test('falls back to the first folder when no Other folder exists', () => {
     const folders = [
-        { id: 'admin', name: 'Admin', isSystem: true },
+        { id: 'clients', name: 'Clients', isSystem: true },
         { id: 'family', name: 'Family', isSystem: true },
     ];
 
-    assert.equal(resolveDefaultContactFolderId(folders), 'admin');
+    assert.equal(resolveDefaultContactFolderId(folders), 'clients');
 });
 
 test('returns undefined when the tenant has no folders', () => {
@@ -82,12 +81,12 @@ test('resolveContactFolderId resolves names to IDs or preserves the reference', 
 
 test('resolveContactFolderIdOrDefault rejects unknown folders by using the tenant default', () => {
     const folders = [
-        { id: 'admin', name: 'Admin', isSystem: true },
-        { id: 'misc', name: 'Miscellaneous', isSystem: true },
+        { id: 'clients', name: 'Clients', isSystem: true },
+        { id: 'other', name: 'Other', isSystem: true },
     ];
 
-    assert.equal(resolveContactFolderIdOrDefault('friends', folders), 'misc');
-    assert.equal(resolveContactFolderIdOrDefault('', folders), 'misc');
-    assert.equal(resolveContactFolderIdOrDefault('admin', folders), 'admin');
+    assert.equal(resolveContactFolderIdOrDefault('friends', folders), 'other');
+    assert.equal(resolveContactFolderIdOrDefault('', folders), 'other');
+    assert.equal(resolveContactFolderIdOrDefault('clients', folders), 'clients');
     assert.equal(resolveContactFolderIdOrDefault('anything', []), undefined);
 });

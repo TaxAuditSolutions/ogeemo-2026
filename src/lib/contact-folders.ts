@@ -2,14 +2,12 @@
  * Helpers for deciding which folder a contact belongs to when the user has not
  * chosen one explicitly.
  *
- * "Miscellaneous" is a mandated system folder (see `ensureSystemFolders`) and it
- * doubles as the neutral "not filed yet" bucket — the Files module already
- * treats it that way. Positional fallbacks are wrong here: `getFolders` returns
- * folders sorted by name, so "the first folder" is normally "Admin", which would
- * silently file unmatched contacts into an unrelated folder.
+ * "Other" is a mandated system folder (see `ensureSystemFolders`) and it
+ * doubles as the neutral "not filed yet" bucket. Positional fallbacks are
+ * avoided because folder sorting should not determine the contact default.
  */
 
-export const DEFAULT_CONTACT_FOLDER_NAME = 'Miscellaneous';
+export const DEFAULT_CONTACT_FOLDER_NAME = 'Other';
 
 export interface ContactFolderOption {
     id: string;
@@ -21,8 +19,8 @@ export interface ContactFolderOption {
  * Returns the id of the folder a new contact should default to, or `undefined`
  * when the tenant has no folders at all.
  *
- * Precedence: the system "Miscellaneous" folder, then any folder named
- * "Miscellaneous", then the first folder in the supplied list.
+ * Precedence: the system "Other" folder, then any folder named
+ * "Other", then the first folder in the supplied list.
  */
 export function resolveDefaultContactFolderId(
     folders: ReadonlyArray<ContactFolderOption>,

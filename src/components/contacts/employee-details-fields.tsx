@@ -1,7 +1,9 @@
 'use client';
 
-import { ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,13 +21,41 @@ interface EmployeeDetailsFieldsProps {
 
 /** The Payroll & HR section of the Individual form. Shown only when the category is Employee. */
 export function EmployeeDetailsFields({ form, onChange, isAdmin }: EmployeeDetailsFieldsProps) {
+  const [showSin, setShowSin] = useState(false);
+  const [showDob, setShowDob] = useState(false);
+
   return (
     <div className="space-y-3">
       <SectionBar icon={<ShieldCheck className="h-3.5 w-3.5" />}>Payroll &amp; HR Details (Confidential)</SectionBar>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Field id="emp-dob" label="Date of Birth (DOB)">
-          <Input id="emp-dob" type="date" value={form.birthDate} onChange={(e) => onChange({ birthDate: e.target.value })} />
-        </Field>
+        {isAdmin && (
+          <Field id="emp-dob" label="Date of Birth (DOB)">
+            <div className="relative">
+              <Input
+                id="emp-dob"
+                type={showDob ? 'date' : 'password'}
+                autoComplete="new-password"
+                data-lpignore="true"
+                data-1p-ignore
+                placeholder="YYYY-MM-DD"
+                className="pr-9"
+                value={form.birthDate}
+                onFocus={() => setShowDob(true)}
+                onChange={(e) => onChange({ birthDate: e.target.value })}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-0 top-0 h-full px-2.5 text-muted-foreground hover:text-foreground"
+                aria-label={showDob ? 'Hide Date of Birth' : 'Show Date of Birth'}
+                onClick={() => setShowDob((prev) => !prev)}
+              >
+                {showDob ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </Button>
+            </div>
+          </Field>
+        )}
         <Field id="emp-home-phone" label="Home Phone">
           <Input id="emp-home-phone" value={form.homePhone} onChange={(e) => onChange({ homePhone: e.target.value })} />
         </Field>
@@ -50,7 +80,29 @@ export function EmployeeDetailsFields({ form, onChange, isAdmin }: EmployeeDetai
         </Field>
         {isAdmin && (
           <Field id="emp-sin" label="Social Insurance Number (SIN)">
-            <Input id="emp-sin" type="password" autoComplete="off" placeholder="••• ••• •••" value={form.sin} onChange={(e) => onChange({ sin: e.target.value })} />
+            <div className="relative">
+              <Input
+                id="emp-sin"
+                type={showSin ? 'text' : 'password'}
+                autoComplete="new-password"
+                data-lpignore="true"
+                data-1p-ignore
+                placeholder="••• ••• •••"
+                className="pr-9"
+                value={form.sin}
+                onChange={(e) => onChange({ sin: e.target.value })}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-0 top-0 h-full px-2.5 text-muted-foreground hover:text-foreground"
+                aria-label={showSin ? 'Hide SIN' : 'Show SIN'}
+                onClick={() => setShowSin((prev) => !prev)}
+              >
+                {showSin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </Button>
+            </div>
           </Field>
         )}
       </div>

@@ -10,10 +10,10 @@ import { fakeDb } from './fake-db';
 const NOW = new Date('2026-11-10T12:00:00Z');
 const seed = () => ({
   contactFolders: {
-    fMisc: { orgId: 'orgA', name: 'Miscellaneous', isSystem: true },
+    fOther: { orgId: 'orgA', name: 'Other', isSystem: true },
     fClients: { orgId: 'orgA', name: 'Clients' },
     fEmp: { orgId: 'orgA', name: 'Employees', isSystem: true },
-    fOther: { orgId: 'orgB', name: 'Other Workspace Folder' },
+    fOtherB: { orgId: 'orgB', name: 'Other Workspace Folder' },
   },
   contacts: {
     c1: { orgId: 'orgA', name: 'Dana Whitfield', email: 'dana@acme.com' },
@@ -38,7 +38,7 @@ test('the tool saves the contact in the signed-in workspace, in that workspace f
 test('with no folder named the default folder of THIS workspace is used', async () => {
   const db = fakeDb(seed());
   const result = await createContactHandler(db, editor, { name: 'Jane Doe' }, NOW);
-  assert.equal(db.store.contacts[(result as any).contactId].folderId, 'fMisc');
+  assert.equal(db.store.contacts[(result as any).contactId].folderId, 'fOther');
 });
 
 test('a folder from another workspace is never found', async () => {

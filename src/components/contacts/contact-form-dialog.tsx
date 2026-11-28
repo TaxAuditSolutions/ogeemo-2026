@@ -5,7 +5,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Phone, Mic, Square, FolderPlus, ChevronsUpDown, Check, Plus, Edit, MoreVertical, Trash2, X, WalletCards, ShieldCheck, Landmark, Users, Save, Files } from 'lucide-react';
+import { Phone, Mic, Square, FolderPlus, ChevronsUpDown, Check, Plus, Edit, MoreVertical, Trash2, X, WalletCards, ShieldCheck, Landmark, Users, Save, Files, Eye, EyeOff } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -121,6 +121,7 @@ function buildEditSeed(
         ...defaultFormValues,
         ...contact,
         folderId,
+        birthDate: (contact.birthDate as any)?.toDate ? (contact.birthDate as any).toDate().toISOString().split('T')[0] : contact.birthDate,
         hireDate: contact.hireDate?.toDate ? contact.hireDate.toDate().toISOString().split('T')[0] : contact.hireDate,
         startDate: contact.startDate?.toDate ? contact.startDate.toDate().toISOString().split('T')[0] : contact.startDate,
     } as ContactFormData;
@@ -130,12 +131,15 @@ export default function ContactFormDialog({
     isOpen, onOpenChange, contactToEdit, folders, onFoldersChange, onSave, companies, onCompaniesChange, customIndustries, onCustomIndustriesChange, selectedFolderId, initialEmail = '', initialData, forceFolderId, displayMode = 'overlay', existingContacts = [],
 }: ContactFormDialogProps) {
     const { toast } = useToast();
-    const { user } = useAuth();
+    const { user, accessLevel } = useAuth();
+    const canViewSensitiveFields = accessLevel === 'super_admin' || accessLevel === 'org_admin';
     const router = useRouter();
 
     const [isNewFolderDialogOpen, setIsNewFolderDialogOpen] = useState(false);
     const [newFolderName, setNewFolderName] = useState("");
     const [isSaving, setIsSaving] = useState(false);
+    const [showSin, setShowSin] = useState(false);
+    const [showDob, setShowDob] = useState(false);
     const [duplicatePrompt, setDuplicatePrompt] = useState<{ message: string; values: ContactFormData } | null>(null);
 
     // Edits start from the stored values on the first render, so the role never depends on a value change after mount.
@@ -342,7 +346,7 @@ export default function ContactFormDialog({
                 const scrubbedValues: any = { ...valuesWithAssignedFolder };
                 const selectedFolderName = assignedFolder.name.toLowerCase();
                 if (!selectedFolderName || !['employees'].includes(selectedFolderName)) {
-                    const hrFields = ['sin', 'workerType', 'payType', 'payRate', 'hireDate', 'startDate', 'emergencyContactName', 'emergencyContactPhone', 'hasContract', 'specialNeeds'];
+                    const hrFields = ['birthDate', 'sin', 'workerType', 'payType', 'payRate', 'hireDate', 'startDate', 'emergencyContactName', 'emergencyContactPhone', 'hasContract', 'specialNeeds'];
                     hrFields.forEach(f => delete scrubbedValues[f]);
                     scrubbedValues.workerType = null;
                 }
@@ -433,11 +437,74 @@ export default function ContactFormDialog({
                                     <FormField control={form.control} name="payType" render={({ field }) => (<FormItem><FormLabel>Pay Model</FormLabel><Select onValueChange={field.onChange} value={field.value || ""}> <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="hourly">Hourly Rate</SelectItem><SelectItem value="salary">Annual Salary</SelectItem></SelectContent></Select></FormItem>)} />
                                     <FormField control={form.control} name="payRate" render={({ field }) => (<FormItem><FormLabel>Rate ($)</FormLabel><div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span><FormControl><Input type="number" className="pl-7" {...field} value={field.value ?? 0} /></FormControl></div></FormItem>)} />
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <FormField control={form.control} name="sin" render={({ field }) => (<FormItem><FormLabel>SIN (HR Secure)</FormLabel><FormControl><Input type="password" placeholder="••• ••• •••" {...field} /></FormControl></FormItem>)} />
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    {canViewSensitiveFields && (
+                                        <FormField control={form.control} name="birthDate" render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Date of Birth (DOB)</FormLabel>
+                                                <div className="relative">
+                                                    <FormControl>
+                                                        <Input
+                                                            type={showDob ? 'date' : 'password'}
+                                                            autoComplete="new-password"
+                                                            data-lpignore="true"
+                                                            data-1p-ignore
+                                                            placeholder="••••-••-••"
+                                                            className="pr-9"
+                                                            {...field}
+                                                        />
+                                                    </FormControl>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="absolute right-0 top-0 h-full px-2.5 text-muted-foreground hover:text-foreground"
+                                                        aria-label={showDob ? 'Hide Date of Birth' : 'Show Date of Birth'}
+                                                        onClick={() => setShowDob((prev) => !prev)}
+                                                    >
+                                                        {showDob ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                    </Button>
+                                                </div>
+                                            </FormItem>
+                                        )} />
+                                    )}
+                                    {canViewSensitiveFields && (
+                                        <FormField control={form.control} name="sin" render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>SIN (HR Secure)</FormLabel>
+                                                <div className="relative">
+                                                    <FormControl>
+                                                        <Input
+                                                            type={showSin ? 'text' : 'password'}
+                                                            autoComplete="new-password"
+                                                            data-lpignore="true"
+                                                            data-1p-ignore
+                                                            placeholder="••• ••• •••"
+                                                            className="pr-9"
+                                                            {...field}
+                                                        />
+                                                    </FormControl>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="absolute right-0 top-0 h-full px-2.5 text-muted-foreground hover:text-foreground"
+                                                        aria-label={showSin ? 'Hide SIN' : 'Show SIN'}
+                                                        onClick={() => setShowSin((prev) => !prev)}
+                                                    >
+                                                        {showSin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                    </Button>
+                                                </div>
+                                            </FormItem>
+                                        )} />
+                                    )}
                                     <FormField control={form.control} name="hireDate" render={({ field }) => (<FormItem><FormLabel>Date Hired</FormLabel><FormControl><Input type="date" {...field} /></FormControl></FormItem>)} />
+                                    <FormField control={form.control} name="startDate" render={({ field }) => (<FormItem><FormLabel>Work Started</FormLabel><FormControl><Input type="date" {...field} /></FormControl></FormItem>)} />
+                                    <FormField control={form.control} name="emergencyContactName" render={({ field }) => (<FormItem><FormLabel>Emergency Contact Name</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
+                                    <FormField control={form.control} name="emergencyContactPhone" render={({ field }) => (<FormItem><FormLabel>Emergency Contact Phone</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
                                 </div>
                                 <FormField control={form.control} name="hasContract" render={({ field }) => (<FormItem className="flex items-center space-x-3 space-y-0 p-4 border rounded-xl bg-white"><FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl><Label className="font-semibold">Employment / Contractor Agreement on File</Label></FormItem>)} />
+                                <FormField control={form.control} name="specialNeeds" render={({ field }) => (<FormItem><FormLabel>Special Needs or Accommodations</FormLabel><FormControl><Textarea rows={2} className="resize-none bg-white" {...field} /></FormControl></FormItem>)} />
                             </section>
                         )}
 

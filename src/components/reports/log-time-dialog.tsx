@@ -49,6 +49,8 @@ interface LogTimeDialogProps {
     entryToEdit?: TimeLog | null;
     preselectedWorkerId?: string | null;
     preselectedContactId?: string | null;
+    initialSubject?: string;
+    initialNotes?: string;
 }
 
 export function LogTimeDialog({
@@ -59,6 +61,8 @@ export function LogTimeDialog({
     entryToEdit = null,
     preselectedWorkerId = null,
     preselectedContactId = null,
+    initialSubject = '',
+    initialNotes = '',
 }: LogTimeDialogProps) {
     const [date, setDate] = useState<Date | undefined>(new Date());
     const [startTime, setStartTime] = useState(currentClock);
@@ -127,15 +131,15 @@ export function LogTimeDialog({
                 // Beta UX: defaults follow the computer's clock, not 9 AM - 5 PM.
                 setStartTime(currentClock());
                 setEndTime(oneHourLaterValue(new Date()));
-                setSubject('');
-                setNotes('');
+                setSubject(initialSubject || '');
+                setNotes(initialNotes || '');
                 setSelectedWorkerId(preselectedWorkerId || user.uid);
                 setSelectedContactId(preselectedContactId);
                 setIsBillable(false);
                 setBillableRate(100);
             }
         }
-    }, [isOpen, entryToEdit, preselectedWorkerId, preselectedContactId, user, loadDropdownData]);
+    }, [isOpen, entryToEdit, preselectedWorkerId, preselectedContactId, initialSubject, initialNotes, user, loadDropdownData]);
 
     const handleSave = async () => {
         if (!user || !selectedWorkerId || !date) {

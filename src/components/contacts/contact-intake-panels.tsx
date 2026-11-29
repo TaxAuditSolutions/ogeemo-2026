@@ -74,6 +74,21 @@ export function BusinessPanel({ form, onChange, people, onPersonChange, onAddPer
           <Input id="intake-website" value={form.website} onChange={(e) => onChange({ website: e.target.value })} />
         </Field>
       </div>
+      {form.category === 'client' && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Field id="intake-business-billing-rate" label="Billing Rate ($/hr)" optional>
+            <Input
+              id="intake-business-billing-rate"
+              type="number"
+              min={0}
+              step="0.01"
+              placeholder="e.g. 100.00"
+              value={form.billingRate}
+              onChange={(e) => onChange({ billingRate: e.target.value })}
+            />
+          </Field>
+        </div>
+      )}
       <SectionBar icon={<User className="h-3.5 w-3.5" />}>Primary Contact Person</SectionBar>
       <ContactPeopleFields people={people} onChange={onPersonChange} onAdd={onAddPerson} onRemove={onRemovePerson} />
       <AdministrativeNotes form={form} onChange={onChange} />
@@ -111,6 +126,21 @@ export function IndividualPanel({ form, onChange, isAdmin }: PanelProps & { isAd
           <Input id="intake-individual-email" type="email" value={form.email} onChange={(e) => onChange({ email: e.target.value })} />
         </Field>
       </div>
+      {form.category === 'client' && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Field id="intake-individual-billing-rate" label="Billing Rate ($/hr)" optional>
+            <Input
+              id="intake-individual-billing-rate"
+              type="number"
+              min={0}
+              step="0.01"
+              placeholder="e.g. 100.00"
+              value={form.billingRate}
+              onChange={(e) => onChange({ billingRate: e.target.value })}
+            />
+          </Field>
+        </div>
+      )}
       {isEmployee && <EmployeeDetailsFields form={form} onChange={onChange} isAdmin={isAdmin} />}
       <AdministrativeNotes form={form} onChange={onChange} />
     </section>

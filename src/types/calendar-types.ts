@@ -26,8 +26,10 @@ export interface Event {
   updatedAt?: Date;
   title: string;
   description?: string;
+  notes?: string;
   start?: Date;
   end?: Date;
+  dueDate?: Date | null;
   status: TaskStatus;
   position: number;
   projectId?: string | null;

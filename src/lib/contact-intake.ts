@@ -92,6 +92,8 @@ export interface ContactIntakeForm {
   postalCode: string;
   phone: string;
   email: string;
+  /** Default hourly billing rate ($/hr) for Client contacts. */
+  billingRate: string;
   /** Administrative Notes. */
   notes: string;
   // Employee only (the Payroll & HR section). Contractors are Suppliers: they invoice their clients.
@@ -124,6 +126,7 @@ export const EMPTY_INTAKE_FORM: ContactIntakeForm = {
   postalCode: '',
   phone: '',
   email: '',
+  billingRate: '',
   notes: '',
   birthDate: '',
   homePhone: '',
@@ -154,6 +157,9 @@ export function validateIntake(form: ContactIntakeForm, people: readonly Contact
   if (form.kind === 'business') {
     if (checkContactName(form.legalName)) return 'Enter the Legal Business Name (at least 2 characters).';
     if (trimmed(form.email) && !EMAIL.test(trimmed(form.email))) return 'The business email does not look like an email address.';
+    if (form.category === 'client' && trimmed(form.billingRate) && (!Number.isFinite(Number(form.billingRate)) || Number(form.billingRate) < 0)) {
+      return 'Enter the billing rate as a number, zero or more.';
+    }
     const named = people.filter((person) => trimmed(person.name));
     if (named.length === 0) return 'Add at least one contact person with a Full Name.';
     for (const person of named) {
@@ -164,6 +170,9 @@ export function validateIntake(form: ContactIntakeForm, people: readonly Contact
   }
   if (checkContactName(form.individualName)) return 'Enter the contact\'s Full Name (at least 2 characters).';
   if (trimmed(form.email) && !EMAIL.test(trimmed(form.email))) return 'The email does not look like an email address.';
+  if (form.category === 'client' && trimmed(form.billingRate) && (!Number.isFinite(Number(form.billingRate)) || Number(form.billingRate) < 0)) {
+    return 'Enter the billing rate as a number, zero or more.';
+  }
   if (form.category === 'employee') {
     if (trimmed(form.payRate) && (!Number.isFinite(Number(form.payRate)) || Number(form.payRate) < 0)) return 'Enter the pay rate as a number, zero or more.';
     const sin = validateSin(form.sin);
@@ -234,6 +243,11 @@ export function buildContactRecords(
   people: readonly ContactPersonInput[],
   folderId: string,
 ): Record<string, unknown>[] {
+  const clientBillingFields =
+    form.category === 'client' && trimmed(form.billingRate) && Number.isFinite(Number(form.billingRate)) && Number(form.billingRate) > 0
+      ? { billingRate: Number(form.billingRate) }
+      : {};
+
   if (form.kind === 'individual') {
     return [
       compact({
@@ -243,6 +257,7 @@ export function buildContactRecords(
         cellPhone: form.phone,
         email: form.email,
         notes: form.notes,
+        ...clientBillingFields,
         ...(isEmployeeForm(form) ? employeeFields(form) : {}),
         folderId,
       }),
@@ -258,6 +273,7 @@ export function buildContactRecords(
     businessPhone: form.phone,
     email: form.email,
     notes: form.notes,
+    ...clientBillingFields,
     folderId,
   });
 

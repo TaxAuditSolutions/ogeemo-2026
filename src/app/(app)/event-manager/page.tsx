@@ -4,8 +4,8 @@ import React, { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { LoaderCircle } from 'lucide-react';
 
-const TimeManagerView = dynamic(
-  () => import('@/components/time/time-manager-view').then((mod) => mod.TimeManagerView),
+const ActivityManagerHub = dynamic(
+  () => import('@/components/time/activity-manager-hub').then((mod) => mod.ActivityManagerHub),
   {
     loading: () => (
       <div className="flex h-full w-full items-center justify-center p-4">
@@ -28,7 +28,7 @@ export default function MasterMindPage() {
         </div>
       </div>
     }>
-      <TimeManagerView />
+      <ActivityManagerHub />
     </Suspense>
   );
 }

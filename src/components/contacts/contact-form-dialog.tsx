@@ -60,6 +60,7 @@ const contactSchema = z.object({
     faxNumber: z.string().optional(),
     primaryPhoneType: z.enum(['businessPhone', 'cellPhone', 'homePhone']).nullable().default(null),
     notes: z.string().optional(),
+    billingRate: z.coerce.number().min(0).optional().nullable(),
     folderId: z.string().min(1, { message: 'Role Assignment is required.' }),
 
     sin: z.string().optional(),
@@ -100,7 +101,7 @@ interface ContactFormDialogProps {
 const defaultFormValues: ContactFormData = {
     name: "", email: "", birthDate: "", website: "", businessName: "", employeeNumber: "", industryCode: "", craProgramAccountNumber: "",
     streetAddress: "", city: "", provinceState: "", postalCode: "", country: "", businessPhone: "", cellPhone: "", homePhone: "", faxNumber: "", primaryPhoneType: null,
-    notes: "", folderId: "", sin: "", workerType: null, payType: null, payRate: 0, hireDate: "", startDate: "",
+    notes: "", billingRate: null, folderId: "", sin: "", workerType: null, payType: null, payRate: 0, hireDate: "", startDate: "",
     emergencyContactName: "", emergencyContactPhone: "", hasContract: false, specialNeeds: "",
 };
 
@@ -421,9 +422,10 @@ export default function ContactFormDialog({
                             <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground border-b pb-2 flex items-center gap-2">
                                 <Landmark className="h-4 w-4" /> 2. Business & Tax Configuration
                             </h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <FormField control={form.control} name="businessName" render={({ field }) => (<FormItem><FormLabel>Legal Company Name</FormLabel><FormControl><Input placeholder="Acme Operations Ltd." {...field} /></FormControl><FormMessage /></FormItem>)} />
                                 <FormField control={form.control} name="craProgramAccountNumber" render={({ field }) => (<FormItem><FormLabel>Business Number (BN / Tax ID)</FormLabel><FormControl><Input placeholder="123456789RP0001" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={form.control} name="billingRate" render={({ field }) => (<FormItem><FormLabel>Client Billing Rate ($/hr)</FormLabel><div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span><FormControl><Input type="number" min={0} step="0.01" className="pl-7" placeholder="100.00" {...field} value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))} /></FormControl></div><FormMessage /></FormItem>)} />
                             </div>
                         </section>
 

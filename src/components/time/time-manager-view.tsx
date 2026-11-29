@@ -593,6 +593,19 @@ export function TimeManagerView() {
     return (
         <>
             <div className="p-4 sm:p-6 space-y-6 flex flex-col items-center h-full text-black">
+                <div className="w-full max-w-4xl print:hidden">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="-ml-2 text-muted-foreground hover:text-primary"
+                        onClick={() => {
+                            if (confirmDiscardChanges()) router.push('/event-manager');
+                        }}
+                    >
+                        <ArrowLeft className="mr-1.5 h-4 w-4" /> Activity Manager Menu
+                    </Button>
+                </div>
                 <header className="w-full max-w-4xl flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <h1 className="text-3xl font-bold font-headline text-primary">Activity Manager</h1>

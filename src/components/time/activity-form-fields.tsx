@@ -320,7 +320,7 @@ export function ActivityFormFields({ form, data, subjectInputRef, onOpenAgenda, 
                                         <CommandEmpty>{emptyResultsLabel}</CommandEmpty>
                                         <CommandGroup>
                                             {contacts.map(c => (
-                                                <CommandItem key={c.id} value={`${c.name} ${c.id}`} onSelect={() => { setSelectedContactId(c.id); setIsContactPopoverOpen(false); }}>
+                                                <CommandItem key={c.id} value={`${c.name} ${c.id}`} onSelect={() => { setSelectedContactId(c.id); if (typeof c.billingRate === 'number' && c.billingRate > 0) setBillableRate(c.billingRate); setIsContactPopoverOpen(false); }}>
                                                     <Check className={cn("mr-2 h-4 w-4", selectedContactId === c.id ? "opacity-100" : "opacity-0")} />{c.name}
                                                 </CommandItem>
                                             ))}

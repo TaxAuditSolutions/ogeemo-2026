@@ -24,6 +24,7 @@ import { accountingMenuItems } from '@/data/accounting-menu-items';
 import hrMenuItems from '@/data/hr-menu-items';
 import { allMenuItems } from '@/lib/menu-items';
 import { billedDeleteProblem, billedUpdateProblem, checkBillableRate, projectDeleteProblem } from '@/lib/time-entry-lock';
+import { omitUndefined } from '@/lib/write-payload';
 import { chunkItems } from '@/lib/contact-merge';
 import { taskDeleteProblem, workedSecondsOf, type TaskLinks } from '@/lib/task-links';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -153,8 +154,10 @@ const docToTask = (doc: any): TaskEvent => {
         updatedAt: toClientDate(data.updatedAt),
         title: data.title,
         description: data.description || '',
+        notes: data.notes || '',
         start: toClientDate(data.start),
         end: toClientDate(data.end),
+        dueDate: toClientDate(data.dueDate) ?? null,
         status: data.status || 'todo',
         position: data.position || 0,
         projectId: data.projectId || null,
@@ -439,7 +442,7 @@ export async function addTask(taskData: Omit<TaskEvent, 'id'>): Promise<TaskEven
     const db = getDb();
     const currentUser = getCurrentAuthContext();
     const orgId = await getCurrentOrgId();
-    const dataToSave = {
+    const dataToSave = omitUndefined({
         ...taskData,
         orgId,
         createdBy: currentUser.uid,
@@ -448,8 +451,9 @@ export async function addTask(taskData: Omit<TaskEvent, 'id'>): Promise<TaskEven
         updatedAt: new Date(),
         start: toFirestoreDateValue(taskData.start),
         end: toFirestoreDateValue(taskData.end),
+        ...(taskData.dueDate !== undefined ? { dueDate: toFirestoreDateValue(taskData.dueDate) } : {}),
         isScheduled: taskData.isScheduled || false,
-    };
+    }) as Record<string, any>;
     const docRef = await addDoc(collection(db, TASKS_COLLECTION), dataToSave);
     const newTaskId = docRef.id;
     if (dataToSave.projectId && dataToSave.projectId !== 'inbox' && !dataToSave.stepId) {
@@ -501,10 +505,13 @@ export async function updateTask(taskId: string, taskData: Partial<Omit<TaskEven
     if ('end' in dataToUpdate) {
         (dataToUpdate as any).end = toFirestoreDateValue((dataToUpdate as any).end);
     }
+    if ('dueDate' in dataToUpdate) {
+        (dataToUpdate as any).dueDate = toFirestoreDateValue((dataToUpdate as any).dueDate);
+    }
     (dataToUpdate as any).orgId = orgId;
     (dataToUpdate as any).updatedBy = currentUser.uid;
     (dataToUpdate as any).updatedAt = new Date();
-    await updateDoc(taskRef, dataToUpdate);
+    await updateDoc(taskRef, omitUndefined(dataToUpdate) as Record<string, any>);
 }
 
 export async function updateTaskPositions(tasksToUpdate: { id: string; position: number; status: TaskStatus }[]): Promise<void> {

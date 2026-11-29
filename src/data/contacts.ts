@@ -32,6 +32,8 @@ export interface Contact {
   faxNumber?: string;
   primaryPhoneType?: 'businessPhone' | 'cellPhone' | 'homePhone' | null;
   notes?: string;
+  /** Default hourly billing rate ($/hr) when this client is selected on billable work. */
+  billingRate?: number;
   folderId: string;
   userId: string;
   documentFolderId?: string; // The linked folder in Document Manager

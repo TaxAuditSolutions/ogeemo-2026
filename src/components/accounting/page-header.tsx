@@ -70,7 +70,7 @@ export function AccountingPageHeader({ pageTitle, hubPath = '/accounting', hubLa
                 </Button>
             )}
             <Button asChild>
-                <Link href="/accounting">
+                <Link href="/accounting?view=quick-nav">
                     <Landmark className="mr-2 h-4 w-4" />
                     Quick Navigation
                 </Link>

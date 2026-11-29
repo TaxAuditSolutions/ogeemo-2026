@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   BookOpen,
   Calculator,
+  CalendarCheck,
   ChevronRight,
   FileDigit,
   FileInput,
@@ -178,13 +179,13 @@ export function AccountingHubView() {
                 <p className="text-base text-muted-foreground mt-0.5">What would you like to do?</p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => navigateMode('quick-nav')}>
+            <div className="flex flex-col items-stretch gap-2">
+              <Button variant="outline" size="sm" className="justify-start" onClick={() => navigateMode('quick-nav')}>
                 <LayoutGrid className="mr-2 h-4 w-4" /> Quick Navigation
               </Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/accounting/ledgers">
-                  <BookOpen className="mr-2 h-4 w-4" /> BKS Ledger
+              <Button asChild variant="outline" size="sm" className="justify-start">
+                <Link href="/event-manager">
+                  <CalendarCheck className="mr-2 h-4 w-4" /> Activity Manager
                 </Link>
               </Button>
             </div>

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { isValid, parseISO } from 'date-fns';
 import {
   ArrowLeft,
+  Calculator,
   Calendar as CalendarIcon,
   CalendarCheck,
   ChevronRight,
@@ -374,10 +375,15 @@ export function ActivityManagerHub() {
                 <p className="text-base text-muted-foreground mt-0.5">What would you like to do?</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Button asChild variant="outline" size="sm">
+            <div className="flex flex-col items-stretch gap-2">
+              <Button asChild variant="outline" size="sm" className="justify-start">
                 <Link href="/calendar">
                   <CalendarIcon className="mr-2 h-4 w-4" /> View Calendar
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" className="justify-start">
+                <Link href="/accounting">
+                  <Calculator className="mr-2 h-4 w-4" /> Accounting Hub
                 </Link>
               </Button>
             </div>

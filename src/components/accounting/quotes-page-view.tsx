@@ -132,10 +132,13 @@ export function QuotesPageView() {
     setIsConverting(quoteId);
     try {
       const wo = await convertQuoteToWorkOrder(quoteId, user.uid);
-      toast({ title: "Work Order Created", description: `Work order ${wo.workOrderNumber} has been created from this quote.` });
-      loadData();
+      toast({
+        title: 'Work Order Created',
+        description: `Work order ${wo.workOrderNumber} created — opening it to schedule and assign.`,
+      });
+      router.push(`/accounting/work-orders/${wo.id}`);
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Conversion Failed", description: error.message });
+      toast({ variant: 'destructive', title: 'Conversion Failed', description: error.message });
     } finally {
       setIsConverting(null);
     }
@@ -314,9 +317,12 @@ export function QuotesPageView() {
             Track proposals and convert accepted quotes into invoices with one click.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => router.push('/accounting/quotes/create')}>
             <Plus className="mr-2 h-4 w-4" /> Create Quote
+          </Button>
+          <Button variant="outline" onClick={() => router.push('/accounting/work-orders')}>
+            <Wrench className="mr-2 h-4 w-4" /> Work Orders
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -327,6 +333,9 @@ export function QuotesPageView() {
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => router.push('/accounting/quotes/create')}>
                 <Plus className="mr-2 h-4 w-4" /> Create a Quote
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push('/accounting/work-orders')}>
+                <Wrench className="mr-2 h-4 w-4" /> View Work Orders
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => loadData()}>
                 <RefreshCw className="mr-2 h-4 w-4" /> Refresh
@@ -511,6 +520,18 @@ export function QuotesPageView() {
                     <TableCell className="text-right font-mono text-primary">{formatCurrency(quote.totalAmount)}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end items-center gap-1">
+                        {(quote.status === 'requested' || quote.status === 'draft') && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 px-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            onClick={() => handleUpdateStatus(quote.id, 'sent')}
+                            disabled={isSaving || !!isConverting}
+                            title="Mark Sent to Client"
+                          >
+                            <Send className="mr-1 h-3.5 w-3.5" /> Mark Sent
+                          </Button>
+                        )}
                         {(quote.status === 'requested' || quote.status === 'draft' || quote.status === 'sent') && (
                           <Button
                             variant="outline"
@@ -528,38 +549,62 @@ export function QuotesPageView() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-8 px-2 text-purple-600 hover:text-purple-700 hover:bg-purple-50"
-                              onClick={() => handleConvertQuote(quote.id)}
+                              className="h-8 px-2 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
+                              onClick={() => handleConvertToWorkOrder(quote.id)}
                               disabled={isSaving || !!isConverting}
-                              title="Convert to Invoice"
+                              title="Convert to Work Order to schedule and track completion"
                             >
-                              <Receipt className="mr-1 h-4 w-4" /> Invoice
+                              <Wrench className="mr-1 h-4 w-4" /> Work Order
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-8 px-2 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
-                              onClick={() => handleConvertToWorkOrder(quote.id)}
+                              className="h-8 px-2 text-purple-600 hover:text-purple-700 hover:bg-purple-50"
+                              onClick={() => handleConvertQuote(quote.id)}
                               disabled={isSaving || !!isConverting}
-                              title="Convert to Work Order"
+                              title="Convert directly to Invoice"
                             >
-                              <Wrench className="mr-1 h-4 w-4" /> Work Order
+                              <Receipt className="mr-1 h-4 w-4" /> Invoice
                             </Button>
                           </>
                         )}
-                        {(quote.status === 'in_progress' || quote.status === 'completed') && (
+                        {quote.status === 'in_progress' && (
+                          quote.workOrderId ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 px-2 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
+                              onClick={() => router.push(`/accounting/work-orders/${quote.workOrderId}`)}
+                              title="Open Work Order to schedule or mark completed"
+                            >
+                              <Wrench className="mr-1 h-4 w-4" /> Open Work Order
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 px-2 text-teal-600 hover:text-teal-700 hover:bg-teal-50"
+                              onClick={() => handleUpdateStatus(quote.id, 'completed')}
+                              disabled={isSaving || !!isConverting}
+                              title="Mark job completed so it can be invoiced"
+                            >
+                              <CheckCheck className="mr-1 h-4 w-4" /> Mark Completed
+                            </Button>
+                          )
+                        )}
+                        {quote.status === 'completed' && (
                           <Button
                             variant="outline"
                             size="sm"
                             className="h-8 px-2 text-purple-600 hover:text-purple-700 hover:bg-purple-50"
                             onClick={() => handleConvertQuote(quote.id)}
                             disabled={isSaving || !!isConverting}
-                            title="Create Invoice"
+                            title="Create Invoice for this completed job"
                           >
                             <Receipt className="mr-1 h-4 w-4" /> Invoice
                           </Button>
                         )}
-                        {quote.status === 'invoiced' && (
+                        {(quote.status === 'invoiced' || quote.status === 'paid') && (
                           <Button
                             variant="outline"
                             size="sm"

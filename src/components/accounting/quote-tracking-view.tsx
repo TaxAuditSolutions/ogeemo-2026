@@ -10,13 +10,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { format } from 'date-fns';
 import {
     LoaderCircle, ArrowLeft, Inbox, FileText, Wrench, CheckCheck, Receipt, DollarSign,
-    CheckCircle, Circle, XCircle, CircleSlash, Clock, Minus, Pencil,
+    CheckCircle, Circle, XCircle, CircleSlash, Clock, Minus, Pencil, Send,
 } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { InvoicePageHeader } from '@/components/accounting/invoice-page-header';
 import {
     getQuoteById, getWorkOrders, getInvoices, getIncomeTransactions,
+    updateQuoteStatus, convertQuoteToWorkOrder, convertQuoteToInvoice, convertWorkOrderToInvoice,
     type Quote, type WorkOrder, type Invoice,
 } from '@/core/accounting-service';
 import { openInvoiceReceipt } from '@/lib/receipt-handoff';
@@ -81,11 +82,71 @@ export function QuoteTrackingView() {
     const [invoice, setInvoice] = useState<Invoice | null>(null);
     const [payments, setPayments] = useState<Awaited<ReturnType<typeof getIncomeTransactions>>>([]);
     const [legacyMatch, setLegacyMatch] = useState(false);
+    const [isActing, setIsActing] = useState(false);
 
     const handleOpenQuote = () => {
         if (!quote) return;
         localStorage.setItem('editQuoteId', quote.id);
         router.push('/accounting/quotes/create');
+    };
+
+    const handleMarkSent = async () => {
+        if (!user || !quote || isActing) return;
+        setIsActing(true);
+        try {
+            await updateQuoteStatus(quote.id, 'sent', user.uid);
+            toast({ title: 'Quote Marked Sent' });
+            await loadData();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Update Failed', description: error.message });
+        } finally {
+            setIsActing(false);
+        }
+    };
+
+    const handleApproveQuote = async () => {
+        if (!user || !quote || isActing) return;
+        setIsActing(true);
+        try {
+            await updateQuoteStatus(quote.id, 'approved', user.uid);
+            toast({ title: 'Quote Approved', description: 'You can now create a Work Order or convert directly to an Invoice.' });
+            await loadData();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Approve Failed', description: error.message });
+        } finally {
+            setIsActing(false);
+        }
+    };
+
+    const handleCreateWorkOrder = async () => {
+        if (!user || !quote || isActing) return;
+        setIsActing(true);
+        try {
+            const createdWo = await convertQuoteToWorkOrder(quote.id, user.uid);
+            toast({ title: 'Work Order Created', description: `Work order ${createdWo.workOrderNumber} created.` });
+            router.push(`/accounting/work-orders/${createdWo.id}`);
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Conversion Failed', description: error.message });
+        } finally {
+            setIsActing(false);
+        }
+    };
+
+    const handleCreateInvoice = async () => {
+        if (!user || !quote || isActing) return;
+        setIsActing(true);
+        try {
+            const createdInv = workOrder && workOrder.status === 'completed'
+                ? await convertWorkOrderToInvoice(workOrder.id, user.uid)
+                : await convertQuoteToInvoice(quote.id, user.uid);
+            toast({ title: 'Invoice Created', description: `Invoice ${createdInv.invoiceNumber} created — opening for review.` });
+            localStorage.setItem('editInvoiceId', createdInv.id);
+            router.push('/accounting/invoices/create');
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Conversion Failed', description: error.message });
+        } finally {
+            setIsActing(false);
+        }
     };
 
     const loadData = useCallback(async () => {
@@ -198,9 +259,21 @@ export function QuoteTrackingView() {
                     ? 'Sent — awaiting client approval.'
                     : undefined,
             actions: (
-                <Button variant="outline" size="sm" onClick={handleOpenQuote}>
-                    <Pencil className="mr-2 h-4 w-4" /> Open Quote
-                </Button>
+                <>
+                    <Button variant="outline" size="sm" onClick={handleOpenQuote}>
+                        <Pencil className="mr-2 h-4 w-4" /> Open Quote
+                    </Button>
+                    {(quote.status === 'requested' || quote.status === 'draft') && (
+                        <Button variant="outline" size="sm" onClick={handleMarkSent} disabled={isActing}>
+                            <Send className="mr-2 h-4 w-4" /> Mark Sent
+                        </Button>
+                    )}
+                    {(quote.status === 'requested' || quote.status === 'draft' || quote.status === 'sent') && (
+                        <Button size="sm" onClick={handleApproveQuote} disabled={isActing}>
+                            <CheckCircle className="mr-2 h-4 w-4" /> Approve Quote
+                        </Button>
+                    )}
+                </>
             ),
         },
         {
@@ -217,12 +290,21 @@ export function QuoteTrackingView() {
             note: !declined && !workOrder && invoice
                 ? 'Skipped — this quote was invoiced directly without a work order.'
                 : !declined && !workOrder && !invoice
-                    ? 'No work order yet — convert the approved quote to start the job.'
+                    ? 'No work order yet — convert the approved quote to schedule and track the job, or skip directly to an invoice below.'
                     : undefined,
             actions: workOrder ? (
                 <Button variant="outline" size="sm" asChild>
                     <Link href={`/accounting/work-orders/${workOrder.id}`}>Open Work Order</Link>
                 </Button>
+            ) : !declined && !invoice && quote.status === 'approved' ? (
+                <>
+                    <Button size="sm" onClick={handleCreateWorkOrder} disabled={isActing}>
+                        <Wrench className="mr-2 h-4 w-4" /> Create Work Order
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={handleCreateInvoice} disabled={isActing}>
+                        <Receipt className="mr-2 h-4 w-4" /> Skip to Invoice
+                    </Button>
+                </>
             ) : undefined,
         },
         {
@@ -235,10 +317,15 @@ export function QuoteTrackingView() {
                 { label: 'Completed', value: workOrder.completedDate ? fmtDate(workOrder.completedDate) : 'Not yet' },
             ] : [],
             note: !declined && workOrder && outcomes[3] === 'incomplete'
-                ? 'The work order has not been marked completed yet.'
+                ? 'Open the work order to schedule, start work, or mark it completed.'
                 : !declined && !workOrder && invoice
                     ? 'Skipped — no work order was used for this job.'
                     : undefined,
+            actions: !declined && workOrder && outcomes[3] === 'incomplete' ? (
+                <Button size="sm" asChild>
+                    <Link href={`/accounting/work-orders/${workOrder.id}`}>Open Work Order to Complete</Link>
+                </Button>
+            ) : undefined,
         },
         {
             key: 'invoice',
@@ -260,6 +347,16 @@ export function QuoteTrackingView() {
                 : undefined,
             actions: invoice ? (
                 <>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                            localStorage.setItem('editInvoiceId', invoice.id);
+                            router.push('/accounting/invoices/create');
+                        }}
+                    >
+                        <Pencil className="mr-2 h-4 w-4" /> Open Invoice
+                    </Button>
                     <Button variant="outline" size="sm" onClick={() => router.push(`/accounting/invoicing-report?highlight=${invoice.id}`)}>
                         Open in Invoicing Report
                     </Button>
@@ -269,6 +366,10 @@ export function QuoteTrackingView() {
                         </Button>
                     )}
                 </>
+            ) : !declined && (quote.status === 'completed' || (quote.status === 'approved' && !workOrder)) ? (
+                <Button size="sm" onClick={handleCreateInvoice} disabled={isActing}>
+                    <Receipt className="mr-2 h-4 w-4" /> Convert to Invoice
+                </Button>
             ) : undefined,
         },
         {
@@ -284,6 +385,11 @@ export function QuoteTrackingView() {
                     : payments.length === 0
                         ? 'No payments recorded yet.'
                         : `Partially paid — balance owing ${formatCurrency(balance)}.`,
+            actions: invoice && !paidInFull ? (
+                <Button size="sm" onClick={() => router.push('/accounting/accounts-receivable')}>
+                    <DollarSign className="mr-2 h-4 w-4" /> Record Payment in Accounts Receivable
+                </Button>
+            ) : undefined,
             content: payments.length > 0 ? (
                 <div className="mt-3 overflow-hidden rounded-md border">
                     <Table>

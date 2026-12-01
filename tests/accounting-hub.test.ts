@@ -39,4 +39,9 @@ test('every Accounting Hub card group has balanced 2-column rows and resolves to
       }
     }
   }
+
+  const quoteCard = ACCOUNTING_HUB_GROUPS.flatMap((g) => g.items).find((c) => c.id === 'manage-quotes');
+  assert.ok(quoteCard, 'expected Manage Quotes & Work Orders card on Accounting Hub');
+  assert.equal(quoteCard.title, 'Manage Quotes & Work Orders');
+  assert.equal(quoteCard.href, '/accounting/quotes');
 });

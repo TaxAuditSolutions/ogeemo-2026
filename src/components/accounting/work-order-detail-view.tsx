@@ -181,8 +181,9 @@ export function WorkOrderDetailView() {
         setIsConverting(true);
         try {
             const invoice = await convertWorkOrderToInvoice(workOrder.id, user.uid);
-            toast({ title: 'Invoice Created', description: `Invoice ${invoice.invoiceNumber} has been created.` });
-            router.push('/accounting/accounts-receivable');
+            toast({ title: 'Invoice Created', description: `Invoice ${invoice.invoiceNumber} created — opening it for review.` });
+            localStorage.setItem('editInvoiceId', invoice.id);
+            router.push('/accounting/invoices/create');
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Conversion Failed', description: error.message });
         } finally {
@@ -217,13 +218,18 @@ export function WorkOrderDetailView() {
         <div className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
             <AccountingPageHeader pageTitle={`Work Order ${workOrder.workOrderNumber}`} />
             <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Button variant="outline" size="sm" onClick={() => router.push('/accounting/work-orders')}>
                         <ArrowLeft className="mr-2 h-4 w-4" /> Back to Work Orders
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => router.push('/accounting/quotes')}>
                         <FileText className="mr-2 h-4 w-4" /> Quote Manager
                     </Button>
+                    {workOrder.quoteId && (
+                        <Button variant="outline" size="sm" onClick={() => router.push(`/accounting/quotes/${workOrder.quoteId}/tracking`)}>
+                            Quote Tracking
+                        </Button>
+                    )}
                 </div>
                 <Badge variant="outline" className={cn(config.color, 'text-sm px-3 py-1')}>
                     <StatusIcon className="h-4 w-4 mr-2" />

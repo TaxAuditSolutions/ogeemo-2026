@@ -44,10 +44,10 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         iconName: 'FileDigit',
       },
       {
-        id: 'create-quote',
-        title: 'Create a Quote or Work Order',
-        description: 'Prepare an estimate or quote for a client before starting the job.',
-        href: '/accounting/quotes/create',
+        id: 'manage-quotes',
+        title: 'Manage Quotes & Work Orders',
+        description: 'Create quotes, track client approvals, convert to work orders or invoices, and follow jobs to completion.',
+        href: '/accounting/quotes',
         iconName: 'FileSignature',
       },
       {

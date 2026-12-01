@@ -877,6 +877,8 @@ export async function convertQuoteToInvoice(quoteId: string, userId: string): Pr
     notes: quote.notes || `Converted from quote ${quote.quoteNumber}`,
     sourceQuoteId: quote.id,
     sourceQuoteNumber: quote.quoteNumber,
+    ...(quote.workOrderId ? { sourceWorkOrderId: quote.workOrderId } : {}),
+    ...(quote.workOrderNumber ? { sourceWorkOrderNumber: quote.workOrderNumber } : {}),
     customId: quote.customId,
     lineItemDetails: quote.lineItemDetails,
     taxType: quote.taxType,
@@ -909,6 +911,20 @@ export async function convertQuoteToInvoice(quoteId: string, userId: string): Pr
     updatedBy: currentUser.uid,
     updatedAt: new Date(),
   });
+  if (quote.workOrderId) {
+    const workOrderRef = doc(db, WORK_ORDERS_COLLECTION, quote.workOrderId);
+    const workOrderSnap = await getDoc(workOrderRef);
+    if (workOrderSnap.exists() && workOrderSnap.data().orgId === orgId) {
+      await updateDoc(workOrderRef, {
+        status: 'completed',
+        completedDate: workOrderSnap.data().completedDate || now,
+        invoiceId: invoice.id,
+        invoiceNumber: invoice.invoiceNumber,
+        updatedBy: currentUser.uid,
+        updatedAt: now,
+      });
+    }
+  }
   return invoice;
 }
 

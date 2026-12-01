@@ -170,3 +170,7 @@ export function resolveAccountingHubMode(searchParams: SearchParamsLike | null |
   }
   return 'cards';
 }
+
+export function getAccountingBackLabel(hubLabel: string): string {
+  return `Back to ${hubLabel.trim()}`;
+}

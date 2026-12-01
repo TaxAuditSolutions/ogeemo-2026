@@ -13,6 +13,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { FinancialDiscoveryDialog } from './financial-discovery-dialog';
+import { getAccountingBackLabel } from '@/lib/accounting-hub-options';
 
 interface AccountingPageHeaderProps {
   pageTitle: string;
@@ -54,7 +55,7 @@ export function InvoicePageHeader({ pageTitle, hubPath = "/accounting/accounts-r
         <Button asChild variant="outline">
             <Link href={hubPath} aria-label={`Return to ${hubLabel}`}>
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Accounting Hub
+            {getAccountingBackLabel(hubLabel)}
             </Link>
         </Button>
       </div>

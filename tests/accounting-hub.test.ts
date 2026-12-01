@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { ACCOUNTING_HUB_GROUPS, resolveAccountingHubMode } from '../src/lib/accounting-hub-options';
+import { ACCOUNTING_HUB_GROUPS, getAccountingBackLabel, resolveAccountingHubMode } from '../src/lib/accounting-hub-options';
 import { accountingMenuItems } from '../src/data/accounting-menu-items';
 
 const params = (query: Record<string, string>) => ({
@@ -44,4 +44,10 @@ test('every Accounting Hub card group has balanced 2-column rows and resolves to
   assert.ok(quoteCard, 'expected Manage Quotes & Work Orders card on Accounting Hub');
   assert.equal(quoteCard.title, 'Manage Quotes & Work Orders');
   assert.equal(quoteCard.href, '/accounting/quotes');
+});
+
+test('back navigation labels identify the nearest parent destination', () => {
+  assert.equal(getAccountingBackLabel('Quote Manager'), 'Back to Quote Manager');
+  assert.equal(getAccountingBackLabel('Accounting Hub'), 'Back to Accounting Hub');
+  assert.equal(getAccountingBackLabel('Accounts Receivable'), 'Back to Accounts Receivable');
 });

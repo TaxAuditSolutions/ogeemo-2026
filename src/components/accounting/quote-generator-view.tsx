@@ -841,7 +841,7 @@ export function QuoteGeneratorView() {
   return (
     <>
       <div className="p-4 sm:p-6 space-y-6 text-black bg-background min-h-screen max-w-6xl mx-auto">
-        <InvoicePageHeader pageTitle="Create Quote" hubPath="/accounting/quotes" hubLabel="Quotes" />
+        <InvoicePageHeader pageTitle="Create Quote" hubPath="/accounting/quotes" hubLabel="Quote Manager" />
         <header className="print:hidden flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-1">

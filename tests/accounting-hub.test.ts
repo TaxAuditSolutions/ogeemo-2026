@@ -26,10 +26,9 @@ test('every Accounting Hub card group has balanced 2-column rows and resolves to
   const validHrefs = new Set([
     ...accountingMenuItems.map((item) => item.href),
     '/accounting/manage-navigation',
-    '/field-operations',
   ]);
 
-  assert.equal(ACCOUNTING_HUB_GROUPS.length, 6);
+  assert.equal(ACCOUNTING_HUB_GROUPS.length, 5);
   for (const group of ACCOUNTING_HUB_GROUPS) {
     assert.ok(group.items.length > 0 && group.items.length % 2 === 0, `${group.heading} should have an even number of cards`);
     for (const card of group.items) {
@@ -55,13 +54,6 @@ test('back navigation labels identify the nearest parent destination', () => {
   assert.equal(getAccountingBackLabel('Accounts Receivable'), 'Back to Accounts Receivable');
 });
 
-test('Field Operations card links to the dedicated field operations hub', () => {
-  const fieldOperationsGroup = ACCOUNTING_HUB_GROUPS.find((group) => group.heading === 'Field operations');
-  assert.ok(fieldOperationsGroup);
-  const card = fieldOperationsGroup.items.find((item) => item.id === 'field-operations');
-  assert.equal(card?.href, '/field-operations');
-});
-
 test('Field Operations hub exposes the existing work, field, schedule, report, and worker destinations', () => {
   assert.equal(FIELD_OPERATIONS_CARDS.length, 6);
   assert.deepEqual(
@@ -77,8 +69,8 @@ test('Field Operations hub exposes the existing work, field, schedule, report, a
   );
 });
 
-test('all menu destinations are unique React key values', () => {
+test('all menu destinations are unique React key values and Field Operations is not duplicated', () => {
   const hrefs = allMenuItems.map((item) => item.href);
   assert.equal(new Set(hrefs).size, hrefs.length);
-  assert.equal(hrefs.filter((href) => href === '/field-operations').length, 1);
+  assert.equal(hrefs.filter((href) => href === '/field-operations').length, 0);
 });

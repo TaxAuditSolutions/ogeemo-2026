@@ -18,6 +18,8 @@ import {
   FolderPlus,
   Lightbulb,
   LoaderCircle,
+  MapPin,
+  Briefcase,
   Timer,
   Users,
 } from 'lucide-react';
@@ -316,6 +318,25 @@ export function ActivityManagerHub() {
             setLogDialogDefaults({ contactId: null, subject: '', notes: '' });
             setIsLogCompletedOpen(true);
           },
+        },
+      ],
+    },
+    {
+      heading: 'Field & Job Work',
+      items: [
+        {
+          id: 'field-operations',
+          title: 'Field Operations Hub',
+          description: 'Dispatch work, manage locations and employees, track field time, and follow jobs to completion.',
+          icon: MapPin,
+          onSelect: () => router.push('/field-operations'),
+        },
+        {
+          id: 'work-orders',
+          title: 'Work Orders',
+          description: 'Review scheduled, active, and completed jobs, employee assignments, and invoice readiness.',
+          icon: Briefcase,
+          onSelect: () => router.push('/accounting/work-orders'),
         },
       ],
     },

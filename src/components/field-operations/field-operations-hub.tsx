@@ -33,9 +33,9 @@ export function FieldOperationsHub() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-8 text-black">
       <Button asChild variant="ghost" size="sm" className="-ml-2 text-muted-foreground">
-        <Link href="/accounting">
+        <Link href="/event-manager">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Accounting Hub
+          Activity Manager
         </Link>
       </Button>
 
@@ -48,7 +48,7 @@ export function FieldOperationsHub() {
             <div>
               <CardTitle className="text-3xl font-headline text-primary">Field Operations Hub</CardTitle>
               <CardDescription className="mt-1 text-base">
-                Coordinate jobs, locations, workers, schedules, field time, and work activity.
+                Coordinate jobs, locations, employees, schedules, field time, and work activity.
               </CardDescription>
             </div>
           </div>

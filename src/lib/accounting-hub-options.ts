@@ -24,9 +24,7 @@ export interface AccountingHubCardDefinition {
     | 'Activity'
     | 'ShieldCheck'
     | 'LayoutGrid'
-    | 'Settings'
-    | 'Briefcase'
-    | 'ClipboardList';
+    | 'Settings';
 }
 
 export interface AccountingHubGroup {
@@ -35,25 +33,6 @@ export interface AccountingHubGroup {
 }
 
 export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
-  {
-    heading: 'Field operations',
-    items: [
-      {
-        id: 'field-operations',
-        title: 'Field Operations Hub',
-        description: 'Dispatch work, manage locations and work orders, track field time, and follow jobs to completion.',
-        href: '/field-operations',
-        iconName: 'Briefcase',
-      },
-      {
-        id: 'work-orders',
-        title: 'Work Orders',
-        description: 'Review scheduled, active, and completed jobs, assignments, and invoice readiness.',
-        href: '/accounting/work-orders',
-        iconName: 'ClipboardList',
-      },
-    ],
-  },
   {
     heading: 'Bill clients & get paid',
     items: [

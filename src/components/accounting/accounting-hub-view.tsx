@@ -7,9 +7,7 @@ import {
   Activity,
   ArrowLeft,
   BookOpen,
-  Briefcase,
   Calculator,
-  ClipboardList,
   CalendarCheck,
   ChevronRight,
   FileDigit,
@@ -43,8 +41,6 @@ import {
 import { getActionChips, type ActionChipData } from '@/services/project-service';
 
 const ICON_MAP: Record<AccountingHubCardDefinition['iconName'], LucideIcon> = {
-  Briefcase,
-  ClipboardList,
   FileDigit,
   FileSignature,
   FileOutput,

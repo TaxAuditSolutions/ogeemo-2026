@@ -12,15 +12,15 @@
       "sourceFiles": ["src/services/contact-service.ts", "src/lib/contact-merge.ts", "src/components/contacts/MergeContactsDialog.tsx", "src/components/contacts/contacts-view.tsx"]
     },
     {
-      "id": "contacts.merge.workers",
+      "id": "contacts.merge.Employees",
       "module": "Contacts",
-      "title": "Merge a duplicate worker",
-      "routes": ["/workers"],
-      "intents": ["how-to", "merge", "duplicates", "workers"],
-      "keywords": ["merge duplicate worker", "duplicate worker", "workers", "manage workers", "employee", "contractor", "merge worker", "payroll history", "time logs", "leave requests"],
+      "title": "Merge a duplicate Employee",
+      "routes": ["/Employees"],
+      "intents": ["how-to", "merge", "duplicates", "Employees"],
+      "keywords": ["merge duplicate Employee", "duplicate Employee", "Employees", "manage Employees", "employee", "contractor", "merge Employee", "payroll history", "time logs", "leave requests"],
       "audiences": ["all"],
-      "content": "On Workers (the Manage Workers screen), open a worker's menu and choose Merge Duplicate, pick the master worker, and confirm. Workers are Contact Hub records, so this works exactly like merging contacts: the duplicate's time logs, leave requests, tasks, projects, quotes, invoices and work orders are moved to the master first, missing details are copied across without overwriting the master's own, and only then is the duplicate permanently deleted. Past payroll runs are left unchanged and keep the name that was paid at the time. A worker linked to a sign-in account cannot be merged away. Merging cannot be undone.",
-      "sourceFiles": ["src/services/payroll-service.ts", "src/services/contact-service.ts", "src/components/accounting/MergeWorkerDialog.tsx", "src/components/accounting/payroll-employees-view.tsx"]
+      "content": "On Employees (the Manage Employees screen), open a Employee's menu and choose Merge Duplicate, pick the master Employee, and confirm. Employees are Contact Hub records, so this works exactly like merging contacts: the duplicate's time logs, leave requests, tasks, projects, quotes, invoices and work orders are moved to the master first, missing details are copied across without overwriting the master's own, and only then is the duplicate permanently deleted. Past payroll runs are left unchanged and keep the name that was paid at the time. A Employee linked to a sign-in account cannot be merged away. Merging cannot be undone.",
+      "sourceFiles": ["src/services/payroll-service.ts", "src/services/contact-service.ts", "src/components/accounting/MergeEmployeeDialog.tsx", "src/components/accounting/payroll-employees-view.tsx"]
     }
   ]
 }

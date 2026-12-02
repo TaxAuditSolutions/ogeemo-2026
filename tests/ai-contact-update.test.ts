@@ -51,10 +51,10 @@ test('moving to another folder uses a folder of THIS workspace by name, and show
 });
 
 test('Employees and Contractors cannot be renamed or moved in or out of those folders from chat', () => {
-  assert.match(refused({ name: 'Samuel Worker' }, worker), /Workers page/);
-  assert.match(refused({ folder: 'Clients' }, worker), /Workers page/);
-  assert.match(refused({ folder: 'Employees' }), /Workers page/);
-  assert.match(refused({ folder: 'Contractors' }, worker), /Workers page/);
+  assert.match(refused({ name: 'Samuel Worker' }, worker), /Employees page/);
+  assert.match(refused({ folder: 'Clients' }, worker), /Employees page/);
+  assert.match(refused({ folder: 'Employees' }), /Employees page/);
+  assert.match(refused({ folder: 'Contractors' }, worker), /Employees page/);
   assert.equal(plan({ email: 'sam@new.com' }, worker).patch.email, 'sam@new.com', 'their plain details can change');
   assert.equal(plan({ name: 'Sam Worker', cellPhone: '1' }, worker).patch.cellPhone, '1', 'the same name is not a rename');
 });

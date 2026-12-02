@@ -125,7 +125,7 @@ export const BACKUP_SCOPE_OPTIONS: readonly BackupScopeOption[] = [
     {
         value: 'employees',
         title: 'Employees & Payroll',
-        description: 'Workers, payroll runs, remittances, leave requests, and time logs.',
+        description: 'Employees, payroll runs, remittances, leave requests, and time logs.',
         collectionIds: [
             'payrollWorkers',
             'payrollRuns',

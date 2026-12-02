@@ -66,7 +66,7 @@ export default function MergeWorkerDialog({ isOpen, onOpenChange, sourceWorker, 
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <GitMerge className="h-5 w-5"/>
-                        Merge Worker Record
+                        Merge Employee Record
                     </DialogTitle>
                     <DialogDescription>
                         Merge the duplicate worker into a master worker record.
@@ -74,14 +74,14 @@ export default function MergeWorkerDialog({ isOpen, onOpenChange, sourceWorker, 
                 </DialogHeader>
                 <div className="py-4 space-y-6">
                     <div className="space-y-2">
-                        <Label>Worker to be Merged & Deleted:</Label>
+                        <Label>Employee to be Merged & Deleted:</Label>
                         <div className="p-3 border rounded-md bg-muted">
                             <p className="font-semibold">{sourceWorker.name}</p>
                             <p className="text-sm text-muted-foreground">{sourceWorker.email}</p>
                         </div>
                     </div>
                      <div className="space-y-2">
-                        <Label>Merge into Master Worker Record:</Label>
+                        <Label>Merge into Master Employee Record:</Label>
                          <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
                             <PopoverTrigger asChild>
                                 <Button variant="outline" role="combobox" className="w-full justify-between">
@@ -119,7 +119,7 @@ export default function MergeWorkerDialog({ isOpen, onOpenChange, sourceWorker, 
                 </div>
                 <DialogFooter>
                     <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-                    <Button variant="destructive" onClick={handleMergeClick} disabled={!masterWorkerId}>Merge Worker</Button>
+                    <Button variant="destructive" onClick={handleMergeClick} disabled={!masterWorkerId}>Merge Employee</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

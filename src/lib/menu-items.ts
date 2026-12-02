@@ -44,7 +44,7 @@ export interface MenuItem {
   masterTenantOnly?: boolean;
 }
 
-export const allMenuItems: MenuItem[] = [
+const combinedMenuItems: MenuItem[] = [
   { href: "/action-manager", label: "My Shortcuts", icon: LayoutDashboard },
   { href: "/welcome", label: "Your Day", icon: Sun },
   { href: "/knowledge-base", label: "Knowledge Base", icon: BookOpen },
@@ -78,13 +78,17 @@ export const allMenuItems: MenuItem[] = [
   { href: "/reports", label: "Reports Hub", icon: ClipboardList },
   { href: "/reports/work-activity", label: "Work Activity Summary", icon: ClipboardList },
   { href: "/reports/client-statement", label: "Client Statement", icon: FileText },
-  { href: "/reports/time-log", label: "Worker Time Log Report", icon: Clock },
+  { href: "/reports/time-log", label: "Employee Time Log Report", icon: Clock },
   { href: "/reports/client-time-log", label: "Client Time Log Report", icon: Clock },
   { href: "/reports/search", label: "Advanced Search", icon: Search },
   { href: "/feedback", label: "Feedback", icon: Megaphone },
   ...accountingMenuItems,
   ...hrMenuItems,
 ];
+
+export const allMenuItems: MenuItem[] = combinedMenuItems.filter(
+  (item, index, items) => items.findIndex((candidate) => candidate.href === item.href) === index,
+);
 
 /**
  * Core daily-workflow destinations (beta default Workspace), in workflow

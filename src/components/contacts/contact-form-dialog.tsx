@@ -414,7 +414,7 @@ export default function ContactFormDialog({
                                         <FormItem><FormLabel>Role Assignment (Folder) *</FormLabel><div className="flex gap-2"><FormControl><Select key={`${contactToEdit?.id ?? 'new'}:${folders.length}`} onValueChange={field.onChange} value={roleId}><SelectTrigger><SelectValue placeholder="Assign role...">{roleName}</SelectValue></SelectTrigger><SelectContent>{folders.map(f => <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>)}</SelectContent></Select></FormControl><Button type="button" variant="outline" size="icon" onClick={() => setIsNewFolderDialogOpen(true)}><FolderPlus className="h-4 w-4" /></Button></div><FormMessage /></FormItem>
                                     );
                                 }} />
-                                <FormField control={form.control} name="employeeNumber" render={({ field }) => (<FormItem><FormLabel>Worker/User ID Number</FormLabel><FormControl><Input placeholder="e.g., W-1001" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                                <FormField control={form.control} name="employeeNumber" render={({ field }) => (<FormItem><FormLabel>Employee/User ID Number</FormLabel><FormControl><Input placeholder="e.g., E-1001" {...field} /></FormControl><FormMessage /></FormItem>)} />
                             </div>
                         </section>
 

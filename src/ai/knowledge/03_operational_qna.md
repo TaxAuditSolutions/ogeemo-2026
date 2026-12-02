@@ -9,8 +9,8 @@
 
 ## Contacts & Relationships
 **How do I add a contact?** Contacts Hub (`/contacts`) → **New Contact** → complete the form → assign a role/folder → **Create Identity**. A valid Role Assignment is required; if no folder is chosen, the tenant's default folder is assigned. Requires Editor or higher. Folders are categories that group contacts.
-**How do I update a contact?** `/contacts` → search/browse → open the row or action menu → **Edit Contact** → change fields → **Save Changes**. Or ask Co-Pilot ("change Dana's phone to 555-0199", "remove Sam's fax", "move Dana to Clients"; `updateContact`, editors and administrators only): it finds the contact, shows exactly what it would change and says nothing has changed yet, and only saves when you reply yes (a yes that adds anything starts over). It changes email, phones, company, website, address, name and folder. Notes, SIN, pay and dates are entered on the contact form, and an Employee or Contractor is renamed or moved on the Workers page (`/workers`).
-**Assisted (Co-Pilot) creation:** ask Co-Pilot to add the contact (for example "add Jane Doe, jane@acme.com, in Clients") and it uses `createContact` to save it straight away. Only the name is needed; if no folder is named, the workspace default folder is used. Editors and administrators only. It checks for the same email or name first and, if it finds one, adds nothing and asks you whether to add another anyway. It does not add Employees or Contractors (use Workers, `/workers`, so pay and Document Manager setup are done) and never takes a SIN, pay rate or dates.
+**How do I update a contact?** `/contacts` → search/browse → open the row or action menu → **Edit Contact** → change fields → **Save Changes**. Or ask Co-Pilot ("change Dana's phone to 555-0199", "remove Sam's fax", "move Dana to Clients"; `updateContact`, editors and administrators only): it finds the contact, shows exactly what it would change and says nothing has changed yet, and only saves when you reply yes (a yes that adds anything starts over). It changes email, phones, company, website, address, name and folder. Notes, SIN, pay and dates are entered on the contact form, and an Employee or Contractor is renamed or moved on the Employees page (`/Employees`).
+**Assisted (Co-Pilot) creation:** ask Co-Pilot to add the contact (for example "add Jane Doe, jane@acme.com, in Clients") and it uses `createContact` to save it straight away. Only the name is needed; if no folder is named, the workspace default folder is used. Editors and administrators only. It checks for the same email or name first and, if it finds one, adds nothing and asks you whether to add another anyway. It does not add Employees or Contractors (use Employees, `/Employees`, so pay and Document Manager setup are done) and never takes a SIN, pay rate or dates.
 **Confidential fields (SIN, pay rate, dates):** chat history is retained — warn the user and get explicit consent before accepting them; otherwise leave blank for manual entry. Never choose tenant, audit or folder IDs.
 **Assigning contact owners:** edit the contact record (owner/assignment fields live on the contact form).
 
@@ -22,13 +22,13 @@
 
 ## Time & Activity
 **How do I start tracking time?** Say "timer" / "start timer" (opens `/event-manager?startTimer=true`) or open the Activity Manager and start the session there.
-**How do I log time after the fact?** Time Log Report (`/reports/time-log`) → **+ Log Time Event** (start/end, worker, client, billable rate, notes).
-**Where do I see accumulated/billable time?** Worker Time Log Report (`/reports/time-log`): totals for Total Hours, Billable Hours and Total Billable Amount; click a worker's name to drill into their entries; **All Workers** clears the filter. It is also in the default sidebar Workspace group. Or ask Co-Pilot ("how many hours did I work this week?", "what is unbilled?", "how much can I bill Dana?"): it adds up your own time with `getTimeSummary`, using the same rules as the report (unbilled = worked, billable, with a client, not yet invoiced; scheduled-but-not-worked time is never counted). An org_admin or super_admin can ask about the whole workspace. It gives totals only; open the report for the individual entries.
+**How do I log time after the fact?** Employee Time Log Report (`/reports/time-log`) → **+ Log Time Event** (start/end, employee, client, billable rate, notes).
+**Where do I see accumulated/billable time?** Employee Time Log Report (`/reports/time-log`): totals for Total Hours, Billable Hours and Total Billable Amount; click an employee's name to drill into their entries; **All Employees** clears the filter. It is also in the default sidebar Workspace group. Or ask Co-Pilot ("how many hours did I work this week?", "what is unbilled?", "how much can I bill Dana?"): it adds up your own time with `getTimeSummary`, using the same rules as the report (unbilled = worked, billable, with a client, not yet invoiced; scheduled-but-not-worked time is never counted). An org_admin or super_admin can ask about the whole workspace. It gives totals only; open the report for the individual entries.
 **How do I book an appointment?** Ask Co-Pilot, for example "book a meeting with Dana tomorrow at 3pm for 30 minutes" (it uses `createAppointment`; editors and administrators only). It needs a day and a time of day, and the length is an hour unless you say otherwise. It checks your own calendar first: if the time overlaps one of your events it books nothing, tells you what it overlaps and suggests the next free time, and books over it only if you say so. It will not book a time that has passed. It is saved on your Calendar (`/calendar`) as an appointment.
 **How do I move or cancel an event?** Ask Co-Pilot ("move my 3pm to 4pm", "cancel my 2pm meeting"; `changeEvent`, editors and administrators only). It finds the event on your own calendar, then shows you what it would do and says nothing has changed yet. Only when you reply yes does it move or cancel it; anything other than a plain yes (a different time, "but", "no") starts over. An event on an invoice or quote line, with recorded time, or with an open work order cannot be cancelled, and a move onto another of your events is held back until you say so. You can always do it yourself on the Calendar: drag an event to move it, or use its three-dot menu to delete it.
 **What is on my calendar?** Ask Co-Pilot ("what is on tomorrow?", "am I free at 3?", "what do I have this week?"); it reads only your own events with `getCalendar`.
 **How do I schedule work?** Activity Manager → *Add scheduling & billing details* (defaults to today + current time; End follows Start), or click a Calendar (`/calendar`) slot.
-**Worker documents:** Time Log Report → row menu → *View Worker Documents*; with a worker selected, the **Documents** button appears above the table.
+**Employee documents:** Time Log Report → row menu → *View Employee Documents*; with an employee selected, the **Documents** button appears above the table.
 
 ## Sales & Invoicing (Quote → Invoice)
 **How do I quote a client?** Create Quote (`/accounting/quotes/create`) with items from Products & Services (`/accounting/service-items`); manage/convert in Quote Manager (`/accounting/quotes`) — accepted quotes convert to invoices.
@@ -44,18 +44,18 @@
 **Income/expenses:** Manage Income / Manage Expenses (`/accounting/ledgers?tab=income|expenses`). **Tax:** Tax Center (`/accounting/tax`), Sales Tax Calculator (`/accounting/tax/sales-tax`).
 
 ## Documents (Dual-Mirror)
-**How do I link Google Drive?** Document Manager (`/document-manager`): create an "Ogeemo" master folder in Drive, mirror the protected folders (Clients, Family, Friends, Miscellaneous, Ogeemo Users, Prospects, Suppliers, Contract Workers, Employee Workers, Images, Marketing, Ogeemo Notes, Knowledge Base), paste each share link into **Link Google Drive Folder**.
+**How do I link Google Drive?** Document Manager (`/document-manager`): create an "Ogeemo" master folder in Drive, mirror the protected folders (Clients, Family, Friends, Miscellaneous, Ogeemo Users, Prospects, Suppliers, Contract Employees, Employee Employees, Images, Marketing, Ogeemo Notes, Knowledge Base), paste each share link into **Link Google Drive Folder**.
 **File naming protocol:** `YYYYMMDD Client Name, Subject, Initial, v#` (e.g. `20260225 John Smith Subject line JS and v1`) — keeps chronology and audit trails intact.
 
 ## People & Administration
-**Add a worker (to assign/pay work):** Workers (`/workers`) → Add Worker (name is the only required field; save works with blank optional fields). Time Off / Leave: `/hr-manager/time-off`. Field App: `/field-app`.
+**Add an employee (to assign/pay work):** Employees (`/Employees`) → Add Employee (name is the only required field; save works with blank optional fields). Time Off / Leave: `/hr-manager/time-off`. Field App: `/field-app`.
 **Team accounts:** User Manager (`/user-manager`, admin only): add users, change roles, reset passwords. Access is role-based (viewer < editor < org_admin < super_admin); keep users inside their tenant.
 **Payroll:** Run Payroll (`/accounting/payroll/run`), History (`/accounting/payroll/history`).
 
 ## Reports
 - **Work Activity Summary** (`/reports/work-activity`): digest of all operational actions.
 - **Client Statement** (`/reports/client-statement`): billable time/expenses per client, audit-ready.
-- **Worker Time Log Report** (`/reports/time-log`): chronological worker time ledger (see Time & Activity).
+- **Employee Time Log Report** (`/reports/time-log`): chronological employee time ledger (see Time & Activity).
 - **Client Time Log Report** (`/reports/client-time-log`): time by client.
 - **Advanced Search** (`/reports/search`): cross-record search.
 

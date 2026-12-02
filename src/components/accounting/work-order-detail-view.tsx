@@ -265,7 +265,7 @@ export function WorkOrderDetailView() {
                                     <p className="text-sm">{workOrder.scheduledDate ? format(new Date(workOrder.scheduledDate), 'PPP') : 'Not scheduled'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Assigned Worker</p>
+                                    <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Assigned Employee</p>
                                     <p className="text-sm">{workOrder.assignedWorkerName || 'Unassigned'}</p>
                                 </div>
                                 <div>
@@ -368,7 +368,7 @@ export function WorkOrderDetailView() {
                                     </div>
                                     <div>
                                         <label className="text-sm font-bold flex items-center gap-2 mb-2">
-                                            <User className="h-4 w-4" /> Assign Worker
+                                            <User className="h-4 w-4" /> Assign Employee
                                         </label>
                                         <Select
                                             value={selectedWorkerId || 'none'}

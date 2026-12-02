@@ -55,7 +55,7 @@ export function buildContactUpdate(input: AiContactUpdateInput, current: Current
     const name = oneLine(input.name, 120).replace(/\s+/g, ' ');
     const problem = checkContactName(name);
     if (problem) return fail(problem);
-    if (inWorkerFolder && name !== current.name) return fail('That contact is an Employee or Contractor. Renaming one also renames their document folder, so change the name on the Workers page (/workers).');
+    if (inWorkerFolder && name !== current.name) return fail('That contact is an Employee or Contractor. Renaming one also renames their document folder, so change the name on the Employees page (/workers).');
     propose('name', current.name, name);
   }
 
@@ -76,7 +76,7 @@ export function buildContactUpdate(input: AiContactUpdateInput, current: Current
     }
     const toWorker = WORKER_FOLDERS.has(folder.name.trim().toLowerCase());
     if ((toWorker || inWorkerFolder) && folder.id !== current.folderId) {
-      return fail('Moving a contact into or out of Employees or Contractors changes their pay and document setup, so use the Workers page (/workers).');
+      return fail('Moving a contact into or out of Employees or Contractors changes their pay and document setup, so use the Employees page (/workers).');
     }
     propose('folderId', current.folderId, folder.id, current.folderName, folder.name);
   }

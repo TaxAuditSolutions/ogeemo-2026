@@ -22,7 +22,7 @@
     {
       "name": "createContact",
       "description": "Adds a contact to the workspace's Contacts Hub and saves it.",
-      "sideEffects": "WRITES a document to the Firestore 'contacts' collection, stamped with the workspace, the creator and search keywords, exactly as the Contacts Hub does. It refuses a contact with the same email address or the same name as an existing one (nothing is written) until allowDuplicate is true. It never adds Employees or Contractors (those need pay and document setup: use the Workers page, /workers) and never accepts a SIN, pay rate or employment dates. If the database is unavailable nothing is written and the reply says the contact was NOT added.",
+      "sideEffects": "WRITES a document to the Firestore 'contacts' collection, stamped with the workspace, the creator and search keywords, exactly as the Contacts Hub does. It refuses a contact with the same email address or the same name as an existing one (nothing is written) until allowDuplicate is true. It never adds Employees or Contractors (those need pay and document setup: use the Employees page, /Employees) and never accepts a SIN, pay rate or employment dates. If the database is unavailable nothing is written and the reply says the contact was NOT added.",
       "auth": "Requires a signed-in user in a workspace with the editor, org_admin or super_admin role; a viewer is refused."
     },
     {
@@ -58,7 +58,7 @@
     {
       "name": "updateContact",
       "description": "Changes plain details of ONE existing contact (email, phones, company, website, address, name, folder) or clears a detail, in two steps: a preview that changes nothing, then the change after the user says yes.",
-      "sideEffects": "WRITES only the named fields of one 'contacts' document. The first call NEVER changes anything: it saves a pending plan and previews it (nothing has changed yet). It is applied only after the server reads the user's next message as a plain yes, for exactly that plan, within 10 minutes. A change that makes the contact match another by name or email is held back until the user says to go ahead. It never changes notes, SIN, pay or dates, never renames or moves an Employee or Contractor (Workers page), never deletes a contact.",
+      "sideEffects": "WRITES only the named fields of one 'contacts' document. The first call NEVER changes anything: it saves a pending plan and previews it (nothing has changed yet). It is applied only after the server reads the user's next message as a plain yes, for exactly that plan, within 10 minutes. A change that makes the contact match another by name or email is held back until the user says to go ahead. It never changes notes, SIN, pay or dates, never renames or moves an Employee or Contractor (Employees page), never deletes a contact.",
       "auth": "Editor, org_admin or super_admin; a viewer is not offered the tool. Only a contact of the user's own workspace."
     },
     {
@@ -137,7 +137,7 @@
   },
   "cannotYet": [
     "Query ledgers, bank, tax, inventory and payroll runs, or list individual time entries: these cannot be read by tools yet - point the user to the relevant report/screen from 03_operational_qna.md. Time TOTALS CAN be read with getTimeSummary, invoices with getInvoices, quotes with getQuotes, and the user's own Calendar with getCalendar.",
-    "Create, edit, send, convert or post payments on invoices and quotes, or create receipts or payroll, directly as writes (invoices and quotes can only be READ with getInvoices and getQuotes). Adding a contact is possible (createContact) and so is changing a contact's plain details (updateContact), but notes, SIN, pay and dates are entered on the contact form, and Employees and Contractors are added, renamed and moved on the Workers page (/workers). A contact cannot be deleted by the Co-Pilot.",
+    "Create, edit, send, convert or post payments on invoices and quotes, or create receipts or payroll, directly as writes (invoices and quotes can only be READ with getInvoices and getQuotes). Adding a contact is possible (createContact) and so is changing a contact's plain details (updateContact), but notes, SIN, pay and dates are entered on the contact form, and Employees and Contractors are added, renamed and moved on the Employees page (/Employees). A contact cannot be deleted by the Co-Pilot.",
     "Send emails, notifications or file changes; manage users, tenants or settings.",
     "Delete a task, to-do, project or invoice, or change a task's title, client or project (changeEvent only MOVES or CANCELS the person's own scheduled calendar events, after a preview and a yes); point the user to the Calendar (/calendar), the To-Do List or the Project List. Invite or notify other people, or see anyone else's calendar.",
     "Speak replies aloud (TTS); use searchKnowledge for ai.copilot.voice-and-speech."

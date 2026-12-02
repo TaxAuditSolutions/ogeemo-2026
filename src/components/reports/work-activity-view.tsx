@@ -68,7 +68,7 @@ type CombinedActivity = {
     isBillable: boolean;
     billableRate: number;
     source: 'Manual Log' | 'Activity Manager' | 'Field App' | 'Ritual';
-    type: 'Staff / Worker' | 'Ritual';
+    type: 'Staff / Employee' | 'Ritual';
     scheduledOnly?: boolean;
 };
 
@@ -137,7 +137,7 @@ export function WorkActivityView() {
                 isBillable: l.isBillable || false,
                 billableRate: l.billableRate || 0,
                 source: (l.location ? 'Field App' : 'Manual Log') as 'Field App' | 'Manual Log',
-                type: 'Staff / Worker' as const
+                type: 'Staff / Employee' as const
             })),
             ...filteredTasks.map(t => ({
                 id: t.id,
@@ -149,7 +149,7 @@ export function WorkActivityView() {
                 isBillable: t.isBillable || false,
                 billableRate: t.billableRate || 0,
                 source: (t.ritualType ? 'Ritual' : 'Activity Manager') as 'Ritual' | 'Activity Manager',
-                type: (t.ritualType ? 'Ritual' : 'Staff / Worker') as 'Ritual' | 'Staff / Worker',
+                type: (t.ritualType ? 'Ritual' : 'Staff / Employee') as 'Ritual' | 'Staff / Employee',
                 // Planned schedule span with no session worked yet: shown for
                 // context but never counted as worked or billable time.
                 scheduledOnly: isScheduledPlaceholder(t),

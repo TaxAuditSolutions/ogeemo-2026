@@ -173,7 +173,7 @@ export function WorkerFormDialog({ isOpen, onOpenChange, workerToEdit, onWorkerS
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="w-full h-full max-w-none top-0 left-0 translate-x-0 translate-y-0 rounded-none sm:rounded-none flex flex-col p-0">
         <DialogHeader className="p-6 pb-4 border-b text-center sm:text-center">
-          <DialogTitle className="text-2xl font-bold text-primary">{workerToEdit ? 'Edit Worker' : 'Add New Worker'}</DialogTitle>
+          <DialogTitle className="text-2xl font-bold text-primary">{workerToEdit ? 'Edit Employee' : 'Add New Employee'}</DialogTitle>
           <DialogDescription>Fill in the details for this individual.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -185,7 +185,7 @@ export function WorkerFormDialog({ isOpen, onOpenChange, workerToEdit, onWorkerS
                   <div className="space-y-4">
                     <FormField control={form.control} name="name" render={({ field }) => ( <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem> )} />
                     <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                    <FormField control={form.control} name="employeeNumber" render={({ field }) => ( <FormItem><FormLabel>Worker ID Number</FormLabel><FormControl><Input placeholder="e.g. W-1234" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                    <FormField control={form.control} name="employeeNumber" render={({ field }) => ( <FormItem><FormLabel>Employee ID Number</FormLabel><FormControl><Input placeholder="e.g. E-1234" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     <FormField control={form.control} name="jobRole" render={({ field }) => ( <FormItem><FormLabel>Job Role</FormLabel><FormControl><Input placeholder="e.g. Crew Lead" {...field} /></FormControl><FormMessage /></FormItem> )} />
                     <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Address</FormLabel><FormControl><Textarea {...field} rows={2} /></FormControl><FormMessage /></FormItem> )} />
                     <div className="grid grid-cols-2 gap-4">
@@ -276,7 +276,7 @@ export function WorkerFormDialog({ isOpen, onOpenChange, workerToEdit, onWorkerS
                 </div>
                 <div className="space-y-4">
                   <FormField control={form.control} name="specialNeeds" render={({ field }) => ( <FormItem><FormLabel>Special Needs or Accommodations</FormLabel><FormControl><Textarea {...field} rows={4} /></FormControl><FormMessage /></FormItem> )} />
-                  <FormField control={form.control} name="notes" render={({ field }) => ( <FormItem><FormLabel>Notes Regarding Worker</FormLabel><FormControl><Textarea {...field} rows={4} /></FormControl><FormMessage /></FormItem> )} />
+                  <FormField control={form.control} name="notes" render={({ field }) => ( <FormItem><FormLabel>Notes Regarding Employee</FormLabel><FormControl><Textarea {...field} rows={4} /></FormControl><FormMessage /></FormItem> )} />
                 </div>
               </div>
             </ScrollArea>

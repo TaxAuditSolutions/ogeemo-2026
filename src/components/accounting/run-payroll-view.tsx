@@ -289,7 +289,7 @@ export function RunPayrollView() {
       if (!user) return;
       try {
           await addWorker({ ...workerData, userId: user.uid });
-          toast({ title: "Worker Added" });
+          toast({ title: "Employee Added" });
           loadData();
       } catch (error: any) {
           toast({ variant: 'destructive', title: 'Save Failed', description: error.message });
@@ -299,7 +299,7 @@ export function RunPayrollView() {
   const handleWorkerUpdate = async (workerId: string, workerData: Partial<Omit<Worker, 'id' | 'userId'>>) => {
       try {
           await updateWorker(workerId, workerData);
-          toast({ title: "Worker Updated" });
+          toast({ title: "Employee Updated" });
           loadData();
       } catch (error: any) {
           toast({ variant: 'destructive', title: 'Update Failed', description: error.message });
@@ -314,10 +314,10 @@ export function RunPayrollView() {
       if (!workerToDelete) return;
       try {
           await deleteWorker(workerToDelete.id);
-          toast({ title: "Worker Deleted" });
+          toast({ title: "Employee Deleted" });
           loadData();
       } catch (error: any) {
-          toast({ variant: 'destructive', title: blockedContactsFrom(error) ? 'Worker is still in use' : 'Delete Failed', description: error.message });
+          toast({ variant: 'destructive', title: blockedContactsFrom(error) ? 'Employee is still in use' : 'Delete Failed', description: error.message });
       } finally {
           setWorkerToDelete(null);
       }
@@ -325,7 +325,7 @@ export function RunPayrollView() {
 
   const handleRemoveFromRun = (workerId: string) => {
       setSelectedEmployeeIds(prev => prev.filter(id => id !== workerId));
-      toast({ title: "Worker Removed from Selection" });
+      toast({ title: "Employee Removed from Selection" });
   };
 
   const handleOpenReport = (emp: PayrollEmployee) => {
@@ -410,10 +410,10 @@ export function RunPayrollView() {
                 <CardHeader className="py-4 bg-primary/5 border-b">
                     <div className="flex justify-between items-center w-full">
                         <CardTitle className="text-base flex items-center gap-2">
-                            2. Select Workers
+                            2. Select Employees
                         </CardTitle>
                         <Button variant="outline" size="sm" onClick={() => setIsNewWorkerOpen(true)}>
-                            <Plus className="mr-2 h-4 w-4" /> Add Worker
+                            <Plus className="mr-2 h-4 w-4" /> Add Employee
                         </Button>
                     </div>
                 </CardHeader>
@@ -472,7 +472,7 @@ export function RunPayrollView() {
                                 <p className="text-sm text-muted-foreground italic">No workers found in your directory.</p>
                                 <Button asChild variant="outline" size="sm">
                                     <Link href="/contacts">
-                                        <UserPlus className="mr-2 h-4 w-4" /> Go to Worker Directory
+                                        <UserPlus className="mr-2 h-4 w-4" /> Go to Employee Directory
                                     </Link>
                                 </Button>
                             </div>
@@ -546,7 +546,7 @@ export function RunPayrollView() {
                                                         <Files className="mr-2 h-4 w-4" /> View Employee Documents
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem onSelect={() => handleOpenWorkerForm(emp)}>
-                                                        <Pencil className="mr-2 h-4 w-4" /> Edit Worker Profile
+                                                        <Pencil className="mr-2 h-4 w-4" /> Edit Employee Profile
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem onSelect={() => handleRemoveFromRun(emp.id)} className="text-destructive">
@@ -570,14 +570,14 @@ export function RunPayrollView() {
                         </Table>
                     ) : (
                         <div className="h-full flex items-center justify-center text-muted-foreground p-12 text-center border-2 border-dashed rounded-lg">
-                            <p>No workers selected. Use the "Select Workers" list on the left to add them to the run.</p>
+                            <p>No employees selected. Use the "Select Employees" list on the left to add them to the run.</p>
                         </div>
                     )}
                 </CardContent>
                 <CardFooter className="border-t p-6">
                     <Button className="w-full" size="lg" disabled={selectedEmployeeIds.length === 0 || payrollStatus === 'processing' || !startDate || !endDate || !rateValid} onClick={handleRunPayroll}>
                         {payrollStatus === 'processing' ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin"/> : <Calculator className="mr-2 h-4 w-4"/>}
-                        {payrollStatus === 'processing' ? 'Processing...' : `Submit Payroll for ${selectedEmployeeIds.length} Workers`}
+                        {payrollStatus === 'processing' ? 'Processing...' : `Submit Payroll for ${selectedEmployeeIds.length} Employees`}
                     </Button>
                 </CardFooter>
             </Card>
@@ -600,7 +600,7 @@ export function RunPayrollView() {
       <NewWorkerDialog
           isOpen={isNewWorkerOpen}
           onOpenChange={setIsNewWorkerOpen}
-          onSaved={() => { toast({ title: "Worker Added" }); loadData(); }}
+          onSaved={() => { toast({ title: "Employee Added" }); loadData(); }}
       />
 
       <AlertDialog open={!!workerToDelete} onOpenChange={() => setWorkerToDelete(null)}>

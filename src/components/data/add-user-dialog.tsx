@@ -69,7 +69,7 @@ interface AddUserDialogProps {
     onOpenChange: (isOpen: boolean) => void;
     onUserAdded: () => void;
     userToEdit: UserProfile | null;
-    /** Pre-fill for the mirror "Create sign-in" flow from the Workers list. */
+    /** Pre-fill for the mirror "Create sign-in" flow from the Employees list. */
     preset?: { name?: string; email?: string };
 }
 
@@ -81,7 +81,7 @@ export function AddUserDialog({ isOpen, onOpenChange, onUserAdded, userToEdit, p
     const [isContactPopoverOpen, setIsContactPopoverOpen] = useState(false);
     const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
     const [isCreatingNewTenant, setIsCreatingNewTenant] = useState(false);
-    // One-onboarding model: creating a user also establishes their Worker
+    // One-onboarding model: creating a user also establishes their Employee
     // record unless the admin opts out (people-model.md).
     const [addToWorkforce, setAddToWorkforce] = useState(true);
     const [signInEmails, setSignInEmails] = useState<Set<string>>(new Set());
@@ -263,7 +263,7 @@ export function AddUserDialog({ isOpen, onOpenChange, onUserAdded, userToEdit, p
                             folderId: '',
                         });
                     }
-                    toast({ title: 'User Created', description: `${values.name} was also added to Workers and can now be assigned work.` });
+                    toast({ title: 'User Created', description: `${values.name} was also added to Employees and can now be assigned work.` });
                 } else {
                     toast({ title: 'User Created' });
                 }
@@ -345,7 +345,7 @@ export function AddUserDialog({ isOpen, onOpenChange, onUserAdded, userToEdit, p
                                                                     {(contact.workerType || signInEmails.has((contact.email || '').toLowerCase())) && (
                                                                         <span className="mt-0.5 flex gap-1">
                                                                             {contact.workerType && (
-                                                                                <span className="rounded border px-1 text-[9px] uppercase tracking-wide text-muted-foreground">Worker</span>
+                                                                                <span className="rounded border px-1 text-[9px] uppercase tracking-wide text-muted-foreground">Employee</span>
                                                                             )}
                                                                             {signInEmails.has((contact.email || '').toLowerCase()) && (
                                                                                 <span className="rounded border bg-muted px-1 text-[9px] uppercase tracking-wide text-muted-foreground">Signed in</span>
@@ -374,9 +374,9 @@ export function AddUserDialog({ isOpen, onOpenChange, onUserAdded, userToEdit, p
                                 <div className="flex items-center gap-3">
                                     <Users className="h-5 w-5 shrink-0 text-primary" />
                                     <div>
-                                        <Label className="font-semibold">Add to Workers (team member)</Label>
+                                        <Label className="font-semibold">Add to Employees (team member)</Label>
                                         <p className="text-xs text-muted-foreground">
-                                            Files this person as a Worker so they can be assigned work in the Activity Manager, tracked in the Time Log, and included in payroll. Uses the selected contact (or a matching email) when one exists.
+                                            Files this person as an Employee so they can be assigned work in the Activity Manager, tracked in the Time Log, and included in payroll. Uses the selected contact (or a matching email) when one exists.
                                         </p>
                                     </div>
                                 </div>

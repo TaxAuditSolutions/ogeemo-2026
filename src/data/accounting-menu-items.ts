@@ -25,11 +25,13 @@ import {
     History,
     Users,
     Archive,
+    MapPin,
 } from 'lucide-react';
 import type { MenuItem } from '@/lib/menu-items';
 
 export const accountingMenuItems: MenuItem[] = [
     { href: "/accounting", icon: Landmark, label: "Accounting Hub" },
+    { href: "/field-operations", icon: MapPin, label: "Field Operations" },
     { href: "/accounting/invoices/create", icon: FileDigit, label: "Create Invoice" },
     { href: "/accounting/quotes/create", icon: FileSignature, label: "Create Quote" },
     { href: "/accounting/quotes", icon: FileText, label: "Quote Manager" },

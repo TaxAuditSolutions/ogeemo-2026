@@ -144,7 +144,7 @@ export function WorkOrdersPageView() {
                                     <TableHead>Client</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead>Scheduled</TableHead>
-                                    <TableHead>Worker</TableHead>
+                                    <TableHead>Employee</TableHead>
                                     <TableHead className="text-right">Amount</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>

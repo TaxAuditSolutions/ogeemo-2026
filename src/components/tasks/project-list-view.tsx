@@ -364,7 +364,7 @@ export function ProjectListView() {
                     </TableHead>
                     <TableHead>
                       <Button variant="ghost" size="sm" className="h-8 px-2 font-semibold" onClick={() => requestSort('worker')}>
-                        Worker {sortIcon('worker')}
+                        Employee {sortIcon('worker')}
                       </Button>
                     </TableHead>
                     <TableHead className="text-right">Actions</TableHead>

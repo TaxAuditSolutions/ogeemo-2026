@@ -110,7 +110,7 @@ export function PayrollEmployeesView() {
         if (!user) return;
         try {
             await addWorker({ ...workerData, userId: user.uid });
-            toast({ title: "Worker Added" });
+            toast({ title: "Employee Added" });
             setIsFormOpen(false);
             setWorkerToEdit(null);
             await loadWorkers();
@@ -122,7 +122,7 @@ export function PayrollEmployeesView() {
     const handleWorkerUpdate = async (workerId: string, workerData: Partial<Omit<Worker, 'id' | 'userId'>>) => {
         try {
             await updateWorker(workerId, workerData);
-            toast({ title: "Worker Updated" });
+            toast({ title: "Employee Updated" });
             setIsFormOpen(false);
             setWorkerToEdit(null);
             await loadWorkers();
@@ -136,11 +136,11 @@ export function PayrollEmployeesView() {
         if (!workerToDelete) return;
         try {
             await deleteWorker(workerToDelete.id);
-            toast({ title: "Worker Deleted", variant: "destructive" });
+            toast({ title: "Employee Deleted", variant: "destructive" });
             setWorkerToDelete(null);
             loadWorkers();
         } catch (error: any) {
-            toast({ variant: 'destructive', title: blockedContactsFrom(error) ? 'Worker is still in use' : 'Delete Failed', description: error.message });
+            toast({ variant: 'destructive', title: blockedContactsFrom(error) ? 'Employee is still in use' : 'Delete Failed', description: error.message });
         }
     };
 
@@ -162,7 +162,7 @@ export function PayrollEmployeesView() {
         if (!user) return;
         try {
             await deleteWorkers(selectedWorkerIds);
-            toast({ title: `${selectedWorkerIds.length} worker(s) deleted.`});
+            toast({ title: `${selectedWorkerIds.length} employee(s) deleted.`});
             setSelectedWorkerIds([]);
             loadWorkers();
         } catch(error: any) {
@@ -181,8 +181,8 @@ export function PayrollEmployeesView() {
         try {
             const result = await mergeWorkers(sourceWorkerId, masterWorkerId);
             toast({
-                title: "Workers Merged",
-                description: `The duplicate was removed. Moved to the master worker: ${summarizeReassignments(result.reassigned)}.`,
+                title: "Employees Merged",
+                description: `The duplicate was removed. Moved to the master employee: ${summarizeReassignments(result.reassigned)}.`,
             });
             loadWorkers(); // Refresh data
         } catch (error: any) {
@@ -198,7 +198,7 @@ export function PayrollEmployeesView() {
             <header className="print:hidden flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h1 className="text-3xl font-bold font-headline text-primary">Manage Workers</h1>
+                        <h1 className="text-3xl font-bold font-headline text-primary">Manage Employees</h1>
                         <Button variant="ghost" size="icon" onClick={() => setIsInfoDialogOpen(true)}>
                             <Info className="h-5 w-5 text-muted-foreground" />
                         </Button>
@@ -217,7 +217,7 @@ export function PayrollEmployeesView() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between bg-primary/5 border-b">
                     <div>
-                        <CardTitle className="text-base">Worker List</CardTitle>
+                        <CardTitle className="text-base">Employee List</CardTitle>
                         <CardDescription>All employees in your organization.</CardDescription>
                     </div>
                      <div className="flex items-center gap-2">
@@ -227,7 +227,7 @@ export function PayrollEmployeesView() {
                             </Button>
                         )}
                         <Button variant="outline" onClick={() => setIsNewWorkerOpen(true)}>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Worker
+                            <PlusCircle className="mr-2 h-4 w-4" /> Add Employee
                         </Button>
                     </div>
                 </CardHeader>
@@ -318,7 +318,7 @@ export function PayrollEmployeesView() {
         <NewWorkerDialog
             isOpen={isNewWorkerOpen}
             onOpenChange={setIsNewWorkerOpen}
-            onSaved={() => { toast({ title: 'Worker Added' }); void loadWorkers(); }}
+            onSaved={() => { toast({ title: 'Employee Added' }); void loadWorkers(); }}
         />
 
         <AddUserDialog
@@ -339,7 +339,7 @@ export function PayrollEmployeesView() {
          <AlertDialog open={isBulkDeleteAlertOpen} onOpenChange={setIsBulkDeleteAlertOpen}>
             <AlertDialogContent>
                 <AlertDialogHeader><AlertDialogTitle>Are you sure?</AlertDialogTitle><AlertDialogDescription>
-                    This will permanently delete {selectedWorkerIds.length} worker(s). This action cannot be undone.
+                    This will permanently delete {selectedWorkerIds.length} employee(s). This action cannot be undone.
                 </AlertDialogDescription></AlertDialogHeader>
                 <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={handleConfirmBulkDelete} className="bg-destructive hover:bg-destructive/90">
                     Delete
@@ -350,9 +350,9 @@ export function PayrollEmployeesView() {
         <Dialog open={isInfoDialogOpen} onOpenChange={setIsInfoDialogOpen}>
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle>About Workers</DialogTitle>
+                    <DialogTitle>About Employees</DialogTitle>
                     <DialogDescription>
-                        Workers are the employees you pay through Ogeemo payroll and log time for.
+                        Employees are the people you pay through Ogeemo payroll and log time for.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4 space-y-4">
@@ -360,7 +360,7 @@ export function PayrollEmployeesView() {
                         <ul>
                             <li><strong>Employees:</strong> Payroll deductions (tax, CPP, EI) are calculated and remitted through the payroll system, and they receive a T4 slip.</li>
                             <li><strong>Hours:</strong> Time is logged for employees in the Time Log and Activity Manager, and feeds each payroll run.</li>
-                            <li><strong>Adding someone:</strong> Add Worker opens the Add New Contact form set to Individual and Employee.</li>
+                            <li><strong>Adding someone:</strong> Add Employee opens the Add New Contact form set to Individual and Employee.</li>
                         </ul>
                     </div>
                 </div>

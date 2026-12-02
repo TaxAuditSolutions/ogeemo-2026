@@ -59,7 +59,7 @@ export function EmployeeDetailsFields({ form, onChange, isAdmin }: EmployeeDetai
         <Field id="emp-home-phone" label="Home Phone">
           <Input id="emp-home-phone" value={form.homePhone} onChange={(e) => onChange({ homePhone: e.target.value })} />
         </Field>
-        <Field id="emp-number" label="Worker ID Number" optional>
+        <Field id="emp-number" label="Employee ID Number" optional>
           <Input id="emp-number" placeholder="e.g. W-1234" value={form.employeeNumber} onChange={(e) => onChange({ employeeNumber: e.target.value })} />
         </Field>
       </div>

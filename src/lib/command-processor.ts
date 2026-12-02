@@ -81,7 +81,7 @@ const commandMap: Record<string, { target: string; label: string; category: stri
     'activitymanager': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
     'timemanager': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
     // "Time log" is the Worker Time Log Report (the knowledge base says so too), not the Activity Manager.
-    'timelog': { target: '/reports/time-log', label: 'Worker Time Log Report', category: 'Workspace' },
+    'timelog': { target: '/reports/time-log', label: 'Employee Time Log Report', category: 'Workspace' },
     'timesheet': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
     'timer': { target: '/event-manager?startTimer=true', label: 'Activity Manager Timer', category: 'Workspace' },
     'starttimer': { target: '/event-manager?startTimer=true', label: 'Activity Manager Timer', category: 'Workspace' },
@@ -101,8 +101,8 @@ const commandMap: Record<string, { target: string; label: string; category: stri
     'expense': { target: '/accounting/ledgers?tab=expenses', label: 'Expense Ledger', category: 'Finances' },
     'expenseledger': { target: '/accounting/ledgers?tab=expenses', label: 'Expense Ledger', category: 'Finances' },
     'payroll': { target: '/accounting/payroll/run', label: 'Payroll', category: 'HR' },
-    'worker': { target: '/workers', label: 'Workers', category: 'HR' },
-    'employees': { target: '/workers', label: 'Workers', category: 'HR' },
+    'worker': { target: '/workers', label: 'Employees', category: 'HR' },
+    'employees': { target: '/workers', label: 'Employees', category: 'HR' },
     'invoice': { target: '/accounting/invoices/create', label: 'Invoicing', category: 'Finances' },
     'newinvoice': { target: '/accounting/invoices/create', label: 'Invoicing', category: 'Finances' },
     'createinvoice': { target: '/accounting/invoices/create', label: 'Invoicing', category: 'Finances' },
@@ -122,7 +122,7 @@ const commandMap: Record<string, { target: string; label: string; category: stri
     'clientlist': { target: '/contacts', label: 'Clients', category: 'Relationships' },
     'directory': { target: '/contacts', label: 'Contacts Hub', category: 'Relationships' },
     'people': { target: '/contacts', label: 'Contacts Hub', category: 'Relationships' },
-    'workers': { target: '/workers', label: 'Workers', category: 'HR' },
+    'workers': { target: '/workers', label: 'Employees', category: 'HR' },
     'crm': { target: '/crm/plan', label: 'CRM Hub', category: 'Relationships' },
     'leads': { target: '/crm/plan', label: 'Leads', category: 'Relationships' },
 

@@ -94,13 +94,13 @@ export function UserListView() {
     try {
       const email = (profile.email || '').trim().toLowerCase();
       if (!email) {
-        toast({ variant: 'destructive', title: 'No email', description: 'This user has no email address to link a Worker record.' });
+        toast({ variant: 'destructive', title: 'No email', description: 'This user has no email address to link an Employee record.' });
         return;
       }
       const contacts = await getContacts();
       const existing = contacts.find((c) => c.email && c.email.toLowerCase() === email);
       if (existing?.workerType) {
-        toast({ title: 'Already a Worker', description: `${existing.name} is already in the Workers list.` });
+        toast({ title: 'Already an Employee', description: `${existing.name} is already in the Employees list.` });
         return;
       }
       if (existing) {
@@ -117,7 +117,7 @@ export function UserListView() {
           folderId: '',
         });
       }
-      toast({ title: 'Added to Workers', description: `${profile.displayName || email} can now be assigned work in the Activity Manager.` });
+      toast({ title: 'Added to Employees', description: `${profile.displayName || email} can now be assigned work in the Activity Manager.` });
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Failed to add worker', description: error.message });
     }
@@ -213,7 +213,7 @@ export function UserListView() {
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
                               <DropdownMenuItem onSelect={() => handleEdit(userProfile)}><Pencil className="mr-2 h-4 w-4" /> Edit Profile</DropdownMenuItem>
                               <DropdownMenuItem onSelect={() => handleChangePassword(userProfile)}><KeyRound className="mr-2 h-4 w-4" /> Change Password</DropdownMenuItem>
-                              <DropdownMenuItem onSelect={() => handleAddToWorkers(userProfile)}><UserPlus className="mr-2 h-4 w-4" /> Add to Workers</DropdownMenuItem>
+                              <DropdownMenuItem onSelect={() => handleAddToWorkers(userProfile)}><UserPlus className="mr-2 h-4 w-4" /> Add to Employees</DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem onSelect={() => handleDelete(userProfile)} className="text-destructive"><Trash2 className="mr-2 h-4 w-4" /> Delete Profile</DropdownMenuItem>
                             </DropdownMenuContent>

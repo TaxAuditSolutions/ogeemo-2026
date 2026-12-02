@@ -32,7 +32,7 @@ test('the screens that used to open a neighbour now open themselves', () => {
     ['Quote Manager', '/accounting/quotes'],
     ['Image Manager', '/image-manager'],
     ['Client Statement', '/reports/client-statement'],
-    ['Worker Time Log Report', '/reports/time-log'],
+    ['Employee Time Log Report', '/reports/time-log'],
     ['Client Time Log Report', '/reports/client-time-log'],
     ['Payroll History', '/accounting/payroll/history'],
     ['Payroll Settings', '/accounting/payroll/settings'],

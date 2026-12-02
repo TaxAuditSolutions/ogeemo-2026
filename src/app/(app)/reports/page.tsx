@@ -105,7 +105,7 @@ export default function ReportsHubPage() {
                             category="Operations"
                         />
                         <ReportCard 
-                            title="Worker Time Logs"
+                            title="Employee Time Logs"
                             description="Comprehensive registry of work sessions attributed to specific staff members."
                             icon={Clock}
                             href="/reports/time-log"

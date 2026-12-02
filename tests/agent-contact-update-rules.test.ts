@@ -38,9 +38,9 @@ test('a viewer, a guest and a missing workspace are refused, and nothing is read
 test('an Employee or Contractor cannot be renamed or moved from chat, but their plain details can change', async () => {
   const refusedRename = await run(fakeDb(seed()), { contactId: 'cWorker', name: 'Samuel Worker' });
   assert.equal(refusedRename.status, 'refused');
-  assert.match(refusedRename.message, /Workers page/);
-  assert.match((await run(fakeDb(seed()), { contactId: 'cWorker', folder: 'Clients' })).message, /Workers page/);
-  assert.match((await run(fakeDb(seed()), { contactId: 'c1', folder: 'Employees' })).message, /Workers page/);
+  assert.match(refusedRename.message, /Employees page/);
+  assert.match((await run(fakeDb(seed()), { contactId: 'cWorker', folder: 'Clients' })).message, /Employees page/);
+  assert.match((await run(fakeDb(seed()), { contactId: 'c1', folder: 'Employees' })).message, /Employees page/);
   const db = fakeDb(seed());
   const done = await apply(db, { contactId: 'cWorker', cellPhone: '555-0001' });
   assert.equal(done.status, 'done');

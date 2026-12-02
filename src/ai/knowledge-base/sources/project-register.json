@@ -6,9 +6,9 @@
       "title": "Use and sort the Master Project Register",
       "routes": ["/projects/all"],
       "intents": ["how-to", "sort", "overview"],
-      "keywords": ["project list", "register", "sort", "project name", "contact", "client", "current status", "worker", "unassigned", "select", "columns"],
+      "keywords": ["project list", "register", "sort", "project name", "contact", "client", "current status", "Employee", "unassigned", "select", "columns"],
       "audiences": ["all"],
-      "content": "The Project List shows Project Name, Contact (Client/Lead), Current Status, Worker, and Actions. Click a heading to sort by name, contact, status, or worker; click again to reverse. Ties sort by project name, and empty values such as Unassigned always sink to the bottom. Status sorts by lifecycle order. The Worker column is derived from Activity Manager entries linked to the project and lists each worker's name. Click a project name to open its Task Board.",
+      "content": "The Project List shows Project Name, Contact (Client/Lead), Current Status, Employee, and Actions. Click a heading to sort by name, contact, status, or Employee; click again to reverse. Ties sort by project name, and empty values such as Unassigned always sink to the bottom. Status sorts by lifecycle order. The Employee column is derived from Activity Manager entries linked to the project and lists each Employee's name. Click a project name to open its Task Board.",
       "sourceFiles": ["src/components/tasks/project-list-view.tsx", "src/lib/project-picker.ts"]
     },
     {

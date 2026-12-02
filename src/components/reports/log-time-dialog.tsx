@@ -154,7 +154,7 @@ export function LogTimeDialog({
 
         const selectedWorker = workers.find(w => w.id === selectedWorkerId);
         if (!selectedWorker) {
-             toast({ variant: 'destructive', title: 'Invalid Worker', description: 'Could not find the selected worker.' });
+             toast({ variant: 'destructive', title: 'Invalid Employee', description: 'Could not find the selected employee.' });
             return;
         }
 
@@ -241,7 +241,7 @@ export function LogTimeDialog({
                         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-1">
                                 <Label className="text-[10px] uppercase font-bold text-primary flex items-center gap-2">
-                                    <User className="h-3 w-3" /> Worker Attribution (Payroll) *
+                                    <User className="h-3 w-3" /> Employee Attribution (Payroll) *
                                 </Label>
                                 <Popover open={isWorkerPopoverOpen} onOpenChange={setIsWorkerPopoverOpen}>
                                     <PopoverTrigger asChild>
@@ -420,7 +420,7 @@ export function LogTimeDialog({
                         <div className="p-1 bg-primary/10 rounded-lg">
                             <Info className="h-3.5 w-3.5 text-primary" />
                         </div>
-                        <span>Synchronization with the master Worker Time Log registry is automated.</span>
+                        <span>Synchronization with the master Employee Time Log registry is automated.</span>
                     </div>
                     <div className="flex gap-3 w-full sm:w-auto">
                         <Button variant="ghost" size="lg" onClick={() => onOpenChange(false)} disabled={isSaving} className="h-12 px-6">Cancel</Button>

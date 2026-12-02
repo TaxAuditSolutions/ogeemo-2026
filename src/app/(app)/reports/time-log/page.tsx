@@ -121,7 +121,7 @@ function WorkerTimeLogReportContent() {
     // to add a worker). It opens the Contacts "Add New Contact" form set to
     // Individual -> Employee, which saves the worker itself.
     const handleWorkerSaved = () => {
-        toast({ title: 'Worker added', description: 'The new worker is now available in the worker selector.' });
+        toast({ title: 'Employee added', description: 'The new employee is now available in the employee selector.' });
         loadData();
     };
 
@@ -386,7 +386,7 @@ function WorkerTimeLogReportContent() {
                             <PlusCircle className="mr-2 h-4 w-4" /> + Log Time Event
                         </Button>
                         <Button variant="outline" size="sm" onClick={() => setIsWorkerFormOpen(true)} className="h-10">
-                            <UserPlus className="mr-2 h-4 w-4" /> Add Worker
+                            <UserPlus className="mr-2 h-4 w-4" /> Add Employee
                         </Button>
                     </div>
                 </header>
@@ -434,7 +434,7 @@ function WorkerTimeLogReportContent() {
                                     <TableRow>
                                         <TableHead className="p-0">
                                             <Button variant="ghost" onClick={() => requestSort('workerName')} className="h-full w-full justify-start px-4 font-bold hover:bg-muted/50 rounded-none">
-                                                Worker {sortConfig?.key === 'workerName' ? (sortConfig.direction === 'asc' ? <ArrowUpAZ className="ml-2 h-4 w-4" /> : <ArrowDownAZ className="ml-2 h-4 w-4" />) : <ArrowUpDown className="ml-2 h-4 w-4 opacity-30" />}
+                                                Employee {sortConfig?.key === 'workerName' ? (sortConfig.direction === 'asc' ? <ArrowUpAZ className="ml-2 h-4 w-4" /> : <ArrowDownAZ className="ml-2 h-4 w-4" />) : <ArrowUpDown className="ml-2 h-4 w-4 opacity-30" />}
                                             </Button>
                                         </TableHead>
                                         <TableHead className="p-0">
@@ -512,7 +512,7 @@ function WorkerTimeLogReportContent() {
                                                                 onSelect={() => router.push(`/document-manager?highlight=${entry.documentFolderId}`)}
                                                                 disabled={!entry.documentFolderId}
                                                             >
-                                                                <Files className="mr-2 h-4 w-4" /> View Worker Documents
+                                                                <Files className="mr-2 h-4 w-4" /> View Employee Documents
                                                             </DropdownMenuItem>
                                                             <DropdownMenuSeparator />
                                                             {entry.source === 'log' ? (

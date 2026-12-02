@@ -174,7 +174,7 @@ export default function TimeOffPage() {
 
         const worker = workers.find(w => w.id === formData.workerId);
         if (!worker) {
-            toast({ variant: 'destructive', title: 'Invalid Worker', description: 'Selected worker could not be found.'});
+            toast({ variant: 'destructive', title: 'Invalid Employee', description: 'Selected employee could not be found.'});
             return;
         }
         
@@ -262,7 +262,7 @@ export default function TimeOffPage() {
                 <p className="text-muted-foreground">Review, approve, and manage all worker time off requests.</p>
                  <div className="mt-4">
                     <Button variant="outline" onClick={() => handleOpenForm()}>
-                        <PlusCircle className="mr-2 h-4 w-4" /> Request Time Off on Behalf of Worker
+                        <PlusCircle className="mr-2 h-4 w-4" /> Request Time Off on Behalf of Employee
                     </Button>
                 </div>
             </header>
@@ -282,7 +282,7 @@ export default function TimeOffPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Worker</TableHead>
+                                    <TableHead>Employee</TableHead>
                                     <TableHead>Type</TableHead>
                                     <TableHead>Dates</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
@@ -329,7 +329,7 @@ export default function TimeOffPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Worker</TableHead>
+                                    <TableHead>Employee</TableHead>
                                     <TableHead>Type</TableHead>
                                     <TableHead>Dates</TableHead>
                                     <TableHead>Status</TableHead>
@@ -362,7 +362,7 @@ export default function TimeOffPage() {
                 <DialogHeader><DialogTitle>{requestToEdit ? 'Edit' : 'Request'} Time Off</DialogTitle></DialogHeader>
                 <div className="py-4 space-y-4">
                     <div className="space-y-2">
-                        <Label>Worker</Label>
+                        <Label>Employee</Label>
                          <Popover open={isWorkerPopoverOpen} onOpenChange={setIsWorkerPopoverOpen}>
                             <PopoverTrigger asChild>
                                 <Button variant="outline" role="combobox" className="w-full justify-between">
@@ -371,7 +371,7 @@ export default function TimeOffPage() {
                                 </Button>
                             </PopoverTrigger>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                <Command><CommandInput placeholder="Search workers..." /><CommandList><CommandEmpty>No worker found.</CommandEmpty><CommandGroup>{workers.map(w => (<CommandItem key={w.id} value={w.name} onSelect={() => { setFormData(p => ({...p, workerId: w.id})); setIsWorkerPopoverOpen(false); }}> <Check className={cn("mr-2 h-4 w-4", formData.workerId === w.id ? "opacity-100" : "opacity-0")}/>{w.name}</CommandItem>))}</CommandGroup></CommandList></Command>
+                                <Command><CommandInput placeholder="Search employees..." /><CommandList><CommandEmpty>No employee found.</CommandEmpty><CommandGroup>{workers.map(w => (<CommandItem key={w.id} value={w.name} onSelect={() => { setFormData(p => ({...p, workerId: w.id})); setIsWorkerPopoverOpen(false); }}> <Check className={cn("mr-2 h-4 w-4", formData.workerId === w.id ? "opacity-100" : "opacity-0")}/>{w.name}</CommandItem>))}</CommandGroup></CommandList></Command>
                             </PopoverContent>
                         </Popover>
                     </div>

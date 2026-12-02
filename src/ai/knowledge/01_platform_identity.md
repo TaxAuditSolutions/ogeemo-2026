@@ -17,7 +17,7 @@ Ogeemo is a business operating system and operational intelligence layer: bookke
 - **BKS - Bookkeeping Kept Simple**: Ogeemo's cash-basis bookkeeping approach; the ledger area is the **BKS Ledger** (`/accounting/ledgers`).
 - **Audit-Ready Ledger**: records structured so work can be traced and reviewed (Receipt Intake turns scanned receipts into reviewed, audit-ready entries).
 - **Action-to-Protocol Bridge**: turning ideas into scheduled, billable tasks (Idea Board → time slots → Activity Manager).
-- **Workers vs Contacts**: Workers are people you assign work to and pay; Contacts are the client/relationship directory. A person can be both.
+- **Employees vs Contacts**: Employees are people you assign work to and pay; Contacts are the client/relationship directory. A person can be both.
 
 ## Core Philosophy
 - **Orchestration**: manage many business threads from one command point.

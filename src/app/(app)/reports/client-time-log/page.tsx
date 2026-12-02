@@ -273,7 +273,7 @@ function ClientTimeLogReportContent() {
     // Carries the client's eligible, unbilled, worked entries in the CURRENT
     // view (client + date range filters) into the Invoice Generator, where
     // Add from Time Log opens with them pre-checked - the same hand-off the
-    // Worker Time Log Report uses. Nothing eligible: the invoice still opens
+    // Employee Time Log Report uses. Nothing eligible: the invoice still opens
     // for the client, just without pre-checked entries.
     const handleCreateInvoice = (contactId: string | null) => {
         if (!contactId) return;
@@ -375,7 +375,7 @@ function ClientTimeLogReportContent() {
                                     </TableHead>
                                     <TableHead className="p-0">
                                         <Button variant="ghost" onClick={() => requestSort('workerName')} className="h-full w-full justify-start px-4 font-bold hover:bg-muted/50 rounded-none">
-                                            Worker {sortConfig?.key === 'workerName' ? (sortConfig.direction === 'asc' ? <ArrowUpAZ className="ml-2 h-4 w-4" /> : <ArrowDownAZ className="ml-2 h-4 w-4" />) : <ArrowUpDown className="ml-2 h-4 w-4 opacity-30" />}
+                                            Employee {sortConfig?.key === 'workerName' ? (sortConfig.direction === 'asc' ? <ArrowUpAZ className="ml-2 h-4 w-4" /> : <ArrowDownAZ className="ml-2 h-4 w-4" />) : <ArrowUpDown className="ml-2 h-4 w-4 opacity-30" />}
                                         </Button>
                                     </TableHead>
                                     <TableHead className="p-0">

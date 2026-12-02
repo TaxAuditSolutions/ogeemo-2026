@@ -215,7 +215,7 @@ export function FieldAppView() {
             
             const logData: Omit<TimeLog, 'id'> = {
                 workerId: user.uid,
-                workerName: profile?.displayName || user.displayName || user.email || 'Worker',
+                workerName: profile?.displayName || user.displayName || user.email || 'Employee',
                 startTime,
                 endTime,
                 durationSeconds: Math.min(timerElapsedSeconds({ ...state, eventId: 'field', notes: '', isActive: true }), Math.max(1, Math.round((endTime.getTime() - startTime.getTime()) / 1000))),
@@ -274,7 +274,7 @@ export function FieldAppView() {
                         <div className="mx-auto bg-primary/10 p-3 rounded-full w-fit mb-2">
                             <User className="h-6 w-6 text-primary" />
                         </div>
-                        <CardTitle className="text-xl">{profile?.displayName || user?.displayName || 'Worker'}</CardTitle>
+                        <CardTitle className="text-xl">{profile?.displayName || user?.displayName || 'Employee'}</CardTitle>
                         <CardDescription className="flex flex-col gap-1">
                             <span>{user?.email}</span>
                             <span className="font-bold text-primary">ID: {workerRecord?.employeeNumber || profile?.employeeNumber || 'Not Assigned'}</span>

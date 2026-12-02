@@ -1,7 +1,7 @@
 import { PayrollEmployeesView } from '@/components/accounting/payroll-employees-view';
 
 /**
- * Workers landing page — the target of the "Workers" chip.
+ * Employees landing page — the target of the "Employees" chip.
  *
  * The directory view is self-contained (header, worker table, Add/Edit/Merge,
  * and quick links into the Time Log report, Run Payroll and Contacts Hub),

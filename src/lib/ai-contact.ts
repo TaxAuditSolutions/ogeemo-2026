@@ -3,7 +3,7 @@
  *
  * The assistant used to only fill in the Contacts Hub form and wait for a click. A contact it saves itself is built
  * here with every field the app expects (workspace, creator, folder, search keywords) and refused if the input is not
- * sound. Employees and Contractors are not created this way (they are added on the Workers page), because the app also
+ * sound. Employees and Contractors are not created this way (they are added on the Employees page), because the app also
  * builds their Document Manager folder and pay setup; the SIN, pay rate and dates are never accepted.
  */
 import { oneLine } from '@/lib/ai-input';
@@ -89,7 +89,7 @@ export function buildAiContact(input: AiContactInput, ctx: AiContactContext, fol
   if (WORKER_FOLDERS.has(folder.name.trim().toLowerCase())) {
     return {
       ok: false,
-      error: 'Employees and Contractors need pay and document setup, so add them on the Workers page (/workers) with Add Worker.',
+      error: 'Employees and Contractors need pay and document setup, so add them on the Employees page (/workers) with Add Employee.',
     };
   }
 

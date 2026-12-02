@@ -37,7 +37,7 @@ export function WorkerSelector({ workers, selectedWorkerId, onSelect, isLoading 
         <Button variant="outline" role="combobox" className="w-64 justify-between">
           <User className="mr-2 h-4 w-4" />
           <span className="truncate">
-            {selectedWorker ? `${selectedWorker.name} ${selectedWorker.employeeNumber ? `(ID: ${selectedWorker.employeeNumber})` : ''}` : "Select Worker..."}
+            {selectedWorker ? `${selectedWorker.name} ${selectedWorker.employeeNumber ? `(ID: ${selectedWorker.employeeNumber})` : ''}` : "Select Employee..."}
           </span>
           {isLoading ? (
             <LoaderCircle className="ml-2 h-4 w-4 shrink-0 animate-spin" />
@@ -55,7 +55,7 @@ export function WorkerSelector({ workers, selectedWorkerId, onSelect, isLoading 
               {/* Clear option: without it, selecting a worker (or clicking
                   one in the report rows) would be a one-way filter. */}
               <CommandItem
-                value="All Workers"
+                value="All Employees"
                 onSelect={() => {
                   onSelect(null);
                   setIsPopoverOpen(false);
@@ -67,7 +67,7 @@ export function WorkerSelector({ workers, selectedWorkerId, onSelect, isLoading 
                     selectedWorkerId === null ? 'opacity-100' : 'opacity-0'
                   )}
                 />
-                <span>All Workers</span>
+                <span>All Employees</span>
               </CommandItem>
               {workers.map((worker) => (
                 <CommandItem

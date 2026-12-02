@@ -25,6 +25,10 @@ export interface TimeLog {
   workerName: string;
   contactId?: string | null;
   contactName?: string | null;
+  workOrderId?: string | null;
+  jobVisitId?: string | null;
+  locationId?: string | null;
+  crewId?: string | null;
   startTime: Date;
   endTime: Date;
   durationSeconds: number;

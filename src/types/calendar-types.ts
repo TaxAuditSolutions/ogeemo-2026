@@ -55,6 +55,9 @@ export interface Event {
   importance?: ProjectImportance;
   ritualType?: 'daily' | 'weekly';
   workOrderId?: string | null;
+  jobVisitId?: string | null;
+  locationId?: string | null;
+  crewId?: string | null;
   activityType?: ActivityType;
 }
 

@@ -60,7 +60,7 @@ test('Field Operations hub exposes the existing work, field, schedule, report, a
     FIELD_OPERATIONS_CARDS.map((card) => card.href),
     [
       '/accounting/work-orders',
-      '/calendar',
+      '/field-operations/dispatch',
       '/field-app',
       '/calendar',
       '/reports/work-activity',

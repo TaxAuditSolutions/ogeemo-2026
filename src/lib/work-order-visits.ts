@@ -1,0 +1,69 @@
+export type JobVisitStatus = 'scheduled' | 'dispatched' | 'in_progress' | 'completed' | 'cancelled';
+
+export interface JobVisitLike {
+  id?: string;
+  workOrderId: string;
+  contactId: string;
+  title: string;
+  status: JobVisitStatus;
+  scheduledStart: Date;
+  scheduledEnd: Date;
+  assignedEmployeeIds?: readonly string[];
+  crewId?: string | null;
+  locationId?: string | null;
+  arrivedAt?: Date | null;
+  startedAt?: Date | null;
+  completedAt?: Date | null;
+  departedAt?: Date | null;
+}
+
+export interface DirectWorkOrderInputLike {
+  contactId: string;
+  title: string;
+  scheduledStart?: Date | null;
+  scheduledEnd?: Date | null;
+  assignedEmployeeIds?: readonly string[];
+}
+
+export function validateDirectWorkOrder(input: DirectWorkOrderInputLike): string | null {
+  if (!input.contactId.trim()) return 'Select a client.';
+  if (!input.title.trim()) return 'Enter a job title.';
+  if (input.scheduledStart || input.scheduledEnd) {
+    if (!input.scheduledStart || !input.scheduledEnd) return 'Choose both a start and end time.';
+    if (!Number.isFinite(input.scheduledStart.getTime()) || !Number.isFinite(input.scheduledEnd.getTime())) return 'Choose a valid visit time.';
+    if (input.scheduledEnd <= input.scheduledStart) return 'Visit end time must be after start time.';
+    if (!input.assignedEmployeeIds?.length) return 'Assign at least one employee.';
+  }
+  return null;
+}
+
+export function validateJobVisit(input: JobVisitLike): string | null {
+  if (!input.workOrderId.trim()) return 'The visit must belong to a work order.';
+  if (!input.contactId.trim()) return 'The visit must belong to a contact.';
+  if (!input.title.trim()) return 'Enter a visit title.';
+  if (!Number.isFinite(input.scheduledStart.getTime())) return 'Choose a valid start time.';
+  if (!Number.isFinite(input.scheduledEnd.getTime())) return 'Choose a valid end time.';
+  if (input.scheduledEnd.getTime() <= input.scheduledStart.getTime()) {
+    return 'Visit end time must be after its start time.';
+  }
+  if (!input.assignedEmployeeIds?.length && !input.crewId?.trim()) {
+    return 'Assign at least one employee or crew.';
+  }
+  return null;
+}
+
+export function hasEmployeeVisitConflict(
+  visits: readonly JobVisitLike[],
+  candidate: JobVisitLike,
+  ignoreVisitId?: string,
+): boolean {
+  const employeeIds = new Set(candidate.assignedEmployeeIds ?? []);
+  if (employeeIds.size === 0) return false;
+
+  return visits.some((visit) => {
+    if (visit.id && visit.id === ignoreVisitId) return false;
+    if (visit.status === 'cancelled' || candidate.status === 'cancelled') return false;
+    if (!visit.assignedEmployeeIds?.some((id) => employeeIds.has(id))) return false;
+    return candidate.scheduledStart < visit.scheduledEnd && candidate.scheduledEnd > visit.scheduledStart;
+  });
+}

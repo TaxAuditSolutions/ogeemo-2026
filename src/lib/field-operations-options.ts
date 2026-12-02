@@ -10,7 +10,7 @@ export const FIELD_OPERATIONS_CARDS: readonly FieldOperationsCardDefinition[] = 
   {
     id: 'work-orders',
     title: 'Work Orders',
-    description: 'Review jobs, assign workers, record progress, and prepare completed work for invoicing.',
+    description: 'Review jobs, assign employees, record progress, and prepare completed work for invoicing.',
     href: '/accounting/work-orders',
     iconName: 'ClipboardList',
   },
@@ -18,7 +18,7 @@ export const FIELD_OPERATIONS_CARDS: readonly FieldOperationsCardDefinition[] = 
     id: 'dispatch',
     title: 'Dispatch',
     description: 'See scheduled and unassigned work and coordinate the people and locations that need it.',
-    href: '/calendar',
+    href: '/field-operations/dispatch',
     iconName: 'MapPin',
   },
   {

@@ -25,13 +25,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { LoaderCircle, MoreVertical, Eye, Calendar, User, CheckCircle, FileDigit, ClipboardList, Clock, PlusCircle } from 'lucide-react';
+import { LoaderCircle, MoreVertical, Eye, Calendar, User, CheckCircle, FileDigit, ClipboardList, Clock, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getWorkOrders, convertWorkOrderToInvoice, type WorkOrder, type WorkOrderStatus } from '@/core/accounting-service';
 import { isInvoiced } from '@/lib/work-orders';
 import { AccountingPageHeader } from './page-header';
+import { CreateWorkOrderDialog } from './create-work-order-dialog';
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
@@ -49,6 +50,7 @@ export function WorkOrdersPageView() {
     const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isConverting, setIsConverting] = useState<string | null>(null);
+    const [isCreateOpen, setIsCreateOpen] = useState(false);
 
     const { user } = useAuth();
     const { toast } = useToast();
@@ -99,10 +101,17 @@ export function WorkOrdersPageView() {
         <div className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
             <AccountingPageHeader pageTitle="Work Orders" />
             <header className="print:hidden">
-                <h1 className="text-3xl font-bold font-headline text-primary">Work Orders</h1>
-                <p className="text-muted-foreground max-w-2xl">
-                    Track work from quote approval through completion to invoicing. The bridge between quotes and invoices.
-                </p>
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h1 className="text-3xl font-bold font-headline text-primary">Work Orders</h1>
+                        <p className="text-muted-foreground max-w-2xl">
+                            Set up jobs, assign employees, schedule visits, track completion, and prepare invoices.
+                        </p>
+                    </div>
+                    <Button onClick={() => setIsCreateOpen(true)}>
+                        <Plus className="mr-2 h-4 w-4" /> Create Work Order
+                    </Button>
+                </div>
             </header>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
@@ -155,7 +164,10 @@ export function WorkOrdersPageView() {
                                     const StatusIcon = config.icon;
                                     return (
                                         <TableRow key={wo.id} className="cursor-pointer hover:bg-muted/50" onClick={() => router.push(`/accounting/work-orders/${wo.id}`)}>
-                                            <TableCell className="font-medium">{wo.workOrderNumber}</TableCell>
+                                            <TableCell className="font-medium">
+                                                <span>{wo.workOrderNumber}</span>
+                                                {wo.title && <span className="mt-1 block text-xs text-muted-foreground">{wo.title}</span>}
+                                            </TableCell>
                                             <TableCell>{wo.companyName}</TableCell>
                                             <TableCell>
                                                 <Badge variant="outline" className={`${config.color} text-xs`}>
@@ -164,7 +176,10 @@ export function WorkOrdersPageView() {
                                                 </Badge>
                                             </TableCell>
                                             <TableCell className="text-sm text-muted-foreground">
-                                                {wo.scheduledDate ? format(new Date(wo.scheduledDate), 'MMM d, yyyy') : '—'}{isInvoiced(wo) && <span className="ml-2 rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-bold uppercase text-purple-700">Invoiced {wo.invoiceNumber}</span>}
+                                                {wo.scheduledStart
+                                                    ? `${format(new Date(wo.scheduledStart), 'MMM d, yyyy h:mm a')}${wo.scheduledEnd ? ` – ${format(new Date(wo.scheduledEnd), 'h:mm a')}` : ''}`
+                                                    : '—'}
+                                                {isInvoiced(wo) && <span className="ml-2 rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-bold uppercase text-purple-700">Invoiced {wo.invoiceNumber}</span>}
                                             </TableCell>
                                             <TableCell className="text-sm text-muted-foreground">
                                                 {wo.assignedWorkerName || '—'}
@@ -202,7 +217,7 @@ export function WorkOrdersPageView() {
                                 }) : (
                                     <TableRow>
                                         <TableCell colSpan={7} className="text-center h-24 text-muted-foreground italic">
-                                            No work orders found. Convert an approved quote to create one.
+                                            No work orders found. Create a Work Order or convert an approved quote.
                                         </TableCell>
                                     </TableRow>
                                 )}
@@ -211,6 +226,14 @@ export function WorkOrdersPageView() {
                     )}
                 </CardContent>
             </Card>
+            <CreateWorkOrderDialog
+                open={isCreateOpen}
+                onOpenChange={setIsCreateOpen}
+                onCreated={(workOrderId) => {
+                    void loadData();
+                    router.push(`/accounting/work-orders/${workOrderId}`);
+                }}
+            />
         </div>
     );
 }

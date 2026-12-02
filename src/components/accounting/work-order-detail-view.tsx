@@ -20,9 +20,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CustomCalendar } from '@/components/ui/custom-calendar';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     LoaderCircle, ArrowLeft, Calendar, User, CheckCircle, FileDigit, Clock,
     PlayCircle, XCircle, Briefcase, FileText
@@ -36,9 +38,13 @@ import {
     updateWorkOrderStatus,
     updateWorkOrderWithLineItems,
     convertWorkOrderToInvoice,
+    addJobVisit,
+    updateJobVisit,
+    getJobVisits,
     type WorkOrder,
     type WorkOrderLineItem,
     type WorkOrderStatus,
+    type JobVisit,
 } from '@/core/accounting-service';
 import { getWorkers, type Worker } from '@/services/payroll-service';
 import { addTask } from '@/services/project-service';
@@ -67,12 +73,17 @@ export function WorkOrderDetailView() {
 
     const [workOrder, setWorkOrder] = useState<WorkOrder | null>(null);
     const [lineItems, setLineItems] = useState<WorkOrderLineItem[]>([]);
+    const [jobVisits, setJobVisits] = useState<JobVisit[]>([]);
     const [workers, setWorkers] = useState<Worker[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isUpdating, setIsUpdating] = useState(false);
     const [isConverting, setIsConverting] = useState(false);
     const [scheduledDate, setScheduledDate] = useState<Date | undefined>(undefined);
-    const [selectedWorkerId, setSelectedWorkerId] = useState<string | null>(null);
+    const [scheduledStartTime, setScheduledStartTime] = useState('09:00');
+    const [scheduledEndTime, setScheduledEndTime] = useState('11:00');
+    const [selectedEmployeeIds, setSelectedEmployeeIds] = useState<string[]>([]);
+    const [locationName, setLocationName] = useState('');
+    const [accessNotes, setAccessNotes] = useState('');
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
     const { user } = useAuth();
@@ -85,17 +96,22 @@ export function WorkOrderDetailView() {
         }
         setIsLoading(true);
         try {
-            const [wo, items, fetchedWorkers] = await Promise.all([
+            const [wo, items, fetchedWorkers, visits] = await Promise.all([
                 getWorkOrderById(workOrderId),
                 getWorkOrderLineItems(user.uid, workOrderId),
                 getWorkers(user.uid).catch(() => []),
+                getJobVisits(workOrderId).catch(() => []),
             ]);
             setWorkOrder(wo);
             setLineItems(items);
             setWorkers(fetchedWorkers);
+            setJobVisits(visits);
             if (wo) {
                 setScheduledDate(wo.scheduledDate ? new Date(wo.scheduledDate) : undefined);
-                setSelectedWorkerId(wo.assignedWorkerId || null);
+                setSelectedEmployeeIds(wo.assignedEmployeeIds?.length ? wo.assignedEmployeeIds : (wo.assignedWorkerId ? [wo.assignedWorkerId] : []));
+                setLocationName(wo.locationName || '');
+                if (wo.scheduledStart) setScheduledStartTime(format(new Date(wo.scheduledStart), 'HH:mm'));
+                if (wo.scheduledEnd) setScheduledEndTime(format(new Date(wo.scheduledEnd), 'HH:mm'));
             }
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Load Failed', description: error.message });
@@ -110,14 +126,43 @@ export function WorkOrderDetailView() {
 
     const handleSchedule = async () => {
         if (!user || !workOrder || !scheduledDate) return;
+        if (selectedEmployeeIds.length === 0) {
+            toast({ variant: 'destructive', title: 'Assign employees', description: 'Schedule the visit with at least one employee.' });
+            return;
+        }
+        const dateKey = format(scheduledDate, 'yyyy-MM-dd');
+        const scheduledStart = new Date(`${dateKey}T${scheduledStartTime}`);
+        const scheduledEnd = new Date(`${dateKey}T${scheduledEndTime}`);
+        if (!Number.isFinite(scheduledStart.getTime()) || !Number.isFinite(scheduledEnd.getTime()) || scheduledEnd <= scheduledStart) {
+            toast({ variant: 'destructive', title: 'Check the visit time', description: 'End time must be after start time.' });
+            return;
+        }
         setIsUpdating(true);
         try {
-            const selectedWorker = workers.find(w => w.id === selectedWorkerId);
+            const selectedEmployees = workers.filter(w => selectedEmployeeIds.includes(w.id));
+            const selectedEmployeeNames = selectedEmployees.map(w => w.name);
+            const visit = await addJobVisit({
+                orgId: workOrder.orgId || '',
+                workOrderId: workOrder.id,
+                contactId: workOrder.contactId,
+                locationId: workOrder.locationId || null,
+                locationName: locationName.trim() || null,
+                title: workOrder.title || workOrder.companyName,
+                notes: workOrder.notes,
+                accessNotes: accessNotes.trim(),
+                status: 'scheduled',
+                scheduledStart,
+                scheduledEnd,
+                assignedEmployeeIds: selectedEmployeeIds,
+                crewId: null,
+                calendarEventId: null,
+                userId: user.uid,
+            });
             const taskData: Omit<TaskEvent, 'id'> = {
                 title: `${workOrder.workOrderNumber} - ${workOrder.companyName}`,
                 description: workOrder.notes || `Work order scheduled for ${workOrder.companyName}`,
-                start: scheduledDate,
-                end: new Date(scheduledDate.getTime() + 2 * 60 * 60 * 1000),
+                start: scheduledStart,
+                end: scheduledEnd,
                 status: 'todo',
                 position: 0,
                 projectId: null,
@@ -125,18 +170,24 @@ export function WorkOrderDetailView() {
                 userId: user.uid,
                 attendees: [],
                 contactId: workOrder.contactId,
-                workerId: selectedWorkerId || undefined,
+                workerId: selectedEmployeeIds[0] || undefined,
                 isScheduled: true,
                 isTodoItem: false,
                 workOrderId: workOrder.id,
+                jobVisitId: visit.id,
             };
-            await addTask(taskData);
+            const task = await addTask(taskData);
+            await updateJobVisit(visit.id, { calendarEventId: task.id });
 
             await updateWorkOrderWithLineItems(workOrder.id, {
                 status: 'scheduled',
-                scheduledDate: scheduledDate,
-                assignedWorkerId: selectedWorkerId,
-                assignedWorkerName: selectedWorker?.name || '',
+                scheduledDate: scheduledStart,
+                scheduledStart,
+                scheduledEnd,
+                assignedWorkerId: selectedEmployeeIds[0] || null,
+                assignedWorkerName: selectedEmployeeNames.join(', '),
+                assignedEmployeeIds: selectedEmployeeIds,
+                locationName: locationName.trim(),
             }, [], user.uid);
 
             toast({ title: 'Work Order Scheduled', description: `Calendar task created for ${format(scheduledDate, 'PPP')}.` });
@@ -245,7 +296,7 @@ export function WorkOrderDetailView() {
                                 <div>
                                     <CardTitle className="text-2xl">{workOrder.workOrderNumber}</CardTitle>
                                     <CardDescription className="text-lg font-medium text-foreground mt-1">
-                                        {workOrder.companyName}
+                                        {workOrder.title ? `${workOrder.title} — ${workOrder.companyName}` : workOrder.companyName}
                                     </CardDescription>
                                 </div>
                                 <div className="text-right">
@@ -262,11 +313,19 @@ export function WorkOrderDetailView() {
                                 </div>
                                 <div>
                                     <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Scheduled</p>
-                                    <p className="text-sm">{workOrder.scheduledDate ? format(new Date(workOrder.scheduledDate), 'PPP') : 'Not scheduled'}</p>
+                                    <p className="text-sm">
+                                        {workOrder.scheduledStart
+                                            ? `${format(new Date(workOrder.scheduledStart), 'PPP p')}${workOrder.scheduledEnd ? ` – ${format(new Date(workOrder.scheduledEnd), 'p')}` : ''}`
+                                            : 'Not scheduled'}
+                                    </p>
                                 </div>
                                 <div>
                                     <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Assigned Employee</p>
                                     <p className="text-sm">{workOrder.assignedWorkerName || 'Unassigned'}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Work Location</p>
+                                    <p className="text-sm">{workOrder.locationName || 'Not set'}</p>
                                 </div>
                                 <div>
                                     <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Completed</p>
@@ -330,6 +389,39 @@ export function WorkOrderDetailView() {
                             </div>
                         </CardContent>
                     </Card>
+                    <Card className="shadow-lg">
+                        <CardHeader className="bg-primary/5 border-b">
+                            <CardTitle className="text-base">Job Visits</CardTitle>
+                            <CardDescription>Scheduled work windows and assigned employees for this job.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="pt-4">
+                            {jobVisits.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">No job visits have been created.</p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {jobVisits.map((visit) => (
+                                        <div key={visit.id} className="rounded-md border p-3">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div>
+                                                    <p className="font-medium">{visit.title}</p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {format(new Date(visit.scheduledStart), 'PPP p')} – {format(new Date(visit.scheduledEnd), 'p')}
+                                                    </p>
+                                                </div>
+                                                <Badge variant="outline">{visit.status.replace(/_/g, ' ')}</Badge>
+                                            </div>
+                                            {visit.locationName && <p className="mt-2 text-sm text-muted-foreground">{visit.locationName}</p>}
+                                            {visit.assignedEmployeeIds.length > 0 && (
+                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                    {visit.assignedEmployeeIds.length} employee(s) assigned
+                                                </p>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
                 </div>
 
                 <div className="space-y-4">
@@ -366,26 +458,43 @@ export function WorkOrderDetailView() {
                                             </PopoverContent>
                                         </Popover>
                                     </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label className="text-sm font-bold mb-2 block" htmlFor="work-order-start">Start time</label>
+                                            <Input id="work-order-start" type="time" value={scheduledStartTime} onChange={(event) => setScheduledStartTime(event.target.value)} />
+                                        </div>
+                                        <div>
+                                            <label className="text-sm font-bold mb-2 block" htmlFor="work-order-end">End time</label>
+                                            <Input id="work-order-end" type="time" value={scheduledEndTime} onChange={(event) => setScheduledEndTime(event.target.value)} />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="text-sm font-bold mb-2 block" htmlFor="work-order-location">Work location</label>
+                                        <Input id="work-order-location" value={locationName} onChange={(event) => setLocationName(event.target.value)} placeholder="Street address or site name" />
+                                    </div>
+                                    <div>
+                                        <label className="text-sm font-bold mb-2 block" htmlFor="work-order-access">Access / site instructions</label>
+                                        <Textarea id="work-order-access" value={accessNotes} onChange={(event) => setAccessNotes(event.target.value)} placeholder="Gate code, parking, key, contact, and safety notes" rows={3} />
+                                    </div>
                                     <div>
                                         <label className="text-sm font-bold flex items-center gap-2 mb-2">
-                                            <User className="h-4 w-4" /> Assign Employee
+                                            <User className="h-4 w-4" /> Assign Employees
                                         </label>
-                                        <Select
-                                            value={selectedWorkerId || 'none'}
-                                            onValueChange={(val) => setSelectedWorkerId(val === 'none' ? null : val)}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select worker..." />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="none">No assignment</SelectItem>
-                                                {workers.map(w => (
-                                                    <SelectItem key={w.id} value={w.id}>
-                                                        {w.name} {w.employeeNumber ? `(${w.employeeNumber})` : ''}
-                                                    </SelectItem>
+                                        {workers.length === 0 ? (
+                                            <p className="rounded-md border p-3 text-sm text-muted-foreground">No employees are configured yet.</p>
+                                        ) : (
+                                            <div className="space-y-2">
+                                                {workers.map(employee => (
+                                                    <label key={employee.id} className="flex items-center gap-2 rounded-md border p-2 text-sm">
+                                                        <Checkbox
+                                                            checked={selectedEmployeeIds.includes(employee.id)}
+                                                            onCheckedChange={(checked) => setSelectedEmployeeIds(current => checked ? [...current, employee.id] : current.filter(id => id !== employee.id))}
+                                                        />
+                                                        <span>{employee.name}{employee.employeeNumber ? ` (${employee.employeeNumber})` : ''}</span>
+                                                    </label>
                                                 ))}
-                                            </SelectContent>
-                                        </Select>
+                                            </div>
+                                        )}
                                     </div>
                                     <Button
                                         className="w-full"

@@ -30,6 +30,7 @@ import { canMoveWorkOrder, workOrderConversionProblem } from '@/lib/work-orders'
 import { applyLoanPayment, removeLoanPayment, validateLoanPayment, type LoanPayment } from '@/lib/loan-payments';
 import { calculateDocumentTotals } from '@/lib/document-totals';
 import { accountAfterReconcile } from '@/lib/reconcile-account';
+import { hasEmployeeVisitConflict, validateDirectWorkOrder, validateJobVisit } from '@/lib/work-order-visits';
 
 
 function getDb() {
@@ -327,6 +328,35 @@ export interface ServiceItem {
 // --- Work Order Interfaces ---
 export type WorkOrderStatus = 'pending' | 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
 
+export type JobVisitStatus = 'scheduled' | 'dispatched' | 'in_progress' | 'completed' | 'cancelled';
+
+export interface JobVisit {
+  id: string;
+  orgId: string;
+  workOrderId: string;
+  contactId: string;
+  locationId?: string | null;
+  locationName?: string | null;
+  title: string;
+  notes?: string;
+  accessNotes?: string;
+  status: JobVisitStatus;
+  scheduledStart: Date;
+  scheduledEnd: Date;
+  arrivedAt?: Date | null;
+  startedAt?: Date | null;
+  completedAt?: Date | null;
+  departedAt?: Date | null;
+  assignedEmployeeIds: string[];
+  crewId?: string | null;
+  calendarEventId?: string | null;
+  createdBy: string;
+  updatedBy: string;
+  createdAt: Date;
+  updatedAt: Date;
+  userId: string;
+}
+
 export interface WorkOrderLineItem {
   id?: string;
   orgId?: string;
@@ -358,6 +388,7 @@ export interface WorkOrder {
   createdAt?: Date;
   updatedAt?: Date;
   workOrderNumber: string;
+  title?: string | null;
   quoteId?: string | null;
   /** Source quote reference - stamped at conversion so it survives quote deletion. */
   sourceQuoteNumber?: string | null;
@@ -370,12 +401,23 @@ export interface WorkOrder {
   totalAmount: number;
   status: WorkOrderStatus;
   scheduledDate?: Date | null;
+  /** Exact window for the primary/next visit. Legacy scheduledDate remains supported. */
+  scheduledStart?: Date | null;
+  scheduledEnd?: Date | null;
   completedDate?: Date | null;
   /** The invoice made from this work order; set once, so it cannot be invoiced twice. */
   invoiceId?: string | null;
   invoiceNumber?: string | null;
   assignedWorkerId?: string | null;
   assignedWorkerName?: string;
+  /** Complete employee and crew assignment model. Legacy assignedWorker fields remain supported. */
+  assignedEmployeeIds?: string[];
+  crewId?: string | null;
+  locationId?: string | null;
+  locationName?: string | null;
+  arrivedAt?: Date | null;
+  startedAt?: Date | null;
+  departedAt?: Date | null;
   notes: string;
   lineItemDetails?: string;
   taxType: string;
@@ -402,6 +444,7 @@ const INTERNAL_ACCOUNT_COLLECTION = 'internalAccounts';
 const PETTY_CASH_COLLECTION = 'pettyCashTransactions';
 const WORK_ORDERS_COLLECTION = 'workOrders';
 const WORK_ORDER_LINE_ITEMS_COLLECTION = 'workOrderLineItems';
+const JOB_VISITS_COLLECTION = 'jobVisits';
 
 const docToInvoice = (doc: any): Invoice => {
   const data = doc.data();
@@ -509,6 +552,7 @@ const docToQuote = (doc: any): Quote => {
     notes: data.notes,
     taxType: data.taxType,
     workOrderNumber: data.workOrderNumber,
+    title: data.title || '',
     workOrderId: data.workOrderId || null,
     userId: data.userId,
     createdAt: toClientDate(data.createdAt),
@@ -2769,11 +2813,22 @@ const docToWorkOrder = (doc: any): WorkOrder => {
     totalAmount: data.totalAmount,
     status: data.status || 'pending',
     scheduledDate: toClientDate(data.scheduledDate) || null,
+    scheduledStart: toClientDate(data.scheduledStart) || null,
+    scheduledEnd: toClientDate(data.scheduledEnd) || null,
     completedDate: toClientDate(data.completedDate) || null,
     invoiceId: data.invoiceId || null,
     invoiceNumber: data.invoiceNumber || null,
     assignedWorkerId: data.assignedWorkerId || null,
     assignedWorkerName: data.assignedWorkerName || '',
+    assignedEmployeeIds: Array.isArray(data.assignedEmployeeIds)
+      ? data.assignedEmployeeIds.filter((id: unknown): id is string => typeof id === 'string')
+      : (data.assignedWorkerId ? [data.assignedWorkerId] : []),
+    crewId: data.crewId || null,
+    locationId: data.locationId || null,
+    locationName: data.locationName || '',
+    arrivedAt: toClientDate(data.arrivedAt) || null,
+    startedAt: toClientDate(data.startedAt) || null,
+    departedAt: toClientDate(data.departedAt) || null,
     notes: data.notes || '',
     lineItemDetails: data.lineItemDetails,
     taxType: data.taxType || 'gst_hst',
@@ -2849,6 +2904,167 @@ export async function getWorkOrderById(workOrderId: string): Promise<WorkOrder |
   }
 }
 
+const docToJobVisit = (snapshot: any): JobVisit => {
+  const data = snapshot.data();
+  return {
+    id: snapshot.id,
+    orgId: data.orgId,
+    workOrderId: data.workOrderId,
+    contactId: data.contactId,
+    locationId: data.locationId || null,
+    locationName: data.locationName || '',
+    title: data.title,
+    notes: data.notes || '',
+    accessNotes: data.accessNotes || '',
+    status: data.status || 'scheduled',
+    scheduledStart: toClientDate(data.scheduledStart),
+    scheduledEnd: toClientDate(data.scheduledEnd),
+    arrivedAt: toClientDate(data.arrivedAt) || null,
+    startedAt: toClientDate(data.startedAt) || null,
+    completedAt: toClientDate(data.completedAt) || null,
+    departedAt: toClientDate(data.departedAt) || null,
+    assignedEmployeeIds: Array.isArray(data.assignedEmployeeIds)
+      ? data.assignedEmployeeIds.filter((id: unknown): id is string => typeof id === 'string')
+      : [],
+    crewId: data.crewId || null,
+    calendarEventId: data.calendarEventId || null,
+    createdBy: data.createdBy,
+    updatedBy: data.updatedBy,
+    createdAt: toClientDate(data.createdAt),
+    updatedAt: toClientDate(data.updatedAt),
+    userId: data.userId,
+  } as JobVisit;
+};
+
+export async function getJobVisits(workOrderId: string): Promise<JobVisit[]> {
+  const db = getDb();
+  const orgId = await getCurrentOrgId();
+  const q = query(
+    collection(db, JOB_VISITS_COLLECTION),
+    where('orgId', '==', orgId),
+    where('workOrderId', '==', workOrderId),
+  );
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(docToJobVisit).sort(
+    (a, b) => a.scheduledStart.getTime() - b.scheduledStart.getTime(),
+  );
+}
+
+export async function addJobVisit(
+  visitData: Omit<JobVisit, 'id' | 'createdAt' | 'updatedAt' | 'createdBy' | 'updatedBy'>,
+): Promise<JobVisit> {
+  const db = getDb();
+  const orgId = await getCurrentOrgId();
+  const currentUser = getCurrentAuthContext();
+  const problem = validateJobVisit({
+    workOrderId: visitData.workOrderId,
+    contactId: visitData.contactId,
+    title: visitData.title,
+    status: visitData.status,
+    scheduledStart: visitData.scheduledStart,
+    scheduledEnd: visitData.scheduledEnd,
+    assignedEmployeeIds: visitData.assignedEmployeeIds,
+    crewId: visitData.crewId,
+  });
+  if (problem) throw new Error(problem);
+  const existingVisits = await getJobVisits(visitData.workOrderId);
+  if (hasEmployeeVisitConflict(existingVisits, {
+    workOrderId: visitData.workOrderId,
+    contactId: visitData.contactId,
+    title: visitData.title,
+    status: visitData.status,
+    scheduledStart: visitData.scheduledStart,
+    scheduledEnd: visitData.scheduledEnd,
+    assignedEmployeeIds: visitData.assignedEmployeeIds,
+  })) {
+    throw new Error('An assigned employee already has an overlapping visit at this time.');
+  }
+  const payload: Record<string, unknown> = {
+    ...visitData,
+    orgId,
+    scheduledStart: toFirestoreDateValue(visitData.scheduledStart),
+    scheduledEnd: toFirestoreDateValue(visitData.scheduledEnd),
+    arrivedAt: toFirestoreDateValue(visitData.arrivedAt),
+    startedAt: toFirestoreDateValue(visitData.startedAt),
+    completedAt: toFirestoreDateValue(visitData.completedAt),
+    departedAt: toFirestoreDateValue(visitData.departedAt),
+    createdBy: currentUser.uid,
+    updatedBy: currentUser.uid,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+  Object.keys(payload).forEach((key) => {
+    if (payload[key] === undefined) delete payload[key];
+  });
+  const ref = await addDoc(collection(db, JOB_VISITS_COLLECTION), payload);
+  return docToJobVisit({ id: ref.id, data: () => payload });
+}
+
+export async function updateJobVisit(
+  visitId: string,
+  visitData: Partial<Omit<JobVisit, 'id' | 'orgId' | 'createdAt' | 'createdBy' | 'updatedAt' | 'updatedBy' | 'userId'>>,
+): Promise<void> {
+  const db = getDb();
+  const orgId = await getCurrentOrgId();
+  const currentUser = getCurrentAuthContext();
+  const ref = doc(db, JOB_VISITS_COLLECTION, visitId);
+  const snapshot = await getDoc(ref);
+  if (!snapshot.exists() || snapshot.data().orgId !== orgId) {
+    throw new Error('This job visit no longer exists in the active workspace.');
+  }
+
+  const current = snapshot.data();
+  const scheduledStart = visitData.scheduledStart ?? toClientDate(current.scheduledStart) ?? new Date(0);
+  const scheduledEnd = visitData.scheduledEnd ?? toClientDate(current.scheduledEnd) ?? new Date(0);
+  const candidate = {
+    id: visitId,
+    workOrderId: typeof visitData.workOrderId === 'string' ? visitData.workOrderId : current.workOrderId,
+    contactId: typeof visitData.contactId === 'string' ? visitData.contactId : current.contactId,
+    title: typeof visitData.title === 'string' ? visitData.title : current.title,
+    status: (typeof visitData.status === 'string' ? visitData.status : current.status) as JobVisitStatus,
+    scheduledStart,
+    scheduledEnd,
+    assignedEmployeeIds: Array.isArray(visitData.assignedEmployeeIds)
+      ? visitData.assignedEmployeeIds
+      : (Array.isArray(current.assignedEmployeeIds) ? current.assignedEmployeeIds : []),
+    crewId: typeof visitData.crewId === 'string' || visitData.crewId === null
+      ? visitData.crewId
+      : current.crewId,
+  };
+  const problem = validateJobVisit(candidate);
+  if (problem) throw new Error(problem);
+  const existingVisits = await getJobVisits(candidate.workOrderId);
+  if (hasEmployeeVisitConflict(existingVisits, candidate, visitId)) {
+    throw new Error('An assigned employee already has an overlapping visit at this time.');
+  }
+
+  const payload: Record<string, unknown> = {
+    ...visitData,
+    updatedBy: currentUser.uid,
+    updatedAt: new Date(),
+  };
+  for (const field of ['scheduledStart', 'scheduledEnd', 'arrivedAt', 'startedAt', 'completedAt', 'departedAt'] as const) {
+    if (field in visitData) {
+      payload[field] = toFirestoreDateValue((visitData as any)[field]);
+    }
+  }
+  Object.keys(payload).forEach((key) => {
+    if (payload[key] === undefined) delete payload[key];
+  });
+  await updateDoc(ref, payload);
+}
+
+export async function deleteJobVisit(visitId: string): Promise<void> {
+  const db = getDb();
+  const orgId = await getCurrentOrgId();
+  const ref = doc(db, JOB_VISITS_COLLECTION, visitId);
+  const snapshot = await getDoc(ref);
+  if (!snapshot.exists() || snapshot.data().orgId !== orgId) {
+    throw new Error('This job visit no longer exists in the active workspace.');
+  }
+  await deleteDoc(ref);
+}
+
 export async function getWorkOrderLineItems(_userId: string, workOrderId: string): Promise<WorkOrderLineItem[]> {
   const db = getDb();
   const orgId = await getCurrentOrgId();
@@ -2889,7 +3105,12 @@ export async function addWorkOrderWithLineItems(
     createdAt: new Date(),
     updatedAt: new Date(),
     scheduledDate: toFirestoreDateValue(workOrderData.scheduledDate),
+    scheduledStart: toFirestoreDateValue(workOrderData.scheduledStart),
+    scheduledEnd: toFirestoreDateValue(workOrderData.scheduledEnd),
     completedDate: toFirestoreDateValue(workOrderData.completedDate),
+    arrivedAt: toFirestoreDateValue(workOrderData.arrivedAt),
+    startedAt: toFirestoreDateValue(workOrderData.startedAt),
+    departedAt: toFirestoreDateValue(workOrderData.departedAt),
   };
   // Firestore rejects undefined field values. Optional source fields (e.g.
   // lineItemDetails when converting a quote that never set it) can arrive as
@@ -2962,6 +3183,11 @@ export async function updateWorkOrderWithLineItems(
   if ('completedDate' in workOrderData) {
     updatePayload.completedDate = toFirestoreDateValue((workOrderData as any).completedDate);
   }
+  for (const field of ['scheduledStart', 'scheduledEnd', 'arrivedAt', 'startedAt', 'departedAt'] as const) {
+    if (field in workOrderData) {
+      updatePayload[field] = toFirestoreDateValue((workOrderData as any)[field]);
+    }
+  }
   batch.update(workOrderRef, updatePayload);
 
   existingItemsSnapshot.forEach(doc => {
@@ -3012,8 +3238,12 @@ export async function updateWorkOrderStatus(workOrderId: string, status: WorkOrd
     updatedBy: currentUser.uid,
     updatedAt: new Date(),
   };
+  if (status === 'in_progress') {
+    updateData.startedAt = new Date();
+  }
   if (status === 'completed') {
     updateData.completedDate = new Date();
+    updateData.departedAt = new Date();
   }
 
   await updateDoc(workOrderRef, updateData);
@@ -3069,6 +3299,66 @@ export async function deleteWorkOrder(userId: string, workOrderId: string): Prom
   });
 }
 
+export interface CreateDirectWorkOrderInput {
+  contactId: string;
+  title: string;
+  companyName: string;
+  notes: string;
+  locationName?: string;
+  scheduledStart?: Date | null;
+  scheduledEnd?: Date | null;
+  assignedEmployeeIds?: string[];
+  assignedWorkerName?: string;
+  totalAmount?: number;
+  taxType?: string;
+}
+
+export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): Promise<WorkOrder> {
+  const problem = validateDirectWorkOrder({
+    contactId: input.contactId,
+    title: input.title,
+    scheduledStart: input.scheduledStart,
+    scheduledEnd: input.scheduledEnd,
+    assignedEmployeeIds: input.assignedEmployeeIds,
+  });
+  if (problem) throw new Error(problem);
+  const db = getDb();
+  const currentUser = getCurrentAuthContext();
+  const orgId = await getCurrentOrgId();
+  const workOrderNumber = (await claimNextNumber('WO', 'WO')) as string;
+  const assignedEmployeeIds = Array.from(new Set((input.assignedEmployeeIds ?? []).filter(Boolean)));
+  const workOrderData: Omit<WorkOrder, 'id' | 'createdAt'> = {
+    workOrderNumber,
+    title: input.title.trim(),
+    quoteId: null,
+    sourceQuoteNumber: null,
+    customId: '',
+    businessNumber: '',
+    companyName: input.companyName.trim(),
+    contactId: input.contactId,
+    supplierId: null,
+    totalAmount: Number.isFinite(input.totalAmount) ? Number(input.totalAmount) : 0,
+    status: input.scheduledStart ? 'scheduled' : 'pending',
+    scheduledDate: input.scheduledStart ?? null,
+    scheduledStart: input.scheduledStart ?? null,
+    scheduledEnd: input.scheduledEnd ?? null,
+    completedDate: null,
+    invoiceId: null,
+    invoiceNumber: null,
+    assignedWorkerId: assignedEmployeeIds[0] ?? null,
+    assignedWorkerName: input.assignedWorkerName || '',
+    assignedEmployeeIds,
+    crewId: null,
+    locationId: null,
+    locationName: input.locationName?.trim() || '',
+    notes: input.notes.trim(),
+    lineItemDetails: '',
+    taxType: input.taxType || 'gst_hst',
+    userId: currentUser.uid,
+  };
+  return addWorkOrderWithLineItems(workOrderData, []);
+}
+
 export async function convertQuoteToWorkOrder(quoteId: string, userId: string): Promise<WorkOrder> {
   const db = getDb();
   const orgId = await getCurrentOrgId();
@@ -3097,9 +3387,14 @@ export async function convertQuoteToWorkOrder(quoteId: string, userId: string): 
     totalAmount: quote.totalAmount,
     status: 'pending',
     scheduledDate: null,
+    scheduledStart: null,
+    scheduledEnd: null,
     completedDate: null,
     assignedWorkerId: null,
     assignedWorkerName: '',
+    assignedEmployeeIds: [],
+    crewId: null,
+    locationId: null,
     notes: quote.notes || `Converted from quote ${quote.quoteNumber}`,
     lineItemDetails: quote.lineItemDetails,
     taxType: quote.taxType,

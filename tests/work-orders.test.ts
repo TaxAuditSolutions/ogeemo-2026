@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { canMoveWorkOrder, isInvoiced, workOrderConversionProblem } from '../src/lib/work-orders';
+import { hasEmployeeVisitConflict, validateDirectWorkOrder, validateJobVisit, type JobVisitLike } from '../src/lib/work-order-visits';
 
 test('only a completed, not-yet-invoiced work order can be invoiced', () => {
   assert.equal(workOrderConversionProblem('completed', null), null);
@@ -37,4 +38,56 @@ test('nothing can skip straight to completed, leave completed, or move to itself
   assert.equal(canMoveWorkOrder('pending', 'pending'), false);
   assert.equal(canMoveWorkOrder('pending', 'nonsense'), false);
   assert.equal(canMoveWorkOrder('nonsense', 'pending'), false);
+});
+
+test('a visit needs a work order, contact, title, valid time range, and assignment', () => {
+  const visit: JobVisitLike = {
+    workOrderId: 'wo-1',
+    contactId: 'c-1',
+    title: 'On-site assessment',
+    status: 'scheduled',
+    scheduledStart: new Date('2026-12-03T09:00:00Z'),
+    scheduledEnd: new Date('2026-12-03T11:00:00Z'),
+    assignedEmployeeIds: ['e-1'],
+  };
+  assert.equal(validateJobVisit(visit), null);
+  assert.match(validateJobVisit({ ...visit, scheduledEnd: visit.scheduledStart }) ?? '', /end time/);
+  assert.match(validateJobVisit({ ...visit, assignedEmployeeIds: [], crewId: null }) ?? '', /employee or crew/);
+});
+
+test('employee visit conflicts include overlap for a shared employee and ignore cancelled or unrelated visits', () => {
+  const existing: JobVisitLike = {
+    id: 'v-1',
+    workOrderId: 'wo-1',
+    contactId: 'c-1',
+    title: 'Existing visit',
+    status: 'scheduled',
+    scheduledStart: new Date('2026-12-03T10:00:00Z'),
+    scheduledEnd: new Date('2026-12-03T12:00:00Z'),
+    assignedEmployeeIds: ['e-1', 'e-2'],
+  };
+  const candidate: JobVisitLike = {
+    workOrderId: 'wo-2',
+    contactId: 'c-2',
+    title: 'Candidate visit',
+    status: 'scheduled',
+    scheduledStart: new Date('2026-12-03T11:00:00Z'),
+    scheduledEnd: new Date('2026-12-03T13:00:00Z'),
+    assignedEmployeeIds: ['e-2'],
+  };
+  assert.equal(hasEmployeeVisitConflict([existing], candidate), true);
+  assert.equal(hasEmployeeVisitConflict([{ ...existing, status: 'cancelled' }], candidate), false);
+  assert.equal(hasEmployeeVisitConflict([existing], { ...candidate, assignedEmployeeIds: ['e-9'] }), false);
+  assert.equal(hasEmployeeVisitConflict([existing], candidate, 'v-1'), false);
+});
+
+test('direct work orders require a client and title, and scheduled jobs require a valid employee-assigned time range', () => {
+  assert.equal(validateDirectWorkOrder({ contactId: 'c-1', title: 'Replace faucet' }), null);
+  assert.match(validateDirectWorkOrder({ contactId: '', title: 'Replace faucet' }) ?? '', /client/);
+  assert.match(validateDirectWorkOrder({ contactId: 'c-1', title: '' }) ?? '', /job title/);
+  const start = new Date('2026-12-03T09:00:00Z');
+  const end = new Date('2026-12-03T11:00:00Z');
+  assert.equal(validateDirectWorkOrder({ contactId: 'c-1', title: 'Replace faucet', scheduledStart: start, scheduledEnd: end, assignedEmployeeIds: ['e-1'] }), null);
+  assert.match(validateDirectWorkOrder({ contactId: 'c-1', title: 'Replace faucet', scheduledStart: start, scheduledEnd: end }) ?? '', /employee/);
+  assert.match(validateDirectWorkOrder({ contactId: 'c-1', title: 'Replace faucet', scheduledStart: end, scheduledEnd: start, assignedEmployeeIds: ['e-1'] }) ?? '', /after start/);
 });

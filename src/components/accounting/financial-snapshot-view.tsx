@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { buildFullBalanceSheet } from '@/lib/balance-sheet-inputs';
 import { BalanceSheetNotesPanel } from '@/components/accounting/balance-sheet-notes';
 import { getInventoryItems, type Item } from '@/services/inventory-service';
@@ -49,6 +50,7 @@ import {
 import { getRemittances, type PayrollRemittance } from '@/services/payroll-service';
 import { MatchbookLoanSummaryDialog } from './MatchbookLoanSummaryDialog';
 import { Separator } from '../ui/separator';
+import { Button } from '@/components/ui/button';
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -203,6 +205,9 @@ export function FinancialSnapshotView() {
             <p className="text-muted-foreground">
               Your key financial numbers, at a glance.
             </p>
+            <Button asChild variant="outline" className="mt-4">
+              <Link href="/accounting/reports/income-statement">View Income Statement</Link>
+            </Button>
           </header>
           <div className="w-full max-w-5xl space-y-8">
               <Card>

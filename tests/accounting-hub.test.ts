@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 
 import { ACCOUNTING_HUB_GROUPS, getAccountingBackLabel, resolveAccountingHubMode } from '../src/lib/accounting-hub-options';
 import { accountingMenuItems } from '../src/data/accounting-menu-items';
@@ -52,6 +53,13 @@ test('back navigation labels identify the nearest parent destination', () => {
   assert.equal(getAccountingBackLabel('Quote Manager'), 'Back to Quote Manager');
   assert.equal(getAccountingBackLabel('Accounting Hub'), 'Back to Accounting Hub');
   assert.equal(getAccountingBackLabel('Accounts Receivable'), 'Back to Accounts Receivable');
+});
+
+test('the financial snapshot card leads to the income statement report', () => {
+  const card = ACCOUNTING_HUB_GROUPS.flatMap((group) => group.items).find((item) => item.id === 'financial-snapshot');
+  assert.equal(card?.href, '/accounting/financial-snapshot');
+  const snapshot = readFileSync('src/components/accounting/financial-snapshot-view.tsx', 'utf8');
+  assert.match(snapshot, /<Link href="\/accounting\/reports\/income-statement">View Income Statement<\/Link>/);
 });
 
 test('Field Operations hub exposes the existing work, field, schedule, report, and worker destinations', () => {

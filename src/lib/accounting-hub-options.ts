@@ -124,7 +124,7 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
       {
         id: 'financial-snapshot',
         title: 'Financial Snapshot & Income Statement',
-        description: 'See your revenue, expenses, net profit, and key financial health metrics.',
+        description: 'See your financial health at a glance and open your detailed income statement.',
         href: '/accounting/financial-snapshot',
         iconName: 'Activity',
       },

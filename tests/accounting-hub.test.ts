@@ -62,6 +62,11 @@ test('the financial snapshot card leads to the income statement report', () => {
   assert.match(snapshot, /<Link href="\/accounting\/reports\/income-statement">View Income Statement<\/Link>/);
 });
 
+test('the financial snapshot does not show a back button to the loan manager', () => {
+  const snapshot = readFileSync('src/components/accounting/financial-snapshot-view.tsx', 'utf8');
+  assert.doesNotMatch(snapshot, /showLoanManagerButton/);
+});
+
 test('Field Operations hub exposes the existing work, field, schedule, report, and worker destinations', () => {
   assert.equal(FIELD_OPERATIONS_CARDS.length, 6);
   assert.deepEqual(

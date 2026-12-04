@@ -3393,6 +3393,13 @@ export async function deleteWorkOrder(userId: string, workOrderId: string): Prom
   });
 }
 
+export interface DirectWorkOrderVisitInput {
+  title?: string;
+  scheduledStart: Date;
+  scheduledEnd: Date;
+  assignedEmployeeIds?: string[];
+}
+
 export interface CreateDirectWorkOrderInput {
   contactId: string;
   title: string;
@@ -3407,37 +3414,75 @@ export interface CreateDirectWorkOrderInput {
   totalAmount?: number;
   taxType?: string;
   lineItems?: Omit<WorkOrderLineItem, 'workOrderId' | 'id' | 'userId'>[];
+  visits?: DirectWorkOrderVisitInput[];
 }
 
 export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): Promise<WorkOrder> {
+  const assignedEmployeeIds = Array.from(new Set((input.assignedEmployeeIds ?? []).filter(Boolean)));
+  const normalizedVisits: DirectWorkOrderVisitInput[] =
+    input.visits && input.visits.length > 0
+      ? [...input.visits].sort((a, b) => a.scheduledStart.getTime() - b.scheduledStart.getTime())
+      : input.scheduledStart && input.scheduledEnd
+        ? [
+            {
+              title: input.title.trim(),
+              scheduledStart: input.scheduledStart,
+              scheduledEnd: input.scheduledEnd,
+              assignedEmployeeIds,
+            },
+          ]
+        : [];
+
+  const firstVisit = normalizedVisits[0] ?? null;
   const problem = validateDirectWorkOrder({
     contactId: input.contactId,
     title: input.title,
-    scheduledStart: input.scheduledStart,
-    scheduledEnd: input.scheduledEnd,
-    assignedEmployeeIds: input.assignedEmployeeIds,
+    scheduledStart: firstVisit?.scheduledStart ?? input.scheduledStart,
+    scheduledEnd: firstVisit?.scheduledEnd ?? input.scheduledEnd,
+    assignedEmployeeIds,
   });
   if (problem) throw new Error(problem);
+
+  for (const v of normalizedVisits) {
+    const vProblem = validateDirectWorkOrder({
+      contactId: input.contactId,
+      title: v.title || input.title,
+      scheduledStart: v.scheduledStart,
+      scheduledEnd: v.scheduledEnd,
+      assignedEmployeeIds: v.assignedEmployeeIds?.length ? v.assignedEmployeeIds : assignedEmployeeIds,
+    });
+    if (vProblem) throw new Error(vProblem);
+  }
+
   const db = getDb();
   const currentUser = getCurrentAuthContext();
   const orgId = await getCurrentOrgId();
-  const assignedEmployeeIds = Array.from(new Set((input.assignedEmployeeIds ?? []).filter(Boolean)));
 
-  // Check employee scheduling conflict up front before claiming a WO number when a visit window is provided.
-  if (input.scheduledStart && input.scheduledEnd && assignedEmployeeIds.length > 0) {
+  // Check employee scheduling conflict up front across all planned visits before claiming a WO number.
+  if (normalizedVisits.length > 0 && assignedEmployeeIds.length > 0) {
     const existingVisits = await getAllOrgJobVisits();
-    if (
-      hasEmployeeVisitConflict(existingVisits, {
+    const accumulatedVisits = [...existingVisits];
+    for (let i = 0; i < normalizedVisits.length; i++) {
+      const v = normalizedVisits[i];
+      const vEmployees = v.assignedEmployeeIds?.length ? v.assignedEmployeeIds : assignedEmployeeIds;
+      const candidate = {
+        id: `pending-visit-${i}`,
         workOrderId: 'pending-new-wo',
         contactId: input.contactId,
-        title: input.title.trim(),
-        status: 'scheduled',
-        scheduledStart: input.scheduledStart,
-        scheduledEnd: input.scheduledEnd,
-        assignedEmployeeIds,
-      })
-    ) {
-      throw new Error('An assigned employee already has an overlapping visit at this time.');
+        title: (v.title || input.title).trim(),
+        status: 'scheduled' as const,
+        scheduledStart: v.scheduledStart,
+        scheduledEnd: v.scheduledEnd,
+        assignedEmployeeIds: vEmployees,
+      };
+      if (hasEmployeeVisitConflict(accumulatedVisits, candidate)) {
+        throw new Error(
+          normalizedVisits.length > 1
+            ? `Visit #${i + 1} conflicts with another scheduled visit for an assigned employee.`
+            : 'An assigned employee already has an overlapping visit at this time.',
+        );
+      }
+      accumulatedVisits.push(candidate as JobVisit);
     }
   }
 
@@ -3459,10 +3504,10 @@ export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): 
     contactId: input.contactId,
     supplierId: null,
     totalAmount: resolvedTotal,
-    status: input.scheduledStart ? 'scheduled' : 'pending',
-    scheduledDate: input.scheduledStart ?? null,
-    scheduledStart: input.scheduledStart ?? null,
-    scheduledEnd: input.scheduledEnd ?? null,
+    status: firstVisit ? 'scheduled' : 'pending',
+    scheduledDate: firstVisit?.scheduledStart ?? null,
+    scheduledStart: firstVisit?.scheduledStart ?? null,
+    scheduledEnd: firstVisit?.scheduledEnd ?? null,
     completedDate: null,
     invoiceId: null,
     invoiceNumber: null,
@@ -3479,31 +3524,43 @@ export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): 
   };
   const createdWorkOrder = await addWorkOrderWithLineItems(workOrderData, initialLineItems);
 
-  // If scheduled on creation, create the first JobVisit and Calendar task automatically so nothing is orphaned.
-  if (input.scheduledStart && input.scheduledEnd && assignedEmployeeIds.length > 0) {
+  // Create every scheduled JobVisit and linked Calendar task automatically.
+  for (let idx = 0; idx < normalizedVisits.length; idx++) {
+    const v = normalizedVisits[idx];
+    const vEmployees = v.assignedEmployeeIds?.length ? v.assignedEmployeeIds : assignedEmployeeIds;
+    const visitTitle =
+      v.title?.trim() ||
+      (normalizedVisits.length > 1
+        ? `${input.title.trim()} — Visit ${idx + 1} of ${normalizedVisits.length}`
+        : input.title.trim());
+
     const visit = await addJobVisit({
       orgId,
       workOrderId: createdWorkOrder.id,
       contactId: input.contactId,
       locationId: null,
       locationName: input.locationName?.trim() || null,
-      title: input.title.trim(),
+      title: visitTitle,
       notes: input.notes.trim(),
       accessNotes: input.accessNotes?.trim() || '',
       status: 'scheduled',
-      scheduledStart: input.scheduledStart,
-      scheduledEnd: input.scheduledEnd,
-      assignedEmployeeIds,
+      scheduledStart: v.scheduledStart,
+      scheduledEnd: v.scheduledEnd,
+      assignedEmployeeIds: vEmployees,
       crewId: null,
       calendarEventId: null,
       userId: currentUser.uid,
     });
     try {
+      const calendarTitle =
+        normalizedVisits.length > 1
+          ? `${createdWorkOrder.workOrderNumber} (Visit ${idx + 1}/${normalizedVisits.length}) - ${createdWorkOrder.companyName}`
+          : `${createdWorkOrder.workOrderNumber} - ${createdWorkOrder.companyName}`;
       const task = await addTask({
-        title: `${createdWorkOrder.workOrderNumber} - ${createdWorkOrder.companyName}`,
-        description: input.notes.trim() || `Work order scheduled for ${createdWorkOrder.companyName}`,
-        start: input.scheduledStart,
-        end: input.scheduledEnd,
+        title: calendarTitle,
+        description: input.notes.trim() || `${visitTitle} for ${createdWorkOrder.companyName}`,
+        start: v.scheduledStart,
+        end: v.scheduledEnd,
         status: 'todo',
         position: 0,
         projectId: null,
@@ -3511,7 +3568,7 @@ export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): 
         userId: currentUser.uid,
         attendees: [],
         contactId: input.contactId,
-        workerId: assignedEmployeeIds[0] || undefined,
+        workerId: vEmployees[0] || undefined,
         isScheduled: true,
         isTodoItem: false,
         workOrderId: createdWorkOrder.id,

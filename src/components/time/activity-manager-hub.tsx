@@ -27,6 +27,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { AgendaForm } from '@/components/meetings/agenda-form';
+import { CreateWorkOrderDialog } from '@/components/accounting/create-work-order-dialog';
 import { LogTimeDialog } from '@/components/reports/log-time-dialog';
 import { CreateWorkScreen, type CreateWorkInitialValues } from '@/components/time/create-work-screen';
 import { FileNoteScreen } from '@/components/time/file-note-screen';
@@ -56,6 +57,7 @@ export function ActivityManagerHub() {
 
   const [activeMode, setActiveMode] = useState<ActivityManagerMode>(resolvedMode);
   const [isLogCompletedOpen, setIsLogCompletedOpen] = useState(false);
+  const [isCreateWorkOrderOpen, setIsCreateWorkOrderOpen] = useState(false);
   const [logDialogDefaults, setLogDialogDefaults] = useState<{
     contactId: string | null;
     subject: string;
@@ -325,18 +327,18 @@ export function ActivityManagerHub() {
       heading: 'Field & Job Work',
       items: [
         {
-          id: 'field-operations',
-          title: 'Field Operations Hub',
-          description: 'Dispatch work, manage locations and employees, track field time, and follow jobs to completion.',
-          icon: MapPin,
-          onSelect: () => router.push('/field-operations'),
+          id: 'create-work-order',
+          title: 'Create a Work Order',
+          description: 'Start a new client job with location, access notes, initial line items, and optional employee scheduling.',
+          icon: Briefcase,
+          onSelect: () => setIsCreateWorkOrderOpen(true),
         },
         {
-          id: 'work-orders',
-          title: 'Work Orders',
-          description: 'Review scheduled, active, and completed jobs, employee assignments, and invoice readiness.',
-          icon: Briefcase,
-          onSelect: () => router.push('/accounting/work-orders'),
+          id: 'field-operations',
+          title: 'Field Operations Hub',
+          description: 'Dispatch work orders, manage locations and employees, track field time, and follow jobs to completion.',
+          icon: MapPin,
+          onSelect: () => router.push('/field-operations'),
         },
       ],
     },
@@ -469,6 +471,12 @@ export function ActivityManagerHub() {
           }}
         />
       )}
+
+      <CreateWorkOrderDialog
+        open={isCreateWorkOrderOpen}
+        onOpenChange={setIsCreateWorkOrderOpen}
+        onCreated={(workOrderId) => router.push(`/accounting/work-orders/${workOrderId}`)}
+      />
     </div>
   );
 }

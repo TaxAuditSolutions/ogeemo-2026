@@ -85,6 +85,7 @@ export function WorkOrderDetailView() {
     const [scheduledStartTime, setScheduledStartTime] = useState('09:00');
     const [scheduledEndTime, setScheduledEndTime] = useState('11:00');
     const [selectedEmployeeIds, setSelectedEmployeeIds] = useState<string[]>([]);
+    const [visitStage, setVisitStage] = useState('');
     const [locationName, setLocationName] = useState('');
     const [accessNotes, setAccessNotes] = useState('');
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -149,15 +150,21 @@ export function WorkOrderDetailView() {
         }
         setIsUpdating(true);
         try {
-            const selectedEmployees = workers.filter(w => selectedEmployeeIds.includes(w.id));
-            const selectedEmployeeNames = selectedEmployees.map(w => w.name);
+            const nextVisitNumber = jobVisits.length + 1;
+            const baseTitle = workOrder.title || workOrder.companyName;
+            const resolvedVisitTitle = visitStage.trim()
+                ? `${baseTitle} — ${visitStage.trim()}`
+                : nextVisitNumber > 1
+                  ? `${baseTitle} — Visit #${nextVisitNumber}`
+                  : baseTitle;
+
             const visit = await addJobVisit({
                 orgId: workOrder.orgId || '',
                 workOrderId: workOrder.id,
                 contactId: workOrder.contactId,
                 locationId: workOrder.locationId || null,
                 locationName: locationName.trim() || null,
-                title: workOrder.title || workOrder.companyName,
+                title: resolvedVisitTitle,
                 notes: workOrder.notes,
                 accessNotes: accessNotes.trim(),
                 status: 'scheduled',
@@ -168,8 +175,12 @@ export function WorkOrderDetailView() {
                 calendarEventId: null,
                 userId: user.uid,
             });
+            const taskTitle =
+                nextVisitNumber > 1 || visitStage.trim()
+                    ? `${workOrder.workOrderNumber} (Visit #${nextVisitNumber}${visitStage.trim() ? `: ${visitStage.trim()}` : ''}) - ${workOrder.companyName}`
+                    : `${workOrder.workOrderNumber} - ${workOrder.companyName}`;
             const taskData: Omit<TaskEvent, 'id'> = {
-                title: `${workOrder.workOrderNumber} - ${workOrder.companyName}`,
+                title: taskTitle,
                 description: workOrder.notes || `Work order scheduled for ${workOrder.companyName}`,
                 start: scheduledStart,
                 end: scheduledEnd,
@@ -189,22 +200,63 @@ export function WorkOrderDetailView() {
             const task = await addTask(taskData);
             await updateJobVisit(visit.id, { calendarEventId: task.id });
 
+            const activeVisits = [
+                ...jobVisits.filter((v) => v.status !== 'cancelled' && v.status !== 'completed'),
+                visit,
+            ].sort((a, b) => new Date(a.scheduledStart).getTime() - new Date(b.scheduledStart).getTime());
+            const primaryVisit = activeVisits[0] ?? visit;
+            const mergedEmployeeIds = Array.from(
+                new Set([
+                    ...(workOrder.assignedEmployeeIds ?? []),
+                    ...selectedEmployeeIds,
+                ]),
+            );
+            const mergedEmployeeNames = workers
+                .filter((w) => mergedEmployeeIds.includes(w.id))
+                .map((w) => w.name);
+
             await updateWorkOrderFields(workOrder.id, {
                 status: workOrder.status === 'pending' ? 'scheduled' : workOrder.status,
-                scheduledDate: scheduledStart,
-                scheduledStart,
-                scheduledEnd,
-                assignedWorkerId: selectedEmployeeIds[0] || null,
-                assignedWorkerName: selectedEmployeeNames.join(', '),
-                assignedEmployeeIds: selectedEmployeeIds,
+                scheduledDate: new Date(primaryVisit.scheduledStart),
+                scheduledStart: new Date(primaryVisit.scheduledStart),
+                scheduledEnd: new Date(primaryVisit.scheduledEnd),
+                assignedWorkerId: mergedEmployeeIds[0] || null,
+                assignedWorkerName: mergedEmployeeNames.join(', '),
+                assignedEmployeeIds: mergedEmployeeIds,
                 locationName: locationName.trim(),
             });
 
+            setVisitStage('');
             setShowScheduleForm(false);
-            toast({ title: 'Visit Scheduled', description: `Calendar task and job visit created for ${format(scheduledDate, 'PPP')}.` });
+            toast({
+                title: `Visit #${nextVisitNumber} Scheduled`,
+                description: `Calendar task and job visit created for ${format(scheduledDate, 'PPP')}.`,
+            });
             loadData();
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Schedule Failed', description: error.message });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
+    const handleUpdateVisitStatus = async (visit: JobVisit, nextStatus: 'in_progress' | 'completed' | 'cancelled') => {
+        if (!user || !workOrder) return;
+        setIsUpdating(true);
+        try {
+            const now = new Date();
+            await updateJobVisit(visit.id, {
+                status: nextStatus,
+                ...(nextStatus === 'in_progress' ? { startedAt: now, arrivedAt: visit.arrivedAt || now } : {}),
+                ...(nextStatus === 'completed' ? { completedAt: now, departedAt: now } : {}),
+            });
+            toast({
+                title: `Visit ${nextStatus.replace(/_/g, ' ')}`,
+                description: `${visit.title} marked ${nextStatus.replace(/_/g, ' ')}.`,
+            });
+            await loadData();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Could not update visit', description: error.message });
         } finally {
             setIsUpdating(false);
         }
@@ -568,36 +620,93 @@ export function WorkOrderDetailView() {
                         </CardContent>
                     </Card>
                     <Card className="shadow-lg">
-                        <CardHeader className="bg-primary/5 border-b">
-                            <CardTitle className="text-base">Job Visits</CardTitle>
-                            <CardDescription>Scheduled work windows and assigned employees for this job.</CardDescription>
+                        <CardHeader className="bg-primary/5 border-b flex flex-row items-center justify-between gap-2">
+                            <div>
+                                <CardTitle className="text-base">
+                                    Job Visits {jobVisits.length > 0 ? `(${jobVisits.length})` : ''}
+                                </CardTitle>
+                                <CardDescription>Scheduled work windows and assigned employees for this job.</CardDescription>
+                            </div>
+                            {workOrder.status !== 'completed' && workOrder.status !== 'cancelled' && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setShowScheduleForm(true)}
+                                    disabled={isUpdating}
+                                >
+                                    <Plus className="mr-1.5 h-3.5 w-3.5" />
+                                    {jobVisits.length > 0 ? 'Add Another Visit' : 'Schedule Visit'}
+                                </Button>
+                            )}
                         </CardHeader>
                         <CardContent className="pt-4">
                             {jobVisits.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">No job visits have been created yet.</p>
                             ) : (
                                 <div className="space-y-3">
-                                    {jobVisits.map((visit) => (
-                                        <div key={visit.id} className="rounded-md border p-3">
-                                            <div className="flex items-start justify-between gap-3">
+                                    {jobVisits.map((visit, idx) => (
+                                        <div key={visit.id} className="rounded-md border p-3 space-y-2">
+                                            <div className="flex flex-wrap items-start justify-between gap-3">
                                                 <div>
-                                                    <p className="font-medium">{visit.title}</p>
-                                                    <p className="text-xs text-muted-foreground">
+                                                    <div className="flex items-center gap-2">
+                                                        <Badge variant="secondary" className="text-[11px] font-bold">
+                                                            Visit #{idx + 1}
+                                                        </Badge>
+                                                        <p className="font-medium">{visit.title}</p>
+                                                    </div>
+                                                    <p className="mt-1 text-xs text-muted-foreground">
                                                         {format(new Date(visit.scheduledStart), 'PPP p')} – {format(new Date(visit.scheduledEnd), 'p')}
                                                     </p>
                                                 </div>
-                                                <Badge variant="outline">{visit.status.replace(/_/g, ' ')}</Badge>
+                                                <Badge variant="outline" className="capitalize">
+                                                    {visit.status.replace(/_/g, ' ')}
+                                                </Badge>
                                             </div>
-                                            {visit.locationName && <p className="mt-2 text-sm text-muted-foreground">Location: {visit.locationName}</p>}
-                                            {visit.accessNotes && <p className="mt-1 text-xs text-muted-foreground">Access: {visit.accessNotes}</p>}
-                                            {visit.assignedEmployeeIds.length > 0 && (
-                                                <p className="mt-1 text-xs text-muted-foreground">
-                                                    {visit.assignedEmployeeIds
-                                                        .map((id) => workers.find((w) => w.id === id)?.name)
-                                                        .filter(Boolean)
-                                                        .join(', ') || `${visit.assignedEmployeeIds.length} employee(s) assigned`}
+                                            {visit.locationName && <p className="text-sm text-muted-foreground">Location: {visit.locationName}</p>}
+                                            {visit.accessNotes && <p className="text-xs text-muted-foreground">Access: {visit.accessNotes}</p>}
+                                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                                <p className="text-xs text-muted-foreground">
+                                                    {visit.assignedEmployeeIds.length > 0
+                                                        ? visit.assignedEmployeeIds
+                                                              .map((id) => workers.find((w) => w.id === id)?.name)
+                                                              .filter(Boolean)
+                                                              .join(', ') || `${visit.assignedEmployeeIds.length} employee(s) assigned`
+                                                        : 'Unassigned'}
                                                 </p>
-                                            )}
+                                                {visit.status !== 'completed' && visit.status !== 'cancelled' && (
+                                                    <div className="flex items-center gap-1.5">
+                                                        {visit.status !== 'in_progress' && (
+                                                            <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                className="h-7 px-2 text-xs"
+                                                                onClick={() => handleUpdateVisitStatus(visit, 'in_progress')}
+                                                                disabled={isUpdating}
+                                                            >
+                                                                Start Visit
+                                                            </Button>
+                                                        )}
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className="h-7 px-2 text-xs text-green-700 border-green-200 hover:bg-green-50"
+                                                            onClick={() => handleUpdateVisitStatus(visit, 'completed')}
+                                                            disabled={isUpdating}
+                                                        >
+                                                            Mark Visit Done
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
+                                                            onClick={() => handleUpdateVisitStatus(visit, 'cancelled')}
+                                                            disabled={isUpdating}
+                                                        >
+                                                            Cancel
+                                                        </Button>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     ))}
                                 </div>
@@ -652,8 +761,22 @@ export function WorkOrderDetailView() {
                                 <div className="space-y-3 rounded-lg border bg-muted/10 p-3">
                                     <div>
                                         <label className="text-sm font-bold flex items-center gap-2 mb-2">
-                                            <Calendar className="h-4 w-4" /> Schedule Date
+                                            <Calendar className="h-4 w-4" />
+                                            {jobVisits.length > 0 ? `Schedule Visit #${jobVisits.length + 1}` : 'Schedule Visit #1'}
                                         </label>
+                                        {jobVisits.length > 0 && (
+                                            <div className="mb-2.5">
+                                                <label className="text-xs font-medium text-muted-foreground block mb-1" htmlFor="work-order-visit-stage">
+                                                    Visit Stage / Purpose (Optional)
+                                                </label>
+                                                <Input
+                                                    id="work-order-visit-stage"
+                                                    value={visitStage}
+                                                    onChange={(e) => setVisitStage(e.target.value)}
+                                                    placeholder={`e.g. Day ${jobVisits.length + 1} Installation, Follow-up, Final Inspection`}
+                                                />
+                                            </div>
+                                        )}
                                         <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                                             <PopoverTrigger asChild>
                                                 <Button variant="outline" className="w-full justify-start">

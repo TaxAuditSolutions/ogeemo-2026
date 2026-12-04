@@ -27,7 +27,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     LoaderCircle, ArrowLeft, Calendar, User, CheckCircle, FileDigit, Clock,
-    PlayCircle, XCircle, Briefcase, FileText
+    PlayCircle, XCircle, Briefcase, FileText, MapPin, Plus, Trash2, RotateCcw
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuth } from '@/context/auth-context';
@@ -36,6 +36,7 @@ import {
     getWorkOrderById,
     getWorkOrderLineItems,
     updateWorkOrderStatus,
+    updateWorkOrderFields,
     updateWorkOrderWithLineItems,
     convertWorkOrderToInvoice,
     addJobVisit,
@@ -47,11 +48,12 @@ import {
     type JobVisit,
 } from '@/core/accounting-service';
 import { getWorkers, type Worker } from '@/services/payroll-service';
+import { getTimeLogs, type TimeLog } from '@/services/timelog-service';
 import { addTask } from '@/services/project-service';
 import { type Event as TaskEvent } from '@/types/calendar-types';
 import { AccountingPageHeader } from './page-header';
-import { cn } from '@/lib/utils';
-import { isInvoiced } from '@/lib/work-orders';
+import { cn, formatTime } from '@/lib/utils';
+import { canMoveWorkOrder, isInvoiced } from '@/lib/work-orders';
 import { calculateDocumentTotals } from '@/lib/document-totals';
 
 const formatCurrency = (amount: number) => {
@@ -74,6 +76,7 @@ export function WorkOrderDetailView() {
     const [workOrder, setWorkOrder] = useState<WorkOrder | null>(null);
     const [lineItems, setLineItems] = useState<WorkOrderLineItem[]>([]);
     const [jobVisits, setJobVisits] = useState<JobVisit[]>([]);
+    const [workOrderTimeLogs, setWorkOrderTimeLogs] = useState<TimeLog[]>([]);
     const [workers, setWorkers] = useState<Worker[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isUpdating, setIsUpdating] = useState(false);
@@ -85,6 +88,11 @@ export function WorkOrderDetailView() {
     const [locationName, setLocationName] = useState('');
     const [accessNotes, setAccessNotes] = useState('');
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+    const [showScheduleForm, setShowScheduleForm] = useState(false);
+    const [newItemDescription, setNewItemDescription] = useState('');
+    const [newItemQuantity, setNewItemQuantity] = useState('1');
+    const [newItemPrice, setNewItemPrice] = useState('');
+    const [isSavingItems, setIsSavingItems] = useState(false);
 
     const { user } = useAuth();
     const { toast } = useToast();
@@ -96,16 +104,18 @@ export function WorkOrderDetailView() {
         }
         setIsLoading(true);
         try {
-            const [wo, items, fetchedWorkers, visits] = await Promise.all([
+            const [wo, items, fetchedWorkers, visits, allLogs] = await Promise.all([
                 getWorkOrderById(workOrderId),
                 getWorkOrderLineItems(user.uid, workOrderId),
                 getWorkers(user.uid).catch(() => []),
                 getJobVisits(workOrderId).catch(() => []),
+                getTimeLogs(user.uid).catch(() => []),
             ]);
             setWorkOrder(wo);
             setLineItems(items);
             setWorkers(fetchedWorkers);
             setJobVisits(visits);
+            setWorkOrderTimeLogs(allLogs.filter((l) => l.workOrderId === workOrderId));
             if (wo) {
                 setScheduledDate(wo.scheduledDate ? new Date(wo.scheduledDate) : undefined);
                 setSelectedEmployeeIds(wo.assignedEmployeeIds?.length ? wo.assignedEmployeeIds : (wo.assignedWorkerId ? [wo.assignedWorkerId] : []));
@@ -179,8 +189,8 @@ export function WorkOrderDetailView() {
             const task = await addTask(taskData);
             await updateJobVisit(visit.id, { calendarEventId: task.id });
 
-            await updateWorkOrderWithLineItems(workOrder.id, {
-                status: 'scheduled',
+            await updateWorkOrderFields(workOrder.id, {
+                status: workOrder.status === 'pending' ? 'scheduled' : workOrder.status,
                 scheduledDate: scheduledStart,
                 scheduledStart,
                 scheduledEnd,
@@ -188,15 +198,116 @@ export function WorkOrderDetailView() {
                 assignedWorkerName: selectedEmployeeNames.join(', '),
                 assignedEmployeeIds: selectedEmployeeIds,
                 locationName: locationName.trim(),
-            }, [], user.uid);
+            });
 
-            toast({ title: 'Work Order Scheduled', description: `Calendar task created for ${format(scheduledDate, 'PPP')}.` });
+            setShowScheduleForm(false);
+            toast({ title: 'Visit Scheduled', description: `Calendar task and job visit created for ${format(scheduledDate, 'PPP')}.` });
             loadData();
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Schedule Failed', description: error.message });
         } finally {
             setIsUpdating(false);
         }
+    };
+
+    const handleCancelWorkOrder = async () => {
+        if (!user || !workOrder) return;
+        setIsUpdating(true);
+        try {
+            await updateWorkOrderStatus(workOrder.id, 'cancelled', user.uid);
+            toast({ title: 'Work Order Cancelled', description: 'This job has been marked as cancelled.' });
+            loadData();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Cancel Failed', description: error.message });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
+    const handleReopenWorkOrder = async () => {
+        if (!user || !workOrder) return;
+        setIsUpdating(true);
+        try {
+            await updateWorkOrderStatus(workOrder.id, 'pending', user.uid);
+            toast({ title: 'Work Order Reopened', description: 'This job is back in Pending status and ready for dispatch.' });
+            loadData();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Reopen Failed', description: error.message });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
+    const saveUpdatedLineItems = async (nextItems: Omit<WorkOrderLineItem, 'id' | 'workOrderId' | 'userId'>[]) => {
+        if (!user || !workOrder) return;
+        setIsSavingItems(true);
+        try {
+            const totals = calculateDocumentTotals(nextItems);
+            await updateWorkOrderWithLineItems(
+                workOrder.id,
+                { totalAmount: totals.subtotal + totals.tax },
+                nextItems,
+                user.uid,
+            );
+            toast({ title: 'Line Items Updated', description: 'Work order totals have been recalculated.' });
+            await loadData();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Could not update line items', description: error.message });
+        } finally {
+            setIsSavingItems(false);
+        }
+    };
+
+    const handleAddLineItem = async () => {
+        if (!newItemDescription.trim()) {
+            toast({ variant: 'destructive', title: 'Description required', description: 'Enter a service, labor, or material description.' });
+            return;
+        }
+        const qty = Number(newItemQuantity) > 0 ? Number(newItemQuantity) : 1;
+        const price = Number(newItemPrice) >= 0 ? Number(newItemPrice) : 0;
+        const existingClean = lineItems.map(({ id: _id, workOrderId: _woId, userId: _uId, ...rest }) => rest);
+        const nextItems = [
+            ...existingClean,
+            {
+                description: newItemDescription.trim(),
+                quantity: qty,
+                price,
+                totalAmount: qty * price,
+                preTaxAmount: qty * price,
+                taxAmount: 0,
+                itemType: 'service' as const,
+            },
+        ];
+        await saveUpdatedLineItems(nextItems);
+        setNewItemDescription('');
+        setNewItemQuantity('1');
+        setNewItemPrice('');
+    };
+
+    const handleRemoveLineItem = async (removeIdx: number) => {
+        const existingClean = lineItems
+            .filter((_, idx) => idx !== removeIdx)
+            .map(({ id: _id, workOrderId: _woId, userId: _uId, ...rest }) => rest);
+        await saveUpdatedLineItems(existingClean);
+    };
+
+    const handleAddTimeLogToLineItems = async (log: TimeLog) => {
+        const hours = Math.max(0.25, Math.round((log.durationSeconds / 3600) * 100) / 100);
+        const rate = log.billableRate && log.billableRate > 0 ? log.billableRate : 85;
+        const existingClean = lineItems.map(({ id: _id, workOrderId: _woId, userId: _uId, ...rest }) => rest);
+        const nextItems = [
+            ...existingClean,
+            {
+                description: `Field Labor: ${log.workerName} (${format(new Date(log.startTime), 'MMM d, yyyy')}${log.location ? ` @ ${log.location}` : ''})`,
+                quantity: hours,
+                price: rate,
+                totalAmount: hours * rate,
+                preTaxAmount: hours * rate,
+                taxAmount: 0,
+                itemType: 'service' as const,
+            },
+        ];
+        await saveUpdatedLineItems(nextItems);
     };
 
     const handleStartWork = async () => {
@@ -268,10 +379,16 @@ export function WorkOrderDetailView() {
     return (
         <div className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
             <AccountingPageHeader pageTitle={`Work Order ${workOrder.workOrderNumber}`} />
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                     <Button variant="outline" size="sm" onClick={() => router.push('/accounting/work-orders')}>
                         <ArrowLeft className="mr-2 h-4 w-4" /> Back to Work Orders
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => router.push('/field-operations')}>
+                        <MapPin className="mr-2 h-4 w-4" /> Field Operations Hub
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => router.push('/field-operations/dispatch')}>
+                        Dispatch Board
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => router.push('/accounting/quotes')}>
                         <FileText className="mr-2 h-4 w-4" /> Quote Manager
@@ -350,6 +467,7 @@ export function WorkOrderDetailView() {
                                         <TableHead className="text-center">Qty</TableHead>
                                         <TableHead className="text-right">Price</TableHead>
                                         <TableHead className="text-right">Total</TableHead>
+                                        {!isInvoiced(workOrder) && <TableHead className="w-12" />}
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -359,16 +477,76 @@ export function WorkOrderDetailView() {
                                             <TableCell className="text-center">{item.quantity}</TableCell>
                                             <TableCell className="text-right font-mono">{formatCurrency(item.price)}</TableCell>
                                             <TableCell className="text-right font-mono font-bold">{formatCurrency(item.quantity * item.price)}</TableCell>
+                                            {!isInvoiced(workOrder) && (
+                                                <TableCell className="text-right">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                                                        onClick={() => handleRemoveLineItem(idx)}
+                                                        disabled={isSavingItems}
+                                                    >
+                                                        <Trash2 className="h-3.5 w-3.5" />
+                                                    </Button>
+                                                </TableCell>
+                                            )}
                                         </TableRow>
                                     )) : (
                                         <TableRow>
-                                            <TableCell colSpan={4} className="text-center text-muted-foreground italic py-6">
-                                                No line items.
+                                            <TableCell colSpan={!isInvoiced(workOrder) ? 5 : 4} className="text-center text-muted-foreground italic py-6">
+                                                No line items yet. Add services, labor, or materials below.
                                             </TableCell>
                                         </TableRow>
                                     )}
                                 </TableBody>
                             </Table>
+
+                            {!isInvoiced(workOrder) && workOrder.status !== 'cancelled' && (
+                                <div className="mt-4 rounded-lg border bg-muted/20 p-3 space-y-3">
+                                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Add Service, Labor, or Material Line Item</p>
+                                    <div className="grid gap-2 sm:grid-cols-12">
+                                        <div className="sm:col-span-6">
+                                            <Input
+                                                placeholder="Description (e.g. On-site repair, replacement valve)"
+                                                value={newItemDescription}
+                                                onChange={(e) => setNewItemDescription(e.target.value)}
+                                            />
+                                        </div>
+                                        <div className="sm:col-span-2">
+                                            <Input
+                                                type="number"
+                                                min="0.25"
+                                                step="0.25"
+                                                placeholder="Qty"
+                                                value={newItemQuantity}
+                                                onChange={(e) => setNewItemQuantity(e.target.value)}
+                                            />
+                                        </div>
+                                        <div className="sm:col-span-2">
+                                            <Input
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                placeholder="Price ($)"
+                                                value={newItemPrice}
+                                                onChange={(e) => setNewItemPrice(e.target.value)}
+                                            />
+                                        </div>
+                                        <div className="sm:col-span-2">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                className="w-full h-10"
+                                                onClick={handleAddLineItem}
+                                                disabled={isSavingItems}
+                                            >
+                                                {isSavingItems ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />}
+                                                Add
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
 
                             <div className="flex justify-end mt-4">
                                 <div className="w-full max-w-xs space-y-2">
@@ -396,7 +574,7 @@ export function WorkOrderDetailView() {
                         </CardHeader>
                         <CardContent className="pt-4">
                             {jobVisits.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">No job visits have been created.</p>
+                                <p className="text-sm text-muted-foreground">No job visits have been created yet.</p>
                             ) : (
                                 <div className="space-y-3">
                                     {jobVisits.map((visit) => (
@@ -410,11 +588,51 @@ export function WorkOrderDetailView() {
                                                 </div>
                                                 <Badge variant="outline">{visit.status.replace(/_/g, ' ')}</Badge>
                                             </div>
-                                            {visit.locationName && <p className="mt-2 text-sm text-muted-foreground">{visit.locationName}</p>}
+                                            {visit.locationName && <p className="mt-2 text-sm text-muted-foreground">Location: {visit.locationName}</p>}
+                                            {visit.accessNotes && <p className="mt-1 text-xs text-muted-foreground">Access: {visit.accessNotes}</p>}
                                             {visit.assignedEmployeeIds.length > 0 && (
                                                 <p className="mt-1 text-xs text-muted-foreground">
-                                                    {visit.assignedEmployeeIds.length} employee(s) assigned
+                                                    {visit.assignedEmployeeIds
+                                                        .map((id) => workers.find((w) => w.id === id)?.name)
+                                                        .filter(Boolean)
+                                                        .join(', ') || `${visit.assignedEmployeeIds.length} employee(s) assigned`}
                                                 </p>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                    <Card className="shadow-lg">
+                        <CardHeader className="bg-primary/5 border-b">
+                            <CardTitle className="text-base">Recorded Field Time Logs</CardTitle>
+                            <CardDescription>Clocked sessions from the Field App or Time Log linked to this work order.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="pt-4">
+                            {workOrderTimeLogs.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">No field time sessions have been logged for this job yet.</p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {workOrderTimeLogs.map((log) => (
+                                        <div key={log.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+                                            <div>
+                                                <p className="font-medium text-sm">{log.workerName} — {formatTime(log.durationSeconds)}</p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {format(new Date(log.startTime), 'PPP p')} – {format(new Date(log.endTime), 'p')}
+                                                    {log.location ? ` · ${log.location}` : ''}
+                                                </p>
+                                                {log.notes && <p className="mt-1 text-xs text-muted-foreground">{log.notes}</p>}
+                                            </div>
+                                            {!isInvoiced(workOrder) && workOrder.status !== 'cancelled' && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => handleAddTimeLogToLineItems(log)}
+                                                    disabled={isSavingItems}
+                                                >
+                                                    <Plus className="mr-1.5 h-3.5 w-3.5" /> Add to Line Items
+                                                </Button>
                                             )}
                                         </div>
                                     ))}
@@ -430,8 +648,8 @@ export function WorkOrderDetailView() {
                             <CardTitle className="text-base">Actions</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {workOrder.status === 'pending' && (
-                                <div className="space-y-3">
+                            {(workOrder.status === 'pending' || showScheduleForm) && (
+                                <div className="space-y-3 rounded-lg border bg-muted/10 p-3">
                                     <div>
                                         <label className="text-sm font-bold flex items-center gap-2 mb-2">
                                             <Calendar className="h-4 w-4" /> Schedule Date
@@ -496,15 +714,39 @@ export function WorkOrderDetailView() {
                                             </div>
                                         )}
                                     </div>
-                                    <Button
-                                        className="w-full"
-                                        onClick={handleSchedule}
-                                        disabled={!scheduledDate || isUpdating}
-                                    >
-                                        {isUpdating ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Calendar className="mr-2 h-4 w-4" />}
-                                        Schedule & Create Calendar Task
-                                    </Button>
+                                    <div className="flex flex-col gap-2">
+                                        <Button
+                                            className="w-full"
+                                            onClick={handleSchedule}
+                                            disabled={!scheduledDate || isUpdating}
+                                        >
+                                            {isUpdating ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Calendar className="mr-2 h-4 w-4" />}
+                                            {workOrder.status === 'pending' ? 'Schedule & Create Calendar Task' : 'Save Visit & Update Schedule'}
+                                        </Button>
+                                        {workOrder.status !== 'pending' && (
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => setShowScheduleForm(false)}
+                                                disabled={isUpdating}
+                                            >
+                                                Cancel
+                                            </Button>
+                                        )}
+                                    </div>
                                 </div>
+                            )}
+
+                            {(workOrder.status === 'scheduled' || workOrder.status === 'in_progress') && !showScheduleForm && (
+                                <Button
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={() => setShowScheduleForm(true)}
+                                    disabled={isUpdating}
+                                >
+                                    <Calendar className="mr-2 h-4 w-4" />
+                                    Schedule Another Visit / Reassign
+                                </Button>
                             )}
 
                             {workOrder.status === 'scheduled' && (
@@ -528,6 +770,30 @@ export function WorkOrderDetailView() {
                                 >
                                     {isUpdating ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />}
                                     Mark as Completed
+                                </Button>
+                            )}
+
+                            {canMoveWorkOrder(workOrder.status, 'cancelled') && (
+                                <Button
+                                    variant="outline"
+                                    className="w-full text-destructive hover:text-destructive"
+                                    onClick={handleCancelWorkOrder}
+                                    disabled={isUpdating}
+                                >
+                                    <XCircle className="mr-2 h-4 w-4" />
+                                    Cancel Work Order
+                                </Button>
+                            )}
+
+                            {workOrder.status === 'cancelled' && (
+                                <Button
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={handleReopenWorkOrder}
+                                    disabled={isUpdating}
+                                >
+                                    <RotateCcw className="mr-2 h-4 w-4" />
+                                    Reopen Work Order
                                 </Button>
                             )}
 

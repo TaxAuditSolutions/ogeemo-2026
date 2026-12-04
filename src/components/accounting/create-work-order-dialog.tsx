@@ -30,11 +30,15 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
   const [contactId, setContactId] = useState('');
   const [title, setTitle] = useState('');
   const [locationName, setLocationName] = useState('');
+  const [accessNotes, setAccessNotes] = useState('');
   const [notes, setNotes] = useState('');
   const [scheduledDate, setScheduledDate] = useState('');
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('11:00');
   const [selectedEmployeeIds, setSelectedEmployeeIds] = useState<string[]>([]);
+  const [initialItemDescription, setInitialItemDescription] = useState('');
+  const [initialItemQty, setInitialItemQty] = useState('1');
+  const [initialItemPrice, setInitialItemPrice] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -53,11 +57,15 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
     setContactId('');
     setTitle('');
     setLocationName('');
+    setAccessNotes('');
     setNotes('');
     setScheduledDate('');
     setStartTime('09:00');
     setEndTime('11:00');
     setSelectedEmployeeIds([]);
+    setInitialItemDescription('');
+    setInitialItemQty('1');
+    setInitialItemPrice('');
   }
 
   async function handleCreate() {
@@ -85,6 +93,23 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
       }
     }
 
+    const parsedQty = Number(initialItemQty) > 0 ? Number(initialItemQty) : 1;
+    const parsedPrice = Number(initialItemPrice) >= 0 ? Number(initialItemPrice) : 0;
+    const initialLineItems =
+      initialItemDescription.trim() || parsedPrice > 0
+        ? [
+            {
+              description: initialItemDescription.trim() || title.trim(),
+              quantity: parsedQty,
+              price: parsedPrice,
+              totalAmount: parsedQty * parsedPrice,
+              preTaxAmount: parsedQty * parsedPrice,
+              taxAmount: 0,
+              itemType: 'service' as const,
+            },
+          ]
+        : [];
+
     setIsSaving(true);
     try {
       const workOrder = await createDirectWorkOrder({
@@ -92,17 +117,24 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
         title: title.trim(),
         companyName: contact?.businessName || contact?.name || 'Client',
         notes,
+        accessNotes,
         locationName,
         scheduledStart,
         scheduledEnd,
         assignedEmployeeIds: selectedEmployeeIds,
         assignedWorkerName: employees.filter((employee) => selectedEmployeeIds.includes(employee.id)).map((employee) => employee.name).join(', '),
-        totalAmount: 0,
+        totalAmount: initialLineItems.reduce((sum, item) => sum + (item.totalAmount || 0), 0),
+        lineItems: initialLineItems,
       });
       reset();
       onOpenChange(false);
       onCreated(workOrder.id);
-      toast({ title: 'Work Order Created', description: `${workOrder.workOrderNumber} is ready for setup.` });
+      toast({
+        title: 'Work Order Created',
+        description: scheduledStart
+          ? `${workOrder.workOrderNumber} has been scheduled and added to Job Visits.`
+          : `${workOrder.workOrderNumber} is ready for dispatch.`,
+      });
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Work order could not be created', description: error.message });
     } finally {
@@ -138,9 +170,32 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
               <Label htmlFor="work-order-title">Job title *</Label>
               <Input id="work-order-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Replace kitchen faucet" />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="work-order-location">Work location</Label>
-              <Input id="work-order-location" value={locationName} onChange={(event) => setLocationName(event.target.value)} placeholder="Street address or site name" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="work-order-location">Work location</Label>
+                <Input id="work-order-location" value={locationName} onChange={(event) => setLocationName(event.target.value)} placeholder="Street address or site name" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="work-order-access">Site access / gate notes</Label>
+                <Input id="work-order-access" value={accessNotes} onChange={(event) => setAccessNotes(event.target.value)} placeholder="Gate code, key, parking, on-site contact" />
+              </div>
+            </div>
+            <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Initial Billable Line Item (Optional)</Label>
+              <div className="grid gap-3 sm:grid-cols-4">
+                <div className="sm:col-span-2 space-y-1">
+                  <Label htmlFor="wo-item-desc" className="text-xs">Service / Material Description</Label>
+                  <Input id="wo-item-desc" value={initialItemDescription} onChange={(e) => setInitialItemDescription(e.target.value)} placeholder="Defaults to job title if price is set" />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="wo-item-qty" className="text-xs">Qty / Hrs</Label>
+                  <Input id="wo-item-qty" type="number" min="0.25" step="0.25" value={initialItemQty} onChange={(e) => setInitialItemQty(e.target.value)} />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="wo-item-price" className="text-xs">Unit Price ($)</Label>
+                  <Input id="wo-item-price" type="number" min="0" step="0.01" value={initialItemPrice} onChange={(e) => setInitialItemPrice(e.target.value)} placeholder="0.00" />
+                </div>
+              </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2">

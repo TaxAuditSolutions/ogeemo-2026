@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { canMoveWorkOrder, isInvoiced, workOrderConversionProblem } from '../src/lib/work-orders';
-import { hasEmployeeVisitConflict, validateDirectWorkOrder, validateJobVisit, type JobVisitLike } from '../src/lib/work-order-visits';
+import {
+  hasEmployeeVisitConflict,
+  resolveVisitStatusForWorkOrder,
+  validateDirectWorkOrder,
+  validateJobVisit,
+  type JobVisitLike,
+} from '../src/lib/work-order-visits';
 
 test('only a completed, not-yet-invoiced work order can be invoiced', () => {
   assert.equal(workOrderConversionProblem('completed', null), null);
@@ -91,3 +97,15 @@ test('direct work orders require a client and title, and scheduled jobs require 
   assert.match(validateDirectWorkOrder({ contactId: 'c-1', title: 'Replace faucet', scheduledStart: start, scheduledEnd: end }) ?? '', /employee/);
   assert.match(validateDirectWorkOrder({ contactId: 'c-1', title: 'Replace faucet', scheduledStart: end, scheduledEnd: start, assignedEmployeeIds: ['e-1'] }) ?? '', /after start/);
 });
+
+test('visit status stays synchronized with work order transitions without reviving cancelled visits unless reopened', () => {
+  assert.equal(resolveVisitStatusForWorkOrder('in_progress', 'scheduled'), 'in_progress');
+  assert.equal(resolveVisitStatusForWorkOrder('in_progress', 'dispatched'), 'in_progress');
+  assert.equal(resolveVisitStatusForWorkOrder('in_progress', 'cancelled'), null);
+  assert.equal(resolveVisitStatusForWorkOrder('completed', 'in_progress'), 'completed');
+  assert.equal(resolveVisitStatusForWorkOrder('completed', 'scheduled'), 'completed');
+  assert.equal(resolveVisitStatusForWorkOrder('completed', 'cancelled'), null);
+  assert.equal(resolveVisitStatusForWorkOrder('cancelled', 'scheduled'), 'cancelled');
+  assert.equal(resolveVisitStatusForWorkOrder('pending', 'cancelled'), 'scheduled');
+});
+

@@ -67,3 +67,28 @@ export function hasEmployeeVisitConflict(
     return candidate.scheduledStart < visit.scheduledEnd && candidate.scheduledEnd > visit.scheduledStart;
   });
 }
+
+/**
+ * Maps a work order status transition onto its active visits so scheduled visits
+ * do not stay stuck in 'scheduled' when the job starts, completes, or cancels.
+ */
+export function resolveVisitStatusForWorkOrder(
+  workOrderStatus: 'pending' | 'scheduled' | 'in_progress' | 'completed' | 'cancelled',
+  currentVisitStatus: JobVisitStatus,
+): JobVisitStatus | null {
+  if (currentVisitStatus === 'cancelled' && workOrderStatus !== 'pending') return null;
+  if (workOrderStatus === 'in_progress' && (currentVisitStatus === 'scheduled' || currentVisitStatus === 'dispatched')) {
+    return 'in_progress';
+  }
+  if (workOrderStatus === 'completed' && currentVisitStatus !== 'completed') {
+    return 'completed';
+  }
+  if (workOrderStatus === 'cancelled' && currentVisitStatus !== 'cancelled') {
+    return 'cancelled';
+  }
+  if (workOrderStatus === 'pending' && currentVisitStatus === 'cancelled') {
+    return 'scheduled';
+  }
+  return null;
+}
+

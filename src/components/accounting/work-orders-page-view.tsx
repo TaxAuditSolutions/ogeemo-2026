@@ -108,9 +108,17 @@ export function WorkOrdersPageView() {
                             Set up jobs, assign employees, schedule visits, track completion, and prepare invoices.
                         </p>
                     </div>
-                    <Button onClick={() => setIsCreateOpen(true)}>
-                        <Plus className="mr-2 h-4 w-4" /> Create Work Order
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button variant="outline" onClick={() => router.push('/field-operations')}>
+                            Field Operations Hub
+                        </Button>
+                        <Button variant="outline" onClick={() => router.push('/field-operations/dispatch')}>
+                            Dispatch Board
+                        </Button>
+                        <Button onClick={() => setIsCreateOpen(true)}>
+                            <Plus className="mr-2 h-4 w-4" /> Create Work Order
+                        </Button>
+                    </div>
                 </div>
             </header>
 

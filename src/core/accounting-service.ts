@@ -30,7 +30,14 @@ import { canMoveWorkOrder, workOrderConversionProblem } from '@/lib/work-orders'
 import { applyLoanPayment, removeLoanPayment, validateLoanPayment, type LoanPayment } from '@/lib/loan-payments';
 import { calculateDocumentTotals } from '@/lib/document-totals';
 import { accountAfterReconcile } from '@/lib/reconcile-account';
-import { hasEmployeeVisitConflict, validateDirectWorkOrder, validateJobVisit } from '@/lib/work-order-visits';
+import {
+  hasEmployeeVisitConflict,
+  resolveVisitStatusForWorkOrder,
+  validateDirectWorkOrder,
+  validateJobVisit,
+} from '@/lib/work-order-visits';
+import { addTask } from '@/services/project-service';
+
 
 
 function getDb() {
@@ -2950,6 +2957,19 @@ export async function getJobVisits(workOrderId: string): Promise<JobVisit[]> {
   );
 }
 
+export async function getAllOrgJobVisits(): Promise<JobVisit[]> {
+  const db = getDb();
+  const orgId = await getCurrentOrgId();
+  const q = query(
+    collection(db, JOB_VISITS_COLLECTION),
+    where('orgId', '==', orgId),
+  );
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(docToJobVisit).sort(
+    (a, b) => a.scheduledStart.getTime() - b.scheduledStart.getTime(),
+  );
+}
+
 export async function addJobVisit(
   visitData: Omit<JobVisit, 'id' | 'createdAt' | 'updatedAt' | 'createdBy' | 'updatedBy'>,
 ): Promise<JobVisit> {
@@ -2967,7 +2987,7 @@ export async function addJobVisit(
     crewId: visitData.crewId,
   });
   if (problem) throw new Error(problem);
-  const existingVisits = await getJobVisits(visitData.workOrderId);
+  const existingVisits = await getAllOrgJobVisits();
   if (hasEmployeeVisitConflict(existingVisits, {
     workOrderId: visitData.workOrderId,
     contactId: visitData.contactId,
@@ -2979,6 +2999,7 @@ export async function addJobVisit(
   })) {
     throw new Error('An assigned employee already has an overlapping visit at this time.');
   }
+
   const payload: Record<string, unknown> = {
     ...visitData,
     orgId,
@@ -3033,7 +3054,7 @@ export async function updateJobVisit(
   };
   const problem = validateJobVisit(candidate);
   if (problem) throw new Error(problem);
-  const existingVisits = await getJobVisits(candidate.workOrderId);
+  const existingVisits = await getAllOrgJobVisits();
   if (hasEmployeeVisitConflict(existingVisits, candidate, visitId)) {
     throw new Error('An assigned employee already has an overlapping visit at this time.');
   }
@@ -3148,6 +3169,43 @@ export async function addWorkOrderWithLineItems(
   return docToWorkOrder({ id: workOrderRef.id, data: () => workOrderPayload });
 }
 
+export async function updateWorkOrderFields(
+  workOrderId: string,
+  workOrderData: Partial<Omit<WorkOrder, 'id' | 'userId'>>,
+): Promise<void> {
+  const db = getDb();
+  const currentUser = getCurrentAuthContext();
+  const orgId = await getCurrentOrgId();
+
+  const workOrderRef = doc(db, WORK_ORDERS_COLLECTION, workOrderId);
+  const workOrderSnap = await getDoc(workOrderRef);
+  if (!workOrderSnap.exists() || workOrderSnap.data().orgId !== orgId) {
+    throw new Error('Work order not found for the current organization.');
+  }
+
+  const updatePayload: Record<string, unknown> = {
+    ...workOrderData,
+    orgId,
+    updatedBy: currentUser.uid,
+    updatedAt: new Date(),
+  };
+  if ('scheduledDate' in workOrderData) {
+    updatePayload.scheduledDate = toFirestoreDateValue((workOrderData as any).scheduledDate);
+  }
+  if ('completedDate' in workOrderData) {
+    updatePayload.completedDate = toFirestoreDateValue((workOrderData as any).completedDate);
+  }
+  for (const field of ['scheduledStart', 'scheduledEnd', 'arrivedAt', 'startedAt', 'departedAt'] as const) {
+    if (field in workOrderData) {
+      updatePayload[field] = toFirestoreDateValue((workOrderData as any)[field]);
+    }
+  }
+  Object.keys(updatePayload).forEach((key) => {
+    if (updatePayload[key] === undefined) delete updatePayload[key];
+  });
+  await updateDoc(workOrderRef, updatePayload);
+}
+
 export async function updateWorkOrderWithLineItems(
   workOrderId: string,
   workOrderData: Partial<Omit<WorkOrder, 'id' | 'userId'>>,
@@ -3188,6 +3246,9 @@ export async function updateWorkOrderWithLineItems(
       updatePayload[field] = toFirestoreDateValue((workOrderData as any)[field]);
     }
   }
+  Object.keys(updatePayload).forEach((key) => {
+    if (updatePayload[key] === undefined) delete updatePayload[key];
+  });
   batch.update(workOrderRef, updatePayload);
 
   existingItemsSnapshot.forEach(doc => {
@@ -3196,7 +3257,7 @@ export async function updateWorkOrderWithLineItems(
 
   lineItems.forEach(item => {
     const itemRef = doc(collection(db, WORK_ORDER_LINE_ITEMS_COLLECTION));
-    batch.set(itemRef, {
+    const itemPayload: Record<string, unknown> = {
       ...item,
       workOrderId,
       userId,
@@ -3205,8 +3266,13 @@ export async function updateWorkOrderWithLineItems(
       updatedBy: currentUser.uid,
       createdAt: new Date(),
       updatedAt: new Date(),
+    };
+    Object.keys(itemPayload).forEach((key) => {
+      if (itemPayload[key] === undefined) delete itemPayload[key];
     });
+    batch.set(itemRef, itemPayload);
   });
+
 
   await batch.commit().catch(async (error) => {
     if (error.code === 'permission-denied') {
@@ -3233,20 +3299,48 @@ export async function updateWorkOrderStatus(workOrderId: string, status: WorkOrd
     throw new Error('A work order cannot move from ' + String(currentStatus).replace(/_/g, ' ') + ' to ' + String(status).replace(/_/g, ' ') + '.');
   }
 
+  const now = new Date();
   const updateData: any = {
     status,
     updatedBy: currentUser.uid,
-    updatedAt: new Date(),
+    updatedAt: now,
   };
   if (status === 'in_progress') {
-    updateData.startedAt = new Date();
+    updateData.startedAt = now;
   }
   if (status === 'completed') {
-    updateData.completedDate = new Date();
-    updateData.departedAt = new Date();
+    updateData.completedDate = now;
+    updateData.departedAt = now;
   }
 
   await updateDoc(workOrderRef, updateData);
+
+  // Sync active job visits for this work order so visit status stays aligned with the job lifecycle.
+  try {
+    const visits = await getJobVisits(workOrderId);
+    for (const visit of visits) {
+      const nextVisitStatus = resolveVisitStatusForWorkOrder(status, visit.status);
+      if (nextVisitStatus) {
+        const visitRef = doc(db, JOB_VISITS_COLLECTION, visit.id);
+        const visitPatch: Record<string, unknown> = {
+          status: nextVisitStatus,
+          updatedBy: currentUser.uid,
+          updatedAt: now,
+        };
+        if (nextVisitStatus === 'in_progress' && !visit.startedAt) {
+          visitPatch.startedAt = now;
+          if (!visit.arrivedAt) visitPatch.arrivedAt = now;
+        }
+        if (nextVisitStatus === 'completed') {
+          visitPatch.completedAt = now;
+          visitPatch.departedAt = now;
+        }
+        await updateDoc(visitRef, visitPatch);
+      }
+    }
+  } catch {
+    // Non-fatal: work order status update already succeeded.
+  }
 
   // Carry completion forward to the linked quote so the Quote Manager shows
   // Completed instead of stalling at Work in Progress. Guarded: an already
@@ -3304,6 +3398,7 @@ export interface CreateDirectWorkOrderInput {
   title: string;
   companyName: string;
   notes: string;
+  accessNotes?: string;
   locationName?: string;
   scheduledStart?: Date | null;
   scheduledEnd?: Date | null;
@@ -3311,6 +3406,7 @@ export interface CreateDirectWorkOrderInput {
   assignedWorkerName?: string;
   totalAmount?: number;
   taxType?: string;
+  lineItems?: Omit<WorkOrderLineItem, 'workOrderId' | 'id' | 'userId'>[];
 }
 
 export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): Promise<WorkOrder> {
@@ -3325,8 +3421,33 @@ export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): 
   const db = getDb();
   const currentUser = getCurrentAuthContext();
   const orgId = await getCurrentOrgId();
-  const workOrderNumber = (await claimNextNumber('WO', 'WO')) as string;
   const assignedEmployeeIds = Array.from(new Set((input.assignedEmployeeIds ?? []).filter(Boolean)));
+
+  // Check employee scheduling conflict up front before claiming a WO number when a visit window is provided.
+  if (input.scheduledStart && input.scheduledEnd && assignedEmployeeIds.length > 0) {
+    const existingVisits = await getAllOrgJobVisits();
+    if (
+      hasEmployeeVisitConflict(existingVisits, {
+        workOrderId: 'pending-new-wo',
+        contactId: input.contactId,
+        title: input.title.trim(),
+        status: 'scheduled',
+        scheduledStart: input.scheduledStart,
+        scheduledEnd: input.scheduledEnd,
+        assignedEmployeeIds,
+      })
+    ) {
+      throw new Error('An assigned employee already has an overlapping visit at this time.');
+    }
+  }
+
+  const workOrderNumber = (await claimNextNumber('WO', 'WO')) as string;
+  const initialLineItems = input.lineItems ?? [];
+  const calculatedTotals = initialLineItems.length > 0 ? calculateDocumentTotals(initialLineItems) : null;
+  const resolvedTotal = calculatedTotals
+    ? calculatedTotals.subtotal + calculatedTotals.tax
+    : (Number.isFinite(input.totalAmount) ? Number(input.totalAmount) : 0);
+
   const workOrderData: Omit<WorkOrder, 'id' | 'createdAt'> = {
     workOrderNumber,
     title: input.title.trim(),
@@ -3337,7 +3458,7 @@ export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): 
     companyName: input.companyName.trim(),
     contactId: input.contactId,
     supplierId: null,
-    totalAmount: Number.isFinite(input.totalAmount) ? Number(input.totalAmount) : 0,
+    totalAmount: resolvedTotal,
     status: input.scheduledStart ? 'scheduled' : 'pending',
     scheduledDate: input.scheduledStart ?? null,
     scheduledStart: input.scheduledStart ?? null,
@@ -3356,7 +3477,53 @@ export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): 
     taxType: input.taxType || 'gst_hst',
     userId: currentUser.uid,
   };
-  return addWorkOrderWithLineItems(workOrderData, []);
+  const createdWorkOrder = await addWorkOrderWithLineItems(workOrderData, initialLineItems);
+
+  // If scheduled on creation, create the first JobVisit and Calendar task automatically so nothing is orphaned.
+  if (input.scheduledStart && input.scheduledEnd && assignedEmployeeIds.length > 0) {
+    const visit = await addJobVisit({
+      orgId,
+      workOrderId: createdWorkOrder.id,
+      contactId: input.contactId,
+      locationId: null,
+      locationName: input.locationName?.trim() || null,
+      title: input.title.trim(),
+      notes: input.notes.trim(),
+      accessNotes: input.accessNotes?.trim() || '',
+      status: 'scheduled',
+      scheduledStart: input.scheduledStart,
+      scheduledEnd: input.scheduledEnd,
+      assignedEmployeeIds,
+      crewId: null,
+      calendarEventId: null,
+      userId: currentUser.uid,
+    });
+    try {
+      const task = await addTask({
+        title: `${createdWorkOrder.workOrderNumber} - ${createdWorkOrder.companyName}`,
+        description: input.notes.trim() || `Work order scheduled for ${createdWorkOrder.companyName}`,
+        start: input.scheduledStart,
+        end: input.scheduledEnd,
+        status: 'todo',
+        position: 0,
+        projectId: null,
+        stepId: null,
+        userId: currentUser.uid,
+        attendees: [],
+        contactId: input.contactId,
+        workerId: assignedEmployeeIds[0] || undefined,
+        isScheduled: true,
+        isTodoItem: false,
+        workOrderId: createdWorkOrder.id,
+        jobVisitId: visit.id,
+      });
+      await updateJobVisit(visit.id, { calendarEventId: task.id });
+    } catch {
+      // Calendar sync is best-effort; visit and work order are already persisted.
+    }
+  }
+
+  return createdWorkOrder;
 }
 
 export async function convertQuoteToWorkOrder(quoteId: string, userId: string): Promise<WorkOrder> {

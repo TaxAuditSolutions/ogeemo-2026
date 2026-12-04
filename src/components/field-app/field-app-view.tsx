@@ -1,21 +1,34 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Clock, Play, Pause, Square, LogIn, LogOut, Landmark, MapPin, User, LoaderCircle } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Clock, Play, Pause, LogIn, LogOut, Landmark, MapPin, User, LoaderCircle,
+    Briefcase, CheckCircle, ExternalLink
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, isSameDay } from 'date-fns';
 import { useRouter } from 'next/navigation';
 import { Logo } from '../logo';
-import { Separator } from '../ui/separator';
 import { useAuth } from '@/context/auth-context';
 import { getUserProfile, type UserProfile } from '@/core/user-profile-service';
+import {
+    getWorkOrders,
+    getAllOrgJobVisits,
+    updateWorkOrderStatus,
+    updateWorkOrderFields,
+    updateJobVisit,
+    type WorkOrder,
+    type JobVisit,
+} from '@/core/accounting-service';
 import { addTimeLog, getTimeLogs, type TimeLog } from '@/services/timelog-service';
-import { parseTimerState, timerElapsedSeconds } from '@/lib/timer-state';
+import { timerElapsedSeconds } from '@/lib/timer-state';
 import { getWorkers, type Worker } from '@/services/payroll-service';
 import { getContactById } from '@/services/contact-service';
 import { cn } from '@/lib/utils';
@@ -36,6 +49,11 @@ interface TimerState {
     pauseTime: number | null;
     totalPausedDuration: number;
     location: string;
+    workOrderId?: string | null;
+    jobVisitId?: string | null;
+    contactId?: string | null;
+    contactName?: string | null;
+    jobTitle?: string | null;
 }
 
 /** Reads the saved shift timer; anything damaged (corrupt, hand-edited) is null instead of a crash. */
@@ -51,6 +69,11 @@ function parseFieldTimer(raw: string | null): TimerState | null {
             pauseTime: typeof value.pauseTime === 'number' && Number.isFinite(value.pauseTime) ? value.pauseTime : null,
             totalPausedDuration: typeof value.totalPausedDuration === 'number' && value.totalPausedDuration > 0 ? value.totalPausedDuration : 0,
             location: typeof value.location === 'string' ? value.location : '',
+            workOrderId: typeof value.workOrderId === 'string' ? value.workOrderId : null,
+            jobVisitId: typeof value.jobVisitId === 'string' ? value.jobVisitId : null,
+            contactId: typeof value.contactId === 'string' ? value.contactId : null,
+            contactName: typeof value.contactName === 'string' ? value.contactName : null,
+            jobTitle: typeof value.jobTitle === 'string' ? value.jobTitle : null,
         };
     } catch {
         return null;
@@ -64,10 +87,15 @@ export function FieldAppView() {
 
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [workerRecord, setWorkerRecord] = useState<Worker | null>(null);
+    const [activeJobs, setActiveJobs] = useState<WorkOrder[]>([]);
+    const [jobVisits, setJobVisits] = useState<JobVisit[]>([]);
+    const [selectedWorkOrderId, setSelectedWorkOrderId] = useState<string>('');
     const [isClockedIn, setIsClockedIn] = useState(false);
     const [isTimerPaused, setIsTimerPaused] = useState(false);
     const [elapsedTime, setElapsedTime] = useState(0);
     const [location, setLocation] = useState('');
+    const [sessionNotes, setSessionNotes] = useState('');
+    const [isBillable, setIsBillable] = useState(true);
     const [todayLogs, setTodayLogs] = useState<TimeLog[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -78,33 +106,36 @@ export function FieldAppView() {
         if (!user) return;
         setIsLoading(true);
         try {
-            const [userProfile, allWorkers, logs] = await Promise.all([
+            const [userProfile, allWorkers, logs, fetchedWorkOrders, fetchedVisits] = await Promise.all([
                 getUserProfile(user.uid),
                 getWorkers(user.uid),
-                getTimeLogs(user.uid)
+                getTimeLogs(user.uid),
+                getWorkOrders(user.uid).catch(() => []),
+                getAllOrgJobVisits().catch(() => []),
             ]);
             setProfile(userProfile);
             setTodayLogs(logs.filter(l => isSameDay(new Date(l.startTime), new Date())));
+            setActiveJobs(
+                fetchedWorkOrders.filter(
+                    (wo) => wo.status === 'scheduled' || wo.status === 'in_progress' || wo.status === 'pending',
+                ),
+            );
+            setJobVisits(fetchedVisits);
 
-            // Find matching worker record to get Worker ID Number
             let match = allWorkers.find(w => w.email && user.email && w.email.toLowerCase() === user.email.toLowerCase());
             if (!match && userProfile?.contactId) {
                 match = allWorkers.find(w => w.id === userProfile.contactId);
             }
-            
-            // If still not found in workers (e.g. they are an admin in the Admin folder), fetch their contact record directly
             if (!match && userProfile?.contactId) {
                 const contact = await getContactById(userProfile.contactId);
                 if (contact) {
                     match = contact as Worker;
                 }
             }
-
             if (match) {
                 setWorkerRecord(match);
             }
 
-            // Load saved timer state
             const savedTimer = localStorage.getItem(FIELD_TIMER_KEY);
             if (savedTimer) {
                 const state = parseFieldTimer(savedTimer);
@@ -112,6 +143,7 @@ export function FieldAppView() {
                     setIsClockedIn(true);
                     setIsTimerPaused(state.isPaused);
                     setLocation(state.location);
+                    if (state.workOrderId) setSelectedWorkOrderId(state.workOrderId);
                     setElapsedTime(timerElapsedSeconds({ ...state, eventId: 'field', notes: '', isActive: true }));
                 } else {
                     localStorage.removeItem(FIELD_TIMER_KEY);
@@ -139,10 +171,26 @@ export function FieldAppView() {
         return () => { if (timerRef.current) clearInterval(timerRef.current); };
     }, [isClockedIn, isTimerPaused]);
 
-    const handleClockIn = () => {
+    const selectedWorkOrder = activeJobs.find((wo) => wo.id === selectedWorkOrderId) || null;
+    const selectedVisit = selectedWorkOrder
+        ? jobVisits.find((v) => v.workOrderId === selectedWorkOrder.id && v.status !== 'cancelled') || null
+        : null;
+
+    const handleSelectJob = (wo: WorkOrder) => {
+        if (isClockedIn) return;
+        if (selectedWorkOrderId === wo.id) {
+            setSelectedWorkOrderId('');
+            return;
+        }
+        setSelectedWorkOrderId(wo.id);
+        setLocation(wo.locationName || wo.companyName || '');
+    };
+
+    const handleClockIn = async () => {
         if (localStorage.getItem(FIELD_TIMER_KEY) && isClockedIn) return;
-        if (!location.trim()) {
-            toast({ variant: 'destructive', title: "Location Required", description: "Please enter your work location before clocking in." });
+        const resolvedLocation = location.trim() || selectedWorkOrder?.locationName || selectedWorkOrder?.companyName || '';
+        if (!resolvedLocation) {
+            toast({ variant: 'destructive', title: "Location Required", description: "Select an assigned job or enter your work location before clocking in." });
             return;
         }
         const startTime = Date.now();
@@ -151,13 +199,42 @@ export function FieldAppView() {
             isPaused: false,
             pauseTime: null,
             totalPausedDuration: 0,
-            location
+            location: resolvedLocation,
+            workOrderId: selectedWorkOrder?.id || null,
+            jobVisitId: selectedVisit?.id || null,
+            contactId: selectedWorkOrder?.contactId || null,
+            contactName: selectedWorkOrder?.companyName || null,
+            jobTitle: selectedWorkOrder ? `${selectedWorkOrder.workOrderNumber}${selectedWorkOrder.title ? ` — ${selectedWorkOrder.title}` : ''}` : null,
         };
         localStorage.setItem(FIELD_TIMER_KEY, JSON.stringify(state));
+        setLocation(resolvedLocation);
         setIsClockedIn(true);
         setIsTimerPaused(false);
         setElapsedTime(0);
-        toast({ title: "Clocked In", description: `Shift started at ${location}.` });
+
+        if (selectedWorkOrder && user) {
+            try {
+                const now = new Date(startTime);
+                if (selectedWorkOrder.status === 'scheduled') {
+                    await updateWorkOrderStatus(selectedWorkOrder.id, 'in_progress', user.uid);
+                } else {
+                    await updateWorkOrderFields(selectedWorkOrder.id, { arrivedAt: now, startedAt: now });
+                }
+                if (selectedVisit) {
+                    await updateJobVisit(selectedVisit.id, { status: 'in_progress', arrivedAt: now, startedAt: now });
+                }
+                void loadData();
+            } catch {
+                // Non-blocking: local timer already started.
+            }
+        }
+
+        toast({
+            title: "Clocked In",
+            description: selectedWorkOrder
+                ? `Shift started on ${selectedWorkOrder.workOrderNumber} at ${resolvedLocation}.`
+                : `Shift started at ${resolvedLocation}.`,
+        });
     };
 
     const handlePauseResume = () => {
@@ -212,18 +289,25 @@ export function FieldAppView() {
             // A paused shift ended when the pause began; clocking out later must not add the paused time.
             const endTime = new Date(state.isPaused && state.pauseTime ? state.pauseTime : Date.now());
             const startTime = new Date(state.startTime);
-            
+            const activeWo = activeJobs.find((wo) => wo.id === state.workOrderId) || selectedWorkOrder;
+
             const logData: Omit<TimeLog, 'id'> = {
-                workerId: user.uid,
-                workerName: profile?.displayName || user.displayName || user.email || 'Employee',
+                workerId: workerRecord?.id || user.uid,
+                workerName: workerRecord?.name || profile?.displayName || user.displayName || user.email || 'Employee',
+                contactId: state.contactId || activeWo?.contactId || null,
+                contactName: state.contactName || activeWo?.companyName || null,
+                workOrderId: state.workOrderId || activeWo?.id || null,
+                jobVisitId: state.jobVisitId || null,
                 startTime,
                 endTime,
                 durationSeconds: Math.min(timerElapsedSeconds({ ...state, eventId: 'field', notes: '', isActive: true }), Math.max(1, Math.round((endTime.getTime() - startTime.getTime()) / 1000))),
                 location: state.location,
-                notes: `Mobile session logged via Field App at ${state.location}.`,
+                subject: state.jobTitle || (activeWo ? `${activeWo.workOrderNumber} - ${activeWo.title || activeWo.companyName}` : `Field Shift @ ${state.location}`),
+                notes: sessionNotes.trim() || `Mobile session logged via Field App at ${state.location}.`,
                 userId: user.uid,
                 status: 'unprocessed',
-                isBillable: false,
+                isBillable,
+                billableRate: workerRecord?.payRate || 85,
             };
 
             if (logData.durationSeconds < 60) {
@@ -235,17 +319,44 @@ export function FieldAppView() {
                 return;
             }
             await addTimeLog(logData);
-            
+
+            if (state.workOrderId) {
+                try {
+                    await updateWorkOrderFields(state.workOrderId, { departedAt: endTime });
+                } catch {
+                    // Best-effort timestamp stamp.
+                }
+            }
+
             localStorage.removeItem(FIELD_TIMER_KEY);
             setIsClockedIn(false);
             setIsTimerPaused(false);
             setElapsedTime(0);
             setLocation('');
-            
-            toast({ title: "Clock Out Successful", description: "Your time has been saved to the database." });
+            setSessionNotes('');
+            setSelectedWorkOrderId('');
+
+            toast({ title: "Clock Out Successful", description: "Your field time has been saved and linked." });
             loadData();
         } catch (error: any) {
             toast({ variant: 'destructive', title: "Clock Out Failed", description: error.message });
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleMarkJobCompleted = async (wo: WorkOrder) => {
+        if (!user) return;
+        setIsSubmitting(true);
+        try {
+            if (wo.status === 'scheduled') {
+                await updateWorkOrderStatus(wo.id, 'in_progress', user.uid);
+            }
+            await updateWorkOrderStatus(wo.id, 'completed', user.uid);
+            toast({ title: 'Job Completed', description: `${wo.workOrderNumber} has been marked completed.` });
+            await loadData();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Could not complete job', description: error.message });
         } finally {
             setIsSubmitting(false);
         }
@@ -263,9 +374,14 @@ export function FieldAppView() {
         <div className="flex flex-col min-h-screen bg-muted/20">
             <header className="flex items-center justify-between p-4 border-b bg-background shadow-sm">
                 <Logo />
-                <Button variant="ghost" size="sm" onClick={() => router.push('/action-manager')}>
-                    <Landmark className="mr-2 h-4 w-4" /> Hub
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => router.push('/field-operations')}>
+                        <MapPin className="mr-2 h-4 w-4" /> Field Ops Hub
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => router.push('/action-manager')}>
+                        <Landmark className="mr-2 h-4 w-4" /> Hub
+                    </Button>
+                </div>
             </header>
 
             <main className="flex-1 p-4 max-w-lg mx-auto w-full space-y-6">
@@ -281,6 +397,98 @@ export function FieldAppView() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6 pt-4">
+                        <div className="space-y-2">
+                            <Label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                <Briefcase className="h-3.5 w-3.5" /> Assigned / Active Jobs ({activeJobs.length})
+                            </Label>
+                            {activeJobs.length === 0 ? (
+                                <p className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground text-center">
+                                    No active work orders currently scheduled. You can still clock in with a site location below.
+                                </p>
+                            ) : (
+                                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                                    {activeJobs.map((wo) => {
+                                        const isSelected = selectedWorkOrderId === wo.id;
+                                        const visit = jobVisits.find((v) => v.workOrderId === wo.id && v.status !== 'cancelled');
+                                        const start = visit?.scheduledStart || wo.scheduledStart || wo.scheduledDate;
+                                        return (
+                                            <div
+                                                key={wo.id}
+                                                onClick={() => handleSelectJob(wo)}
+                                                className={cn(
+                                                    'rounded-lg border p-3 text-left transition cursor-pointer',
+                                                    isSelected
+                                                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                                        : 'bg-background hover:border-primary/40',
+                                                )}
+                                            >
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="min-w-0">
+                                                        <p className="font-bold text-sm truncate">
+                                                            {wo.workOrderNumber}{wo.title ? ` — ${wo.title}` : ''}
+                                                        </p>
+                                                        <p className="text-xs text-muted-foreground truncate">{wo.companyName}</p>
+                                                    </div>
+                                                    <Badge variant="outline" className="text-[10px] shrink-0">
+                                                        {wo.status.replace(/_/g, ' ')}
+                                                    </Badge>
+                                                </div>
+                                                <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                                                    {start && (
+                                                        <p className="flex items-center gap-1">
+                                                            <Clock className="h-3 w-3" />
+                                                            {format(new Date(start), 'MMM d, h:mm a')}
+                                                        </p>
+                                                    )}
+                                                    {wo.locationName && (
+                                                        <p className="flex items-center gap-1">
+                                                            <MapPin className="h-3 w-3" />
+                                                            <span className="truncate">{wo.locationName}</span>
+                                                            <a
+                                                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(wo.locationName)}`}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                className="ml-auto inline-flex items-center gap-0.5 text-primary hover:underline"
+                                                            >
+                                                                Map <ExternalLink className="h-2.5 w-2.5" />
+                                                            </a>
+                                                        </p>
+                                                    )}
+                                                    {visit?.accessNotes && (
+                                                        <p className="rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-900 border border-amber-200 mt-1">
+                                                            <strong>Access:</strong> {visit.accessNotes}
+                                                        </p>
+                                                    )}
+                                                    {wo.notes && isSelected && (
+                                                        <p className="rounded bg-muted/40 px-2 py-1 text-[11px] mt-1">
+                                                            <strong>Scope:</strong> {wo.notes}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                {isSelected && wo.status === 'in_progress' && (
+                                                    <div className="mt-2 pt-2 border-t flex justify-end">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="h-7 text-xs"
+                                                            disabled={isSubmitting}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                void handleMarkJobCompleted(wo);
+                                                            }}
+                                                        >
+                                                            <CheckCircle className="mr-1 h-3 w-3 text-green-600" />
+                                                            Mark Job Completed
+                                                        </Button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
                         {!isClockedIn && (
                             <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
                                 <Label htmlFor="location">Work Location / Site Name</Label>
@@ -294,6 +502,28 @@ export function FieldAppView() {
                                         onChange={(e) => setLocation(e.target.value)}
                                     />
                                 </div>
+                            </div>
+                        )}
+
+                        {isClockedIn && (
+                            <div className="space-y-3 rounded-lg border bg-muted/15 p-3">
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="field-notes" className="text-xs font-bold">Work Performed / Field Notes</Label>
+                                    <Textarea
+                                        id="field-notes"
+                                        rows={2}
+                                        placeholder="Describe work completed, parts used, or site observations..."
+                                        value={sessionNotes}
+                                        onChange={(e) => setSessionNotes(e.target.value)}
+                                    />
+                                </div>
+                                <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                                    <Checkbox
+                                        checked={isBillable}
+                                        onCheckedChange={(checked) => setIsBillable(checked === true)}
+                                    />
+                                    <span>Mark session as billable client labor</span>
+                                </label>
                             </div>
                         )}
 

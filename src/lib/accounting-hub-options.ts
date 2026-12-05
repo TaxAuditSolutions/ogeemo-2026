@@ -21,6 +21,8 @@ export interface AccountingHubCardDefinition {
     | 'WalletCards'
     | 'PlayCircle'
     | 'Users'
+    | 'Landmark'
+    | 'BookOpen'
     | 'Activity'
     | 'ShieldCheck'
     | 'LayoutGrid'
@@ -119,8 +121,34 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
     ],
   },
   {
+    heading: 'Manage loans, financing & capital assets',
+    items: [
+      {
+        id: 'loan-manager',
+        title: 'Loan Manager (Payable & Receivable)',
+        description: 'Track money borrowed by the business (loans payable) and money lent out (loans receivable), interest, and repayments.',
+        href: '/accounting/loan-manager',
+        iconName: 'Landmark',
+      },
+      {
+        id: 'capital-assets',
+        title: 'Capital Assets & Equipment',
+        description: 'Track business vehicles, equipment, property purchases, and capital cost allowance (CCA).',
+        href: '/accounting/asset-management',
+        iconName: 'WalletCards',
+      },
+    ],
+  },
+  {
     heading: 'Review books, taxes & reports',
     items: [
+      {
+        id: 'bks-ledger',
+        title: 'BKS General Ledger',
+        description: 'View, filter, and manage all income and expense entries in your complete general ledger.',
+        href: '/accounting/ledgers',
+        iconName: 'BookOpen',
+      },
       {
         id: 'financial-snapshot',
         title: 'Financial Snapshot & Income Statement',
@@ -130,10 +158,17 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
       },
       {
         id: 'tax-center',
-        title: 'Tax Center & BKS General Ledger',
-        description: 'Review sales tax (GST/HST), tax categories, and the complete BKS General Ledger.',
+        title: 'Tax Center (Sales Tax, Remittances & Categories)',
+        description: 'Calculate GST/HST sales tax, review payroll remittances, and manage tax categories and rates.',
         href: '/accounting/tax',
         iconName: 'ShieldCheck',
+      },
+      {
+        id: 'audit-readiness',
+        title: 'Audit Readiness & Record Keeping',
+        description: 'Verify receipt documentation, review auditor checklists, and keep your books defensible.',
+        href: '/accounting/audit-readiness',
+        iconName: 'FileText',
       },
     ],
   },

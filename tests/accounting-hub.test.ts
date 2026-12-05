@@ -29,7 +29,7 @@ test('every Accounting Hub card group has balanced 2-column rows and resolves to
     '/accounting/manage-navigation',
   ]);
 
-  assert.equal(ACCOUNTING_HUB_GROUPS.length, 5);
+  assert.equal(ACCOUNTING_HUB_GROUPS.length, 6);
   for (const group of ACCOUNTING_HUB_GROUPS) {
     assert.ok(group.items.length > 0 && group.items.length % 2 === 0, `${group.heading} should have an even number of cards`);
     for (const card of group.items) {
@@ -47,6 +47,10 @@ test('every Accounting Hub card group has balanced 2-column rows and resolves to
   assert.ok(quoteCard, 'expected Manage Quotes & Work Orders card on Accounting Hub');
   assert.equal(quoteCard.title, 'Manage Quotes & Work Orders');
   assert.equal(quoteCard.href, '/accounting/quotes');
+
+  const loanCard = ACCOUNTING_HUB_GROUPS.flatMap((g) => g.items).find((c) => c.id === 'loan-manager');
+  assert.ok(loanCard, 'expected Loan Manager card on Accounting Hub');
+  assert.equal(loanCard.href, '/accounting/loan-manager');
 });
 
 test('back navigation labels identify the nearest parent destination', () => {

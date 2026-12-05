@@ -104,6 +104,7 @@ import { getFolders as getContactFolders, type FolderData } from '@/services/con
 import { getIndustries, type Industry } from '@/services/industry-service';
 import { format, parseISO } from 'date-fns';
 import { isLedgerDateInRange } from '@/lib/ledger-date';
+import { getLedgerPostingNotice } from '@/lib/ledger-posting';
 import { isBusinessEntry, sumCents } from '@/lib/ledger-totals';
 import { CustomCalendar } from "@/components/ui/custom-calendar";
 import Link from "next/link";
@@ -143,6 +144,7 @@ export function LedgersView() {
   const [transactionToDelete, setTransactionToDelete] = React.useState<GeneralTransaction | null>(null);
   const [transactionToEdit, setTransactionToEdit] = React.useState<GeneralTransaction | null>(null);
   const [isTransactionDialogOpen, setIsTransactionDialogOpen] = React.useState(false);
+  const [newTransactionType, setNewTransactionType] = React.useState<'income' | 'expense'>('income');
   const [isReconciliationWizardOpen, setIsReconciliationWizardOpen] = React.useState(false);
   const [isContactFormOpen, setIsContactFormOpen] = React.useState(false);
   const [isPhilosophyDialogOpen, setIsPhilosophyDialogOpen] = React.useState(false);
@@ -362,6 +364,12 @@ export function LedgersView() {
 
   const handleEdit = (transaction: GeneralTransaction) => {
       setTransactionToEdit(transaction);
+      setIsTransactionDialogOpen(true);
+  };
+
+  const handleNewTransaction = (type: 'income' | 'expense') => {
+      setTransactionToEdit(null);
+      setNewTransactionType(type);
       setIsTransactionDialogOpen(true);
   };
 
@@ -639,7 +647,7 @@ export function LedgersView() {
         </header>
 
         <Card className="print:hidden border-black shadow-lg">
-            <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b border-black bg-muted/30">
+            <CardHeader className="py-3 px-4 flex flex-row flex-wrap gap-3 items-center justify-between border-b border-black bg-muted/30">
                 <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-primary" />
@@ -654,7 +662,7 @@ export function LedgersView() {
                         </div>
                     )}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <div className="flex items-center space-x-2 mr-4 border-r pr-4 border-black/10">
                         <Switch id="dupe-audit" checked={showDuplicatesOnly} onCheckedChange={setShowDuplicatesOnly} />
                         <Label htmlFor="dupe-audit" className="text-xs font-bold uppercase tracking-widest text-amber-600 flex items-center gap-1.5">
@@ -670,8 +678,11 @@ export function LedgersView() {
                     <Button variant="outline" size="sm" className="bg-white" onClick={handlePrint} disabled={generalLedgerFiltered.length === 0}>
                         <Printer className="mr-2 h-4 w-4" /> Print
                     </Button>
-                    <Button size="sm" onClick={() => { setTransactionToEdit(null); setIsTransactionDialogOpen(true); }}>
-                        <PlusCircle className="mr-2 h-4 w-4" /> Post Transaction
+                    <Button size="sm" onClick={() => handleNewTransaction('income')}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> Post Income
+                    </Button>
+                    <Button size="sm" onClick={() => handleNewTransaction('expense')}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> Post Expense
                     </Button>
                 </div>
             </CardHeader>
@@ -741,13 +752,22 @@ export function LedgersView() {
                 setIsTransactionDialogOpen(open);
                 if (!open) setTransactionToEdit(null);
             }}
-            initialType={activeTab === 'income' ? 'income' : activeTab === 'expenses' ? 'expense' : 'income'}
+            initialType={newTransactionType}
             incomeCategories={incomeCategories}
             expenseCategories={expenseCategories}
             companies={companies}
             contacts={contacts}
             taxTypes={taxTypes}
             onSuccess={loadData}
+            onLedgerPosted={(entry) => {
+                const description = getLedgerPostingNotice(entry, { activeTab, startDate, endDate, showDuplicatesOnly });
+                if (description) {
+                    toast({
+                        title: entry.type === 'income' ? 'Income Posted' : 'Expense Posted',
+                        description,
+                    });
+                }
+            }}
             transactionToEdit={transactionToEdit}
         />
 
@@ -1024,7 +1044,7 @@ export function LedgersView() {
 
                             {source.kind === 'manual' && (
                                 <div className="rounded-md border bg-muted/40 p-4 text-sm text-muted-foreground">
-                                    This transaction was entered straight onto the ledger (Post Transaction, receipt import or reconciliation) — the posted entry below is the original record.
+                                    This transaction was entered straight onto the ledger (Post Income, Post Expense, receipt import or reconciliation) — the posted entry below is the original record.
                                     {transactionToInspect.documentNumber && (
                                         <span> Reference: <span className="font-semibold text-foreground">{transactionToInspect.documentNumber}</span>.</span>
                                     )}

@@ -106,8 +106,8 @@ export default function BksInstructionsPage() {
                                    <p>This is for money you owe to your suppliers or vendors.</p>
                                    <h4>Step 1: Scan and Log a Bill</h4>
                                     <ul>
-                                        <li><strong>Action:</strong> You receive a bill from a supplier (e.g., your internet provider). First, scan or save a digital copy of this bill to your "Accounts Payable" folder in Google Drive. Then, go to the BKS Ledgers and click <strong>"Post Transaction"</strong>.</li>
-                                        <li><strong>System:</strong> In the dialog, select the transaction type: <strong>"Bill (Accounts Payable)"</strong>. Enter the details (vendor, amount, due date) and paste the link to your scanned document in the "Document Link" field.</li>
+                                        <li><strong>Action:</strong> You receive a bill from a supplier (e.g., your internet provider). First, scan or save a digital copy of this bill to your "Accounts Payable" folder in Google Drive. Then, go to the BKS Ledgers and click <strong>"Post Expense"</strong>.</li>
+                                        <li><strong>System:</strong> In the dialog, select <strong>"Payable (Log outstanding Bill)"</strong> as the entry type. Enter the details (vendor, amount, due date) and paste the link to your scanned document in the "Document Link" field.</li>
                                         <li><strong>Result:</strong> Ogeemo adds this to your <Link href="/accounting/accounts-payable">Accounts Payable</Link> list. The Document # becomes a clickable link to the source file in Google Drive. Your expense ledger is not yet affected.</li>
                                     </ul>
                                     <h4>Step 2: Record Your Payment</h4>

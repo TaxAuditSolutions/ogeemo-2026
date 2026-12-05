@@ -97,6 +97,8 @@ import { formatBusinessDate } from '@/core/document-numbering';
 import { type Contact } from '@/services/contact-service';
 import { ManageTaxTypesDialog } from './manage-tax-types-dialog';
 
+const entryTypeSchema = z.enum(['income', 'expense', 'payable', 'receivable']);
+
 const transactionSchema = z.object({
     date: z.string().min(1, "Date is required."),
     company: z.string().min(1, "Contact selection is required."),
@@ -119,14 +121,15 @@ type TransactionFormData = z.infer<typeof transactionSchema>;
 interface TransactionDialogProps {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
-    initialType?: 'income' | 'expense' | 'payable' | 'receivable';
-    allowedEntryTypes?: ('income' | 'expense' | 'payable' | 'receivable')[];
+    initialType?: z.infer<typeof entryTypeSchema>;
+    allowedEntryTypes?: z.infer<typeof entryTypeSchema>[];
     incomeCategories: IncomeCategory[];
     expenseCategories: ExpenseCategory[];
     companies: Company[];
     contacts: Contact[];
     taxTypes: TaxType[];
     onSuccess: () => void;
+    onLedgerPosted?: (entry: { type: 'income' | 'expense'; date: string }) => void;
     transactionToEdit?: any | null;
 }
 
@@ -149,6 +152,7 @@ export function TransactionDialog({
     contacts,
     taxTypes,
     onSuccess,
+    onLedgerPosted,
     transactionToEdit = null,
 }: TransactionDialogProps) {
     const { user } = useAuth();
@@ -491,6 +495,9 @@ export function TransactionDialog({
                 }
             }
 
+            if (!transactionToEdit && (transactionType === 'income' || transactionType === 'expense')) {
+                onLedgerPosted?.({ type: transactionType, date: values.date });
+            }
             onSuccess();
             onOpenChange(false);
         } catch (e: any) {
@@ -559,7 +566,14 @@ export function TransactionDialog({
                                     />
                                     <div className="space-y-2">
                                         <Label className="text-sm uppercase font-bold text-primary">Entry Type</Label>
-                                        <Select value={transactionType} onValueChange={(v: any) => setTransactionType(v)} disabled={!!transactionToEdit}>
+                                        <Select value={transactionType} onValueChange={(value) => {
+                                            const nextType = entryTypeSchema.parse(value);
+                                            if (nextType !== transactionType) {
+                                                form.setValue('category', '', { shouldValidate: true });
+                                                setCategorySearchValue('');
+                                                setTransactionType(nextType);
+                                            }
+                                        }} disabled={!!transactionToEdit}>
                                             <SelectTrigger className="h-14 text-lg font-medium">
                                                 <SelectValue />
                                             </SelectTrigger>

@@ -77,12 +77,18 @@ async function getCurrentOrgId(): Promise<string> {
     console.warn('Time log service: unable to read auth claims; falling back to user profile org lookup.', error);
   }
   const orgId = tokenResult?.claims?.orgId;
-
-  if (typeof orgId !== 'string' || !orgId.trim()) {
-    throw new Error('Authenticated user is missing an orgId claim.');
+  if (typeof orgId === 'string' && orgId.trim()) {
+    return orgId;
   }
 
-  return orgId;
+  const db = getDb();
+  const userProfileSnap = await getDoc(doc(db, 'users', currentUser.uid));
+  const profileOrgId = userProfileSnap.data()?.orgId;
+  if (typeof profileOrgId === 'string' && profileOrgId.trim()) {
+    return profileOrgId;
+  }
+
+  throw new Error('Authenticated user is missing an orgId claim.');
 }
 
 const docToTimeLog = (doc: any): TimeLog => {

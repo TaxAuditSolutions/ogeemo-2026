@@ -16,7 +16,6 @@ import {
   ExternalLink,
   FileText,
   FolderPlus,
-  Landmark,
   Lightbulb,
   LoaderCircle,
   MapPin,
@@ -340,25 +339,6 @@ export function ActivityManagerHub() {
           description: 'Dispatch work orders, manage locations and employees, track field time, and follow jobs to completion.',
           icon: MapPin,
           onSelect: () => router.push('/field-operations'),
-        },
-      ],
-    },
-    {
-      heading: 'Money, Loans & Accounting',
-      items: [
-        {
-          id: 'loan-manager',
-          title: 'Loan Manager (Borrowed & Lent)',
-          description: 'Record and track loans payable (money borrowed) and loans receivable (money lent by the company), terms, and payments.',
-          icon: Landmark,
-          onSelect: () => router.push('/accounting/loan-manager'),
-        },
-        {
-          id: 'accounting-hub',
-          title: 'Accounting & Billing Hub',
-          description: 'Create invoices, pay supplier bills, scan receipts, reconcile bank statements, and run payroll.',
-          icon: Calculator,
-          onSelect: () => router.push('/accounting'),
         },
       ],
     },

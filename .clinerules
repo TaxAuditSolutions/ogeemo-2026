@@ -1,0 +1,26 @@
+# Ogeemo Design & Architecture Rules
+
+## "Simple by Default, Powerful on Demand" (80/20 Progressive Disclosure Standard)
+
+Every screen, dialog, and workflow in Ogeemo must follow the 80/20 Progressive Disclosure standard so that 100% of users never pay a daily cognitive tax for features used by only 20% of users:
+
+### Rule 1: The "3-Second Primary Path" (Progressive Disclosure on Forms)
+- On any creation form or operational screen, **only the 80% core fields may be expanded by default** (e.g., Client, Title/Summary, Service Address, First Visit Date/Time, Assigned Crew, and Scope of Work).
+- **20% specialized fields must be collapsed behind clean `+ Add ...` toggles** until needed (e.g., `+ Add Initial Cost Estimate (Labour & Materials)`, `+ Add Another Visit / Multi-Day Schedule`, `+ Add Site Access / Gate Notes`).
+- If a collapsed section already contains data (e.g., auto-filled from a catalogue item or edited record), it should automatically expand or display a clear summary badge so data is never hidden silently.
+
+### Rule 2: Role-Preset-Driven Collapsible Toggles
+- Every progressive-disclosure toggle (`+ Add Estimate`, `+ Add Another Visit`, `Log Materials Used`, etc.) must initialize its default open/closed state through the central seam in `src/lib/progressive-disclosure.ts` (`resolveDefaultExpanded(key, rolePreset)`).
+- This allows the same screen to start compact for `'default'` / `'consultant'` users while automatically expanding relevant sections when a user selects a specialized Role Preset (such as `'field_trades'` or `'office_dispatcher'`).
+
+### Rule 3: Keep the Field App Ruthlessly Focused on the Technician
+- The **Field App** (`/field-app`) must remain lightweight, fast, and thumb-friendly on mobile screens.
+- Primary surface: **My Jobs vs. All Jobs** queue + **Shift Timer (Clock In / Pause / Clock Out)** + **Session Notes**.
+- Secondary actions on a selected job (such as **Log Materials / Parts Used** or extended multi-visit/site details) must live inside collapsible toggles so technicians are never overwhelmed on small screens.
+
+### Rule 4: Hub Hierarchy — Keep Operational vs. Financial Distinct
+- **Activity Manager (`/event-manager`):** Strictly for daily operational actions (*Plan work*, *Track time*, *Field & Job Work*, *Keep on file*), with a single top-level bridge to the Accounting Hub.
+- **Accounting Hub (`/accounting`):** Home for all bookkeeping, billing, payroll, **Loans (Payable & Receivable) & Capital Assets**, **Tax Center**, **BKS General Ledger**, and **Audit Readiness** workflows, plus user-customizable Quick Navigation shortcuts.
+- Before adding any new field or card to a primary screen, always ask:
+  1. *"Does 80% of our target user base need this every time they open this screen?"* (If no, use a progressive disclosure toggle or place it in the appropriate domain hub.)
+  2. *"Does this duplicate a detailed editor that already exists on the next screen?"* (If yes, keep the creation step lightweight.)

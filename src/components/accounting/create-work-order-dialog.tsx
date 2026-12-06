@@ -33,6 +33,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { createDirectWorkOrder, getServiceItems, type ServiceItem } from '@/core/accounting-service';
+import { resolveDefaultExpanded, type RolePresetId } from '@/lib/progressive-disclosure';
 import { cn } from '@/lib/utils';
 import { getContacts, type Contact } from '@/services/contact-service';
 import { getWorkers, type Worker } from '@/services/payroll-service';
@@ -41,6 +42,7 @@ interface CreateWorkOrderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: (workOrderId: string) => void;
+  rolePreset?: RolePresetId;
 }
 
 function formatContactAddress(contact?: Contact): string {
@@ -86,7 +88,12 @@ const createInitialVisitSlot = (): PlannedVisitSlot => ({
   endTime: '11:00',
 });
 
-export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateWorkOrderDialogProps) {
+export function CreateWorkOrderDialog({
+  open,
+  onOpenChange,
+  onCreated,
+  rolePreset = 'default',
+}: CreateWorkOrderDialogProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -106,6 +113,12 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
   const [materialDescription, setMaterialDescription] = useState('');
   const [materialQty, setMaterialQty] = useState('1');
   const [materialPrice, setMaterialPrice] = useState('');
+  const [showAccessNotes, setShowAccessNotes] = useState(() =>
+    resolveDefaultExpanded('workOrderAccessNotes', rolePreset),
+  );
+  const [showEstimate, setShowEstimate] = useState(() =>
+    resolveDefaultExpanded('workOrderEstimate', rolePreset),
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -142,6 +155,8 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
     setMaterialDescription('');
     setMaterialQty('1');
     setMaterialPrice('');
+    setShowAccessNotes(resolveDefaultExpanded('workOrderAccessNotes', rolePreset));
+    setShowEstimate(resolveDefaultExpanded('workOrderEstimate', rolePreset));
   }
 
   function handleClientChange(nextContactId: string) {
@@ -163,16 +178,14 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
     const item = serviceItems.find((s) => s.id === itemId);
     if (!item) return;
     setTitle(item.description);
-    if (typeof item.unitPrice === 'number' && item.unitPrice >= 0) {
+    if (typeof item.price === 'number' && item.price >= 0) {
+      setShowEstimate(true);
       if (item.itemType === 'product') {
         setMaterialDescription(item.description);
-        setMaterialPrice(String(item.unitPrice));
+        setMaterialPrice(String(item.price));
       } else {
-        setLabourRate(String(item.unitPrice));
+        setLabourRate(String(item.price));
       }
-    }
-    if (item.internalNotes && !notes.trim()) {
-      setNotes(item.internalNotes);
     }
   }
 
@@ -475,7 +488,7 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
                           <SelectItem value="custom">Custom Job / Service</SelectItem>
                           {serviceItems.map((item) => (
                             <SelectItem key={item.id} value={item.id}>
-                              {item.description} (${Number(item.unitPrice || 0).toFixed(2)})
+                              {item.description} (${Number(item.price || 0).toFixed(2)})
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -495,45 +508,103 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
                 </div>
               </section>
               <section className="space-y-4 rounded-xl border bg-card p-5 shadow-sm">
-                <div className="flex items-center gap-2 border-b pb-2.5">
-                  <MapPin className="h-4 w-4 text-primary" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                    Site Location & Pricing
-                  </h3>
+                <div className="flex items-center justify-between border-b pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-primary" />
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                      Site Location & Optional Estimate
+                    </h3>
+                  </div>
+                  {estimatedSubtotal > 0 && (
+                    <Badge variant="secondary" className="font-mono text-xs text-primary">
+                      Est. Subtotal: ${estimatedSubtotal.toFixed(2)}
+                    </Badge>
+                  )}
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
                     <Label htmlFor="work-order-location">Service Address / Work Location</Label>
-                    <Input
-                      id="work-order-location"
-                      value={locationName}
-                      onChange={(event) => setLocationName(event.target.value)}
-                      placeholder="Street address, building, or site name"
-                    />
+                    {!showAccessNotes && !accessNotes.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAccessNotes(true)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                      >
+                        <Plus className="h-3 w-3" /> Add Site Access / Gate Notes
+                      </button>
+                    )}
                   </div>
+                  <Input
+                    id="work-order-location"
+                    value={locationName}
+                    onChange={(event) => setLocationName(event.target.value)}
+                    placeholder="Street address, building, or site name"
+                  />
+                </div>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="work-order-access">Site Access / Entry Notes</Label>
+                {(showAccessNotes || Boolean(accessNotes.trim())) && (
+                  <div className="space-y-1.5 rounded-lg border bg-muted/15 p-3">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="work-order-access" className="text-xs font-semibold">
+                        Site Access / Entry Notes
+                      </Label>
+                      {!accessNotes.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAccessNotes(false)}
+                          className="text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          Hide
+                        </button>
+                      )}
+                    </div>
                     <Input
                       id="work-order-access"
                       value={accessNotes}
                       onChange={(event) => setAccessNotes(event.target.value)}
-                      placeholder="Gate code, lockbox/key, parking, on-site contact"
+                      placeholder="Gate code, lockbox/key, parking, pets, or on-site contact"
+                      className="bg-background"
                     />
                   </div>
-                </div>
+                )}
 
-                <div className="rounded-lg border bg-muted/20 p-3.5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-                    <Label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {!showEstimate ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-between border-dashed text-xs font-medium"
+                    onClick={() => setShowEstimate(true)}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
                       <DollarSign className="h-3.5 w-3.5 text-primary" />
-                      Initial Billable Estimate — Labour & Materials (Optional)
-                    </Label>
-                    <span className="font-mono text-xs font-bold text-primary">
-                      Est. Subtotal: ${estimatedSubtotal.toFixed(2)}
+                      + Add Initial Cost Estimate (Labour & Materials)
                     </span>
-                  </div>
+                    <span className="font-mono text-muted-foreground">
+                      {estimatedSubtotal > 0 ? `$${estimatedSubtotal.toFixed(2)}` : 'Optional'}
+                    </span>
+                  </Button>
+                ) : (
+                  <div className="rounded-lg border bg-muted/20 p-3.5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+                      <Label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        <DollarSign className="h-3.5 w-3.5 text-primary" />
+                        Initial Billable Estimate — Labour & Materials
+                      </Label>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-primary">
+                          Est. Subtotal: ${estimatedSubtotal.toFixed(2)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowEstimate(false)}
+                          className="text-xs text-muted-foreground hover:text-foreground underline"
+                        >
+                          Collapse
+                        </button>
+                      </div>
+                    </div>
 
                   {/* Labour Row */}
                   <div className="space-y-1.5">
@@ -633,6 +704,7 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
                     </div>
                   </div>
                 </div>
+                )}
               </section>
             </div>
             <div className="space-y-5 lg:col-span-6">
@@ -641,7 +713,7 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-primary" />
                     <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                      2. Schedule Job Visits & Assign Crew
+                      2. Schedule & Assign Crew
                     </h3>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -665,14 +737,51 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
                       onClick={handleAddVisitSlot}
                     >
                       <Plus className="mr-1 h-3 w-3" />
-                      Add Visit / Day
+                      Add Another Visit
                     </Button>
                   </div>
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  Schedule one or multiple visits now (e.g. multi-day jobs, initial inspection + installation, or follow-up visits), or leave blank for <strong>Needs Dispatch</strong>. Additional visits can also be added anytime on the Work Order page.
+                  Pick a date and time now to schedule immediately, or leave the date blank to place this job in <strong>Needs Dispatch</strong>.
                 </p>
+
+                {visitSlots.length === 1 && !resolveDefaultExpanded('workOrderMultiVisit', rolePreset) ? (
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="work-order-date" className="text-xs">First Visit Date</Label>
+                      <Input
+                        id="work-order-date"
+                        type="date"
+                        className="h-9 bg-background text-xs"
+                        value={visitSlots[0].date}
+                        onChange={(event) => updateVisitSlot(visitSlots[0].id, { date: event.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="work-order-start" className="text-xs">Start Time</Label>
+                      <Input
+                        id="work-order-start"
+                        type="time"
+                        className="h-9 bg-background text-xs"
+                        value={visitSlots[0].startTime}
+                        onChange={(event) => updateVisitSlot(visitSlots[0].id, { startTime: event.target.value })}
+                        disabled={!visitSlots[0].date}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="work-order-end" className="text-xs">End Time</Label>
+                      <Input
+                        id="work-order-end"
+                        type="time"
+                        className="h-9 bg-background text-xs"
+                        value={visitSlots[0].endTime}
+                        onChange={(event) => updateVisitSlot(visitSlots[0].id, { endTime: event.target.value })}
+                        disabled={!visitSlots[0].date}
+                      />
+                    </div>
+                  </div>
+                ) : (
 
                 <div className="max-h-56 space-y-2.5 overflow-y-auto pr-1">
                   {visitSlots.map((slot, index) => (
@@ -736,6 +845,7 @@ export function CreateWorkOrderDialog({ open, onOpenChange, onCreated }: CreateW
                     </div>
                   ))}
                 </div>
+                )}
 
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">

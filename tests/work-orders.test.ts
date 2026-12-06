@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { canMoveWorkOrder, isInvoiced, workOrderConversionProblem } from '../src/lib/work-orders';
+import { resolveDefaultExpanded } from '../src/lib/progressive-disclosure';
 import {
   hasEmployeeVisitConflict,
   resolveVisitStatusForWorkOrder,
@@ -108,4 +109,22 @@ test('visit status stays synchronized with work order transitions without revivi
   assert.equal(resolveVisitStatusForWorkOrder('cancelled', 'scheduled'), 'cancelled');
   assert.equal(resolveVisitStatusForWorkOrder('pending', 'cancelled'), 'scheduled');
 });
+
+test('progressive disclosure toggles start collapsed by default and auto-expand for matching role presets', () => {
+  assert.equal(resolveDefaultExpanded('workOrderEstimate'), false);
+  assert.equal(resolveDefaultExpanded('workOrderAccessNotes'), false);
+  assert.equal(resolveDefaultExpanded('workOrderMultiVisit'), false);
+  assert.equal(resolveDefaultExpanded('fieldAppMaterials'), false);
+
+  assert.equal(resolveDefaultExpanded('workOrderEstimate', 'consultant'), false);
+  assert.equal(resolveDefaultExpanded('fieldAppMaterials', 'consultant'), false);
+
+  assert.equal(resolveDefaultExpanded('workOrderEstimate', 'field_trades'), true);
+  assert.equal(resolveDefaultExpanded('workOrderAccessNotes', 'field_trades'), true);
+  assert.equal(resolveDefaultExpanded('fieldAppMaterials', 'field_trades'), true);
+
+  assert.equal(resolveDefaultExpanded('workOrderMultiVisit', 'office_dispatcher'), true);
+  assert.equal(resolveDefaultExpanded('workOrderEstimate', 'unknown_preset'), false);
+});
+
 

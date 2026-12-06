@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Clock, Play, Pause, LogIn, LogOut, Landmark, MapPin, User, LoaderCircle,
-    Briefcase, CheckCircle, ExternalLink
+    Briefcase, CheckCircle, ExternalLink, Phone, Mail, Package, Plus, Search, Users
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, isSameDay } from 'date-fns';
@@ -20,17 +20,22 @@ import { useAuth } from '@/context/auth-context';
 import { getUserProfile, type UserProfile } from '@/core/user-profile-service';
 import {
     getWorkOrders,
+    getWorkOrderLineItems,
+    updateWorkOrderWithLineItems,
     getAllOrgJobVisits,
     updateWorkOrderStatus,
     updateWorkOrderFields,
     updateJobVisit,
     type WorkOrder,
+    type WorkOrderLineItem,
     type JobVisit,
 } from '@/core/accounting-service';
+import { calculateDocumentTotals } from '@/lib/document-totals';
+import { resolveDefaultExpanded, type RolePresetId } from '@/lib/progressive-disclosure';
 import { addTimeLog, getTimeLogs, type TimeLog } from '@/services/timelog-service';
 import { timerElapsedSeconds } from '@/lib/timer-state';
 import { getWorkers, type Worker } from '@/services/payroll-service';
-import { getContactById } from '@/services/contact-service';
+import { getContacts, getContactById, type Contact } from '@/services/contact-service';
 import { cn } from '@/lib/utils';
 
 const formatTimeDisplay = (totalSeconds: number): string => {
@@ -49,6 +54,7 @@ interface TimerState {
     pauseTime: number | null;
     totalPausedDuration: number;
     location: string;
+    notes?: string;
     workOrderId?: string | null;
     jobVisitId?: string | null;
     contactId?: string | null;
@@ -69,6 +75,7 @@ function parseFieldTimer(raw: string | null): TimerState | null {
             pauseTime: typeof value.pauseTime === 'number' && Number.isFinite(value.pauseTime) ? value.pauseTime : null,
             totalPausedDuration: typeof value.totalPausedDuration === 'number' && value.totalPausedDuration > 0 ? value.totalPausedDuration : 0,
             location: typeof value.location === 'string' ? value.location : '',
+            notes: typeof value.notes === 'string' ? value.notes : '',
             workOrderId: typeof value.workOrderId === 'string' ? value.workOrderId : null,
             jobVisitId: typeof value.jobVisitId === 'string' ? value.jobVisitId : null,
             contactId: typeof value.contactId === 'string' ? value.contactId : null,
@@ -80,25 +87,40 @@ function parseFieldTimer(raw: string | null): TimerState | null {
     }
 }
 
-export function FieldAppView() {
+export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePresetId } = {}) {
     const { user } = useAuth();
     const { toast } = useToast();
     const router = useRouter();
 
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [workerRecord, setWorkerRecord] = useState<Worker | null>(null);
+    const [contactsMap, setContactsMap] = useState<Record<string, Contact>>({});
     const [activeJobs, setActiveJobs] = useState<WorkOrder[]>([]);
     const [jobVisits, setJobVisits] = useState<JobVisit[]>([]);
+    const [jobScopeFilter, setJobScopeFilter] = useState<'my' | 'all'>('my');
+    const [dateFilter, setDateFilter] = useState<'all' | 'today'>('all');
+    const [searchQuery, setSearchQuery] = useState('');
     const [selectedWorkOrderId, setSelectedWorkOrderId] = useState<string>('');
+    const [selectedVisitId, setSelectedVisitId] = useState<string>('');
+    const [workOrderItems, setWorkOrderItems] = useState<WorkOrderLineItem[]>([]);
+    const [showMaterials, setShowMaterials] = useState(() =>
+        resolveDefaultExpanded('fieldAppMaterials', rolePreset),
+    );
+    const [newPartDesc, setNewPartDesc] = useState('');
+    const [newPartQty, setNewPartQty] = useState('1');
+    const [newPartPrice, setNewPartPrice] = useState('');
+    const [isSavingPart, setIsSavingPart] = useState(false);
     const [isClockedIn, setIsClockedIn] = useState(false);
     const [isTimerPaused, setIsTimerPaused] = useState(false);
     const [elapsedTime, setElapsedTime] = useState(0);
     const [location, setLocation] = useState('');
     const [sessionNotes, setSessionNotes] = useState('');
+    const [appendNotesToWorkOrder, setAppendNotesToWorkOrder] = useState(true);
     const [isBillable, setIsBillable] = useState(true);
     const [todayLogs, setTodayLogs] = useState<TimeLog[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const hasInitializedScopeRef = useRef(false);
 
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -106,30 +128,40 @@ export function FieldAppView() {
         if (!user) return;
         setIsLoading(true);
         try {
-            const [userProfile, allWorkers, logs, fetchedWorkOrders, fetchedVisits] = await Promise.all([
-                getUserProfile(user.uid),
-                getWorkers(user.uid),
-                getTimeLogs(user.uid),
+            const [userProfile, allWorkers, logs, fetchedWorkOrders, fetchedVisits, allContacts] = await Promise.all([
+                getUserProfile(user.uid).catch(() => null),
+                getWorkers(user.uid).catch(() => []),
+                getTimeLogs(user.uid).catch(() => []),
                 getWorkOrders(user.uid).catch(() => []),
                 getAllOrgJobVisits().catch(() => []),
+                getContacts(user.uid).catch(() => []),
             ]);
             setProfile(userProfile);
             setTodayLogs(logs.filter(l => isSameDay(new Date(l.startTime), new Date())));
-            setActiveJobs(
-                fetchedWorkOrders.filter(
-                    (wo) => wo.status === 'scheduled' || wo.status === 'in_progress' || wo.status === 'pending',
-                ),
+            const openJobs = fetchedWorkOrders.filter(
+                (wo) => wo.status === 'scheduled' || wo.status === 'in_progress' || wo.status === 'pending',
             );
+            setActiveJobs(openJobs);
             setJobVisits(fetchedVisits);
+
+            const cMap: Record<string, Contact> = {};
+            for (const c of allContacts) {
+                cMap[c.id] = c;
+            }
+            setContactsMap(cMap);
 
             let match = allWorkers.find(w => w.email && user.email && w.email.toLowerCase() === user.email.toLowerCase());
             if (!match && userProfile?.contactId) {
                 match = allWorkers.find(w => w.id === userProfile.contactId);
             }
-            if (!match && userProfile?.contactId) {
-                const contact = await getContactById(userProfile.contactId);
-                if (contact) {
-                    match = contact as Worker;
+            if (!match && userProfile?.contactId && cMap[userProfile.contactId]) {
+                match = cMap[userProfile.contactId] as Worker;
+            }
+            if (!match && user.email) {
+                const emailLower = user.email.toLowerCase();
+                const contactByEmail = allContacts.find((c) => c.email && c.email.toLowerCase() === emailLower);
+                if (contactByEmail) {
+                    match = contactByEmail as Worker;
                 }
             }
             if (match) {
@@ -143,7 +175,9 @@ export function FieldAppView() {
                     setIsClockedIn(true);
                     setIsTimerPaused(state.isPaused);
                     setLocation(state.location);
+                    if (state.notes) setSessionNotes(state.notes);
                     if (state.workOrderId) setSelectedWorkOrderId(state.workOrderId);
+                    if (state.jobVisitId) setSelectedVisitId(state.jobVisitId);
                     setElapsedTime(timerElapsedSeconds({ ...state, eventId: 'field', notes: '', isActive: true }));
                 } else {
                     localStorage.removeItem(FIELD_TIMER_KEY);
@@ -171,19 +205,110 @@ export function FieldAppView() {
         return () => { if (timerRef.current) clearInterval(timerRef.current); };
     }, [isClockedIn, isTimerPaused]);
 
+    useEffect(() => {
+        if (!isClockedIn) return;
+        const savedTimer = localStorage.getItem(FIELD_TIMER_KEY);
+        if (!savedTimer) return;
+        const state = parseFieldTimer(savedTimer);
+        if (!state) return;
+        localStorage.setItem(FIELD_TIMER_KEY, JSON.stringify({ ...state, notes: sessionNotes }));
+    }, [isClockedIn, sessionNotes]);
+
+    useEffect(() => {
+        if (!user || !selectedWorkOrderId) {
+            setWorkOrderItems([]);
+            return;
+        }
+        getWorkOrderLineItems(user.uid, selectedWorkOrderId)
+            .then(setWorkOrderItems)
+            .catch(() => setWorkOrderItems([]));
+    }, [user, selectedWorkOrderId]);
+
+    const isJobAssignedToMe = useCallback(
+        (wo: WorkOrder): boolean => {
+            const candidateIds = new Set(
+                [workerRecord?.id, profile?.contactId, user?.uid].filter((v): v is string => Boolean(v)),
+            );
+            if (wo.assignedWorkerId && candidateIds.has(wo.assignedWorkerId)) return true;
+            if (wo.assignedEmployeeIds?.some((id) => candidateIds.has(id))) return true;
+            const woVisits = jobVisits.filter((v) => v.workOrderId === wo.id && v.status !== 'cancelled');
+            if (woVisits.some((v) => v.assignedEmployeeIds.some((id) => candidateIds.has(id)))) return true;
+
+            const candidateNames = [workerRecord?.name, profile?.displayName, user?.displayName]
+                .filter((n): n is string => Boolean(n && n.trim()))
+                .map((n) => n.trim().toLowerCase());
+            if (wo.assignedWorkerName && candidateNames.length > 0) {
+                const assignedLower = wo.assignedWorkerName.toLowerCase();
+                if (candidateNames.some((n) => assignedLower.includes(n))) return true;
+            }
+            return false;
+        },
+        [workerRecord, profile, user, jobVisits],
+    );
+
+    const myJobs = useMemo(
+        () => activeJobs.filter((wo) => isJobAssignedToMe(wo)),
+        [activeJobs, isJobAssignedToMe],
+    );
+
+    useEffect(() => {
+        if (isLoading || hasInitializedScopeRef.current) return;
+        hasInitializedScopeRef.current = true;
+        if (myJobs.length === 0 && activeJobs.length > 0) {
+            setJobScopeFilter('all');
+        }
+    }, [isLoading, myJobs.length, activeJobs.length]);
+
+    const filteredJobs = useMemo(() => {
+        const base = jobScopeFilter === 'my' ? myJobs : activeJobs;
+        const q = searchQuery.trim().toLowerCase();
+        const now = new Date();
+        return base.filter((wo) => {
+            if (q) {
+                const hay = `${wo.workOrderNumber} ${wo.title || ''} ${wo.companyName} ${wo.locationName || ''} ${wo.assignedWorkerName || ''}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            if (dateFilter === 'today') {
+                const woVisits = jobVisits.filter((v) => v.workOrderId === wo.id && v.status !== 'cancelled');
+                const matchesVisitToday = woVisits.some((v) => isSameDay(new Date(v.scheduledStart), now));
+                const start = wo.scheduledStart || wo.scheduledDate;
+                const matchesWoToday = start ? isSameDay(new Date(start), now) : false;
+                if (!matchesVisitToday && !matchesWoToday && wo.status !== 'in_progress') return false;
+            }
+            return true;
+        });
+    }, [jobScopeFilter, myJobs, activeJobs, searchQuery, dateFilter, jobVisits]);
+
     const selectedWorkOrder = activeJobs.find((wo) => wo.id === selectedWorkOrderId) || null;
-    const selectedVisit = selectedWorkOrder
-        ? jobVisits.find((v) => v.workOrderId === selectedWorkOrder.id && v.status !== 'cancelled') || null
-        : null;
+    const selectedWorkOrderVisits = useMemo(
+        () =>
+            selectedWorkOrder
+                ? jobVisits.filter((v) => v.workOrderId === selectedWorkOrder.id && v.status !== 'cancelled')
+                : [],
+        [selectedWorkOrder, jobVisits],
+    );
+    const selectedVisit = useMemo(
+        () =>
+            selectedWorkOrderVisits.find((v) => v.id === selectedVisitId) ||
+            selectedWorkOrderVisits.find((v) => v.status !== 'completed') ||
+            selectedWorkOrderVisits[0] ||
+            null,
+        [selectedWorkOrderVisits, selectedVisitId],
+    );
+    const selectedClientContact = selectedWorkOrder?.contactId ? contactsMap[selectedWorkOrder.contactId] : undefined;
 
     const handleSelectJob = (wo: WorkOrder) => {
         if (isClockedIn) return;
         if (selectedWorkOrderId === wo.id) {
             setSelectedWorkOrderId('');
+            setSelectedVisitId('');
             return;
         }
         setSelectedWorkOrderId(wo.id);
-        setLocation(wo.locationName || wo.companyName || '');
+        const visits = jobVisits.filter((v) => v.workOrderId === wo.id && v.status !== 'cancelled');
+        const nextVisit = visits.find((v) => v.status !== 'completed') || visits[0] || null;
+        setSelectedVisitId(nextVisit?.id || '');
+        setLocation(nextVisit?.locationName || wo.locationName || wo.companyName || '');
     };
 
     const handleClockIn = async () => {
@@ -322,9 +447,14 @@ export function FieldAppView() {
 
             if (state.workOrderId) {
                 try {
-                    await updateWorkOrderFields(state.workOrderId, { departedAt: endTime });
+                    const updatedFields: Partial<WorkOrder> = { departedAt: endTime };
+                    if (appendNotesToWorkOrder && sessionNotes.trim() && activeWo) {
+                        const stamp = `[${format(endTime, 'MMM d, h:mm a')} — ${logData.workerName}]: ${sessionNotes.trim()}`;
+                        updatedFields.notes = activeWo.notes ? `${activeWo.notes}\n\n${stamp}` : stamp;
+                    }
+                    await updateWorkOrderFields(state.workOrderId, updatedFields);
                 } catch {
-                    // Best-effort timestamp stamp.
+                    // Best-effort timestamp and note stamp.
                 }
             }
 
@@ -335,11 +465,70 @@ export function FieldAppView() {
             setLocation('');
             setSessionNotes('');
             setSelectedWorkOrderId('');
+            setSelectedVisitId('');
 
             toast({ title: "Clock Out Successful", description: "Your field time has been saved and linked." });
             loadData();
         } catch (error: any) {
             toast({ variant: 'destructive', title: "Clock Out Failed", description: error.message });
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleAddFieldMaterial = async () => {
+        if (!user || !selectedWorkOrder) return;
+        if (!newPartDesc.trim()) {
+            toast({ variant: 'destructive', title: 'Description required', description: 'Enter the material, part, or extra service used.' });
+            return;
+        }
+        const qty = Number(newPartQty) > 0 ? Number(newPartQty) : 1;
+        const price = Number(newPartPrice) >= 0 ? Number(newPartPrice) : 0;
+        setIsSavingPart(true);
+        try {
+            const existingClean = workOrderItems.map(({ id: _id, workOrderId: _woId, userId: _uId, ...rest }) => rest);
+            const nextItems = [
+                ...existingClean,
+                {
+                    description: `Materials — ${newPartDesc.trim()}`,
+                    quantity: qty,
+                    price,
+                    totalAmount: qty * price,
+                    preTaxAmount: qty * price,
+                    taxAmount: 0,
+                    itemType: 'product' as const,
+                },
+            ];
+            const totals = calculateDocumentTotals(nextItems);
+            await updateWorkOrderWithLineItems(
+                selectedWorkOrder.id,
+                { totalAmount: totals.subtotal + totals.tax },
+                nextItems,
+                user.uid,
+            );
+            const refreshed = await getWorkOrderLineItems(user.uid, selectedWorkOrder.id);
+            setWorkOrderItems(refreshed);
+            setNewPartDesc('');
+            setNewPartQty('1');
+            setNewPartPrice('');
+            toast({ title: 'Material Logged', description: 'Added to the work order line items.' });
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Could not log material', description: error.message });
+        } finally {
+            setIsSavingPart(false);
+        }
+    };
+
+    const handleMarkVisitCompleted = async (visit: JobVisit) => {
+        if (!user) return;
+        setIsSubmitting(true);
+        try {
+            const now = new Date();
+            await updateJobVisit(visit.id, { status: 'completed', completedAt: now, departedAt: now });
+            toast({ title: 'Visit Completed', description: `${visit.title} marked completed.` });
+            await loadData();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Could not complete visit', description: error.message });
         } finally {
             setIsSubmitting(false);
         }
@@ -361,6 +550,11 @@ export function FieldAppView() {
             setIsSubmitting(false);
         }
     };
+
+    const totalSecondsToday = useMemo(
+        () => todayLogs.reduce((sum, log) => sum + (log.durationSeconds || 0), 0),
+        [todayLogs],
+    );
 
     if (isLoading) {
         return (
@@ -384,114 +578,447 @@ export function FieldAppView() {
                 </div>
             </header>
 
-            <main className="flex-1 p-4 max-w-lg mx-auto w-full space-y-6">
-                <Card className="border-t-4 border-t-primary shadow-lg">
-                    <CardHeader className="text-center pb-2">
-                        <div className="mx-auto bg-primary/10 p-3 rounded-full w-fit mb-2">
-                            <User className="h-6 w-6 text-primary" />
-                        </div>
-                        <CardTitle className="text-xl">{profile?.displayName || user?.displayName || 'Employee'}</CardTitle>
-                        <CardDescription className="flex flex-col gap-1">
-                            <span>{user?.email}</span>
-                            <span className="font-bold text-primary">ID: {workerRecord?.employeeNumber || profile?.employeeNumber || 'Not Assigned'}</span>
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6 pt-4">
-                        <div className="space-y-2">
-                            <Label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                                <Briefcase className="h-3.5 w-3.5" /> Assigned / Active Jobs ({activeJobs.length})
-                            </Label>
-                            {activeJobs.length === 0 ? (
-                                <p className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground text-center">
-                                    No active work orders currently scheduled. You can still clock in with a site location below.
-                                </p>
-                            ) : (
-                                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                                    {activeJobs.map((wo) => {
-                                        const isSelected = selectedWorkOrderId === wo.id;
-                                        const visit = jobVisits.find((v) => v.workOrderId === wo.id && v.status !== 'cancelled');
-                                        const start = visit?.scheduledStart || wo.scheduledStart || wo.scheduledDate;
-                                        return (
-                                            <div
-                                                key={wo.id}
-                                                onClick={() => handleSelectJob(wo)}
-                                                className={cn(
-                                                    'rounded-lg border p-3 text-left transition cursor-pointer',
-                                                    isSelected
-                                                        ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                                                        : 'bg-background hover:border-primary/40',
-                                                )}
-                                            >
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <div className="min-w-0">
-                                                        <p className="font-bold text-sm truncate">
-                                                            {wo.workOrderNumber}{wo.title ? ` — ${wo.title}` : ''}
-                                                        </p>
-                                                        <p className="text-xs text-muted-foreground truncate">{wo.companyName}</p>
-                                                    </div>
-                                                    <Badge variant="outline" className="text-[10px] shrink-0">
-                                                        {wo.status.replace(/_/g, ' ')}
-                                                    </Badge>
-                                                </div>
-                                                <div className="mt-2 space-y-1 text-xs text-muted-foreground">
-                                                    {start && (
-                                                        <p className="flex items-center gap-1">
-                                                            <Clock className="h-3 w-3" />
-                                                            {format(new Date(start), 'MMM d, h:mm a')}
-                                                        </p>
-                                                    )}
-                                                    {wo.locationName && (
-                                                        <p className="flex items-center gap-1">
-                                                            <MapPin className="h-3 w-3" />
-                                                            <span className="truncate">{wo.locationName}</span>
-                                                            <a
-                                                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(wo.locationName)}`}
-                                                                target="_blank"
-                                                                rel="noreferrer"
-                                                                onClick={(e) => e.stopPropagation()}
-                                                                className="ml-auto inline-flex items-center gap-0.5 text-primary hover:underline"
-                                                            >
-                                                                Map <ExternalLink className="h-2.5 w-2.5" />
-                                                            </a>
-                                                        </p>
-                                                    )}
-                                                    {visit?.accessNotes && (
-                                                        <p className="rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-900 border border-amber-200 mt-1">
-                                                            <strong>Access:</strong> {visit.accessNotes}
-                                                        </p>
-                                                    )}
-                                                    {wo.notes && isSelected && (
-                                                        <p className="rounded bg-muted/40 px-2 py-1 text-[11px] mt-1">
-                                                            <strong>Scope:</strong> {wo.notes}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                                {isSelected && wo.status === 'in_progress' && (
-                                                    <div className="mt-2 pt-2 border-t flex justify-end">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="outline"
-                                                            className="h-7 text-xs"
-                                                            disabled={isSubmitting}
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                void handleMarkJobCompleted(wo);
-                                                            }}
-                                                        >
-                                                            <CheckCircle className="mr-1 h-3 w-3 text-green-600" />
-                                                            Mark Job Completed
-                                                        </Button>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
+            <main className="flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full space-y-6">
+                <Card className="border-t-4 border-t-primary shadow-md">
+                    <CardContent className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                            <div className="bg-primary/10 p-3 rounded-xl text-primary">
+                                <User className="h-6 w-6" />
+                            </div>
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <h1 className="text-lg font-bold text-foreground">
+                                        {profile?.displayName || user?.displayName || 'Employee'}
+                                    </h1>
+                                    <Badge variant="secondary" className="text-xs">
+                                        ID: {workerRecord?.employeeNumber || profile?.employeeNumber || 'Unassigned'}
+                                    </Badge>
                                 </div>
-                            )}
+                                <p className="text-xs text-muted-foreground">{user?.email}</p>
+                            </div>
                         </div>
+
+                        <div className="grid grid-cols-3 gap-3 w-full sm:w-auto">
+                            <button
+                                type="button"
+                                onClick={() => setJobScopeFilter('my')}
+                                className={cn(
+                                    'rounded-lg border px-3 py-2 text-left transition',
+                                    jobScopeFilter === 'my' ? 'border-primary bg-primary/10' : 'bg-muted/20 hover:bg-muted/40',
+                                )}
+                            >
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">My Jobs</p>
+                                <p className="text-lg font-bold text-primary">{myJobs.length}</p>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setJobScopeFilter('all')}
+                                className={cn(
+                                    'rounded-lg border px-3 py-2 text-left transition',
+                                    jobScopeFilter === 'all' ? 'border-primary bg-primary/10' : 'bg-muted/20 hover:bg-muted/40',
+                                )}
+                            >
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">All Jobs</p>
+                                <p className="text-lg font-bold text-foreground">{activeJobs.length}</p>
+                            </button>
+                            <div className="rounded-lg border bg-muted/20 px-3 py-2 text-left">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Logged Today</p>
+                                <p className="text-lg font-bold font-mono text-primary">{formatTimeDisplay(totalSecondsToday)}</p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  <div className="space-y-6 lg:col-span-7">
+                    <Card className="shadow-md">
+                      <CardHeader className="pb-3 border-b bg-muted/15">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <CardTitle className="text-base flex items-center gap-2">
+                              <Briefcase className="h-4 w-4 text-primary" />
+                              Field Job Queue ({filteredJobs.length})
+                            </CardTitle>
+                            <CardDescription className="text-xs mt-0.5">
+                              Select a job to view site instructions, log materials, or clock in.
+                            </CardDescription>
+                          </div>
+                          <div className="inline-flex rounded-lg border bg-background p-0.5">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={jobScopeFilter === 'my' ? 'default' : 'ghost'}
+                              className="h-7 px-2.5 text-xs"
+                              onClick={() => setJobScopeFilter('my')}
+                            >
+                              <User className="mr-1 h-3 w-3" /> My Jobs ({myJobs.length})
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={jobScopeFilter === 'all' ? 'default' : 'ghost'}
+                              className="h-7 px-2.5 text-xs"
+                              onClick={() => setJobScopeFilter('all')}
+                            >
+                              <Users className="mr-1 h-3 w-3" /> All Jobs ({activeJobs.length})
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <div className="relative flex-1 min-w-[180px]">
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                            <Input
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              placeholder="Search WO #, client, title, or address..."
+                              className="h-8 pl-8 text-xs bg-background"
+                            />
+                          </div>
+                          <div className="inline-flex rounded-lg border bg-background p-0.5">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={dateFilter === 'all' ? 'secondary' : 'ghost'}
+                              className="h-7 px-2.5 text-xs"
+                              onClick={() => setDateFilter('all')}
+                            >
+                              All Dates
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={dateFilter === 'today' ? 'secondary' : 'ghost'}
+                              className="h-7 px-2.5 text-xs"
+                              onClick={() => setDateFilter('today')}
+                            >
+                              Today
+                            </Button>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pt-4">
+                        <div className="space-y-2">
+                        {filteredJobs.length === 0 ? (
+                          <div className="rounded-lg border border-dashed p-5 text-xs text-muted-foreground text-center space-y-2">
+                            <p>
+                              {jobScopeFilter === 'my'
+                                ? 'No open work orders are currently assigned to you under this filter.'
+                                : 'No matching active work orders found.'}
+                            </p>
+                            {jobScopeFilter === 'my' && activeJobs.length > 0 && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="h-7 text-xs"
+                                onClick={() => setJobScopeFilter('all')}
+                              >
+                                View All Team Jobs ({activeJobs.length})
+                              </Button>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                            {filteredJobs.map((wo) => {
+                              const isSelected = selectedWorkOrderId === wo.id;
+                              const assignedToMe = isJobAssignedToMe(wo);
+                              const visitsForWo = jobVisits.filter((v) => v.workOrderId === wo.id && v.status !== 'cancelled');
+                              const nextVisit = visitsForWo.find((v) => v.status !== 'completed') || visitsForWo[0];
+                              const start = nextVisit?.scheduledStart || wo.scheduledStart || wo.scheduledDate;
+                              return (
+                                <div
+                                  key={wo.id}
+                                  onClick={() => handleSelectJob(wo)}
+                                  className={cn(
+                                    'rounded-xl border p-3.5 text-left transition cursor-pointer',
+                                    isSelected
+                                      ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                      : 'bg-background hover:border-primary/40',
+                                  )}
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        <p className="font-bold text-sm truncate">
+                                          {wo.workOrderNumber}{wo.title ? ` — ${wo.title}` : ''}
+                                        </p>
+                                        {assignedToMe && (
+                                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                                            Assigned to Me
+                                          </Badge>
+                                        )}
+                                        {visitsForWo.length > 1 && (
+                                          <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                                            {visitsForWo.length} Visits
+                                          </Badge>
+                                        )}
+                                      </div>
+                                      <p className="text-xs text-muted-foreground truncate mt-0.5">{wo.companyName}</p>
+                                    </div>
+                                    <Badge variant="outline" className="text-[10px] shrink-0 capitalize">
+                                      {wo.status.replace(/_/g, ' ')}
+                                    </Badge>
+                                  </div>
+                                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                                    {start && (
+                                      <span className="inline-flex items-center gap-1">
+                                        <Clock className="h-3 w-3 text-primary" />
+                                        {format(new Date(start), 'MMM d, h:mm a')}
+                                      </span>
+                                    )}
+                                    {wo.locationName && (
+                                      <span className="inline-flex items-center gap-1 truncate">
+                                        <MapPin className="h-3 w-3 text-primary" />
+                                        <span className="truncate">{wo.locationName}</span>
+                                      </span>
+                                    )}
+                                    {wo.assignedWorkerName && (
+                                      <span className="inline-flex items-center gap-1 truncate">
+                                        <User className="h-3 w-3" />
+                                        <span className="truncate">{wo.assignedWorkerName}</span>
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {selectedWorkOrder && (
+                      <Card className="border-primary/30 shadow-md">
+                        <CardHeader className="pb-3 border-b bg-primary/5">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                              <CardTitle className="text-base text-primary">
+                                {selectedWorkOrder.workOrderNumber} — {selectedWorkOrder.title || selectedWorkOrder.companyName}
+                              </CardTitle>
+                              <CardDescription className="text-xs font-medium text-foreground mt-0.5">
+                                Client: {selectedWorkOrder.companyName}
+                              </CardDescription>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {(selectedClientContact?.businessPhone || selectedClientContact?.cellPhone) && (
+                                <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
+                                  <a href={`tel:${selectedClientContact.businessPhone || selectedClientContact.cellPhone}`}>
+                                    <Phone className="mr-1 h-3 w-3 text-primary" /> Call Client
+                                  </a>
+                                </Button>
+                              )}
+                              {selectedClientContact?.email && (
+                                <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
+                                  <a href={`mailto:${selectedClientContact.email}`}>
+                                    <Mail className="mr-1 h-3 w-3 text-primary" /> Email
+                                  </a>
+                                </Button>
+                              )}
+                              {selectedWorkOrder.locationName && (
+                                <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
+                                  <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedWorkOrder.locationName)}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    <MapPin className="mr-1 h-3 w-3 text-primary" /> Directions
+                                  </a>
+                                </Button>
+                              )}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 px-2 text-xs"
+                                onClick={() => router.push(`/accounting/work-orders/${selectedWorkOrder.id}`)}
+                              >
+                                Full WO <ExternalLink className="ml-1 h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="pt-4 space-y-4">
+                          {selectedWorkOrderVisits.length > 0 && (
+                            <div className="space-y-1.5">
+                              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                Scheduled Visits ({selectedWorkOrderVisits.length})
+                              </Label>
+                              <div className="grid gap-2 sm:grid-cols-2">
+                                {selectedWorkOrderVisits.map((v, idx) => {
+                                  const isCurrentVisit = selectedVisit?.id === v.id;
+                                  return (
+                                    <div
+                                      key={v.id}
+                                      onClick={() => {
+                                        if (!isClockedIn) {
+                                          setSelectedVisitId(v.id);
+                                          if (v.locationName) setLocation(v.locationName);
+                                        }
+                                      }}
+                                      className={cn(
+                                        'rounded-lg border p-2.5 text-xs cursor-pointer transition',
+                                        isCurrentVisit ? 'border-primary bg-primary/5' : 'hover:bg-muted/40',
+                                      )}
+                                    >
+                                      <div className="flex items-center justify-between gap-1">
+                                        <span className="font-bold text-primary">Visit #{idx + 1}</span>
+                                        <Badge variant="outline" className="text-[10px] capitalize">
+                                          {v.status.replace(/_/g, ' ')}
+                                        </Badge>
+                                      </div>
+                                      <p className="mt-1 font-medium truncate">{v.title}</p>
+                                      <p className="text-muted-foreground">
+                                        {format(new Date(v.scheduledStart), 'MMM d, h:mm a')} – {format(new Date(v.scheduledEnd), 'h:mm a')}
+                                      </p>
+                                      {v.status !== 'completed' && (
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          className="mt-2 h-6 w-full text-[11px]"
+                                          disabled={isSubmitting}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            void handleMarkVisitCompleted(v);
+                                          }}
+                                        >
+                                          <CheckCircle className="mr-1 h-3 w-3 text-green-600" /> Mark Visit #{idx + 1} Done
+                                        </Button>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {selectedVisit?.accessNotes && (
+                            <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 border border-amber-200">
+                              <p className="font-bold uppercase tracking-wider text-[10px] mb-0.5">Site Access & Entry Instructions</p>
+                              <p>{selectedVisit.accessNotes}</p>
+                            </div>
+                          )}
+
+                          {selectedWorkOrder.notes && (
+                            <div className="rounded-lg bg-muted/30 p-3 text-xs border">
+                              <p className="font-bold uppercase tracking-wider text-[10px] text-muted-foreground mb-1">
+                                Scope of Work & Technician Instructions
+                              </p>
+                              <p className="whitespace-pre-wrap leading-relaxed">{selectedWorkOrder.notes}</p>
+                            </div>
+                          )}
+
+                          {!showMaterials ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="w-full justify-between border-dashed text-xs font-medium"
+                              onClick={() => setShowMaterials(true)}
+                            >
+                              <span className="inline-flex items-center gap-1.5">
+                                <Package className="h-3.5 w-3.5 text-primary" />
+                                + Log Materials / Parts Used on Job
+                              </span>
+                              <span className="text-muted-foreground">
+                                {workOrderItems.length > 0 ? `${workOrderItems.length} item(s)` : 'Optional'}
+                              </span>
+                            </Button>
+                          ) : (
+                            <div className="rounded-lg border bg-muted/15 p-3 space-y-2.5">
+                              <div className="flex items-center justify-between">
+                                <Label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                  <Package className="h-3.5 w-3.5 text-primary" />
+                                  Materials & Line Items on Job ({workOrderItems.length})
+                                </Label>
+                                <button
+                                  type="button"
+                                  onClick={() => setShowMaterials(false)}
+                                  className="text-xs text-muted-foreground hover:text-foreground underline"
+                                >
+                                  Collapse
+                                </button>
+                              </div>
+                              {workOrderItems.length > 0 && (
+                                <div className="space-y-1 max-h-28 overflow-y-auto text-xs border-b pb-2">
+                                  {workOrderItems.map((item, idx) => (
+                                    <div key={item.id || idx} className="flex items-center justify-between gap-2">
+                                      <span className="truncate">{item.description} (x{item.quantity})</span>
+                                      <span className="font-mono font-medium">${(item.quantity * item.price).toFixed(2)}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              <div className="grid gap-2 sm:grid-cols-12">
+                                <Input
+                                  placeholder="Add material / part used on site..."
+                                  value={newPartDesc}
+                                  onChange={(e) => setNewPartDesc(e.target.value)}
+                                  className="h-8 text-xs sm:col-span-6 bg-background"
+                                />
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  step="1"
+                                  placeholder="Qty"
+                                  value={newPartQty}
+                                  onChange={(e) => setNewPartQty(e.target.value)}
+                                  className="h-8 text-xs sm:col-span-2 bg-background"
+                                />
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  step="0.01"
+                                  placeholder="Price ($)"
+                                  value={newPartPrice}
+                                  onChange={(e) => setNewPartPrice(e.target.value)}
+                                  className="h-8 text-xs sm:col-span-2 bg-background"
+                                />
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  className="h-8 text-xs sm:col-span-2"
+                                  onClick={handleAddFieldMaterial}
+                                  disabled={isSavingPart}
+                                >
+                                  {isSavingPart ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+
+                          {selectedWorkOrder.status !== 'completed' && (
+                            <div className="flex justify-end pt-1">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-xs border-green-200 text-green-700 hover:bg-green-50"
+                                disabled={isSubmitting}
+                                onClick={() => void handleMarkJobCompleted(selectedWorkOrder)}
+                              >
+                                <CheckCircle className="mr-1.5 h-3.5 w-3.5 text-green-600" />
+                                Mark Entire Work Order Completed
+                              </Button>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+
+                  <div className="space-y-6 lg:col-span-5">
+                    <Card className="shadow-md">
+                      <CardHeader className="pb-3 border-b bg-muted/15">
+                        <CardTitle className="text-base flex items-center gap-2">
+                          <Clock className="h-4 w-4 text-primary" />
+                          Shift Timer & Field Log
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-5 pt-4">
                         {!isClockedIn && (
-                            <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                                <Label htmlFor="location">Work Location / Site Name</Label>
+                          <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
+                            <Label htmlFor="location">Work Location / Site Name</Label>
                                 <div className="relative">
                                     <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                     <Input 
@@ -506,25 +1033,34 @@ export function FieldAppView() {
                         )}
 
                         {isClockedIn && (
-                            <div className="space-y-3 rounded-lg border bg-muted/15 p-3">
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="field-notes" className="text-xs font-bold">Work Performed / Field Notes</Label>
-                                    <Textarea
-                                        id="field-notes"
-                                        rows={2}
-                                        placeholder="Describe work completed, parts used, or site observations..."
-                                        value={sessionNotes}
-                                        onChange={(e) => setSessionNotes(e.target.value)}
-                                    />
-                                </div>
-                                <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
-                                    <Checkbox
-                                        checked={isBillable}
-                                        onCheckedChange={(checked) => setIsBillable(checked === true)}
-                                    />
-                                    <span>Mark session as billable client labor</span>
-                                </label>
+                          <div className="space-y-3 rounded-lg border bg-muted/15 p-3">
+                            <div className="space-y-1.5">
+                              <Label htmlFor="field-notes" className="text-xs font-bold">Work Performed / Field Notes</Label>
+                              <Textarea
+                                id="field-notes"
+                                rows={3}
+                                placeholder="Describe work completed, parts used, or site observations..."
+                                value={sessionNotes}
+                                onChange={(e) => setSessionNotes(e.target.value)}
+                              />
                             </div>
+                            <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                              <Checkbox
+                                checked={isBillable}
+                                onCheckedChange={(checked) => setIsBillable(checked === true)}
+                              />
+                              <span>Mark session as billable client labor</span>
+                            </label>
+                            {selectedWorkOrder && (
+                              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                                <Checkbox
+                                  checked={appendNotesToWorkOrder}
+                                  onCheckedChange={(checked) => setAppendNotesToWorkOrder(checked === true)}
+                                />
+                                <span>Also append field notes to {selectedWorkOrder.workOrderNumber}</span>
+                              </label>
+                            )}
+                          </div>
                         )}
 
                         <div className="text-center py-8 bg-muted/30 rounded-xl border border-dashed border-muted-foreground/30 relative">
@@ -563,31 +1099,47 @@ export function FieldAppView() {
                     </CardContent>
                 </Card>
 
-                <div className="space-y-4">
-                    <h3 className="font-bold flex items-center gap-2 px-1">
-                        <Clock className="h-4 w-4 text-primary" /> Today's Sessions
-                    </h3>
-                    {todayLogs.length > 0 ? (
-                        <div className="space-y-3">
-                            {todayLogs.map(log => (
-                                <Card key={log.id} className="bg-background/50">
-                                    <CardContent className="p-4 flex justify-between items-center">
-                                        <div>
-                                            <p className="font-semibold text-sm">{log.location || 'Generic Site'}</p>
-                                            <p className="text-xs text-muted-foreground">{format(new Date(log.startTime), 'p')} - {format(new Date(log.endTime), 'p')}</p>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="font-mono font-bold text-primary">{formatTimeDisplay(log.durationSeconds)}</p>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            ))}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between px-1">
+                        <h3 className="font-bold flex items-center gap-2 text-sm">
+                          <Clock className="h-4 w-4 text-primary" /> Today's Sessions ({todayLogs.length})
+                        </h3>
+                        <span className="font-mono text-xs font-bold text-primary">
+                          Total: {formatTimeDisplay(totalSecondsToday)}
+                        </span>
+                      </div>
+                      {todayLogs.length > 0 ? (
+                        <div className="space-y-2.5">
+                          {todayLogs.map(log => (
+                            <Card key={log.id} className="bg-background/80">
+                              <CardContent className="p-3.5 flex justify-between items-start gap-2">
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-sm truncate">{log.subject || log.location || 'Field Session'}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {format(new Date(log.startTime), 'p')} – {format(new Date(log.endTime), 'p')}
+                                    {log.location ? ` · ${log.location}` : ''}
+                                  </p>
+                                  {log.notes && (
+                                    <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{log.notes}</p>
+                                  )}
+                                </div>
+                                <div className="text-right shrink-0">
+                                  <p className="font-mono font-bold text-primary">{formatTimeDisplay(log.durationSeconds)}</p>
+                                  <Badge variant="outline" className="text-[10px] mt-1">
+                                    {log.isBillable ? 'Billable' : 'Non-billable'}
+                                  </Badge>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          ))}
                         </div>
-                    ) : (
-                        <div className="text-center p-10 border-2 border-dashed rounded-lg bg-background/50 text-muted-foreground italic text-sm">
-                            No sessions logged for today yet.
+                      ) : (
+                        <div className="text-center p-8 border-2 border-dashed rounded-lg bg-background/50 text-muted-foreground italic text-sm">
+                          No sessions logged for today yet.
                         </div>
-                    )}
+                      )}
+                    </div>
+                  </div>
                 </div>
             </main>
 

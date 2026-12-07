@@ -18,9 +18,10 @@ interface ReportsPageHeaderProps {
   pageTitle: string;
   hubPath?: string;
   hubLabel?: string;
+  showReportsHubButton?: boolean;
 }
 
-export function ReportsPageHeader({ pageTitle, hubPath = "/reports", hubLabel = "Reports Hub" }: ReportsPageHeaderProps) {
+export function ReportsPageHeader({ pageTitle, hubPath = "/reports", hubLabel = "Reports Hub", showReportsHubButton = true }: ReportsPageHeaderProps) {
   const targetHub = hubPath.includes('hr') ? '/hr-manager' : hubPath;
   const targetLabel = hubPath.includes('hr') ? 'Quick Navigation' : hubLabel;
 
@@ -40,12 +41,14 @@ export function ReportsPageHeader({ pageTitle, hubPath = "/reports", hubLabel = 
         </BreadcrumbList>
       </Breadcrumb>
       <div className="flex items-center gap-2">
-        <Button asChild variant="outline">
-            <Link href="/reports">
-                <ClipboardList className="mr-2 h-4 w-4" />
-                Reports Hub
-            </Link>
-        </Button>
+        {showReportsHubButton && (
+          <Button asChild variant="outline">
+              <Link href="/reports">
+                  <ClipboardList className="mr-2 h-4 w-4" />
+                  Reports Hub
+              </Link>
+          </Button>
+        )}
         <Button asChild>
             <Link href={targetHub}>
             <Landmark className="mr-2 h-4 w-4" />

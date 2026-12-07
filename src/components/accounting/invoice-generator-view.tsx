@@ -74,6 +74,7 @@ const formatCurrency = (amount: number) => {
 };
 
 import { claimDocumentNumber, getNextDocumentNumbers } from '@/app/actions/numbering-actions';
+import { withServerSession } from '@/lib/server-session';
 import { formatBusinessDate } from '@/core/document-numbering';
 
 const EDIT_INVOICE_ID_KEY = 'editInvoiceId';
@@ -609,12 +610,12 @@ export function InvoiceGeneratorView() {
         try {
             if (invoiceToEditId) {
                 if (originalInvoiceNumberRef.current !== null && invoiceNumber !== originalInvoiceNumberRef.current) {
-                    finalInvoiceNumber = await claimDocumentNumber('INV', { override: invoiceNumber, excludeDocId: invoiceToEditId, businessDate: formatBusinessDate() });
+                    finalInvoiceNumber = await withServerSession(() => claimDocumentNumber('INV', { override: invoiceNumber, excludeDocId: invoiceToEditId, businessDate: formatBusinessDate() }));
                 }
             } else if (numberEditedRef.current) {
-                finalInvoiceNumber = await claimDocumentNumber('INV', { override: invoiceNumber, businessDate: formatBusinessDate() });
+                finalInvoiceNumber = await withServerSession(() => claimDocumentNumber('INV', { override: invoiceNumber, businessDate: formatBusinessDate() }));
             } else {
-                finalInvoiceNumber = await claimDocumentNumber('INV', { businessDate: formatBusinessDate() });
+                finalInvoiceNumber = await withServerSession(() => claimDocumentNumber('INV', { businessDate: formatBusinessDate() }));
             }
         } catch (claimError: any) {
             toast({ variant: 'destructive', title: 'Invalid Invoice Number', description: claimError?.message || 'Could not claim an invoice number.' });

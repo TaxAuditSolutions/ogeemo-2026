@@ -68,10 +68,17 @@ const statusConfig: Record<WorkOrderStatus, { label: string; color: string; icon
     cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-800 border-red-200', icon: XCircle },
 };
 
-export function WorkOrderDetailView() {
+interface WorkOrderDetailViewProps {
+    workOrderId?: string;
+    onBack?: () => void;
+    onBackDisabled?: boolean;
+}
+
+export function WorkOrderDetailView({ workOrderId: embeddedWorkOrderId, onBack, onBackDisabled = false }: WorkOrderDetailViewProps = {}) {
     const router = useRouter();
     const params = useParams();
-    const workOrderId = params.id as string;
+    const workOrderId = embeddedWorkOrderId ?? (typeof params.id === 'string' ? params.id : '');
+    const isEmbedded = Boolean(onBack);
 
     const [workOrder, setWorkOrder] = useState<WorkOrder | null>(null);
     const [lineItems, setLineItems] = useState<WorkOrderLineItem[]>([]);
@@ -79,6 +86,7 @@ export function WorkOrderDetailView() {
     const [workOrderTimeLogs, setWorkOrderTimeLogs] = useState<TimeLog[]>([]);
     const [workers, setWorkers] = useState<Worker[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
     const [isUpdating, setIsUpdating] = useState(false);
     const [isConverting, setIsConverting] = useState(false);
     const [scheduledDate, setScheduledDate] = useState<Date | undefined>(undefined);
@@ -95,7 +103,7 @@ export function WorkOrderDetailView() {
     const [newItemPrice, setNewItemPrice] = useState('');
     const [isSavingItems, setIsSavingItems] = useState(false);
 
-    const { user } = useAuth();
+    const { user, isEditor } = useAuth();
     const { toast } = useToast();
 
     const loadData = useCallback(async () => {
@@ -104,12 +112,13 @@ export function WorkOrderDetailView() {
             return;
         }
         setIsLoading(true);
+        setLoadError(null);
         try {
             const [wo, items, fetchedWorkers, visits, allLogs] = await Promise.all([
                 getWorkOrderById(workOrderId),
                 getWorkOrderLineItems(user.uid, workOrderId),
                 getWorkers(user.uid).catch(() => []),
-                getJobVisits(workOrderId).catch(() => []),
+                getJobVisits(workOrderId),
                 getTimeLogs(user.uid).catch(() => []),
             ]);
             setWorkOrder(wo);
@@ -125,6 +134,7 @@ export function WorkOrderDetailView() {
                 if (wo.scheduledEnd) setScheduledEndTime(format(new Date(wo.scheduledEnd), 'HH:mm'));
             }
         } catch (error: any) {
+            setLoadError(error.message || 'Could not load this work order.');
             toast({ variant: 'destructive', title: 'Load Failed', description: error.message });
         } finally {
             setIsLoading(false);
@@ -291,7 +301,7 @@ export function WorkOrderDetailView() {
     };
 
     const saveUpdatedLineItems = async (nextItems: Omit<WorkOrderLineItem, 'id' | 'workOrderId' | 'userId'>[]) => {
-        if (!user || !workOrder) return;
+        if (!user || !workOrder) return false;
         setIsSavingItems(true);
         try {
             const totals = calculateDocumentTotals(nextItems);
@@ -303,8 +313,10 @@ export function WorkOrderDetailView() {
             );
             toast({ title: 'Line Items Updated', description: 'Work order totals have been recalculated.' });
             await loadData();
+            return true;
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Could not update line items', description: error.message });
+            return false;
         } finally {
             setIsSavingItems(false);
         }
@@ -330,10 +342,11 @@ export function WorkOrderDetailView() {
                 itemType: 'service' as const,
             },
         ];
-        await saveUpdatedLineItems(nextItems);
-        setNewItemDescription('');
-        setNewItemQuantity('1');
-        setNewItemPrice('');
+        if (await saveUpdatedLineItems(nextItems)) {
+            setNewItemDescription('');
+            setNewItemQuantity('1');
+            setNewItemPrice('');
+        }
     };
 
     const handleRemoveLineItem = async (removeIdx: number) => {
@@ -407,18 +420,24 @@ export function WorkOrderDetailView() {
 
     if (isLoading) {
         return (
-            <div className="flex h-screen w-full items-center justify-center">
+            <div className={cn("flex w-full flex-col items-center justify-center gap-4", isEmbedded ? "min-h-48" : "h-screen")}>
                 <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+                {onBack && (
+                    <Button variant="outline" onClick={onBack} disabled={isUpdating || isSavingItems || isConverting || onBackDisabled}>
+                        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Jobs
+                    </Button>
+                )}
             </div>
         );
     }
 
-    if (!workOrder) {
+    if (loadError || !workOrder) {
         return (
             <div className="p-6 text-center">
-                <p className="text-muted-foreground">Work order not found.</p>
-                <Button variant="outline" className="mt-4" onClick={() => router.push('/accounting/work-orders')}>
-                    <ArrowLeft className="mr-2 h-4 w-4" /> Back to Work Orders
+                <p className="text-muted-foreground">{loadError || 'Work order not found.'}</p>
+                {loadError && <Button variant="outline" className="mt-4 mr-2" onClick={() => void loadData()}>Retry</Button>}
+                <Button variant="outline" className="mt-4" onClick={onBack ?? (() => router.push('/accounting/work-orders'))} disabled={onBackDisabled}>
+                    <ArrowLeft className="mr-2 h-4 w-4" /> {isEmbedded ? 'Back to Jobs' : 'Back to Work Orders'}
                 </Button>
             </div>
         );
@@ -429,13 +448,14 @@ export function WorkOrderDetailView() {
     const { subtotal, tax } = calculateDocumentTotals(lineItems);
 
     return (
-        <div className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
-            <AccountingPageHeader pageTitle={`Work Order ${workOrder.workOrderNumber}`} />
+        <div className={cn("space-y-6 max-w-6xl mx-auto", !isEmbedded && "p-4 sm:p-6")}>
+            {!isEmbedded && <AccountingPageHeader pageTitle={`Work Order ${workOrder.workOrderNumber}`} />}
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="outline" size="sm" onClick={() => router.push('/accounting/work-orders')}>
-                        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Work Orders
+                    <Button variant="outline" size="sm" onClick={onBack ?? (() => router.push('/accounting/work-orders'))} disabled={isUpdating || isSavingItems || isConverting || onBackDisabled}>
+                        <ArrowLeft className="mr-2 h-4 w-4" /> {isEmbedded ? 'Back to Jobs' : 'Back to Work Orders'}
                     </Button>
+                    {!isEmbedded && (<>
                     <Button variant="outline" size="sm" onClick={() => router.push('/field-operations')}>
                         <MapPin className="mr-2 h-4 w-4" /> Field Operations Hub
                     </Button>
@@ -450,6 +470,7 @@ export function WorkOrderDetailView() {
                             Quote Tracking
                         </Button>
                     )}
+                    </>)}
                 </div>
                 <Badge variant="outline" className={cn(config.color, 'text-sm px-3 py-1')}>
                     <StatusIcon className="h-4 w-4 mr-2" />
@@ -457,8 +478,10 @@ export function WorkOrderDetailView() {
                 </Badge>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 space-y-6">
+            {isEmbedded && !isEditor && <p className="text-sm text-muted-foreground">Your access is read-only. Ask an administrator if you need to make changes.</p>}
+            <fieldset disabled={(isEmbedded && !isEditor) || onBackDisabled} className="min-w-0">
+            <div className={cn("grid grid-cols-1 gap-6", !isEmbedded && "lg:grid-cols-3")}>
+                <div className={cn("space-y-6", !isEmbedded && "lg:col-span-2")}>
                     <Card className="shadow-lg">
                         <CardHeader className="bg-primary/5 border-b">
                             <div className="flex justify-between items-start">
@@ -489,7 +512,7 @@ export function WorkOrderDetailView() {
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Assigned Employee</p>
+                                    <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Assigned Employee/s</p>
                                     <p className="text-sm">{workOrder.assignedWorkerName || 'Unassigned'}</p>
                                 </div>
                                 <div>
@@ -989,6 +1012,7 @@ export function WorkOrderDetailView() {
                     )}
                 </div>
             </div>
+            </fieldset>
         </div>
     );
 }

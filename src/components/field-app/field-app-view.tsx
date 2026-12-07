@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Clock, Play, Pause, LogIn, LogOut, Landmark, MapPin, User, LoaderCircle,
-    Briefcase, CheckCircle, ExternalLink, Phone, Mail, Package, Plus, Search, Users
+    Briefcase, CheckCircle, Phone, Mail, Package, Plus, Search, Users
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, isSameDay } from 'date-fns';
@@ -34,9 +34,11 @@ import { calculateDocumentTotals } from '@/lib/document-totals';
 import { resolveDefaultExpanded, type RolePresetId } from '@/lib/progressive-disclosure';
 import { addTimeLog, getTimeLogs, type TimeLog } from '@/services/timelog-service';
 import { timerElapsedSeconds } from '@/lib/timer-state';
+import { getMySessionsToday, getWorkOrderSessions } from '@/lib/field-app-sessions';
 import { getWorkers, type Worker } from '@/services/payroll-service';
 import { getContacts, getContactById, type Contact } from '@/services/contact-service';
 import { cn } from '@/lib/utils';
+import { WorkOrderDetailView } from '@/components/accounting/work-order-detail-view';
 
 const formatTimeDisplay = (totalSeconds: number): string => {
     if (totalSeconds < 0) totalSeconds = 0;
@@ -101,6 +103,8 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
     const [dateFilter, setDateFilter] = useState<'all' | 'today'>('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedWorkOrderId, setSelectedWorkOrderId] = useState<string>('');
+    const [viewedWorkOrderId, setViewedWorkOrderId] = useState<string>('');
+    const [isReturningToJobs, setIsReturningToJobs] = useState(false);
     const [selectedVisitId, setSelectedVisitId] = useState<string>('');
     const [workOrderItems, setWorkOrderItems] = useState<WorkOrderLineItem[]>([]);
     const [showMaterials, setShowMaterials] = useState(() =>
@@ -111,13 +115,15 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
     const [newPartPrice, setNewPartPrice] = useState('');
     const [isSavingPart, setIsSavingPart] = useState(false);
     const [isClockedIn, setIsClockedIn] = useState(false);
+    const [timerJobTitle, setTimerJobTitle] = useState<string | null>(null);
     const [isTimerPaused, setIsTimerPaused] = useState(false);
     const [elapsedTime, setElapsedTime] = useState(0);
     const [location, setLocation] = useState('');
     const [sessionNotes, setSessionNotes] = useState('');
     const [appendNotesToWorkOrder, setAppendNotesToWorkOrder] = useState(true);
     const [isBillable, setIsBillable] = useState(true);
-    const [todayLogs, setTodayLogs] = useState<TimeLog[]>([]);
+    const [timeLogs, setTimeLogs] = useState<TimeLog[]>([]);
+    const [sessionsLoadError, setSessionsLoadError] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const hasInitializedScopeRef = useRef(false);
@@ -126,18 +132,24 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
 
     const loadData = useCallback(async () => {
         if (!user) return;
-        setIsLoading(true);
         try {
             const [userProfile, allWorkers, logs, fetchedWorkOrders, fetchedVisits, allContacts] = await Promise.all([
                 getUserProfile(user.uid).catch(() => null),
                 getWorkers(user.uid).catch(() => []),
-                getTimeLogs(user.uid).catch(() => []),
+                getTimeLogs(user.uid).catch((error) => {
+                    console.error('Failed to load field sessions:', error);
+                    return null;
+                }),
                 getWorkOrders(user.uid).catch(() => []),
-                getAllOrgJobVisits().catch(() => []),
+                getAllOrgJobVisits().catch((error) => {
+                    console.error('Failed to load field job visits:', error);
+                    return [];
+                }),
                 getContacts(user.uid).catch(() => []),
             ]);
             setProfile(userProfile);
-            setTodayLogs(logs.filter(l => isSameDay(new Date(l.startTime), new Date())));
+            setSessionsLoadError(logs === null);
+            if (logs) setTimeLogs(logs);
             const openJobs = fetchedWorkOrders.filter(
                 (wo) => wo.status === 'scheduled' || wo.status === 'in_progress' || wo.status === 'pending',
             );
@@ -164,16 +176,18 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                     match = contactByEmail as Worker;
                 }
             }
-            if (match) {
-                setWorkerRecord(match);
-            }
+            setWorkerRecord(match || null);
 
             const savedTimer = localStorage.getItem(FIELD_TIMER_KEY);
             if (savedTimer) {
                 const state = parseFieldTimer(savedTimer);
                 if (state) {
+                    const timerJob = fetchedWorkOrders.find((wo) => wo.id === state.workOrderId);
                     setIsClockedIn(true);
                     setIsTimerPaused(state.isPaused);
+                    setTimerJobTitle(state.jobTitle || (timerJob
+                        ? `${timerJob.workOrderNumber}${timerJob.title ? ` — ${timerJob.title}` : ''}`
+                        : state.workOrderId ? 'Work order (details unavailable)' : null));
                     setLocation(state.location);
                     if (state.notes) setSessionNotes(state.notes);
                     if (state.workOrderId) setSelectedWorkOrderId(state.workOrderId);
@@ -297,6 +311,27 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
     );
     const selectedClientContact = selectedWorkOrder?.contactId ? contactsMap[selectedWorkOrder.contactId] : undefined;
 
+    const handleBackToJobs = async () => {
+        if (!user || isReturningToJobs) return;
+        setIsReturningToJobs(true);
+        try {
+            const [orders, visits, items] = await Promise.all([
+                getWorkOrders(user.uid),
+                getAllOrgJobVisits(),
+                selectedWorkOrderId ? getWorkOrderLineItems(user.uid, selectedWorkOrderId) : Promise.resolve(null),
+            ]);
+            setActiveJobs(orders.filter((wo) => wo.status === 'scheduled' || wo.status === 'in_progress' || wo.status === 'pending'));
+            setJobVisits(visits);
+            if (items) setWorkOrderItems(items);
+            setViewedWorkOrderId('');
+        } catch (error) {
+            console.error('Failed to refresh field jobs:', error);
+            toast({ variant: 'destructive', title: 'Could not refresh jobs', description: 'Please try Back to Jobs again.' });
+        } finally {
+            setIsReturningToJobs(false);
+        }
+    };
+
     const handleSelectJob = (wo: WorkOrder) => {
         if (isClockedIn) return;
         if (selectedWorkOrderId === wo.id) {
@@ -311,8 +346,22 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
         setLocation(nextVisit?.locationName || wo.locationName || wo.companyName || '');
     };
 
+    const handleChangeJob = () => {
+        if (isClockedIn) return;
+        setSelectedWorkOrderId('');
+        setSelectedVisitId('');
+        setViewedWorkOrderId('');
+    };
+
+    const handleOpenWorkOrder = (wo: WorkOrder) => {
+        // Reading a job's work order makes it the shift's job, so the timer matches what the worker is reading.
+        if (!isClockedIn && selectedWorkOrderId !== wo.id) handleSelectJob(wo);
+        setViewedWorkOrderId(wo.id);
+    };
+
     const handleClockIn = async () => {
         if (localStorage.getItem(FIELD_TIMER_KEY) && isClockedIn) return;
+        if (!selectedWorkOrder && !window.confirm('No job is selected. Clock in on a location-only shift without a work order?')) return;
         const resolvedLocation = location.trim() || selectedWorkOrder?.locationName || selectedWorkOrder?.companyName || '';
         if (!resolvedLocation) {
             toast({ variant: 'destructive', title: "Location Required", description: "Select an assigned job or enter your work location before clocking in." });
@@ -334,6 +383,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
         localStorage.setItem(FIELD_TIMER_KEY, JSON.stringify(state));
         setLocation(resolvedLocation);
         setIsClockedIn(true);
+        setTimerJobTitle(state.jobTitle || null);
         setIsTimerPaused(false);
         setElapsedTime(0);
 
@@ -403,6 +453,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
             // A damaged timer cannot be turned into a log; clear it so the worker is not stuck clocked in.
             localStorage.removeItem(FIELD_TIMER_KEY);
             setIsClockedIn(false);
+            setTimerJobTitle(null);
             setIsTimerPaused(false);
             setElapsedTime(0);
             toast({ variant: 'destructive', title: 'Shift could not be saved', description: 'The saved timer was damaged. Clock in again.' });
@@ -438,6 +489,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
             if (logData.durationSeconds < 60) {
                 localStorage.removeItem(FIELD_TIMER_KEY);
                 setIsClockedIn(false);
+                setTimerJobTitle(null);
                 setIsTimerPaused(false);
                 setElapsedTime(0);
                 toast({ title: 'Shift too short to log', description: 'Less than a minute was worked, so nothing was saved.' });
@@ -460,6 +512,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
 
             localStorage.removeItem(FIELD_TIMER_KEY);
             setIsClockedIn(false);
+            setTimerJobTitle(null);
             setIsTimerPaused(false);
             setElapsedTime(0);
             setLocation('');
@@ -551,10 +604,17 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
         }
     };
 
-    const totalSecondsToday = useMemo(
-        () => todayLogs.reduce((sum, log) => sum + (log.durationSeconds || 0), 0),
-        [todayLogs],
+    const todayKey = format(new Date(), 'yyyy-MM-dd');
+    const mySessionsToday = useMemo(
+        () => getMySessionsToday(timeLogs, [user?.uid, workerRecord?.id, profile?.contactId], new Date()),
+        [timeLogs, user?.uid, workerRecord?.id, profile?.contactId, todayKey],
     );
+    const jobSecondsToday = selectedWorkOrderId
+        ? getWorkOrderSessions(mySessionsToday, selectedWorkOrderId).reduce((sum, log) => sum + (log.durationSeconds || 0), 0)
+        : 0;
+    const selectedJobLabel = selectedWorkOrder
+        ? `${selectedWorkOrder.workOrderNumber}${selectedWorkOrder.title ? ` — ${selectedWorkOrder.title}` : ''}`
+        : timerJobTitle || 'Selected work order';
 
     if (isLoading) {
         return (
@@ -598,7 +658,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-3 w-full sm:w-auto">
+                        <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
                             <button
                                 type="button"
                                 onClick={() => setJobScopeFilter('my')}
@@ -621,15 +681,19 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">All Jobs</p>
                                 <p className="text-lg font-bold text-foreground">{activeJobs.length}</p>
                             </button>
-                            <div className="rounded-lg border bg-muted/20 px-3 py-2 text-left">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Logged Today</p>
-                                <p className="text-lg font-bold font-mono text-primary">{formatTimeDisplay(totalSecondsToday)}</p>
-                            </div>
                         </div>
                     </CardContent>
                 </Card>
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   <div className="space-y-6 lg:col-span-7">
+                    {viewedWorkOrderId ? (
+                      <WorkOrderDetailView
+                        key={viewedWorkOrderId}
+                        workOrderId={viewedWorkOrderId}
+                        onBack={() => void handleBackToJobs()}
+                        onBackDisabled={isReturningToJobs}
+                      />
+                    ) : (
                     <Card className="shadow-md">
                       <CardHeader className="pb-3 border-b bg-muted/15">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -639,7 +703,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                               Field Job Queue ({filteredJobs.length})
                             </CardTitle>
                             <CardDescription className="text-xs mt-0.5">
-                              Select a job to view site instructions, log materials, or clock in.
+                              Select a job to clock in, or tap its name to view the work order.
                             </CardDescription>
                           </div>
                           <div className="inline-flex rounded-lg border bg-background p-0.5">
@@ -739,9 +803,16 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                                   <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
                                       <div className="flex flex-wrap items-center gap-1.5">
-                                        <p className="font-bold text-sm truncate">
+                                        <button
+                                          type="button"
+                                          onClick={(event) => {
+                                            event.stopPropagation();
+                                            handleOpenWorkOrder(wo);
+                                          }}
+                                          className="font-bold text-sm truncate text-primary underline underline-offset-2"
+                                        >
                                           {wo.workOrderNumber}{wo.title ? ` — ${wo.title}` : ''}
-                                        </p>
+                                        </button>
                                         {assignedToMe && (
                                           <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
                                             Assigned to Me
@@ -787,8 +858,9 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                         </div>
                       </CardContent>
                     </Card>
+                    )}
 
-                    {selectedWorkOrder && (
+                    {!viewedWorkOrderId && selectedWorkOrder && (
                       <Card className="border-primary/30 shadow-md">
                         <CardHeader className="pb-3 border-b bg-primary/5">
                           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -831,9 +903,9 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                                 variant="ghost"
                                 size="sm"
                                 className="h-7 px-2 text-xs"
-                                onClick={() => router.push(`/accounting/work-orders/${selectedWorkOrder.id}`)}
+                                onClick={() => setViewedWorkOrderId(selectedWorkOrder.id)}
                               >
-                                Full WO <ExternalLink className="ml-1 h-3 w-3" />
+                                View Work Order
                               </Button>
                             </div>
                           </div>
@@ -1016,6 +1088,31 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-5 pt-4">
+                        <div className="rounded-lg border bg-primary/5 p-3 space-y-1">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            {isClockedIn ? 'Timing job' : 'Job for this shift'}
+                          </p>
+                          {selectedWorkOrderId ? (
+                            <>
+                              <p className="text-sm font-bold">{isClockedIn ? timerJobTitle || selectedJobLabel : selectedJobLabel}</p>
+                              {selectedWorkOrder?.companyName && (
+                                <p className="text-xs text-muted-foreground">{selectedWorkOrder.companyName}</p>
+                              )}
+                              <p className="text-xs text-muted-foreground">
+                                {sessionsLoadError
+                                  ? 'Logged time unavailable'
+                                  : `Logged today on this job: ${formatTimeDisplay(jobSecondsToday)}`}
+                              </p>
+                            </>
+                          ) : (
+                            <p className="text-sm text-muted-foreground">No job selected: location-only shift</p>
+                          )}
+                          {!isClockedIn && (
+                            <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs" onClick={handleChangeJob}>
+                              {selectedWorkOrderId ? 'Change job' : 'Choose a job'}
+                            </Button>
+                          )}
+                        </div>
                         {!isClockedIn && (
                           <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
                             <Label htmlFor="location">Work Location / Site Name</Label>
@@ -1098,47 +1195,6 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                         </div>
                     </CardContent>
                 </Card>
-
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between px-1">
-                        <h3 className="font-bold flex items-center gap-2 text-sm">
-                          <Clock className="h-4 w-4 text-primary" /> Today's Sessions ({todayLogs.length})
-                        </h3>
-                        <span className="font-mono text-xs font-bold text-primary">
-                          Total: {formatTimeDisplay(totalSecondsToday)}
-                        </span>
-                      </div>
-                      {todayLogs.length > 0 ? (
-                        <div className="space-y-2.5">
-                          {todayLogs.map(log => (
-                            <Card key={log.id} className="bg-background/80">
-                              <CardContent className="p-3.5 flex justify-between items-start gap-2">
-                                <div className="min-w-0">
-                                  <p className="font-semibold text-sm truncate">{log.subject || log.location || 'Field Session'}</p>
-                                  <p className="text-xs text-muted-foreground">
-                                    {format(new Date(log.startTime), 'p')} – {format(new Date(log.endTime), 'p')}
-                                    {log.location ? ` · ${log.location}` : ''}
-                                  </p>
-                                  {log.notes && (
-                                    <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{log.notes}</p>
-                                  )}
-                                </div>
-                                <div className="text-right shrink-0">
-                                  <p className="font-mono font-bold text-primary">{formatTimeDisplay(log.durationSeconds)}</p>
-                                  <Badge variant="outline" className="text-[10px] mt-1">
-                                    {log.isBillable ? 'Billable' : 'Non-billable'}
-                                  </Badge>
-                                </div>
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="text-center p-8 border-2 border-dashed rounded-lg bg-background/50 text-muted-foreground italic text-sm">
-                          No sessions logged for today yet.
-                        </div>
-                      )}
-                    </div>
                   </div>
                 </div>
             </main>

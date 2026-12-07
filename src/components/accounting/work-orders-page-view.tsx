@@ -25,12 +25,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { LoaderCircle, MoreVertical, Eye, Calendar, User, CheckCircle, FileDigit, ClipboardList, Clock, Plus } from 'lucide-react';
+import { LoaderCircle, MoreVertical, Eye, Pencil, Calendar, User, CheckCircle, FileDigit, ClipboardList, Clock, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
-import { getWorkOrders, convertWorkOrderToInvoice, type WorkOrder, type WorkOrderStatus } from '@/core/accounting-service';
-import { isInvoiced } from '@/lib/work-orders';
+import { getWorkOrders, convertWorkOrderToInvoice, updateWorkOrderStatus, type WorkOrder, type WorkOrderStatus } from '@/core/accounting-service';
+import { canMoveWorkOrder, isInvoiced } from '@/lib/work-orders';
 import { AccountingPageHeader } from './page-header';
 import { CreateWorkOrderDialog } from './create-work-order-dialog';
 
@@ -50,9 +50,10 @@ export function WorkOrdersPageView() {
     const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isConverting, setIsConverting] = useState<string | null>(null);
+    const [isCompleting, setIsCompleting] = useState<string | null>(null);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
 
-    const { user } = useAuth();
+    const { user, isEditor } = useAuth();
     const { toast } = useToast();
     const router = useRouter();
 
@@ -87,6 +88,21 @@ export function WorkOrdersPageView() {
             toast({ variant: 'destructive', title: 'Conversion Failed', description: error.message });
         } finally {
             setIsConverting(null);
+        }
+    };
+
+    const handleMarkComplete = async (wo: WorkOrder) => {
+        if (!user) return;
+        if (!window.confirm(`Mark ${wo.workOrderNumber} as completed? A completed work order cannot be reopened.`)) return;
+        setIsCompleting(wo.id);
+        try {
+            await updateWorkOrderStatus(wo.id, 'completed', user.uid);
+            toast({ title: 'Work Completed', description: `${wo.workOrderNumber} has been marked as completed.` });
+            await loadData();
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Could not complete work order', description: error.message });
+        } finally {
+            setIsCompleting(null);
         }
     };
 
@@ -204,7 +220,25 @@ export function WorkOrdersPageView() {
                                                         <DropdownMenuItem onClick={() => router.push(`/accounting/work-orders/${wo.id}`)}>
                                                             <Eye className="mr-2 h-4 w-4" /> View Details
                                                         </DropdownMenuItem>
-                                                        {wo.status === 'completed' && !isInvoiced(wo) && (
+                                                        {isEditor && wo.status !== 'cancelled' && !isInvoiced(wo) && (
+                                                            <DropdownMenuItem onClick={() => router.push(`/accounting/work-orders/${wo.id}`)}>
+                                                                <Pencil className="mr-2 h-4 w-4" /> Edit
+                                                            </DropdownMenuItem>
+                                                        )}
+                                                        {isEditor && canMoveWorkOrder(wo.status, 'completed') && (
+                                                            <DropdownMenuItem
+                                                                onClick={() => handleMarkComplete(wo)}
+                                                                disabled={isCompleting === wo.id}
+                                                            >
+                                                                {isCompleting === wo.id ? (
+                                                                    <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                                                                ) : (
+                                                                    <CheckCircle className="mr-2 h-4 w-4" />
+                                                                )}
+                                                                Mark as Complete
+                                                            </DropdownMenuItem>
+                                                        )}
+                                                        {isEditor && wo.status === 'completed' && !isInvoiced(wo) && (
                                                             <DropdownMenuItem
                                                                 onClick={() => handleConvertToInvoice(wo.id)}
                                                                 disabled={isConverting === wo.id}

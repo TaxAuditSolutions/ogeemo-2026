@@ -179,7 +179,7 @@ export function WorkActivityView() {
 
     return (
         <div className="p-4 sm:p-6 space-y-6 text-black bg-muted/10 min-h-full max-w-6xl mx-auto">
-            <ReportsPageHeader pageTitle="Work Activity Summary" />
+            <ReportsPageHeader pageTitle="Work Activity Summary" showReportsHubButton={false} />
             
             <header className="space-y-2 print:hidden">
                 <h1 className="text-4xl font-bold font-headline text-primary tracking-tight">Work Activity Summary</h1>

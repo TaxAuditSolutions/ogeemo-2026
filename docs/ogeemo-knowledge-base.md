@@ -30,7 +30,7 @@ Ogeemo is a comprehensive, modular business management platform (ERP system) des
 
 ### 5. Specialized Tools & Features
 - **Hytexercise:** A specialized module containing an exercise player and related services (`hytexercise-view.tsx`, `hytexercise-service.ts`).
-- **Field App:** Specialized view for workers in the field (`field-app-view.tsx`).
+- **Field App:** Specialized view for workers in the field (`field-app-view.tsx`). The timer card shows the selected job and the time already logged on it today; the running timer is separate.
 - **File Management:** Cloud storage file management for organizations (`file-service.ts`, `file-manager-folders.ts`).
 - **AI & Image Generation:** Integration with AI tools (Genkit) for tasks like image generation (`image-generator-view.tsx`).
 - **Activity Manager & Ideas:** Brainstorming and idea tracking modules (`ideas-service.ts`, `components/time/`).

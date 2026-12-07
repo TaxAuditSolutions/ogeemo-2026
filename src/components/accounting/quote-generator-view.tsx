@@ -71,6 +71,7 @@ const formatCurrency = (amount: number) => {
 };
 
 import { claimDocumentNumber, getNextDocumentNumbers } from '@/app/actions/numbering-actions';
+import { withServerSession } from '@/lib/server-session';
 import { formatBusinessDate } from '@/core/document-numbering';
 
 const EDIT_QUOTE_ID_KEY = 'editQuoteId';
@@ -601,7 +602,7 @@ export function QuoteGeneratorView() {
       if (quoteToEditId && originalQuoteNumberRef.current) {
         finalQuoteNumber = originalQuoteNumberRef.current;
       } else {
-        finalQuoteNumber = await claimDocumentNumber('QTE', { businessDate: formatBusinessDate() });
+        finalQuoteNumber = await withServerSession(() => claimDocumentNumber('QTE', { businessDate: formatBusinessDate() }));
       }
     } catch (claimError: any) {
       toast({ variant: 'destructive', title: 'Quote Number Error', description: claimError?.message || 'Could not claim a quote number.' });

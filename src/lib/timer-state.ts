@@ -66,6 +66,81 @@ export function startTimerBlock(existing: TimerState | null | undefined, eventId
     : `A timer is already running on ${name}. Log or finish it before starting another, or its time would be lost.`;
 }
 
+export const ACTIVITY_TIMER_STORAGE_KEY = 'activeTimeManagerEntry';
+export const FIELD_TIMER_STORAGE_KEY = 'fieldAppTimerState';
+
+export interface FieldTimerLike {
+  startTime: number;
+  isPaused: boolean;
+  pauseTime: number | null;
+  totalPausedDuration: number;
+  location: string;
+  notes?: string;
+  workOrderId?: string | null;
+  jobVisitId?: string | null;
+  contactId?: string | null;
+  contactName?: string | null;
+  jobTitle?: string | null;
+}
+
+/** Reads the saved Field App shift timer; anything damaged (corrupt, hand-edited) is null instead of a crash. */
+export function parseFieldTimerState(raw: string | null | undefined): FieldTimerLike | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Partial<FieldTimerLike> | null;
+    if (!value || typeof value !== 'object') return null;
+    if (!finite(value.startTime)) return null;
+    return {
+      startTime: value.startTime,
+      isPaused: value.isPaused === true,
+      pauseTime: finite(value.pauseTime) ? value.pauseTime : null,
+      totalPausedDuration: finite(value.totalPausedDuration) && value.totalPausedDuration > 0 ? value.totalPausedDuration : 0,
+      location: typeof value.location === 'string' ? value.location : '',
+      notes: typeof value.notes === 'string' ? value.notes : '',
+      workOrderId: typeof value.workOrderId === 'string' ? value.workOrderId : null,
+      jobVisitId: typeof value.jobVisitId === 'string' ? value.jobVisitId : null,
+      contactId: typeof value.contactId === 'string' ? value.contactId : null,
+      contactName: typeof value.contactName === 'string' ? value.contactName : null,
+      jobTitle: typeof value.jobTitle === 'string' ? value.jobTitle : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Whole seconds worked on a Field App shift since start, less paused time. */
+export function fieldTimerElapsedSeconds(state: FieldTimerLike | null | undefined, now: number = Date.now()): number {
+  if (!state) return 0;
+  return timerElapsedSeconds(
+    {
+      eventId: 'field',
+      notes: state.notes ?? '',
+      isActive: true,
+      isPaused: state.isPaused,
+      startTime: state.startTime,
+      pauseTime: state.pauseTime,
+      totalPausedDuration: state.totalPausedDuration,
+    },
+    now,
+  );
+}
+
+/** Blocks starting an Activity Manager timer while a Field App shift timer is running. */
+export function fieldTimerRunningBlock(rawFieldTimer: string | null | undefined): string | null {
+  const field = parseFieldTimerState(rawFieldTimer);
+  if (!field) return null;
+  const label = field.jobTitle || field.location || 'a field shift';
+  return `A Field App shift timer is already running on "${label}". Clock out in the Field App before starting another timer, or its time would be double-counted.`;
+}
+
+/** Blocks clocking into the Field App while an Activity Manager timer is running. */
+export function activityTimerRunningBlock(rawActivityTimer: string | null | undefined): string | null {
+  const activity = parseTimerState(rawActivityTimer);
+  if (!activity || !activity.isActive) return null;
+  const label = activity.notes ? `"${activity.notes}"` : 'an activity in the Activity Manager';
+  return `A timer is already running on ${label}. Stop or save that timer before clocking into a field shift, or your hours would be double-counted.`;
+}
+
 /** A saved session needs a real length; hours and minutes may arrive blank or as text. */
 export function sessionSecondsFrom(hours: unknown, minutes: unknown): { ok: true; seconds: number } | { ok: false; error: string } {
   const h = hours === '' || hours === null || hours === undefined ? 0 : Number(hours);

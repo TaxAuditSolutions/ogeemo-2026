@@ -3287,6 +3287,92 @@ export async function updateWorkOrderWithLineItems(
   });
 }
 
+export async function appendWorkOrderLineItem(
+  workOrderId: string,
+  item: Omit<WorkOrderLineItem, 'id' | 'workOrderId' | 'userId'>,
+  userId: string,
+): Promise<WorkOrderLineItem[]> {
+  const db = getDb();
+  const currentUser = getCurrentAuthContext();
+  const orgId = await getCurrentOrgId();
+
+  const workOrderRef = doc(db, WORK_ORDERS_COLLECTION, workOrderId);
+  const workOrderSnap = await getDoc(workOrderRef);
+  if (!workOrderSnap.exists() || workOrderSnap.data().orgId !== orgId) {
+    throw new Error('Work order not found for the current organization.');
+  }
+
+  const existingItems = await getWorkOrderLineItems(userId, workOrderId);
+  const nextForTotals = [
+    ...existingItems.map(({ id: _id, workOrderId: _woId, userId: _uId, ...rest }) => rest),
+    item,
+  ];
+  const totals = calculateDocumentTotals(nextForTotals);
+
+  const batch = writeBatch(db);
+  const itemRef = doc(collection(db, WORK_ORDER_LINE_ITEMS_COLLECTION));
+  const now = new Date();
+  const itemPayload: Record<string, unknown> = {
+    ...item,
+    workOrderId,
+    userId,
+    orgId,
+    createdBy: currentUser.uid,
+    updatedBy: currentUser.uid,
+    createdAt: now,
+    updatedAt: now,
+  };
+  Object.keys(itemPayload).forEach((key) => {
+    if (itemPayload[key] === undefined) delete itemPayload[key];
+  });
+  batch.set(itemRef, itemPayload);
+  batch.update(workOrderRef, {
+    totalAmount: totals.subtotal + totals.tax,
+    updatedBy: currentUser.uid,
+    updatedAt: now,
+  });
+
+  await batch.commit();
+  return getWorkOrderLineItems(userId, workOrderId);
+}
+
+export async function appendWorkOrderFieldNote(
+  workOrderId: string,
+  noteStamp: string,
+  departedAt?: Date,
+): Promise<void> {
+  const db = getDb();
+  const currentUser = getCurrentAuthContext();
+  const orgId = await getCurrentOrgId();
+
+  const workOrderRef = doc(db, WORK_ORDERS_COLLECTION, workOrderId);
+  const workOrderSnap = await getDoc(workOrderRef);
+  if (!workOrderSnap.exists() || workOrderSnap.data().orgId !== orgId) {
+    throw new Error('Work order not found for the current organization.');
+  }
+
+  const freshData = workOrderSnap.data();
+  const existingNotes = typeof freshData.notes === 'string' ? freshData.notes.trim() : '';
+  const trimmedStamp = noteStamp.trim();
+  const nextNotes = trimmedStamp
+    ? existingNotes
+      ? `${existingNotes}\n\n--- Field Log ---\n${trimmedStamp}`
+      : `--- Field Log ---\n${trimmedStamp}`
+    : existingNotes;
+
+  const updatePayload: Record<string, unknown> = {
+    updatedBy: currentUser.uid,
+    updatedAt: new Date(),
+  };
+  if (trimmedStamp) {
+    updatePayload.notes = nextNotes;
+  }
+  if (departedAt) {
+    updatePayload.departedAt = toFirestoreDateValue(departedAt);
+  }
+  await updateDoc(workOrderRef, updatePayload);
+}
+
 export async function updateWorkOrderStatus(workOrderId: string, status: WorkOrderStatus, userId: string): Promise<void> {
   const db = getDb();
   const orgId = await getCurrentOrgId();

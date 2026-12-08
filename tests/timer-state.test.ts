@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  activityTimerRunningBlock,
+  fieldTimerElapsedSeconds,
+  fieldTimerRunningBlock,
+  parseFieldTimerState,
   parseTimerState,
   sessionEndMs,
   sessionSecondsFrom,
@@ -82,3 +86,25 @@ test('a session length needs whole hours and minutes, at least a minute and at m
   }
   assert.deepEqual(sessionSecondsFrom(24, 0), { ok: true, seconds: 86400 });
 });
+
+test('field shift timer recomputes elapsed from startTime across background sleep and blocks concurrent timers', () => {
+  const rawField = JSON.stringify({
+    startTime: 2_000_000,
+    isPaused: false,
+    pauseTime: null,
+    totalPausedDuration: 30,
+    location: '100 Main St',
+    jobTitle: 'WO-001 — Valve repair',
+  });
+  const parsed = parseFieldTimerState(rawField);
+  assert.ok(parsed);
+  assert.equal(fieldTimerElapsedSeconds(parsed, 2_000_000 + 3_630_000), 3600);
+
+  assert.match(fieldTimerRunningBlock(rawField)!, /WO-001 — Valve repair/);
+  assert.equal(fieldTimerRunningBlock(null), null);
+
+  assert.match(activityTimerRunningBlock(JSON.stringify(running))!, /Site visit/);
+  assert.equal(activityTimerRunningBlock(JSON.stringify({ ...running, isActive: false })), null);
+  assert.equal(activityTimerRunningBlock(null), null);
+});
+

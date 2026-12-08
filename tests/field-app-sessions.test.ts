@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { getMySessionsToday, getWorkOrderSessions } from '../src/lib/field-app-sessions';
+import {
+  getMySessionsToday,
+  getWorkOrderSessions,
+  isWorkOrderAssignedToWorkerIds,
+  resolveWorkOrderStatusSteps,
+} from '../src/lib/field-app-sessions';
 import type { TimeLog } from '../src/services/timelog-service';
 
 const today = new Date(2026, 11, 7, 12);
@@ -47,3 +52,33 @@ test('selected-job sessions exclude other jobs and location-only sessions', () =
   assert.deepEqual(getWorkOrderSessions(logs, 'job-a').map((entry) => entry.id), ['job-a']);
   assert.deepEqual(getWorkOrderSessions(logs, 'missing-job'), []);
 });
+
+test('isWorkOrderAssignedToWorkerIds matches strictly by ID on work orders and active visits, never by name substring', () => {
+  const wo = {
+    id: 'wo-1',
+    assignedWorkerId: 'emp-jordan',
+    assignedEmployeeIds: ['emp-jordan'],
+    assignedWorkerName: 'Jordan Smith, Daniel Brown',
+  };
+  const visits = [
+    { workOrderId: 'wo-1', status: 'scheduled', assignedEmployeeIds: ['emp-daniel'] },
+    { workOrderId: 'wo-1', status: 'cancelled', assignedEmployeeIds: ['emp-dan'] },
+  ];
+
+  // "Dan" (emp-dan) is only on a cancelled visit and must NOT match "Jordan" or "Daniel".
+  assert.equal(isWorkOrderAssignedToWorkerIds(wo, visits, ['emp-dan']), false);
+  assert.equal(isWorkOrderAssignedToWorkerIds(wo, visits, ['emp-jordan']), true);
+  assert.equal(isWorkOrderAssignedToWorkerIds(wo, visits, ['emp-daniel']), true);
+});
+
+test('resolveWorkOrderStatusSteps steps through legal transitions from pending or scheduled to in_progress and completed', () => {
+  assert.deepEqual(resolveWorkOrderStatusSteps('pending', 'in_progress'), ['scheduled', 'in_progress']);
+  assert.deepEqual(resolveWorkOrderStatusSteps('scheduled', 'in_progress'), ['in_progress']);
+  assert.deepEqual(resolveWorkOrderStatusSteps('in_progress', 'in_progress'), []);
+
+  assert.deepEqual(resolveWorkOrderStatusSteps('pending', 'completed'), ['scheduled', 'in_progress', 'completed']);
+  assert.deepEqual(resolveWorkOrderStatusSteps('scheduled', 'completed'), ['in_progress', 'completed']);
+  assert.deepEqual(resolveWorkOrderStatusSteps('in_progress', 'completed'), ['completed']);
+  assert.deepEqual(resolveWorkOrderStatusSteps('completed', 'completed'), []);
+});
+

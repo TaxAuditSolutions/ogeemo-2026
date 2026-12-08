@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Clock, Play, Pause, LogIn, LogOut, Landmark, MapPin, User, LoaderCircle,
-    Briefcase, CheckCircle, Phone, Mail, Package, Plus, Search, Users
+    Briefcase, CheckCircle, Phone, Mail, Package, Plus, Search, Users, AlertTriangle
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, isSameDay } from 'date-fns';
@@ -21,7 +21,8 @@ import { getUserProfile, type UserProfile } from '@/core/user-profile-service';
 import {
     getWorkOrders,
     getWorkOrderLineItems,
-    updateWorkOrderWithLineItems,
+    appendWorkOrderLineItem,
+    appendWorkOrderFieldNote,
     getAllOrgJobVisits,
     updateWorkOrderStatus,
     updateWorkOrderFields,
@@ -30,13 +31,25 @@ import {
     type WorkOrderLineItem,
     type JobVisit,
 } from '@/core/accounting-service';
-import { calculateDocumentTotals } from '@/lib/document-totals';
+import { resolveClientBillingRate, DEFAULT_BILLABLE_RATE } from '@/lib/activity-manager-options';
 import { resolveDefaultExpanded, type RolePresetId } from '@/lib/progressive-disclosure';
 import { addTimeLog, getTimeLogs, type TimeLog } from '@/services/timelog-service';
-import { timerElapsedSeconds } from '@/lib/timer-state';
-import { getMySessionsToday, getWorkOrderSessions } from '@/lib/field-app-sessions';
+import {
+    ACTIVITY_TIMER_STORAGE_KEY,
+    FIELD_TIMER_STORAGE_KEY,
+    activityTimerRunningBlock,
+    fieldTimerElapsedSeconds,
+    parseFieldTimerState,
+    type FieldTimerLike,
+} from '@/lib/timer-state';
+import {
+    getMySessionsToday,
+    getWorkOrderSessions,
+    isWorkOrderAssignedToWorkerIds,
+    resolveWorkOrderStatusSteps,
+} from '@/lib/field-app-sessions';
 import { getWorkers, type Worker } from '@/services/payroll-service';
-import { getContacts, getContactById, type Contact } from '@/services/contact-service';
+import { getContacts, type Contact } from '@/services/contact-service';
 import { cn } from '@/lib/utils';
 import { WorkOrderDetailView } from '@/components/accounting/work-order-detail-view';
 
@@ -48,46 +61,9 @@ const formatTimeDisplay = (totalSeconds: number): string => {
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 };
 
-const FIELD_TIMER_KEY = 'fieldAppTimerState';
-
-interface TimerState {
-    startTime: number;
-    isPaused: boolean;
-    pauseTime: number | null;
-    totalPausedDuration: number;
-    location: string;
-    notes?: string;
-    workOrderId?: string | null;
-    jobVisitId?: string | null;
-    contactId?: string | null;
-    contactName?: string | null;
-    jobTitle?: string | null;
-}
-
-/** Reads the saved shift timer; anything damaged (corrupt, hand-edited) is null instead of a crash. */
-function parseFieldTimer(raw: string | null): TimerState | null {
-    if (!raw) return null;
-    try {
-        const value = JSON.parse(raw) as Partial<TimerState> | null;
-        if (!value || typeof value !== 'object') return null;
-        if (typeof value.startTime !== 'number' || !Number.isFinite(value.startTime)) return null;
-        return {
-            startTime: value.startTime,
-            isPaused: value.isPaused === true,
-            pauseTime: typeof value.pauseTime === 'number' && Number.isFinite(value.pauseTime) ? value.pauseTime : null,
-            totalPausedDuration: typeof value.totalPausedDuration === 'number' && value.totalPausedDuration > 0 ? value.totalPausedDuration : 0,
-            location: typeof value.location === 'string' ? value.location : '',
-            notes: typeof value.notes === 'string' ? value.notes : '',
-            workOrderId: typeof value.workOrderId === 'string' ? value.workOrderId : null,
-            jobVisitId: typeof value.jobVisitId === 'string' ? value.jobVisitId : null,
-            contactId: typeof value.contactId === 'string' ? value.contactId : null,
-            contactName: typeof value.contactName === 'string' ? value.contactName : null,
-            jobTitle: typeof value.jobTitle === 'string' ? value.jobTitle : null,
-        };
-    } catch {
-        return null;
-    }
-}
+const FIELD_TIMER_KEY = FIELD_TIMER_STORAGE_KEY;
+type TimerState = FieldTimerLike;
+const parseFieldTimer = parseFieldTimerState;
 
 export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePresetId } = {}) {
     const { user } = useAuth();
@@ -124,6 +100,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
     const [isBillable, setIsBillable] = useState(true);
     const [timeLogs, setTimeLogs] = useState<TimeLog[]>([]);
     const [sessionsLoadError, setSessionsLoadError] = useState(false);
+    const [jobsLoadError, setJobsLoadError] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const hasInitializedScopeRef = useRef(false);
@@ -140,21 +117,25 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                     console.error('Failed to load field sessions:', error);
                     return null;
                 }),
-                getWorkOrders(user.uid).catch(() => []),
+                getWorkOrders(user.uid).catch((error) => {
+                    console.error('Failed to load field work orders:', error);
+                    return null;
+                }),
                 getAllOrgJobVisits().catch((error) => {
                     console.error('Failed to load field job visits:', error);
-                    return [];
+                    return null;
                 }),
                 getContacts(user.uid).catch(() => []),
             ]);
             setProfile(userProfile);
             setSessionsLoadError(logs === null);
             if (logs) setTimeLogs(logs);
-            const openJobs = fetchedWorkOrders.filter(
+            setJobsLoadError(fetchedWorkOrders === null || fetchedVisits === null);
+            const openJobs = (fetchedWorkOrders ?? []).filter(
                 (wo) => wo.status === 'scheduled' || wo.status === 'in_progress' || wo.status === 'pending',
             );
-            setActiveJobs(openJobs);
-            setJobVisits(fetchedVisits);
+            if (fetchedWorkOrders !== null) setActiveJobs(openJobs);
+            if (fetchedVisits !== null) setJobVisits(fetchedVisits);
 
             const cMap: Record<string, Contact> = {};
             for (const c of allContacts) {
@@ -182,7 +163,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
             if (savedTimer) {
                 const state = parseFieldTimer(savedTimer);
                 if (state) {
-                    const timerJob = fetchedWorkOrders.find((wo) => wo.id === state.workOrderId);
+                    const timerJob = (fetchedWorkOrders ?? []).find((wo) => wo.id === state.workOrderId);
                     setIsClockedIn(true);
                     setIsTimerPaused(state.isPaused);
                     setTimerJobTitle(state.jobTitle || (timerJob
@@ -192,7 +173,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                     if (state.notes) setSessionNotes(state.notes);
                     if (state.workOrderId) setSelectedWorkOrderId(state.workOrderId);
                     if (state.jobVisitId) setSelectedVisitId(state.jobVisitId);
-                    setElapsedTime(timerElapsedSeconds({ ...state, eventId: 'field', notes: '', isActive: true }));
+                    setElapsedTime(fieldTimerElapsedSeconds(state));
                 } else {
                     localStorage.removeItem(FIELD_TIMER_KEY);
                 }
@@ -208,16 +189,32 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
         loadData();
     }, [loadData]);
 
+    const syncElapsedFromStorage = useCallback(() => {
+        const state = parseFieldTimer(localStorage.getItem(FIELD_TIMER_KEY));
+        if (state) {
+            setElapsedTime(fieldTimerElapsedSeconds(state));
+            setIsTimerPaused(state.isPaused);
+        }
+    }, []);
+
     useEffect(() => {
         if (isClockedIn && !isTimerPaused) {
-            timerRef.current = setInterval(() => {
-                setElapsedTime(prev => prev + 1);
-            }, 1000);
+            syncElapsedFromStorage();
+            timerRef.current = setInterval(syncElapsedFromStorage, 1000);
         } else {
             if (timerRef.current) clearInterval(timerRef.current);
         }
-        return () => { if (timerRef.current) clearInterval(timerRef.current); };
-    }, [isClockedIn, isTimerPaused]);
+        const handleVisibility = () => {
+            if (document.visibilityState === 'visible') syncElapsedFromStorage();
+        };
+        window.addEventListener('focus', syncElapsedFromStorage);
+        document.addEventListener('visibilitychange', handleVisibility);
+        return () => {
+            if (timerRef.current) clearInterval(timerRef.current);
+            window.removeEventListener('focus', syncElapsedFromStorage);
+            document.removeEventListener('visibilitychange', handleVisibility);
+        };
+    }, [isClockedIn, isTimerPaused, syncElapsedFromStorage]);
 
     useEffect(() => {
         if (!isClockedIn) return;
@@ -239,25 +236,9 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
     }, [user, selectedWorkOrderId]);
 
     const isJobAssignedToMe = useCallback(
-        (wo: WorkOrder): boolean => {
-            const candidateIds = new Set(
-                [workerRecord?.id, profile?.contactId, user?.uid].filter((v): v is string => Boolean(v)),
-            );
-            if (wo.assignedWorkerId && candidateIds.has(wo.assignedWorkerId)) return true;
-            if (wo.assignedEmployeeIds?.some((id) => candidateIds.has(id))) return true;
-            const woVisits = jobVisits.filter((v) => v.workOrderId === wo.id && v.status !== 'cancelled');
-            if (woVisits.some((v) => v.assignedEmployeeIds.some((id) => candidateIds.has(id)))) return true;
-
-            const candidateNames = [workerRecord?.name, profile?.displayName, user?.displayName]
-                .filter((n): n is string => Boolean(n && n.trim()))
-                .map((n) => n.trim().toLowerCase());
-            if (wo.assignedWorkerName && candidateNames.length > 0) {
-                const assignedLower = wo.assignedWorkerName.toLowerCase();
-                if (candidateNames.some((n) => assignedLower.includes(n))) return true;
-            }
-            return false;
-        },
-        [workerRecord, profile, user, jobVisits],
+        (wo: WorkOrder): boolean =>
+            isWorkOrderAssignedToWorkerIds(wo, jobVisits, [workerRecord?.id, profile?.contactId, user?.uid]),
+        [workerRecord?.id, profile?.contactId, user?.uid, jobVisits],
     );
 
     const myJobs = useMemo(
@@ -361,6 +342,11 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
 
     const handleClockIn = async () => {
         if (localStorage.getItem(FIELD_TIMER_KEY) && isClockedIn) return;
+        const activityBlock = activityTimerRunningBlock(localStorage.getItem(ACTIVITY_TIMER_STORAGE_KEY));
+        if (activityBlock) {
+            toast({ variant: 'destructive', title: 'Activity timer is already running', description: activityBlock });
+            return;
+        }
         if (!selectedWorkOrder && !window.confirm('No job is selected. Clock in on a location-only shift without a work order?')) return;
         const resolvedLocation = location.trim() || selectedWorkOrder?.locationName || selectedWorkOrder?.companyName || '';
         if (!resolvedLocation) {
@@ -390,17 +376,28 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
         if (selectedWorkOrder && user) {
             try {
                 const now = new Date(startTime);
-                if (selectedWorkOrder.status === 'scheduled') {
-                    await updateWorkOrderStatus(selectedWorkOrder.id, 'in_progress', user.uid);
-                } else {
-                    await updateWorkOrderFields(selectedWorkOrder.id, { arrivedAt: now, startedAt: now });
+                const statusSteps = resolveWorkOrderStatusSteps(selectedWorkOrder.status, 'in_progress');
+                for (const nextStatus of statusSteps) {
+                    await updateWorkOrderStatus(selectedWorkOrder.id, nextStatus, user.uid);
                 }
+                const arrivalPatch: Partial<WorkOrder> = { startedAt: now };
+                if (!selectedWorkOrder.arrivedAt) arrivalPatch.arrivedAt = now;
+                await updateWorkOrderFields(selectedWorkOrder.id, arrivalPatch);
+
                 if (selectedVisit) {
-                    await updateJobVisit(selectedVisit.id, { status: 'in_progress', arrivedAt: now, startedAt: now });
+                    await updateJobVisit(selectedVisit.id, {
+                        status: 'in_progress',
+                        arrivedAt: selectedVisit.arrivedAt || now,
+                        startedAt: selectedVisit.startedAt || now,
+                    });
                 }
                 void loadData();
-            } catch {
-                // Non-blocking: local timer already started.
+            } catch (error: any) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Shift started locally, but job status could not sync',
+                    description: error?.message || 'Your timer is running; job status will sync when connection is restored.',
+                });
             }
         }
 
@@ -466,24 +463,29 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
             const endTime = new Date(state.isPaused && state.pauseTime ? state.pauseTime : Date.now());
             const startTime = new Date(state.startTime);
             const activeWo = activeJobs.find((wo) => wo.id === state.workOrderId) || selectedWorkOrder;
+            const linkedContactId = state.contactId || activeWo?.contactId || null;
+            const linkedContact = linkedContactId ? contactsMap[linkedContactId] : undefined;
+            const resolvedBillableRate = isBillable
+                ? resolveClientBillingRate(linkedContact, DEFAULT_BILLABLE_RATE)
+                : 0;
 
             const logData: Omit<TimeLog, 'id'> = {
-                workerId: workerRecord?.id || user.uid,
+                workerId: workerRecord?.id || profile?.contactId || user.uid,
                 workerName: workerRecord?.name || profile?.displayName || user.displayName || user.email || 'Employee',
-                contactId: state.contactId || activeWo?.contactId || null,
+                contactId: linkedContactId,
                 contactName: state.contactName || activeWo?.companyName || null,
                 workOrderId: state.workOrderId || activeWo?.id || null,
                 jobVisitId: state.jobVisitId || null,
                 startTime,
                 endTime,
-                durationSeconds: Math.min(timerElapsedSeconds({ ...state, eventId: 'field', notes: '', isActive: true }), Math.max(1, Math.round((endTime.getTime() - startTime.getTime()) / 1000))),
+                durationSeconds: Math.min(fieldTimerElapsedSeconds(state), Math.max(1, Math.round((endTime.getTime() - startTime.getTime()) / 1000))),
                 location: state.location,
                 subject: state.jobTitle || (activeWo ? `${activeWo.workOrderNumber} - ${activeWo.title || activeWo.companyName}` : `Field Shift @ ${state.location}`),
                 notes: sessionNotes.trim() || `Mobile session logged via Field App at ${state.location}.`,
                 userId: user.uid,
                 status: 'unprocessed',
                 isBillable,
-                billableRate: workerRecord?.payRate || 85,
+                billableRate: resolvedBillableRate,
             };
 
             if (logData.durationSeconds < 60) {
@@ -499,12 +501,11 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
 
             if (state.workOrderId) {
                 try {
-                    const updatedFields: Partial<WorkOrder> = { departedAt: endTime };
-                    if (appendNotesToWorkOrder && sessionNotes.trim() && activeWo) {
-                        const stamp = `[${format(endTime, 'MMM d, h:mm a')} — ${logData.workerName}]: ${sessionNotes.trim()}`;
-                        updatedFields.notes = activeWo.notes ? `${activeWo.notes}\n\n${stamp}` : stamp;
-                    }
-                    await updateWorkOrderFields(state.workOrderId, updatedFields);
+                    const stamp =
+                        appendNotesToWorkOrder && sessionNotes.trim()
+                            ? `[${format(endTime, 'MMM d, h:mm a')} — ${logData.workerName}]: ${sessionNotes.trim()}`
+                            : '';
+                    await appendWorkOrderFieldNote(state.workOrderId, stamp, endTime);
                 } catch {
                     // Best-effort timestamp and note stamp.
                 }
@@ -539,9 +540,8 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
         const price = Number(newPartPrice) >= 0 ? Number(newPartPrice) : 0;
         setIsSavingPart(true);
         try {
-            const existingClean = workOrderItems.map(({ id: _id, workOrderId: _woId, userId: _uId, ...rest }) => rest);
-            const nextItems = [
-                ...existingClean,
+            const refreshed = await appendWorkOrderLineItem(
+                selectedWorkOrder.id,
                 {
                     description: `Materials — ${newPartDesc.trim()}`,
                     quantity: qty,
@@ -551,15 +551,8 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                     taxAmount: 0,
                     itemType: 'product' as const,
                 },
-            ];
-            const totals = calculateDocumentTotals(nextItems);
-            await updateWorkOrderWithLineItems(
-                selectedWorkOrder.id,
-                { totalAmount: totals.subtotal + totals.tax },
-                nextItems,
                 user.uid,
             );
-            const refreshed = await getWorkOrderLineItems(user.uid, selectedWorkOrder.id);
             setWorkOrderItems(refreshed);
             setNewPartDesc('');
             setNewPartQty('1');
@@ -574,12 +567,24 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
 
     const handleMarkVisitCompleted = async (visit: JobVisit) => {
         if (!user) return;
+        if (!window.confirm(`Mark "${visit.title}" as completed?`)) return;
         setIsSubmitting(true);
         try {
             const now = new Date();
             await updateJobVisit(visit.id, { status: 'completed', completedAt: now, departedAt: now });
+            const remainingOpenVisits = selectedWorkOrderVisits.filter(
+                (v) => v.id !== visit.id && v.status !== 'completed' && v.status !== 'cancelled',
+            );
             toast({ title: 'Visit Completed', description: `${visit.title} marked completed.` });
             await loadData();
+            if (
+                remainingOpenVisits.length === 0 &&
+                selectedWorkOrder &&
+                selectedWorkOrder.status !== 'completed' &&
+                window.confirm(`All scheduled visits for ${selectedWorkOrder.workOrderNumber} are now done. Mark the entire work order completed too?`)
+            ) {
+                await handleMarkJobCompleted(selectedWorkOrder, true);
+            }
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Could not complete visit', description: error.message });
         } finally {
@@ -587,14 +592,25 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
         }
     };
 
-    const handleMarkJobCompleted = async (wo: WorkOrder) => {
+    const handleMarkJobCompleted = async (wo: WorkOrder, skipConfirm: boolean = false) => {
         if (!user) return;
+        const activeTimer = parseFieldTimer(localStorage.getItem(FIELD_TIMER_KEY));
+        const clockedIntoThisJob = isClockedIn && activeTimer?.workOrderId === wo.id;
+        if (!skipConfirm) {
+            const promptMessage = clockedIntoThisJob
+                ? `You are still clocked in on ${wo.workOrderNumber}. Clock out now and mark the entire work order completed? (Completed is final.)`
+                : `Mark ${wo.workOrderNumber} (${wo.title || wo.companyName}) as completed? Completed work orders are final and ready for invoicing.`;
+            if (!window.confirm(promptMessage)) return;
+        }
+        if (clockedIntoThisJob) {
+            await handleClockOut();
+        }
         setIsSubmitting(true);
         try {
-            if (wo.status === 'scheduled') {
-                await updateWorkOrderStatus(wo.id, 'in_progress', user.uid);
+            const steps = resolveWorkOrderStatusSteps(wo.status, 'completed');
+            for (const step of steps) {
+                await updateWorkOrderStatus(wo.id, step, user.uid);
             }
-            await updateWorkOrderStatus(wo.id, 'completed', user.uid);
             toast({ title: 'Job Completed', description: `${wo.workOrderNumber} has been marked completed.` });
             await loadData();
         } catch (error: any) {
@@ -762,6 +778,23 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                       </CardHeader>
                       <CardContent className="pt-4">
                         <div className="space-y-2">
+                        {jobsLoadError && (
+                          <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                            <span className="flex items-center gap-1.5">
+                              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                              Could not load the latest job queue. Check your connection and retry.
+                            </span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-7 text-xs shrink-0"
+                              onClick={() => void loadData()}
+                            >
+                              Retry
+                            </Button>
+                          </div>
+                        )}
                         {filteredJobs.length === 0 ? (
                           <div className="rounded-lg border border-dashed p-5 text-xs text-muted-foreground text-center space-y-2">
                             <p>

@@ -14,7 +14,7 @@ import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { type ActivityReferenceData } from '@/hooks/use-activity-reference-data';
 import { DEFAULT_BILLABLE_RATE, resolveClientBillingRate } from '@/lib/activity-manager-options';
-import { parseTimerState, sessionEndMs, startTimerBlock, timerElapsedSeconds } from '@/lib/timer-state';
+import { FIELD_TIMER_STORAGE_KEY, fieldTimerRunningBlock, parseTimerState, sessionEndMs, startTimerBlock, timerElapsedSeconds } from '@/lib/timer-state';
 import { cn, formatTime } from '@/lib/utils';
 import { addTask, getTaskById, updateTask } from '@/services/project-service';
 import { type Contact } from '@/services/contact-service';
@@ -86,8 +86,9 @@ export function LiveTimerScreen({
         setBillableRate(initialEvent.billableRate);
       }
       if (autoStart) {
+        const fieldBlock = fieldTimerRunningBlock(localStorage.getItem(FIELD_TIMER_STORAGE_KEY));
         const running = parseTimerState(localStorage.getItem(TIMER_STORAGE_KEY));
-        const block = startTimerBlock(running, initialEvent.id);
+        const block = fieldBlock || startTimerBlock(running, initialEvent.id);
         if (!block) {
           const nextState: StoredTimerState = {
             eventId: initialEvent.id,
@@ -202,6 +203,11 @@ export function LiveTimerScreen({
   const handleStartTimer = async () => {
     if (!subject.trim()) {
       toast({ variant: 'destructive', title: 'What are you working on?', description: 'Enter a subject before starting the timer.' });
+      return;
+    }
+    const fieldBlock = fieldTimerRunningBlock(localStorage.getItem(FIELD_TIMER_STORAGE_KEY));
+    if (fieldBlock) {
+      toast({ variant: 'destructive', title: 'Field shift timer is running', description: fieldBlock });
       return;
     }
     const running = parseTimerState(localStorage.getItem(TIMER_STORAGE_KEY));

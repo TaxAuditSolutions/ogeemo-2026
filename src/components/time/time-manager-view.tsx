@@ -34,7 +34,7 @@ import { getFolders as getContactFolders } from '@/services/contact-folder-servi
 import { Textarea } from '../ui/textarea';
 import { cn, formatTime } from '@/lib/utils';
 import { computeDurationAndSource, type DurationSource } from '@/lib/duration-source';
-import { parseTimerState, sessionEndMs, sessionSecondsFrom, startTimerBlock, timerElapsedSeconds } from '@/lib/timer-state';
+import { FIELD_TIMER_STORAGE_KEY, fieldTimerRunningBlock, parseTimerState, sessionEndMs, sessionSecondsFrom, startTimerBlock, timerElapsedSeconds } from '@/lib/timer-state';
 import { useActivityForm } from '@/hooks/use-activity-form';
 import { useActivityReferenceData } from '@/hooks/use-activity-reference-data';
 import { ActivityFormFields } from '@/components/time/activity-form-fields';
@@ -271,6 +271,11 @@ export function TimeManagerView() {
     }, [user, subject, notes, selectedProjectId, selectedContactId, selectedWorkerId, isBillable, billableRate, activityType, toast, refData.reloadEvents]);
 
     const handleStartTimer = useCallback(async () => {
+        const fieldBlock = fieldTimerRunningBlock(localStorage.getItem(FIELD_TIMER_STORAGE_KEY));
+        if (fieldBlock) {
+            toast({ variant: 'destructive', title: 'Field shift timer is running', description: fieldBlock });
+            return;
+        }
         const running = parseTimerState(localStorage.getItem(TIMER_STORAGE_KEY));
         const block = startTimerBlock(running, eventToEdit?.id ?? '');
         if (block && running && (!eventToEdit || running.eventId !== eventToEdit.id)) {

@@ -4,12 +4,24 @@ import test from 'node:test';
 import { canMoveWorkOrder, isInvoiced, workOrderConversionProblem } from '../src/lib/work-orders';
 import { resolveDefaultExpanded } from '../src/lib/progressive-disclosure';
 import {
+  areAllVisitsDone,
   hasEmployeeVisitConflict,
   resolveVisitStatusForWorkOrder,
+  shouldStartWorkOrderFromVisits,
   validateDirectWorkOrder,
   validateJobVisit,
   type JobVisitLike,
 } from '../src/lib/work-order-visits';
+
+test('a started visit starts the work order, and finished visits flag it ready to complete', () => {
+  assert.equal(shouldStartWorkOrderFromVisits('scheduled', [{ status: 'in_progress' }]), true);
+  assert.equal(shouldStartWorkOrderFromVisits('pending', [{ status: 'in_progress' }]), true);
+  assert.equal(shouldStartWorkOrderFromVisits('scheduled', [{ status: 'scheduled' }]), false);
+  assert.equal(shouldStartWorkOrderFromVisits('completed', [{ status: 'in_progress' }]), false);
+  assert.equal(areAllVisitsDone([{ status: 'completed' }, { status: 'cancelled' }]), true);
+  assert.equal(areAllVisitsDone([{ status: 'completed' }, { status: 'scheduled' }]), false);
+  assert.equal(areAllVisitsDone([]), false);
+});
 
 test('only a completed, not-yet-invoiced work order can be invoiced', () => {
   assert.equal(workOrderConversionProblem('completed', null), null);

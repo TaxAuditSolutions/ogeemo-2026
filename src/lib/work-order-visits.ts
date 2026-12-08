@@ -68,6 +68,23 @@ export function hasEmployeeVisitConflict(
   });
 }
 
+/** A visit that has started means the job itself is under way. */
+export function shouldStartWorkOrderFromVisits(
+  workOrderStatus: string,
+  visits: ReadonlyArray<{ status: JobVisitStatus }>,
+): boolean {
+  return (
+    (workOrderStatus === 'pending' || workOrderStatus === 'scheduled') &&
+    visits.some((visit) => visit.status === 'in_progress')
+  );
+}
+
+/** True when every non-cancelled visit is done, so the work order can be completed. */
+export function areAllVisitsDone(visits: ReadonlyArray<{ status: JobVisitStatus }>): boolean {
+  const active = visits.filter((visit) => visit.status !== 'cancelled');
+  return active.length > 0 && active.every((visit) => visit.status === 'completed');
+}
+
 /**
  * Maps a work order status transition onto its active visits so scheduled visits
  * do not stay stuck in 'scheduled' when the job starts, completes, or cancels.

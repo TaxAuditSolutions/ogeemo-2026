@@ -25,6 +25,7 @@ import { CustomCalendar } from '@/components/ui/custom-calendar';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
     LoaderCircle, ArrowLeft, Calendar, User, CheckCircle, FileDigit, Clock,
     PlayCircle, XCircle, Briefcase, FileText, MapPin, Plus, Trash2, RotateCcw
@@ -54,6 +55,7 @@ import { type Event as TaskEvent } from '@/types/calendar-types';
 import { AccountingPageHeader } from './page-header';
 import { cn, formatTime } from '@/lib/utils';
 import { canMoveWorkOrder, isInvoiced } from '@/lib/work-orders';
+import { areAllVisitsDone, shouldStartWorkOrderFromVisits } from '@/lib/work-order-visits';
 import { calculateDocumentTotals } from '@/lib/document-totals';
 
 const formatCurrency = (amount: number) => {
@@ -260,9 +262,15 @@ export function WorkOrderDetailView({ workOrderId: embeddedWorkOrderId, onBack, 
                 ...(nextStatus === 'in_progress' ? { startedAt: now, arrivedAt: visit.arrivedAt || now } : {}),
                 ...(nextStatus === 'completed' ? { completedAt: now, departedAt: now } : {}),
             });
+            const updatedVisits = jobVisits.map((v) => (v.id === visit.id ? { ...v, status: nextStatus } : v));
+            if (shouldStartWorkOrderFromVisits(workOrder.status, updatedVisits)) {
+                await updateWorkOrderStatus(workOrder.id, 'in_progress', user.uid);
+            }
             toast({
                 title: `Visit ${nextStatus.replace(/_/g, ' ')}`,
-                description: `${visit.title} marked ${nextStatus.replace(/_/g, ' ')}.`,
+                description: nextStatus === 'completed' && workOrder.status === 'in_progress' && areAllVisitsDone(updatedVisits)
+                    ? 'All visits are done. Mark the work order as completed when you are ready.'
+                    : `${visit.title} marked ${nextStatus.replace(/_/g, ' ')}.`,
             });
             await loadData();
         } catch (error: any) {
@@ -446,6 +454,17 @@ export function WorkOrderDetailView({ workOrderId: embeddedWorkOrderId, onBack, 
     const config = statusConfig[workOrder.status];
     const StatusIcon = config.icon;
     const { subtotal, tax } = calculateDocumentTotals(lineItems);
+    const activeVisits = jobVisits.filter((v) => v.status !== 'cancelled' && v.status !== 'completed');
+    const nextVisit = activeVisits[0];
+    const visitEmployeeNames = Array.from(new Set(
+        jobVisits
+            .filter((v) => v.status !== 'cancelled')
+            .flatMap((v) => v.assignedEmployeeIds)
+            .map((id) => workers.find((w) => w.id === id)?.name)
+            .filter(Boolean) as string[],
+    ));
+    const assignedEmployeesLabel = visitEmployeeNames.length > 0 ? visitEmployeeNames.join(', ') : (workOrder.assignedWorkerName || 'Unassigned');
+    const allVisitsDone = areAllVisitsDone(jobVisits);
 
     return (
         <div className={cn("space-y-6 max-w-6xl mx-auto", !isEmbedded && "p-4 sm:p-6")}>
@@ -504,16 +523,18 @@ export function WorkOrderDetailView({ workOrderId: embeddedWorkOrderId, onBack, 
                                     <p className="text-sm">{workOrder.createdAt ? format(new Date(workOrder.createdAt), 'PPP') : '—'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Scheduled</p>
+                                    <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Next Visit</p>
                                     <p className="text-sm">
-                                        {workOrder.scheduledStart
-                                            ? `${format(new Date(workOrder.scheduledStart), 'PPP p')}${workOrder.scheduledEnd ? ` – ${format(new Date(workOrder.scheduledEnd), 'p')}` : ''}`
-                                            : 'Not scheduled'}
+                                        {nextVisit
+                                            ? `${format(new Date(nextVisit.scheduledStart), 'PPP p')} – ${format(new Date(nextVisit.scheduledEnd), 'p')}`
+                                            : workOrder.scheduledStart
+                                                ? `${format(new Date(workOrder.scheduledStart), 'PPP p')}${workOrder.scheduledEnd ? ` – ${format(new Date(workOrder.scheduledEnd), 'p')}` : ''}`
+                                                : 'Not scheduled'}
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Assigned Employee/s</p>
-                                    <p className="text-sm">{workOrder.assignedWorkerName || 'Unassigned'}</p>
+                                    <p className="text-sm">{assignedEmployeesLabel}</p>
                                 </div>
                                 <div>
                                     <p className="text-xs font-bold uppercase text-muted-foreground mb-1">Work Location</p>
@@ -658,13 +679,13 @@ export function WorkOrderDetailView({ workOrderId: embeddedWorkOrderId, onBack, 
                                     disabled={isUpdating}
                                 >
                                     <Plus className="mr-1.5 h-3.5 w-3.5" />
-                                    {jobVisits.length > 0 ? 'Add Another Visit' : 'Schedule Visit'}
+                                    {jobVisits.length > 0 ? 'Add Another Visit' : 'Schedule First Visit'}
                                 </Button>
                             )}
                         </CardHeader>
                         <CardContent className="pt-4">
                             {jobVisits.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">No job visits have been created yet.</p>
+                                <p className="text-sm text-muted-foreground">No job visits have been created yet. Schedule the first visit to assign employees and add it to the calendar.</p>
                             ) : (
                                 <div className="space-y-3">
                                     {jobVisits.map((visit, idx) => (
@@ -736,6 +757,97 @@ export function WorkOrderDetailView({ workOrderId: embeddedWorkOrderId, onBack, 
                             )}
                         </CardContent>
                     </Card>
+                    <Dialog open={showScheduleForm} onOpenChange={(open) => { if (!isUpdating) setShowScheduleForm(open); }}>
+                        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+                            <DialogHeader>
+                                <DialogTitle>{`Schedule Visit #${jobVisits.length + 1}`}</DialogTitle>
+                                <DialogDescription>Pick a date, time and crew. A calendar task is created for the visit.</DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-3">
+                                {jobVisits.length > 0 && (
+                                    <div>
+                                        <label className="text-xs font-medium text-muted-foreground block mb-1" htmlFor="work-order-visit-stage">
+                                            Visit Stage / Purpose (Optional)
+                                        </label>
+                                        <Input
+                                            id="work-order-visit-stage"
+                                            value={visitStage}
+                                            onChange={(e) => setVisitStage(e.target.value)}
+                                            placeholder={`e.g. Day ${jobVisits.length + 1} Installation, Follow-up, Final Inspection`}
+                                        />
+                                    </div>
+                                )}
+                                <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                                    <PopoverTrigger asChild>
+                                        <Button variant="outline" className="w-full justify-start">
+                                            <Calendar className="mr-2 h-4 w-4" />
+                                            {scheduledDate ? format(scheduledDate, 'PPP') : 'Pick a date'}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0">
+                                        <CustomCalendar
+                                            mode="single"
+                                            selected={scheduledDate}
+                                            onSelect={(date) => {
+                                                if (date) {
+                                                    setScheduledDate(date);
+                                                    setIsCalendarOpen(false);
+                                                }
+                                            }}
+                                            initialFocus
+                                        />
+                                    </PopoverContent>
+                                </Popover>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label className="text-sm font-bold mb-2 block" htmlFor="work-order-start">Start time</label>
+                                        <Input id="work-order-start" type="time" value={scheduledStartTime} onChange={(event) => setScheduledStartTime(event.target.value)} />
+                                    </div>
+                                    <div>
+                                        <label className="text-sm font-bold mb-2 block" htmlFor="work-order-end">End time</label>
+                                        <Input id="work-order-end" type="time" value={scheduledEndTime} onChange={(event) => setScheduledEndTime(event.target.value)} />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="text-sm font-bold mb-2 block" htmlFor="work-order-location">Work location</label>
+                                    <Input id="work-order-location" value={locationName} onChange={(event) => setLocationName(event.target.value)} placeholder="Street address or site name" />
+                                </div>
+                                <div>
+                                    <label className="text-sm font-bold mb-2 block" htmlFor="work-order-access">Access / site instructions</label>
+                                    <Textarea id="work-order-access" value={accessNotes} onChange={(event) => setAccessNotes(event.target.value)} placeholder="Gate code, parking, key, contact, and safety notes" rows={3} />
+                                </div>
+                                <div>
+                                    <label className="text-sm font-bold flex items-center gap-2 mb-2">
+                                        <User className="h-4 w-4" /> Assign Employees
+                                    </label>
+                                    {workers.length === 0 ? (
+                                        <p className="rounded-md border p-3 text-sm text-muted-foreground">No employees are configured yet.</p>
+                                    ) : (
+                                        <div className="space-y-2">
+                                            {workers.map(employee => (
+                                                <label key={employee.id} className="flex items-center gap-2 rounded-md border p-2 text-sm">
+                                                    <Checkbox
+                                                        checked={selectedEmployeeIds.includes(employee.id)}
+                                                        onCheckedChange={(checked) => setSelectedEmployeeIds(current => checked ? [...current, employee.id] : current.filter(id => id !== employee.id))}
+                                                    />
+                                                    <span>{employee.name}{employee.employeeNumber ? ` (${employee.employeeNumber})` : ''}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <Button className="w-full" onClick={handleSchedule} disabled={!scheduledDate || isUpdating}>
+                                        {isUpdating ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Calendar className="mr-2 h-4 w-4" />}
+                                        {workOrder.status === 'pending' ? 'Schedule & Create Calendar Task' : 'Save Visit & Update Schedule'}
+                                    </Button>
+                                    <Button variant="ghost" size="sm" onClick={() => setShowScheduleForm(false)} disabled={isUpdating}>
+                                        Cancel
+                                    </Button>
+                                </div>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
                     <Card className="shadow-lg">
                         <CardHeader className="bg-primary/5 border-b">
                             <CardTitle className="text-base">Recorded Field Time Logs</CardTitle>
@@ -777,121 +889,17 @@ export function WorkOrderDetailView({ workOrderId: embeddedWorkOrderId, onBack, 
                 <div className="space-y-4">
                     <Card className="shadow-lg">
                         <CardHeader className="bg-primary/5 border-b">
-                            <CardTitle className="text-base">Actions</CardTitle>
+                            <CardTitle className="text-base">Status</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {(workOrder.status === 'pending' || showScheduleForm) && (
-                                <div className="space-y-3 rounded-lg border bg-muted/10 p-3">
-                                    <div>
-                                        <label className="text-sm font-bold flex items-center gap-2 mb-2">
-                                            <Calendar className="h-4 w-4" />
-                                            {jobVisits.length > 0 ? `Schedule Visit #${jobVisits.length + 1}` : 'Schedule Visit #1'}
-                                        </label>
-                                        {jobVisits.length > 0 && (
-                                            <div className="mb-2.5">
-                                                <label className="text-xs font-medium text-muted-foreground block mb-1" htmlFor="work-order-visit-stage">
-                                                    Visit Stage / Purpose (Optional)
-                                                </label>
-                                                <Input
-                                                    id="work-order-visit-stage"
-                                                    value={visitStage}
-                                                    onChange={(e) => setVisitStage(e.target.value)}
-                                                    placeholder={`e.g. Day ${jobVisits.length + 1} Installation, Follow-up, Final Inspection`}
-                                                />
-                                            </div>
-                                        )}
-                                        <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-                                            <PopoverTrigger asChild>
-                                                <Button variant="outline" className="w-full justify-start">
-                                                    <Calendar className="mr-2 h-4 w-4" />
-                                                    {scheduledDate ? format(scheduledDate, 'PPP') : 'Pick a date'}
-                                                </Button>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-auto p-0">
-                                                <CustomCalendar
-                                                    mode="single"
-                                                    selected={scheduledDate}
-                                                    onSelect={(date) => {
-                                                        if (date) {
-                                                            setScheduledDate(date);
-                                                            setIsCalendarOpen(false);
-                                                        }
-                                                    }}
-                                                    initialFocus
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <div>
-                                            <label className="text-sm font-bold mb-2 block" htmlFor="work-order-start">Start time</label>
-                                            <Input id="work-order-start" type="time" value={scheduledStartTime} onChange={(event) => setScheduledStartTime(event.target.value)} />
-                                        </div>
-                                        <div>
-                                            <label className="text-sm font-bold mb-2 block" htmlFor="work-order-end">End time</label>
-                                            <Input id="work-order-end" type="time" value={scheduledEndTime} onChange={(event) => setScheduledEndTime(event.target.value)} />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-bold mb-2 block" htmlFor="work-order-location">Work location</label>
-                                        <Input id="work-order-location" value={locationName} onChange={(event) => setLocationName(event.target.value)} placeholder="Street address or site name" />
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-bold mb-2 block" htmlFor="work-order-access">Access / site instructions</label>
-                                        <Textarea id="work-order-access" value={accessNotes} onChange={(event) => setAccessNotes(event.target.value)} placeholder="Gate code, parking, key, contact, and safety notes" rows={3} />
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-bold flex items-center gap-2 mb-2">
-                                            <User className="h-4 w-4" /> Assign Employees
-                                        </label>
-                                        {workers.length === 0 ? (
-                                            <p className="rounded-md border p-3 text-sm text-muted-foreground">No employees are configured yet.</p>
-                                        ) : (
-                                            <div className="space-y-2">
-                                                {workers.map(employee => (
-                                                    <label key={employee.id} className="flex items-center gap-2 rounded-md border p-2 text-sm">
-                                                        <Checkbox
-                                                            checked={selectedEmployeeIds.includes(employee.id)}
-                                                            onCheckedChange={(checked) => setSelectedEmployeeIds(current => checked ? [...current, employee.id] : current.filter(id => id !== employee.id))}
-                                                        />
-                                                        <span>{employee.name}{employee.employeeNumber ? ` (${employee.employeeNumber})` : ''}</span>
-                                                    </label>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="flex flex-col gap-2">
-                                        <Button
-                                            className="w-full"
-                                            onClick={handleSchedule}
-                                            disabled={!scheduledDate || isUpdating}
-                                        >
-                                            {isUpdating ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Calendar className="mr-2 h-4 w-4" />}
-                                            {workOrder.status === 'pending' ? 'Schedule & Create Calendar Task' : 'Save Visit & Update Schedule'}
-                                        </Button>
-                                        {workOrder.status !== 'pending' && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => setShowScheduleForm(false)}
-                                                disabled={isUpdating}
-                                            >
-                                                Cancel
-                                            </Button>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-
-                            {(workOrder.status === 'scheduled' || workOrder.status === 'in_progress') && !showScheduleForm && (
+                            {workOrder.status === 'pending' && (
                                 <Button
-                                    variant="outline"
                                     className="w-full"
                                     onClick={() => setShowScheduleForm(true)}
                                     disabled={isUpdating}
                                 >
                                     <Calendar className="mr-2 h-4 w-4" />
-                                    Schedule Another Visit / Reassign
+                                    Schedule First Visit
                                 </Button>
                             )}
 
@@ -905,6 +913,12 @@ export function WorkOrderDetailView({ workOrderId: embeddedWorkOrderId, onBack, 
                                     {isUpdating ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <PlayCircle className="mr-2 h-4 w-4" />}
                                     Start Work
                                 </Button>
+                            )}
+
+                            {workOrder.status === 'in_progress' && allVisitsDone && (
+                                <p className="rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-900">
+                                    All visits are done. You can mark this work order completed.
+                                </p>
                             )}
 
                             {workOrder.status === 'in_progress' && (

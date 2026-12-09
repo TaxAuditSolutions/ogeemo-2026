@@ -59,6 +59,8 @@ import { Badge } from '@/components/ui/badge';
 import { cn, formatCurrency } from '@/lib/utils';
 import { parseBankCsv } from '@/lib/bank-csv';
 import { mergeStatementRows, toStatementRow, uploadSummary, type StatementRow } from '@/lib/bank-statement-rows';
+import type { PlaidInstitution } from '@/lib/plaid-institutions';
+import { fetchWithSession } from '@/lib/server-session';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
@@ -143,6 +145,12 @@ export function BankStatementsView() {
 
   const [accounts, setAccounts] = React.useState<InternalAccount[]>([]);
   const [isLinkDialogOpen, setIsLinkDialogOpen] = React.useState(false);
+  const [institutions, setInstitutions] = React.useState<PlaidInstitution[]>([]);
+  const [institutionEnvironment, setInstitutionEnvironment] = React.useState<'sandbox' | 'production' | null>(null);
+  const [institutionLookupError, setInstitutionLookupError] = React.useState<string | null>(null);
+  const [isLoadingInstitutions, setIsLoadingInstitutions] = React.useState(false);
+  const [institutionPickerOpen, setInstitutionPickerOpen] = React.useState(false);
+  const [selectedInstitutionId, setSelectedInstitutionId] = React.useState('');
   const [isAccountDialogOpen, setIsAccountDialogOpen] = React.useState(false);
   const [accountForm, setAccountForm] = React.useState(emptyAccountForm);
   const [editingAccount, setEditingAccount] = React.useState<InternalAccount | null>(null);
@@ -264,6 +272,25 @@ export function BankStatementsView() {
         title: 'Bank link is not available yet',
         description: 'Upload a CSV statement for the account instead. Open an account and choose Upload CSV Statement.',
     });
+  };
+
+  const handleInstitutionLookup = async () => {
+    setIsLoadingInstitutions(true);
+    setInstitutionLookupError(null);
+    setInstitutions([]);
+    setSelectedInstitutionId('');
+    setInstitutionEnvironment(null);
+    try {
+      const response = await fetchWithSession('/api/bank-institutions');
+      const data = await response.json();
+      if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not load institutions.');
+      setInstitutions(data.institutions);
+      setInstitutionEnvironment(data.environment);
+    } catch (error) {
+      setInstitutionLookupError(error instanceof Error ? error.message : 'Could not load institutions.');
+    } finally {
+      setIsLoadingInstitutions(false);
+    }
   };
 
   const handleOpenAccountDialog = (account?: InternalAccount) => {
@@ -399,20 +426,62 @@ export function BankStatementsView() {
                 <DialogHeader>
                     <div className="flex items-center gap-2 text-primary mb-1">
                         <Link2 className="h-6 w-6" />
-                        <DialogTitle>Connect Financial Institution</DialogTitle>
+                        <DialogTitle>Canadian Bank and Credit Union Lookup</DialogTitle>
                     </div>
-                    <DialogDescription>Securely synchronize bank data using Plaid.</DialogDescription>
+                    <DialogDescription>Check Plaid&apos;s available Canadian institutions. Bank connections are not available yet.</DialogDescription>
                 </DialogHeader>
                 <div className="py-6 space-y-4">
                     <div className="flex items-start gap-4 p-4 border rounded-xl bg-primary/5">
                         <ShieldCheck className="h-6 w-6 text-primary shrink-0" />
                         <p className="text-xs text-muted-foreground leading-relaxed">
-                            Ogeemo never sees or stores your credentials. Connections are encrypted end-to-end via Plaid's secure portal.
+                            Use a CSV statement until bank connections are available. Do not enter your banking credentials into Ogeemo.
                         </p>
                     </div>
+                    <Button type="button" variant="outline" className="w-full" onClick={handleInstitutionLookup} disabled={isLoadingInstitutions}>
+                        {isLoadingInstitutions && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+                        {institutionEnvironment ? 'Refresh institution list' : 'Load institutions'}
+                    </Button>
+                    {institutionLookupError && <p role="alert" className="text-sm text-destructive">{institutionLookupError}</p>}
+                    {institutionEnvironment && (
+                        <div className="space-y-2">
+                            <p className="text-xs text-muted-foreground">
+                                {institutionEnvironment === 'sandbox'
+                                    ? 'Sandbox results are test data and do not confirm real bank coverage.'
+                                    : 'Only institutions Plaid lists as supporting transactions are shown. Coverage may change.'}
+                            </p>
+                            <Popover open={institutionPickerOpen} onOpenChange={setInstitutionPickerOpen}>
+                                <PopoverTrigger asChild>
+                                    <Button type="button" variant="outline" role="combobox" aria-expanded={institutionPickerOpen} className="w-full justify-between">
+                                        <span className="truncate">{institutions.find(i => i.id === selectedInstitutionId)?.name || 'Search banks and credit unions'}</span>
+                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0" />
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-[min(90vw,28rem)] p-0" align="start">
+                                    <Command>
+                                        <CommandInput placeholder="Search by institution name" />
+                                        <CommandList>
+                                            <CommandEmpty>No matching institutions found.</CommandEmpty>
+                                            <CommandGroup>
+                                                {institutions.map(institution => (
+                                                    <CommandItem key={institution.id} value={`${institution.name} ${institution.id}`} onSelect={() => {
+                                                        setSelectedInstitutionId(institution.id);
+                                                        setInstitutionPickerOpen(false);
+                                                    }}>
+                                                        <Check className={cn('mr-2 h-4 w-4', selectedInstitutionId === institution.id ? 'opacity-100' : 'opacity-0')} />
+                                                        {institution.name}
+                                                    </CommandItem>
+                                                ))}
+                                            </CommandGroup>
+                                        </CommandList>
+                                    </Command>
+                                </PopoverContent>
+                            </Popover>
+                            <p className="text-xs text-muted-foreground">Selecting an institution does not connect an account. Use CSV if it is not listed.</p>
+                        </div>
+                    )}
                 </div>
                 <DialogFooter>
-                    <Button onClick={handlePlaidContinue} className="w-full h-12 text-lg font-bold">Continue to Plaid</Button>
+                    <Button onClick={handlePlaidContinue} className="w-full h-12 text-lg font-bold">Use CSV instead</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -559,7 +628,7 @@ export function BankStatementsView() {
                                     <Plus className="mr-2 h-4 w-4" /> Add An Account
                                 </Button>
                                 <Button onClick={() => setIsLinkDialogOpen(true)}>
-                                    <Link2 className="mr-2 h-4 w-4" /> Secure Bank Link
+                                    <Link2 className="mr-2 h-4 w-4" /> Find a Canadian Bank
                                 </Button>
                             </div>
                         </CardHeader>
@@ -656,7 +725,7 @@ export function BankStatementsView() {
                             </CardHeader>
                             <CardContent>
                                 <p className="text-xs text-muted-foreground leading-relaxed">
-                                    Ingest CSV transactions or link via Plaid to build your Black Box of Evidence without redundant manual entry.
+                                    Upload CSV transactions to review your bank activity. Bank connections are not available yet.
                                 </p>
                             </CardContent>
                         </Card>

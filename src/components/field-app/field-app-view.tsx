@@ -8,9 +8,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
     Clock, Play, Pause, LogIn, LogOut, Landmark, MapPin, User, LoaderCircle,
-    Briefcase, CheckCircle, Phone, Mail, Package, Plus, Search, Users, AlertTriangle
+    Briefcase, Check, CheckCircle, ChevronDown, Phone, Mail, Package, Plus, Search, Users, AlertTriangle
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, isSameDay } from 'date-fns';
@@ -51,6 +53,7 @@ import {
 import { getWorkers, type Worker } from '@/services/payroll-service';
 import { getContacts, type Contact } from '@/services/contact-service';
 import { cn } from '@/lib/utils';
+import { CreateWorkOrderDialog } from '@/components/accounting/create-work-order-dialog';
 import { WorkOrderDetailView } from '@/components/accounting/work-order-detail-view';
 
 const formatTimeDisplay = (totalSeconds: number): string => {
@@ -78,6 +81,8 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
     const [jobScopeFilter, setJobScopeFilter] = useState<'my' | 'all'>('my');
     const [dateFilter, setDateFilter] = useState<'all' | 'today'>('all');
     const [searchQuery, setSearchQuery] = useState('');
+    const [isWoPickerOpen, setIsWoPickerOpen] = useState(false);
+    const [isCreateWoOpen, setIsCreateWoOpen] = useState(false);
     const [selectedWorkOrderId, setSelectedWorkOrderId] = useState<string>('');
     const [viewedWorkOrderId, setViewedWorkOrderId] = useState<string>('');
     const [isReturningToJobs, setIsReturningToJobs] = useState(false);
@@ -332,6 +337,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
         setSelectedWorkOrderId('');
         setSelectedVisitId('');
         setViewedWorkOrderId('');
+        setIsWoPickerOpen(true);
     };
 
     const handleOpenWorkOrder = (wo: WorkOrder) => {
@@ -642,9 +648,12 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
 
     return (
         <div className="flex flex-col min-h-screen bg-muted/20">
-            <header className="flex items-center justify-between p-4 border-b bg-background shadow-sm">
+            <header className="flex flex-wrap items-center justify-between gap-2 p-4 border-b bg-background shadow-sm">
                 <Logo />
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button size="sm" onClick={() => setIsCreateWoOpen(true)}>
+                        <Plus className="mr-1.5 h-4 w-4" /> Create Work Order
+                    </Button>
                     <Button variant="outline" size="sm" onClick={() => router.push('/field-operations')}>
                         <MapPin className="mr-2 h-4 w-4" /> Field Ops Hub
                     </Button>
@@ -654,7 +663,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                 </div>
             </header>
 
-            <main className="flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full space-y-6">
+            <main className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-6">
                 <Card className="border-t-4 border-t-primary shadow-md">
                     <CardContent className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
@@ -674,34 +683,26 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
-                            <button
-                                type="button"
-                                onClick={() => setJobScopeFilter('my')}
-                                className={cn(
-                                    'rounded-lg border px-3 py-2 text-left transition',
-                                    jobScopeFilter === 'my' ? 'border-primary bg-primary/10' : 'bg-muted/20 hover:bg-muted/40',
-                                )}
-                            >
+                        <div className="grid grid-cols-3 gap-3 w-full sm:w-auto">
+                            <div className="rounded-lg border bg-muted/20 px-3 py-2 text-left">
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">My Jobs</p>
                                 <p className="text-lg font-bold text-primary">{myJobs.length}</p>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setJobScopeFilter('all')}
-                                className={cn(
-                                    'rounded-lg border px-3 py-2 text-left transition',
-                                    jobScopeFilter === 'all' ? 'border-primary bg-primary/10' : 'bg-muted/20 hover:bg-muted/40',
-                                )}
-                            >
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">All Jobs</p>
+                            </div>
+                            <div className="rounded-lg border bg-muted/20 px-3 py-2 text-left">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">All Open</p>
                                 <p className="text-lg font-bold text-foreground">{activeJobs.length}</p>
-                            </button>
+                            </div>
+                            <div className="rounded-lg border bg-muted/20 px-3 py-2 text-left">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Shift Status</p>
+                                <p className={cn("text-sm font-bold mt-0.5", isClockedIn ? "text-green-600" : "text-muted-foreground")}>
+                                    {isClockedIn ? (isTimerPaused ? 'Paused' : 'Clocked In') : 'Ready'}
+                                </p>
+                            </div>
                         </div>
                     </CardContent>
                 </Card>
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                  <div className="space-y-6 lg:col-span-7">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+                  <div className="space-y-6 lg:col-span-6">
                     {viewedWorkOrderId ? (
                       <WorkOrderDetailView
                         key={viewedWorkOrderId}
@@ -711,40 +712,92 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                       />
                     ) : (
                     <Card className="shadow-md">
-                      <CardHeader className="pb-3 border-b bg-muted/15">
+                      <CardHeader className="pb-3 border-b bg-muted/15 space-y-3">
+                        <div>
+                          <CardTitle className="text-base flex items-center gap-2">
+                            <Briefcase className="h-4 w-4 text-primary" />
+                            1. Select Work Order ({filteredJobs.length})
+                          </CardTitle>
+                          <CardDescription className="text-xs mt-0.5">
+                            Pick a work order below or click Select WO # to load it into the timer.
+                          </CardDescription>
+                        </div>
+
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <CardTitle className="text-base flex items-center gap-2">
-                              <Briefcase className="h-4 w-4 text-primary" />
-                              Field Job Queue ({filteredJobs.length})
-                            </CardTitle>
-                            <CardDescription className="text-xs mt-0.5">
-                              Select a job to clock in, or tap its name to view the work order.
-                            </CardDescription>
-                          </div>
                           <div className="inline-flex rounded-lg border bg-background p-0.5">
                             <Button
                               type="button"
                               size="sm"
                               variant={jobScopeFilter === 'my' ? 'default' : 'ghost'}
-                              className="h-7 px-2.5 text-xs"
+                              className="h-8 px-3 text-xs"
                               onClick={() => setJobScopeFilter('my')}
                             >
-                              <User className="mr-1 h-3 w-3" /> My Jobs ({myJobs.length})
+                              <User className="mr-1 h-3.5 w-3.5" /> My Jobs ({myJobs.length})
                             </Button>
                             <Button
                               type="button"
                               size="sm"
                               variant={jobScopeFilter === 'all' ? 'default' : 'ghost'}
-                              className="h-7 px-2.5 text-xs"
+                              className="h-8 px-3 text-xs"
                               onClick={() => setJobScopeFilter('all')}
                             >
-                              <Users className="mr-1 h-3 w-3" /> All Jobs ({activeJobs.length})
+                              <Users className="mr-1 h-3.5 w-3.5" /> All Jobs ({activeJobs.length})
                             </Button>
                           </div>
+
+                          <Popover open={isWoPickerOpen} onOpenChange={setIsWoPickerOpen}>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="default"
+                                  disabled={isClockedIn}
+                                  className="h-8 px-3 text-xs font-semibold shadow-sm"
+                                >
+                                  <Briefcase className="mr-1.5 h-3.5 w-3.5" />
+                                  {selectedWorkOrder
+                                    ? `Select WO #: ${selectedWorkOrder.workOrderNumber}`
+                                    : 'Select WO #'}
+                                  <ChevronDown className="ml-1.5 h-3.5 w-3.5 opacity-80" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-80 p-0" align="end">
+                                <Command>
+                                  <CommandInput placeholder="Type WO #, client, or job title..." />
+                                  <CommandList>
+                                    <CommandEmpty>No open work orders found.</CommandEmpty>
+                                    <CommandGroup heading="Open Work Orders">
+                                      {activeJobs.map((wo) => (
+                                        <CommandItem
+                                          key={wo.id}
+                                          value={`${wo.workOrderNumber} ${wo.title || ''} ${wo.companyName}`}
+                                          onSelect={() => {
+                                            setIsWoPickerOpen(false);
+                                            handleOpenWorkOrder(wo);
+                                          }}
+                                        >
+                                          <Check
+                                            className={cn(
+                                              'mr-2 h-4 w-4 shrink-0 text-primary',
+                                              selectedWorkOrderId === wo.id ? 'opacity-100' : 'opacity-0',
+                                            )}
+                                          />
+                                          <div className="min-w-0 flex-1">
+                                            <span className="font-bold text-xs block">{wo.workOrderNumber}</span>
+                                            <span className="truncate text-xs text-muted-foreground block">
+                                              {wo.title ? `${wo.title} — ` : ''}{wo.companyName}
+                                            </span>
+                                          </div>
+                                        </CommandItem>
+                                      ))}
+                                    </CommandGroup>
+                                  </CommandList>
+                                </Command>
+                              </PopoverContent>
+                            </Popover>
                         </div>
 
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <div className="relative flex-1 min-w-[180px]">
                             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                             <Input
@@ -815,7 +868,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                             )}
                           </div>
                         ) : (
-                          <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                          <div className="space-y-2.5 max-h-[34rem] overflow-y-auto pr-1">
                             {filteredJobs.map((wo) => {
                               const isSelected = selectedWorkOrderId === wo.id;
                               const assignedToMe = isJobAssignedToMe(wo);
@@ -859,9 +912,30 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                                       </div>
                                       <p className="text-xs text-muted-foreground truncate mt-0.5">{wo.companyName}</p>
                                     </div>
-                                    <Badge variant="outline" className="text-[10px] shrink-0 capitalize">
-                                      {wo.status.replace(/_/g, ' ')}
-                                    </Badge>
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                      <Badge variant="outline" className="text-[10px] capitalize">
+                                        {wo.status.replace(/_/g, ' ')}
+                                      </Badge>
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant={isSelected ? 'default' : 'outline'}
+                                        disabled={isClockedIn && !isSelected}
+                                        className="h-7 px-2.5 text-xs"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleOpenWorkOrder(wo);
+                                        }}
+                                      >
+                                        {isSelected ? (
+                                          <>
+                                            <Check className="mr-1 h-3 w-3" /> Open WO
+                                          </>
+                                        ) : (
+                                          'Select WO'
+                                        )}
+                                      </Button>
+                                    </div>
                                   </div>
                                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                                     {start && (
@@ -892,232 +966,14 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                       </CardContent>
                     </Card>
                     )}
-
-                    {!viewedWorkOrderId && selectedWorkOrder && (
-                      <Card className="border-primary/30 shadow-md">
-                        <CardHeader className="pb-3 border-b bg-primary/5">
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <div>
-                              <CardTitle className="text-base text-primary">
-                                {selectedWorkOrder.workOrderNumber} — {selectedWorkOrder.title || selectedWorkOrder.companyName}
-                              </CardTitle>
-                              <CardDescription className="text-xs font-medium text-foreground mt-0.5">
-                                Client: {selectedWorkOrder.companyName}
-                              </CardDescription>
-                            </div>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {(selectedClientContact?.businessPhone || selectedClientContact?.cellPhone) && (
-                                <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
-                                  <a href={`tel:${selectedClientContact.businessPhone || selectedClientContact.cellPhone}`}>
-                                    <Phone className="mr-1 h-3 w-3 text-primary" /> Call Client
-                                  </a>
-                                </Button>
-                              )}
-                              {selectedClientContact?.email && (
-                                <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
-                                  <a href={`mailto:${selectedClientContact.email}`}>
-                                    <Mail className="mr-1 h-3 w-3 text-primary" /> Email
-                                  </a>
-                                </Button>
-                              )}
-                              {selectedWorkOrder.locationName && (
-                                <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
-                                  <a
-                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedWorkOrder.locationName)}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    <MapPin className="mr-1 h-3 w-3 text-primary" /> Directions
-                                  </a>
-                                </Button>
-                              )}
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 px-2 text-xs"
-                                onClick={() => setViewedWorkOrderId(selectedWorkOrder.id)}
-                              >
-                                View Work Order
-                              </Button>
-                            </div>
-                          </div>
-                        </CardHeader>
-                        <CardContent className="pt-4 space-y-4">
-                          {selectedWorkOrderVisits.length > 0 && (
-                            <div className="space-y-1.5">
-                              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                                Scheduled Visits ({selectedWorkOrderVisits.length})
-                              </Label>
-                              <div className="grid gap-2 sm:grid-cols-2">
-                                {selectedWorkOrderVisits.map((v, idx) => {
-                                  const isCurrentVisit = selectedVisit?.id === v.id;
-                                  return (
-                                    <div
-                                      key={v.id}
-                                      onClick={() => {
-                                        if (!isClockedIn) {
-                                          setSelectedVisitId(v.id);
-                                          if (v.locationName) setLocation(v.locationName);
-                                        }
-                                      }}
-                                      className={cn(
-                                        'rounded-lg border p-2.5 text-xs cursor-pointer transition',
-                                        isCurrentVisit ? 'border-primary bg-primary/5' : 'hover:bg-muted/40',
-                                      )}
-                                    >
-                                      <div className="flex items-center justify-between gap-1">
-                                        <span className="font-bold text-primary">Visit #{idx + 1}</span>
-                                        <Badge variant="outline" className="text-[10px] capitalize">
-                                          {v.status.replace(/_/g, ' ')}
-                                        </Badge>
-                                      </div>
-                                      <p className="mt-1 font-medium truncate">{v.title}</p>
-                                      <p className="text-muted-foreground">
-                                        {format(new Date(v.scheduledStart), 'MMM d, h:mm a')} – {format(new Date(v.scheduledEnd), 'h:mm a')}
-                                      </p>
-                                      {v.status !== 'completed' && (
-                                        <Button
-                                          type="button"
-                                          variant="outline"
-                                          size="sm"
-                                          className="mt-2 h-6 w-full text-[11px]"
-                                          disabled={isSubmitting}
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            void handleMarkVisitCompleted(v);
-                                          }}
-                                        >
-                                          <CheckCircle className="mr-1 h-3 w-3 text-green-600" /> Mark Visit #{idx + 1} Done
-                                        </Button>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          )}
-
-                          {selectedVisit?.accessNotes && (
-                            <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 border border-amber-200">
-                              <p className="font-bold uppercase tracking-wider text-[10px] mb-0.5">Site Access & Entry Instructions</p>
-                              <p>{selectedVisit.accessNotes}</p>
-                            </div>
-                          )}
-
-                          {selectedWorkOrder.notes && (
-                            <div className="rounded-lg bg-muted/30 p-3 text-xs border">
-                              <p className="font-bold uppercase tracking-wider text-[10px] text-muted-foreground mb-1">
-                                Scope of Work & Technician Instructions
-                              </p>
-                              <p className="whitespace-pre-wrap leading-relaxed">{selectedWorkOrder.notes}</p>
-                            </div>
-                          )}
-
-                          {!showMaterials ? (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="w-full justify-between border-dashed text-xs font-medium"
-                              onClick={() => setShowMaterials(true)}
-                            >
-                              <span className="inline-flex items-center gap-1.5">
-                                <Package className="h-3.5 w-3.5 text-primary" />
-                                + Log Materials / Parts Used on Job
-                              </span>
-                              <span className="text-muted-foreground">
-                                {workOrderItems.length > 0 ? `${workOrderItems.length} item(s)` : 'Optional'}
-                              </span>
-                            </Button>
-                          ) : (
-                            <div className="rounded-lg border bg-muted/15 p-3 space-y-2.5">
-                              <div className="flex items-center justify-between">
-                                <Label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                                  <Package className="h-3.5 w-3.5 text-primary" />
-                                  Materials & Line Items on Job ({workOrderItems.length})
-                                </Label>
-                                <button
-                                  type="button"
-                                  onClick={() => setShowMaterials(false)}
-                                  className="text-xs text-muted-foreground hover:text-foreground underline"
-                                >
-                                  Collapse
-                                </button>
-                              </div>
-                              {workOrderItems.length > 0 && (
-                                <div className="space-y-1 max-h-28 overflow-y-auto text-xs border-b pb-2">
-                                  {workOrderItems.map((item, idx) => (
-                                    <div key={item.id || idx} className="flex items-center justify-between gap-2">
-                                      <span className="truncate">{item.description} (x{item.quantity})</span>
-                                      <span className="font-mono font-medium">${(item.quantity * item.price).toFixed(2)}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                              <div className="grid gap-2 sm:grid-cols-12">
-                                <Input
-                                  placeholder="Add material / part used on site..."
-                                  value={newPartDesc}
-                                  onChange={(e) => setNewPartDesc(e.target.value)}
-                                  className="h-8 text-xs sm:col-span-6 bg-background"
-                                />
-                                <Input
-                                  type="number"
-                                  min="1"
-                                  step="1"
-                                  placeholder="Qty"
-                                  value={newPartQty}
-                                  onChange={(e) => setNewPartQty(e.target.value)}
-                                  className="h-8 text-xs sm:col-span-2 bg-background"
-                                />
-                                <Input
-                                  type="number"
-                                  min="0"
-                                  step="0.01"
-                                  placeholder="Price ($)"
-                                  value={newPartPrice}
-                                  onChange={(e) => setNewPartPrice(e.target.value)}
-                                  className="h-8 text-xs sm:col-span-2 bg-background"
-                                />
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  className="h-8 text-xs sm:col-span-2"
-                                  onClick={handleAddFieldMaterial}
-                                  disabled={isSavingPart}
-                                >
-                                  {isSavingPart ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-                                </Button>
-                              </div>
-                            </div>
-                          )}
-
-                          {selectedWorkOrder.status !== 'completed' && (
-                            <div className="flex justify-end pt-1">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="text-xs border-green-200 text-green-700 hover:bg-green-50"
-                                disabled={isSubmitting}
-                                onClick={() => void handleMarkJobCompleted(selectedWorkOrder)}
-                              >
-                                <CheckCircle className="mr-1.5 h-3.5 w-3.5 text-green-600" />
-                                Mark Entire Work Order Completed
-                              </Button>
-                            </div>
-                          )}
-                        </CardContent>
-                      </Card>
-                    )}
                   </div>
 
-                  <div className="space-y-6 lg:col-span-5">
+                  <div className="space-y-6 lg:col-span-6">
                     <Card className="shadow-md">
                       <CardHeader className="pb-3 border-b bg-muted/15">
                         <CardTitle className="text-base flex items-center gap-2">
                           <Clock className="h-4 w-4 text-primary" />
-                          Shift Timer & Field Log
+                          2. Shift Timer & Field Log
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-5 pt-4">
@@ -1228,6 +1084,224 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                         </div>
                     </CardContent>
                 </Card>
+
+                    {!viewedWorkOrderId && selectedWorkOrder && (
+                      <Card className="border-primary/30 shadow-md">
+                        <CardHeader className="pb-3 border-b bg-primary/5">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                              <CardTitle className="text-base text-primary">
+                                {selectedWorkOrder.workOrderNumber} — {selectedWorkOrder.title || selectedWorkOrder.companyName}
+                              </CardTitle>
+                              <CardDescription className="text-xs font-medium text-foreground mt-0.5">
+                                Client: {selectedWorkOrder.companyName}
+                              </CardDescription>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {(selectedClientContact?.businessPhone || selectedClientContact?.cellPhone) && (
+                                <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
+                                  <a href={`tel:${selectedClientContact.businessPhone || selectedClientContact.cellPhone}`}>
+                                    <Phone className="mr-1 h-3 w-3 text-primary" /> Call Client
+                                  </a>
+                                </Button>
+                              )}
+                              {selectedClientContact?.email && (
+                                <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
+                                  <a href={`mailto:${selectedClientContact.email}`}>
+                                    <Mail className="mr-1 h-3 w-3 text-primary" /> Email
+                                  </a>
+                                </Button>
+                              )}
+                              {selectedWorkOrder.locationName && (
+                                <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
+                                  <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedWorkOrder.locationName)}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    <MapPin className="mr-1 h-3 w-3 text-primary" /> Directions
+                                  </a>
+                                </Button>
+                              )}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 px-2 text-xs"
+                                onClick={() => setViewedWorkOrderId(selectedWorkOrder.id)}
+                              >
+                                View Work Order
+                              </Button>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="pt-4 space-y-4">
+                          {selectedVisit?.accessNotes && (
+                            <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 border border-amber-200">
+                              <p className="font-bold uppercase tracking-wider text-[10px] mb-0.5">Site Access & Entry Instructions</p>
+                              <p>{selectedVisit.accessNotes}</p>
+                            </div>
+                          )}
+
+                          {selectedWorkOrder.notes && (
+                            <div className="rounded-lg bg-muted/30 p-3 text-xs border">
+                              <p className="font-bold uppercase tracking-wider text-[10px] text-muted-foreground mb-1">
+                                Scope of Work & Technician Instructions
+                              </p>
+                              <p className="whitespace-pre-wrap leading-relaxed">{selectedWorkOrder.notes}</p>
+                            </div>
+                          )}
+
+                          {selectedWorkOrderVisits.length > 0 && (
+                            <div className="space-y-1.5">
+                              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                Scheduled Visits ({selectedWorkOrderVisits.length})
+                              </Label>
+                              <div className="grid gap-2 sm:grid-cols-2">
+                                {selectedWorkOrderVisits.map((v, idx) => {
+                                  const isCurrentVisit = selectedVisit?.id === v.id;
+                                  return (
+                                    <div
+                                      key={v.id}
+                                      onClick={() => {
+                                        if (!isClockedIn) {
+                                          setSelectedVisitId(v.id);
+                                          if (v.locationName) setLocation(v.locationName);
+                                        }
+                                      }}
+                                      className={cn(
+                                        'rounded-lg border p-2.5 text-xs cursor-pointer transition',
+                                        isCurrentVisit ? 'border-primary bg-primary/5' : 'hover:bg-muted/40',
+                                      )}
+                                    >
+                                      <div className="flex items-center justify-between gap-1">
+                                        <span className="font-bold text-primary">Visit #{idx + 1}</span>
+                                        <Badge variant="outline" className="text-[10px] capitalize">
+                                          {v.status.replace(/_/g, ' ')}
+                                        </Badge>
+                                      </div>
+                                      <p className="mt-1 font-medium truncate">{v.title}</p>
+                                      <p className="text-muted-foreground">
+                                        {format(new Date(v.scheduledStart), 'MMM d, h:mm a')} – {format(new Date(v.scheduledEnd), 'h:mm a')}
+                                      </p>
+                                      {v.status !== 'completed' && (
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          className="mt-2 h-6 w-full text-[11px]"
+                                          disabled={isSubmitting}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            void handleMarkVisitCompleted(v);
+                                          }}
+                                        >
+                                          <CheckCircle className="mr-1 h-3 w-3 text-green-600" /> Mark Visit #{idx + 1} Done
+                                        </Button>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {!showMaterials ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="w-full justify-between border-dashed text-xs font-medium"
+                              onClick={() => setShowMaterials(true)}
+                            >
+                              <span className="inline-flex items-center gap-1.5">
+                                <Package className="h-3.5 w-3.5 text-primary" />
+                                + Log Materials / Parts Used on Job
+                              </span>
+                              <span className="text-muted-foreground">
+                                {workOrderItems.length > 0 ? `${workOrderItems.length} item(s)` : 'Optional'}
+                              </span>
+                            </Button>
+                          ) : (
+                            <div className="rounded-lg border bg-muted/15 p-3 space-y-2.5">
+                              <div className="flex items-center justify-between">
+                                <Label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                  <Package className="h-3.5 w-3.5 text-primary" />
+                                  Materials & Line Items on Job ({workOrderItems.length})
+                                </Label>
+                                <button
+                                  type="button"
+                                  onClick={() => setShowMaterials(false)}
+                                  className="text-xs text-muted-foreground hover:text-foreground underline"
+                                >
+                                  Collapse
+                                </button>
+                              </div>
+                              {workOrderItems.length > 0 && (
+                                <div className="space-y-1 max-h-28 overflow-y-auto text-xs border-b pb-2">
+                                  {workOrderItems.map((item, idx) => (
+                                    <div key={item.id || idx} className="flex items-center justify-between gap-2">
+                                      <span className="truncate">{item.description} (x{item.quantity})</span>
+                                      <span className="font-mono font-medium">${(item.quantity * item.price).toFixed(2)}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              <div className="grid gap-2 sm:grid-cols-12">
+                                <Input
+                                  placeholder="Add material / part used on site..."
+                                  value={newPartDesc}
+                                  onChange={(e) => setNewPartDesc(e.target.value)}
+                                  className="h-8 text-xs sm:col-span-6 bg-background"
+                                />
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  step="1"
+                                  placeholder="Qty"
+                                  value={newPartQty}
+                                  onChange={(e) => setNewPartQty(e.target.value)}
+                                  className="h-8 text-xs sm:col-span-2 bg-background"
+                                />
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  step="0.01"
+                                  placeholder="Price ($)"
+                                  value={newPartPrice}
+                                  onChange={(e) => setNewPartPrice(e.target.value)}
+                                  className="h-8 text-xs sm:col-span-2 bg-background"
+                                />
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  className="h-8 text-xs sm:col-span-2"
+                                  onClick={handleAddFieldMaterial}
+                                  disabled={isSavingPart}
+                                >
+                                  {isSavingPart ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+
+                          {selectedWorkOrder.status !== 'completed' && (
+                            <div className="flex justify-end pt-1">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-xs border-green-200 text-green-700 hover:bg-green-50"
+                                disabled={isSubmitting}
+                                onClick={() => void handleMarkJobCompleted(selectedWorkOrder)}
+                              >
+                                <CheckCircle className="mr-1.5 h-3.5 w-3.5 text-green-600" />
+                                Mark Entire Work Order Completed
+                              </Button>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
                   </div>
                 </div>
             </main>
@@ -1235,6 +1309,18 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
             <footer className="p-4 text-center text-[10px] text-muted-foreground border-t bg-background">
                 <p>Ogeemo v1.2 | Logged in as {user?.email}</p>
             </footer>
+
+            <CreateWorkOrderDialog
+                open={isCreateWoOpen}
+                onOpenChange={setIsCreateWoOpen}
+                rolePreset={rolePreset}
+                onCreated={async (newWorkOrderId) => {
+                    await loadData();
+                    if (!isClockedIn) {
+                        setSelectedWorkOrderId(newWorkOrderId);
+                    }
+                }}
+            />
         </div>
     );
 }

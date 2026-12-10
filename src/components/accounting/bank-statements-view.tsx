@@ -23,26 +23,18 @@ import {
 import { Button } from '@/components/ui/button';
 import { 
     Plus, 
-    Link2, 
     ShieldCheck, 
     LoaderCircle, 
-    ChevronsUpDown, 
     Check, 
     MoreVertical, 
     Pencil, 
     Trash2, 
-    Info,
     ArrowRight,
     Landmark,
-    Calendar as CalendarIcon,
     X,
-    Zap,
     Upload,
-    Layers,
-    Scale,
     ChevronLeft,
     FileSpreadsheet,
-    Bot,
     Search,
     TrendingUp,
     TrendingDown,
@@ -52,15 +44,21 @@ import {
     ArrowDownAZ,
     BookOpen,
     CreditCard,
-    Wallet
+    Wallet,
+    CheckCircle2,
+    Clock,
+    GitMerge,
+    ChevronDown,
+    ChevronUp,
+    AlertTriangle,
+    Scale,
 } from 'lucide-react';
 import { AccountingPageHeader } from '@/components/accounting/page-header';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn, formatCurrency } from '@/lib/utils';
 import { parseBankCsv } from '@/lib/bank-csv';
 import { mergeStatementRows, toStatementRow, uploadSummary, type StatementRow } from '@/lib/bank-statement-rows';
-import type { PlaidInstitution } from '@/lib/plaid-institutions';
-import { fetchWithSession } from '@/lib/server-session';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
@@ -93,9 +91,18 @@ import {
     getCompanies, 
     getExpenseCategories, 
     getIncomeCategories, 
+    getIncomeTransactions,
+    getExpenseTransactions,
+    getInvoices,
+    getPayableBills,
+    reconcileLedgerEntry,
     type Company, 
     type ExpenseCategory, 
     type IncomeCategory,
+    type IncomeTransaction,
+    type ExpenseTransaction,
+    type Invoice,
+    type PayableBill,
     type TaxType,
     getTaxTypes,
     getInternalAccounts,
@@ -107,14 +114,12 @@ import {
 import { getContacts, type Contact } from '@/services/contact-service';
 import { getFolders as getContactFolders, type FolderData } from '@/services/contact-folder-service';
 import { getIndustries, type Industry } from '@/services/industry-service';
-import { checkOpeningBalance } from '@/lib/cash-balance';
-import { format, parseISO, isValid } from 'date-fns';
+import { checkOpeningBalance, summarizeCash } from '@/lib/cash-balance';
+import { resolveDefaultExpanded, type RolePresetId } from '@/lib/progressive-disclosure';
+import { ReconciliationWizard } from '@/components/accounting/reconciliation-wizard';
+import { HelcimBankAccountsBanner } from '@/components/accounting/helcim-info-sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { CustomCalendar } from '../ui/custom-calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const ContactFormDialog = dynamic(() => import('@/components/contacts/contact-form-dialog'), {
@@ -138,20 +143,16 @@ const emptyAccountForm = {
     openingBalanceDate: '',
 };
 
-export function BankStatementsView() {
+export function BankStatementsView({ rolePreset = 'default' }: { rolePreset?: RolePresetId } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const accountIdParam = searchParams.get('accountId');
 
   const [accounts, setAccounts] = React.useState<InternalAccount[]>([]);
-  const [isLinkDialogOpen, setIsLinkDialogOpen] = React.useState(false);
-  const [institutions, setInstitutions] = React.useState<PlaidInstitution[]>([]);
-  const [institutionEnvironment, setInstitutionEnvironment] = React.useState<'sandbox' | 'production' | null>(null);
-  const [institutionLookupError, setInstitutionLookupError] = React.useState<string | null>(null);
-  const [isLoadingInstitutions, setIsLoadingInstitutions] = React.useState(false);
-  const [institutionPickerOpen, setInstitutionPickerOpen] = React.useState(false);
-  const [selectedInstitutionId, setSelectedInstitutionId] = React.useState('');
   const [isAccountDialogOpen, setIsAccountDialogOpen] = React.useState(false);
+  const [showRoutingDetails, setShowRoutingDetails] = React.useState(() =>
+    resolveDefaultExpanded('bankAccountRoutingDetails', rolePreset),
+  );
   const [accountForm, setAccountForm] = React.useState(emptyAccountForm);
   const [editingAccount, setEditingAccount] = React.useState<InternalAccount | null>(null);
   const [accountToDelete, setAccountToDelete] = React.useState<InternalAccount | null>(null);
@@ -160,9 +161,16 @@ export function BankStatementsView() {
   const [companies, setCompanies] = React.useState<Company[]>([]);
   const [expenseCategories, setExpenseCategories] = React.useState<ExpenseCategory[]>([]);
   const [incomeCategories, setIncomeCategories] = React.useState<IncomeCategory[]>([]);
-  // Uploaded rows live on this screen only for now; the reconciliation wizard is what writes to the ledger.
+  const [incomeLedger, setIncomeLedger] = React.useState<IncomeTransaction[]>([]);
+  const [expenseLedger, setExpenseLedger] = React.useState<ExpenseTransaction[]>([]);
+  const [invoices, setInvoices] = React.useState<Invoice[]>([]);
+  const [payableBills, setPayableBills] = React.useState<PayableBill[]>([]);
   const [bankTransactions, setBankTransactions] = React.useState<BankTransaction[]>([]);
   const [isLoadingData, setIsLoadingData] = React.useState(true);
+  const [activeDetailTab, setActiveDetailTab] = React.useState<'register' | 'statement'>('register');
+  const [registerFilter, setRegisterFilter] = React.useState<'all' | 'unreconciled' | 'reconciled'>('all');
+  const [isReconcileWizardOpen, setIsReconcileWizardOpen] = React.useState(false);
+  const [reconcileWizardAccountId, setReconcileWizardAccountId] = React.useState<string | undefined>(undefined);
 
   const [isContactFormOpen, setIsContactFormOpen] = React.useState(false);
   const [contactFolders, setContactFolders] = React.useState<FolderData[]>([]);
@@ -184,11 +192,28 @@ export function BankStatementsView() {
     }
     setIsLoadingData(true);
     try {
-        const [fetchedAccounts, fetchedCompanies, fetchedExpenseCategories, fetchedIncomeCategories, fetchedFolders, fetchedIndustries, fetchedContacts, fetchedTaxTypes] = await Promise.all([
+        const [
+            fetchedAccounts,
+            fetchedCompanies,
+            fetchedExpenseCategories,
+            fetchedIncomeCategories,
+            fetchedIncome,
+            fetchedExpenses,
+            fetchedInvoices,
+            fetchedBills,
+            fetchedFolders,
+            fetchedIndustries,
+            fetchedContacts,
+            fetchedTaxTypes,
+        ] = await Promise.all([
             getInternalAccounts(user.uid),
             getCompanies(user.uid),
             getExpenseCategories(user.uid),
             getIncomeCategories(user.uid),
+            getIncomeTransactions(user.uid),
+            getExpenseTransactions(user.uid),
+            getInvoices(user.uid),
+            getPayableBills(user.uid),
             getContactFolders(user.uid),
             getIndustries(user.uid),
             getContacts(),
@@ -198,6 +223,10 @@ export function BankStatementsView() {
         setCompanies(fetchedCompanies);
         setExpenseCategories(fetchedExpenseCategories);
         setIncomeCategories(fetchedIncomeCategories);
+        setIncomeLedger(fetchedIncome);
+        setExpenseLedger(fetchedExpenses);
+        setInvoices(fetchedInvoices);
+        setPayableBills(fetchedBills);
         setContactFolders(fetchedFolders);
         setCustomIndustries(fetchedIndustries);
         setContacts(fetchedContacts);
@@ -220,6 +249,104 @@ export function BankStatementsView() {
     }
     setSortConfig({ key, direction });
   };
+
+  const cashSummary = React.useMemo(
+    () => summarizeCash(accounts, incomeLedger, expenseLedger),
+    [accounts, incomeLedger, expenseLedger],
+  );
+
+  const accountBalanceById = React.useMemo(() => {
+    const map = new Map<string, (typeof cashSummary.accounts)[number]>();
+    for (const item of cashSummary.accounts) {
+      map.set(item.account.id, item);
+    }
+    return map;
+  }, [cashSummary]);
+
+  const accountEntriesById = React.useMemo(() => {
+    const norm = (v?: string) => (v || '').trim().toLowerCase();
+    const map = new Map<
+      string,
+      Array<{
+        id: string;
+        date: string;
+        direction: 'in' | 'out';
+        counterparty: string;
+        description: string;
+        category: string;
+        amount: number;
+        isReconciled: boolean;
+        bankReferenceId?: string;
+      }>
+    >();
+
+    for (const acc of accounts) {
+      const idKey = norm(acc.id);
+      const nameKey = norm(acc.name);
+      const rows: Array<{
+        id: string;
+        date: string;
+        direction: 'in' | 'out';
+        counterparty: string;
+        description: string;
+        category: string;
+        amount: number;
+        isReconciled: boolean;
+        bankReferenceId?: string;
+      }> = [];
+
+      for (const inc of incomeLedger) {
+        const target = norm(inc.depositedTo);
+        if (target === idKey || target === nameKey) {
+          rows.push({
+            id: inc.id,
+            date: inc.date,
+            direction: 'in',
+            counterparty: inc.company || 'Client',
+            description: inc.description || inc.documentNumber || 'Deposit / Income',
+            category: inc.incomeCategory || 'Income',
+            amount: Number(inc.totalAmount) || 0,
+            isReconciled: Boolean(inc.isReconciled),
+            bankReferenceId: inc.bankReferenceId,
+          });
+        }
+      }
+
+      for (const exp of expenseLedger) {
+        const target = norm(exp.paidFrom);
+        if (target === idKey || target === nameKey) {
+          rows.push({
+            id: exp.id,
+            date: exp.date,
+            direction: 'out',
+            counterparty: exp.company || 'Vendor',
+            description: exp.description || exp.documentNumber || 'Payment / Expense',
+            category: exp.category || 'Expense',
+            amount: Number(exp.totalAmount) || 0,
+            isReconciled: Boolean(exp.isReconciled),
+            bankReferenceId: exp.bankReferenceId,
+          });
+        }
+      }
+
+      rows.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      map.set(acc.id, rows);
+    }
+
+    return map;
+  }, [accounts, incomeLedger, expenseLedger]);
+
+  const totalReconciliationStats = React.useMemo(() => {
+    let reconciled = 0;
+    let unreconciled = 0;
+    for (const rows of accountEntriesById.values()) {
+      for (const r of rows) {
+        if (r.isReconciled) reconciled += 1;
+        else unreconciled += 1;
+      }
+    }
+    return { reconciled, unreconciled };
+  }, [accountEntriesById]);
 
   const { selectedAccount, transactions, totalDebits, totalCredits, netDifference } = React.useMemo(() => {
     const acc = accounts.find(a => a.id === accountIdParam);
@@ -265,31 +392,50 @@ export function BankStatementsView() {
     };
   }, [bankTransactions, accountIdParam, accounts, sortConfig, searchQuery]);
 
-  // There is no live bank connection yet; saying "connecting" would be false.
-  const handlePlaidContinue = () => {
-    setIsLinkDialogOpen(false);
-    toast({
-        title: 'Bank link is not available yet',
-        description: 'Upload a CSV statement for the account instead. Open an account and choose Upload CSV Statement.',
+  const selectedAccountEntries = React.useMemo(() => {
+    if (!accountIdParam) return [];
+    const all = accountEntriesById.get(accountIdParam) || [];
+    return all.filter((entry) => {
+      if (registerFilter === 'reconciled' && !entry.isReconciled) return false;
+      if (registerFilter === 'unreconciled' && entry.isReconciled) return false;
+      if (searchQuery.trim()) {
+        const term = searchQuery.toLowerCase().trim();
+        return (
+          entry.counterparty.toLowerCase().includes(term) ||
+          entry.description.toLowerCase().includes(term) ||
+          entry.category.toLowerCase().includes(term) ||
+          entry.amount.toFixed(2).includes(term)
+        );
+      }
+      return true;
     });
+  }, [accountEntriesById, accountIdParam, registerFilter, searchQuery]);
+
+  const handleOpenReconcileWizard = (accountId?: string) => {
+    setReconcileWizardAccountId(accountId);
+    setIsReconcileWizardOpen(true);
   };
 
-  const handleInstitutionLookup = async () => {
-    setIsLoadingInstitutions(true);
-    setInstitutionLookupError(null);
-    setInstitutions([]);
-    setSelectedInstitutionId('');
-    setInstitutionEnvironment(null);
+  const handleQuickMarkReconciled = async (entryId: string, direction: 'in' | 'out') => {
+    if (!selectedAccount) return;
     try {
-      const response = await fetchWithSession('/api/bank-institutions');
-      const data = await response.json();
-      if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Could not load institutions.');
-      setInstitutions(data.institutions);
-      setInstitutionEnvironment(data.environment);
-    } catch (error) {
-      setInstitutionLookupError(error instanceof Error ? error.message : 'Could not load institutions.');
-    } finally {
-      setIsLoadingInstitutions(false);
+      await reconcileLedgerEntry(
+        entryId,
+        direction === 'in' ? 'income' : 'expense',
+        `MANUAL-REC-${new Date().toISOString().slice(0, 10)}`,
+        selectedAccount.name,
+      );
+      toast({
+        title: 'Entry Marked Reconciled',
+        description: `Verified against ${selectedAccount.name}.`,
+      });
+      await loadData();
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Could Not Reconcile Entry',
+        description: error?.message || 'Please try again.',
+      });
     }
   };
 
@@ -307,9 +453,12 @@ export function BankStatementsView() {
               openingBalance: account.openingBalance !== undefined ? String(account.openingBalance) : '',
               openingBalanceDate: account.openingBalanceDate || '',
           });
+          const hasRouting = Boolean(account.institutionNumber || account.transitNumber || account.accountNumber);
+          setShowRoutingDetails(hasRouting || resolveDefaultExpanded('bankAccountRoutingDetails', rolePreset));
       } else {
           setEditingAccount(null);
           setAccountForm(emptyAccountForm);
+          setShowRoutingDetails(resolveDefaultExpanded('bankAccountRoutingDetails', rolePreset));
       }
       setIsAccountDialogOpen(true);
   };
@@ -319,8 +468,8 @@ export function BankStatementsView() {
       
       const isBankOrCard = accountForm.type === 'Bank' || accountForm.type === 'Credit Card';
       
-      if (!accountForm.name || (isBankOrCard && !accountForm.bankName) || (accountForm.type === 'Bank' && (!accountForm.institutionNumber || !accountForm.transitNumber || !accountForm.accountNumber))) {
-          toast({ variant: 'destructive', title: 'Invalid Input', description: 'Please fill out all identification fields for this account type.' });
+      if (!accountForm.name.trim() || (isBankOrCard && !accountForm.bankName.trim())) {
+          toast({ variant: 'destructive', title: 'Missing Required Fields', description: 'Please enter an Account Nickname and Bank / Card Issuer name.' });
           return;
       }
       
@@ -334,19 +483,19 @@ export function BankStatementsView() {
       try {
           const accountData: Partial<InternalAccount> = {
               ...(opening.amount !== null ? { openingBalance: opening.amount, openingBalanceDate: opening.date } : {}),
-              name: accountForm.name,
-              bankName: accountForm.bankName,
+              name: accountForm.name.trim(),
+              bankName: accountForm.bankName.trim(),
               businessType: accountForm.businessType,
               type: accountForm.type,
               userId: user.uid,
           };
 
           if (accountForm.type === 'Bank') {
-              accountData.institutionNumber = accountForm.institutionNumber;
-              accountData.transitNumber = accountForm.transitNumber;
-              accountData.accountNumber = accountForm.accountNumber;
+              if (accountForm.institutionNumber.trim()) accountData.institutionNumber = accountForm.institutionNumber.trim();
+              if (accountForm.transitNumber.trim()) accountData.transitNumber = accountForm.transitNumber.trim();
+              if (accountForm.accountNumber.trim()) accountData.accountNumber = accountForm.accountNumber.trim();
           } else if (accountForm.type === 'Credit Card') {
-              accountData.accountNumber = accountForm.accountNumber; // Used for card number / last 4
+              if (accountForm.accountNumber.trim()) accountData.accountNumber = accountForm.accountNumber.trim();
           }
 
           if (editingAccount) {
@@ -421,142 +570,115 @@ export function BankStatementsView() {
 
   const commonDialogs = (
     <React.Fragment>
-        <Dialog open={isLinkDialogOpen} onOpenChange={setIsLinkDialogOpen}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <div className="flex items-center gap-2 text-primary mb-1">
-                        <Link2 className="h-6 w-6" />
-                        <DialogTitle>Canadian Bank and Credit Union Lookup</DialogTitle>
-                    </div>
-                    <DialogDescription>Check Plaid&apos;s available Canadian institutions. Bank connections are not available yet.</DialogDescription>
-                </DialogHeader>
-                <div className="py-6 space-y-4">
-                    <div className="flex items-start gap-4 p-4 border rounded-xl bg-primary/5">
-                        <ShieldCheck className="h-6 w-6 text-primary shrink-0" />
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                            Use a CSV statement until bank connections are available. Do not enter your banking credentials into Ogeemo.
-                        </p>
-                    </div>
-                    <Button type="button" variant="outline" className="w-full" onClick={handleInstitutionLookup} disabled={isLoadingInstitutions}>
-                        {isLoadingInstitutions && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
-                        {institutionEnvironment ? 'Refresh institution list' : 'Load institutions'}
-                    </Button>
-                    {institutionLookupError && <p role="alert" className="text-sm text-destructive">{institutionLookupError}</p>}
-                    {institutionEnvironment && (
-                        <div className="space-y-2">
-                            <p className="text-xs text-muted-foreground">
-                                {institutionEnvironment === 'sandbox'
-                                    ? 'Sandbox results are test data and do not confirm real bank coverage.'
-                                    : 'Only institutions Plaid lists as supporting transactions are shown. Coverage may change.'}
-                            </p>
-                            <Popover open={institutionPickerOpen} onOpenChange={setInstitutionPickerOpen}>
-                                <PopoverTrigger asChild>
-                                    <Button type="button" variant="outline" role="combobox" aria-expanded={institutionPickerOpen} className="w-full justify-between">
-                                        <span className="truncate">{institutions.find(i => i.id === selectedInstitutionId)?.name || 'Search banks and credit unions'}</span>
-                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0" />
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-[min(90vw,28rem)] p-0" align="start">
-                                    <Command>
-                                        <CommandInput placeholder="Search by institution name" />
-                                        <CommandList>
-                                            <CommandEmpty>No matching institutions found.</CommandEmpty>
-                                            <CommandGroup>
-                                                {institutions.map(institution => (
-                                                    <CommandItem key={institution.id} value={`${institution.name} ${institution.id}`} onSelect={() => {
-                                                        setSelectedInstitutionId(institution.id);
-                                                        setInstitutionPickerOpen(false);
-                                                    }}>
-                                                        <Check className={cn('mr-2 h-4 w-4', selectedInstitutionId === institution.id ? 'opacity-100' : 'opacity-0')} />
-                                                        {institution.name}
-                                                    </CommandItem>
-                                                ))}
-                                            </CommandGroup>
-                                        </CommandList>
-                                    </Command>
-                                </PopoverContent>
-                            </Popover>
-                            <p className="text-xs text-muted-foreground">Selecting an institution does not connect an account. Use CSV if it is not listed.</p>
-                        </div>
-                    )}
-                </div>
-                <DialogFooter>
-                    <Button onClick={handlePlaidContinue} className="w-full h-12 text-lg font-bold">Use CSV instead</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-
         <Dialog open={isAccountDialogOpen} onOpenChange={setIsAccountDialogOpen}>
             <DialogContent className="sm:max-w-lg overflow-hidden flex flex-col p-0 text-black">
                 <DialogHeader className="p-6 bg-primary/5 border-b shrink-0">
-                    <DialogTitle>{editingAccount ? 'Edit Account Details' : 'Add New Account'}</DialogTitle>
+                    <DialogTitle>{editingAccount ? 'Edit Account Details' : 'Add Bank or Credit Card Account'}</DialogTitle>
                     <DialogDescription>
-                        {editingAccount ? 'Update identification for this financial node.' : 'Add a new financial account to your workspace.'}
+                        {editingAccount ? 'Update details and opening balance for this account.' : 'Add a business bank account, credit card, or cash fund.'}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="p-6 space-y-4">
-                    <div className="space-y-2">
-                        <Label>Account Type</Label>
-                        <Select value={accountForm.type} onValueChange={(v: any) => setAccountForm(p => ({...p, type: v}))}>
-                            <SelectTrigger className="h-11">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Bank">Bank Account</SelectItem>
-                                <SelectItem value="Credit Card">Credit Card</SelectItem>
-                                <SelectItem value="Cash">Cash / Petty Cash Fund</SelectItem>
-                                <SelectItem value="Other">Other Asset/Liability</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2"><Label>Account Nickname</Label><Input value={accountForm.name} onChange={e => setAccountForm(p => ({...p, name: e.target.value}))} placeholder="e.g., Primary Chequing" /></div>
-                        {(accountForm.type === 'Bank' || accountForm.type === 'Credit Card') && (
-                            <div className="space-y-2"><Label>{accountForm.type === 'Bank' ? 'Bank Name' : 'Card Issuer'}</Label><Input value={accountForm.bankName} onChange={e => setAccountForm(p => ({...p, bankName: e.target.value}))} /></div>
-                        )}
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label>Account Type</Label>
+                            <Select value={accountForm.type} onValueChange={(v: any) => setAccountForm(p => ({...p, type: v}))}>
+                                <SelectTrigger className="h-11">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Bank">Bank Account</SelectItem>
+                                    <SelectItem value="Credit Card">Credit Card</SelectItem>
+                                    <SelectItem value="Cash">Cash / Petty Cash Fund</SelectItem>
+                                    <SelectItem value="Other">Other Asset/Liability</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
                         <div className="space-y-2">
                             <Label>Categorization</Label>
                             <Select value={accountForm.businessType} onValueChange={(v: any) => setAccountForm(p => ({...p, businessType: v}))}>
-                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="Business">Business Operations</SelectItem>
-                                    <SelectItem value="Personal">Personal Identity</SelectItem>
+                                    <SelectItem value="Personal">Personal Account</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                     </div>
-                    
-                    {accountForm.type === 'Bank' && (
-                        <React.Fragment>
-                            <Separator />
-                            <div className="grid grid-cols-3 gap-4">
-                                <div className="space-y-2"><Label>Inst. #</Label><Input value={accountForm.institutionNumber} onChange={e => setAccountForm(p => ({...p, institutionNumber: e.target.value}))} /></div>
-                                <div className="space-y-2"><Label>Transit #</Label><Input value={accountForm.transitNumber} onChange={e => setAccountForm(p => ({...p, transitNumber: e.target.value}))} /></div>
-                                <div className="space-y-2"><Label>Account #</Label><Input value={accountForm.accountNumber} onChange={e => setAccountForm(p => ({...p, accountNumber: e.target.value}))} /></div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label>Account Nickname</Label>
+                            <Input value={accountForm.name} onChange={e => setAccountForm(p => ({...p, name: e.target.value}))} placeholder="e.g., Primary Chequing" />
+                        </div>
+                        {(accountForm.type === 'Bank' || accountForm.type === 'Credit Card') && (
+                            <div className="space-y-2">
+                                <Label>{accountForm.type === 'Bank' ? 'Bank Name' : 'Card Issuer'}</Label>
+                                <Input value={accountForm.bankName} onChange={e => setAccountForm(p => ({...p, bankName: e.target.value}))} placeholder={accountForm.type === 'Bank' ? 'e.g., RBC, TD, BMO' : 'e.g., Visa, Mastercard, Amex'} />
                             </div>
-                        </React.Fragment>
-                    )}
+                        )}
+                    </div>
 
                     <Separator />
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label>Opening Balance</Label>
+                            <Label>Opening Balance (Optional)</Label>
                             <Input type="number" step="0.01" value={accountForm.openingBalance} onChange={e => setAccountForm(p => ({...p, openingBalance: e.target.value}))} placeholder="0.00" />
                         </div>
                         <div className="space-y-2">
                             <Label>As Of Date</Label>
                             <Input type="date" value={accountForm.openingBalanceDate} onChange={e => setAccountForm(p => ({...p, openingBalanceDate: e.target.value}))} />
                         </div>
-                        <p className="col-span-2 text-xs text-muted-foreground">What the account held on that day. The balance sheet adds the deposits and payments recorded after it. For a credit card enter what was owed as a negative number.</p>
+                        <p className="col-span-2 text-xs text-muted-foreground">
+                            What the account held on that day. Your book balance adds deposits and subtracts payments recorded on or after this date. For a credit card, enter what was owed as a negative number.
+                        </p>
                     </div>
 
-                    {accountForm.type === 'Credit Card' && (
-                        <div className="space-y-2">
-                            <Label>Card Number (Last 4 digits)</Label>
-                            <Input value={accountForm.accountNumber} onChange={e => setAccountForm(p => ({...p, accountNumber: e.target.value}))} placeholder="e.g., 4242" />
+                    {(accountForm.type === 'Bank' || accountForm.type === 'Credit Card') && (
+                        <div className="pt-1">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 px-2 text-xs font-semibold text-primary hover:bg-primary/5"
+                                onClick={() => setShowRoutingDetails((prev) => !prev)}
+                            >
+                                {showRoutingDetails ? (
+                                    <>
+                                        <ChevronUp className="mr-1.5 h-3.5 w-3.5" />
+                                        Hide Routing, Transit & Account Numbers
+                                    </>
+                                ) : (
+                                    <>
+                                        <ChevronDown className="mr-1.5 h-3.5 w-3.5" />
+                                        + Add Routing, Transit & Account Numbers (Optional)
+                                    </>
+                                )}
+                            </Button>
+
+                            {showRoutingDetails && accountForm.type === 'Bank' && (
+                                <div className="mt-3 grid grid-cols-3 gap-3 rounded-lg border bg-muted/20 p-3">
+                                    <div className="space-y-1.5">
+                                        <Label className="text-xs">Institution #</Label>
+                                        <Input value={accountForm.institutionNumber} onChange={e => setAccountForm(p => ({...p, institutionNumber: e.target.value}))} placeholder="e.g., 003" />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label className="text-xs">Transit #</Label>
+                                        <Input value={accountForm.transitNumber} onChange={e => setAccountForm(p => ({...p, transitNumber: e.target.value}))} placeholder="e.g., 12345" />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <Label className="text-xs">Account # (or last 4)</Label>
+                                        <Input value={accountForm.accountNumber} onChange={e => setAccountForm(p => ({...p, accountNumber: e.target.value}))} placeholder="e.g., 4821" />
+                                    </div>
+                                </div>
+                            )}
+
+                            {showRoutingDetails && accountForm.type === 'Credit Card' && (
+                                <div className="mt-3 rounded-lg border bg-muted/20 p-3 space-y-1.5">
+                                    <Label className="text-xs">Card Number (Last 4 digits)</Label>
+                                    <Input value={accountForm.accountNumber} onChange={e => setAccountForm(p => ({...p, accountNumber: e.target.value}))} placeholder="e.g., 4242" />
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>
@@ -566,6 +688,22 @@ export function BankStatementsView() {
                 </DialogFooter>
             </DialogContent>
         </Dialog>
+
+        <ReconciliationWizard
+            isOpen={isReconcileWizardOpen}
+            onOpenChange={setIsReconcileWizardOpen}
+            incomeLedger={incomeLedger}
+            expenseLedger={expenseLedger}
+            invoices={invoices}
+            payableBills={payableBills}
+            incomeCategories={incomeCategories}
+            expenseCategories={expenseCategories}
+            companies={companies}
+            initialAccountId={reconcileWizardAccountId}
+            onSuccess={() => {
+                void loadData();
+            }}
+        />
 
         <ContactFormDialog
             isOpen={isContactFormOpen}
@@ -601,64 +739,168 @@ export function BankStatementsView() {
       return (
         <React.Fragment>
             <div className="p-4 sm:p-6 space-y-6 text-black min-h-full bg-muted/5">
-                <AccountingPageHeader pageTitle="Bank Accounts" />
+                <AccountingPageHeader pageTitle="Bank & Credit Card Accounts" />
                 <header className="text-center">
                     <div className="flex items-center justify-center gap-2">
-                        <h1 className="text-4xl font-bold font-headline text-primary tracking-tight">Bank Accounts</h1>
+                        <h1 className="text-4xl font-bold font-headline text-primary tracking-tight">Bank & Credit Card Accounts</h1>
                     </div>
                     <p className="text-muted-foreground max-w-2xl mx-auto mt-2">
-                        Select an account to download and review a statement
+                        Manage your business bank accounts, credit cards, book balances, and reconcile CSV statements against your books.
                     </p>
                 </header>
 
-                <div className="max-w-4xl mx-auto space-y-6">
-                    <Card className="shadow-lg border-primary/10">
-                        <CardHeader className="flex flex-row items-center justify-between">
-                            <div>
-                                <CardTitle>Connected Accounts</CardTitle>
-                                <CardDescription>Use this page to manage your bank and credit card accounts</CardDescription>
+                <div className="max-w-5xl mx-auto space-y-6">
+                    <HelcimBankAccountsBanner />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <Card className="border-primary/20 bg-primary/5 shadow-sm">
+                            <CardContent className="p-4">
+                                <p className="text-[10px] uppercase font-bold text-primary tracking-widest flex items-center gap-1.5">
+                                    <Landmark className="h-3.5 w-3.5" /> Total Business Cash
+                                </p>
+                                <p className="mt-1 font-mono text-2xl font-bold text-foreground">
+                                    {formatCurrency(cashSummary.totalCash)}
+                                </p>
+                                <p className="text-[11px] text-muted-foreground mt-0.5">
+                                    Across business bank & cash accounts
+                                </p>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="border-amber-200 bg-amber-50/50 shadow-sm">
+                            <CardContent className="p-4">
+                                <p className="text-[10px] uppercase font-bold text-amber-800 tracking-widest flex items-center gap-1.5">
+                                    <CreditCard className="h-3.5 w-3.5" /> Credit Card Owing
+                                </p>
+                                <p className="mt-1 font-mono text-2xl font-bold text-amber-900">
+                                    {formatCurrency(cashSummary.creditCardOwing)}
+                                </p>
+                                <p className="text-[11px] text-amber-800/80 mt-0.5">
+                                    Current business card balances
+                                </p>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="border-green-200 bg-green-50/50 shadow-sm">
+                            <CardContent className="p-4">
+                                <p className="text-[10px] uppercase font-bold text-green-800 tracking-widest flex items-center gap-1.5">
+                                    <CheckCircle2 className="h-3.5 w-3.5" /> Reconciled Entries
+                                </p>
+                                <p className="mt-1 font-mono text-2xl font-bold text-green-900">
+                                    {totalReconciliationStats.reconciled}
+                                    <span className="text-xs font-normal text-muted-foreground ml-1.5">
+                                        ({totalReconciliationStats.unreconciled} unreconciled)
+                                    </span>
+                                </p>
+                                <p className="text-[11px] text-green-800/80 mt-0.5">
+                                    Matched against statements
+                                </p>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="border-muted bg-background shadow-sm">
+                            <CardContent className="p-4 flex flex-col justify-between h-full">
+                                <div>
+                                    <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest flex items-center gap-1.5">
+                                        <Scale className="h-3.5 w-3.5 text-primary" /> Statement Reconciliation
+                                    </p>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        Match bank CSV rows to Invoices, Bills & Ledger entries.
+                                    </p>
+                                </div>
+                                <Button
+                                    size="sm"
+                                    className="mt-2 w-full h-8 text-xs font-semibold"
+                                    onClick={() => handleOpenReconcileWizard()}
+                                >
+                                    <GitMerge className="mr-1.5 h-3.5 w-3.5" /> Reconcile CSV Statement
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    </div>
+                    {cashSummary.unassigned.count > 0 && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-xs text-amber-950">
+                            <div className="flex items-center gap-2">
+                                <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                                <span>
+                                    <strong>{cashSummary.unassigned.count} ledger {cashSummary.unassigned.count === 1 ? 'entry' : 'entries'}</strong> ({formatCurrency(cashSummary.unassigned.net)} net) were recorded without a specific account name. Reconciling a statement or editing those entries in the BKS Ledger will assign them to the right account.
+                                </span>
                             </div>
-                            <div className="flex gap-2">
-                                <Button asChild variant="outline">
+                            <Button asChild variant="outline" size="sm" className="h-7 text-xs border-amber-400 bg-white">
+                                <Link href="/accounting/ledgers">Review in BKS Ledger</Link>
+                            </Button>
+                        </div>
+                    )}
+
+                    <Card className="shadow-lg border-primary/10">
+                        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <CardTitle>Your Accounts</CardTitle>
+                                <CardDescription>Select an account to view its register, book balance, or reconcile a CSV bank statement</CardDescription>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                <Button asChild variant="outline" size="sm">
+                                    <Link href="/accounting/reports/bank-reconciliation">
+                                        <Scale className="mr-2 h-4 w-4" /> Reconciliation Report
+                                    </Link>
+                                </Button>
+                                <Button asChild variant="outline" size="sm">
                                     <Link href="/accounting/ledgers">
                                         <BookOpen className="mr-2 h-4 w-4" /> BKS Ledger
                                     </Link>
                                 </Button>
-                                <Button variant="outline" onClick={() => handleOpenAccountDialog()}>
-                                    <Plus className="mr-2 h-4 w-4" /> Add An Account
-                                </Button>
-                                <Button onClick={() => setIsLinkDialogOpen(true)}>
-                                    <Link2 className="mr-2 h-4 w-4" /> Find a Canadian Bank
+                                <Button size="sm" onClick={() => handleOpenAccountDialog()}>
+                                    <Plus className="mr-1.5 h-4 w-4" /> Add Account
                                 </Button>
                             </div>
                         </CardHeader>
                         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {accounts.map(account => {
                                 const Icon = account.type === 'Credit Card' ? CreditCard : account.type === 'Cash' ? Wallet : Landmark;
+                                const bal = accountBalanceById.get(account.id);
+                                const entries = accountEntriesById.get(account.id) || [];
+                                const recCount = entries.filter((e) => e.isReconciled).length;
+                                const unrecCount = entries.length - recCount;
+                                const bookBalance = bal ? bal.balance : Number(account.openingBalance) || 0;
                                 return (
                                     <Card 
                                         key={account.id} 
                                         className="group border-muted hover:border-primary hover:shadow-md transition-all relative overflow-hidden"
                                     >
-                                        <CardContent className="p-6 flex justify-between items-center cursor-pointer" onClick={() => handleSelectAccount(account.id)}>
-                                            <div className="space-y-1">
-                                                <div className="flex items-center gap-2">
-                                                    <Icon className="h-5 w-5 text-primary" />
-                                                    <h3 className="font-bold text-lg">{account.name}</h3>
+                                        <CardContent className="p-5 space-y-4">
+                                            <div className="flex items-start justify-between gap-2 pr-8">
+                                                <div className="space-y-1 cursor-pointer" onClick={() => handleSelectAccount(account.id)}>
+                                                    <div className="flex items-center gap-2">
+                                                        <Icon className="h-5 w-5 text-primary shrink-0" />
+                                                        <h3 className="font-bold text-lg leading-tight">{account.name}</h3>
+                                                    </div>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {account.bankName || account.type}
+                                                        {account.accountNumber ? ` • Ending in ${account.accountNumber.slice(-4)}` : ''}
+                                                    </p>
+                                                    <div className="flex flex-wrap gap-1.5 pt-1">
+                                                        <Badge variant="outline" className="text-[9px] uppercase font-bold tracking-widest">{account.type}</Badge>
+                                                        <Badge variant={account.businessType === 'Business' ? 'default' : 'secondary'} className="text-[9px] uppercase font-bold tracking-widest">{account.businessType || 'Business'}</Badge>
+                                                        <Badge variant="outline" className={cn("text-[9px] font-semibold", unrecCount > 0 ? "border-amber-300 bg-amber-50 text-amber-900" : "border-green-200 bg-green-50 text-green-800")}>
+                                                            {recCount} reconciled • {unrecCount} unreconciled
+                                                        </Badge>
+                                                    </div>
                                                 </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {account.bankName} 
-                                                    {account.accountNumber ? ` • Ending in: ${account.accountNumber.slice(-4)}` : ''}
-                                                </p>
-                                                <div className="flex gap-1.5 mt-1">
-                                                    <Badge variant="outline" className="text-[9px] uppercase font-bold tracking-widest">{account.type}</Badge>
-                                                    <Badge variant={account.businessType === 'Business' ? 'default' : 'secondary'} className="text-[9px] uppercase font-bold tracking-widest">{account.businessType || 'N/A'}</Badge>
+
+                                                <div className="text-right shrink-0">
+                                                    <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Book Balance</p>
+                                                    <p className={cn("font-mono text-xl font-bold", bookBalance < 0 ? "text-amber-700" : "text-foreground")}>
+                                                        {formatCurrency(bookBalance)}
+                                                    </p>
                                                 </div>
                                             </div>
-                                            <div className="text-right space-y-1">
-                                                <p className="text-[10px] uppercase font-black text-primary transition-opacity flex items-center gap-1 justify-end">
-                                                    View Activity <ArrowRight className="h-3 w-3" />
-                                                </p>
+                                            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+                                                <Button type="button" variant="ghost" size="sm" className="h-8 px-2.5 text-xs font-semibold text-primary" onClick={() => handleSelectAccount(account.id)}>
+                                                    Open Register & Activity <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                                                </Button>
+                                                <Button type="button" variant="outline" size="sm" className="h-8 px-2.5 text-xs" onClick={() => handleOpenReconcileWizard(account.id)}>
+                                                    <GitMerge className="mr-1.5 h-3.5 w-3.5" /> Reconcile CSV
+                                                </Button>
                                             </div>
                                         </CardContent>
                                         <div className="absolute top-2 right-2 transition-opacity">
@@ -683,53 +925,14 @@ export function BankStatementsView() {
                                 );
                             })}
                             {accounts.length === 0 && !isLoadingData && (
-                                <div className="col-span-full py-12 text-center border-2 border-dashed rounded-xl opacity-40">
-                                    <Landmark className="h-12 w-12 mx-auto mb-2" />
-                                    <p className="font-bold">No accounts registered.</p>
-                                    <p className="text-xs">Click "Add An Account" to establish your first connection.</p>
+                                <div className="col-span-full py-12 text-center border-2 border-dashed rounded-xl opacity-60">
+                                    <Landmark className="h-12 w-12 mx-auto mb-2 text-primary" />
+                                    <p className="font-bold">No bank or credit card accounts added yet.</p>
+                                    <p className="text-xs text-muted-foreground mt-1">Click &quot;Add Account&quot; to set up your first business chequing, savings, or credit card account.</p>
                                 </div>
                             )}
                         </CardContent>
                     </Card>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <Card className="bg-primary/5 border-dashed">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
-                                    <Zap className="h-4 w-4" /> Automatic Sync
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-xs text-muted-foreground leading-relaxed">
-                                    Review external bank and credit card transactions directly in Ogeemo. These records provide the physical world proof for your audit trail.
-                                </p>
-                            </CardContent>
-                        </Card>
-                        <Card className="bg-primary/5 border-dashed">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
-                                    <ShieldCheck className="h-4 w-4" /> GL-First Workflow
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-xs text-muted-foreground leading-relaxed">
-                                    Use this hub for information only. The act of reconciliation occurs in the General Ledger to ensure professional node parity.
-                                </p>
-                            </CardContent>
-                        </Card>
-                        <Card className="bg-primary/5 border-dashed">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
-                                    <Bot className="h-4 w-4" /> Data Triage
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-xs text-muted-foreground leading-relaxed">
-                                    Upload CSV transactions to review your bank activity. Bank connections are not available yet.
-                                </p>
-                            </CardContent>
-                        </Card>
-                    </div>
                 </div>
             </div>
             {commonDialogs}
@@ -737,46 +940,60 @@ export function BankStatementsView() {
       );
   }
 
+  const selectedBalance = selectedAccount ? accountBalanceById.get(selectedAccount.id) : undefined;
+  const selectedBookBalance = selectedBalance
+    ? selectedBalance.balance
+    : Number(selectedAccount?.openingBalance) || 0;
+
   return (
     <div className="p-4 sm:p-6 space-y-6 text-black bg-background min-screen">
-        <AccountingPageHeader pageTitle="Bank Statement" />
+        <AccountingPageHeader pageTitle="Account Activity & Statement Reconciliation" />
         
         <header className="flex flex-col md:flex-row items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-4">
                 <Button variant="outline" size="sm" onClick={handleBackToAccounts} className="h-10">
-                    <ChevronLeft className="mr-2 h-4 w-4" /> Back
+                    <ChevronLeft className="mr-2 h-4 w-4" /> Back to Accounts
                 </Button>
                 <div className="text-left">
-                    <h1 className="text-3xl font-bold font-headline text-primary leading-none uppercase tracking-tight">Statement Review</h1>
+                    <h1 className="text-3xl font-bold font-headline text-primary leading-none tracking-tight">
+                        {selectedAccount?.name || 'Account Activity'}
+                    </h1>
                     <p className="text-muted-foreground text-sm font-medium mt-1">
-                        {selectedAccount?.name} • {selectedAccount?.bankName} 
-                        {selectedAccount?.accountNumber ? ` • Ending in: ${selectedAccount.accountNumber.slice(-4)}` : ''}
+                        {selectedAccount?.bankName || selectedAccount?.type}
+                        {selectedAccount?.accountNumber ? ` • Ending in ${selectedAccount.accountNumber.slice(-4)}` : ''}
+                        {' • '}Book Balance: <strong className="font-mono text-foreground">{formatCurrency(selectedBookBalance)}</strong>
                     </p>
                 </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+                <Button
+                    size="sm"
+                    className="h-10 font-semibold"
+                    onClick={() => handleOpenReconcileWizard(selectedAccount?.id)}
+                >
+                    <GitMerge className="mr-2 h-4 w-4" /> Reconcile CSV Statement
+                </Button>
+                <Button asChild variant="outline" size="sm" className="h-10">
+                    <Link href="/accounting/reports/bank-reconciliation">
+                        <Scale className="mr-2 h-4 w-4" /> Reconciliation Report
+                    </Link>
+                </Button>
                 <Button asChild variant="outline" size="sm" className="h-10">
                     <Link href="/accounting/ledgers">
                         <BookOpen className="mr-2 h-4 w-4" /> BKS Ledger
                     </Link>
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} className="h-10 font-bold border-primary text-primary hover:bg-primary/5">
-                    <Upload className="mr-2 h-4 w-4" /> Upload CSV Statement
-                </Button>
                 <input type="file" ref={fileInputRef} className="hidden" accept=".csv" onChange={handleCsvUpload} />
-                <Button asChild variant="ghost" size="icon" className="h-10 w-10">
-                    <Link href="/action-manager"><X className="h-5 w-5" /></Link>
-                </Button>
             </div>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div className="md:col-span-1 space-y-1">
-                <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest ml-1">Discovery Terminal</Label>
+                <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest ml-1">Search Transactions</Label>
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
-                        placeholder="Search names, amounts, or rationale..." 
+                        placeholder="Search Client, Vendor, memo, or amount..." 
                         className="h-11 pl-10 bg-white focus-visible:ring-primary shadow-sm"
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
@@ -794,34 +1011,178 @@ export function BankStatementsView() {
                 </div>
             </div>
             <div className="md:col-span-3 grid grid-cols-3 gap-3">
+                <Card className="bg-green-50/50 border-green-100 shadow-sm py-2 px-4 border-2">
+                    <p className="text-[9px] uppercase font-bold text-green-700 tracking-[0.2em] mb-0.5 flex items-center gap-1">
+                        <TrendingUp className="h-3 w-3" /> Book Money In
+                    </p>
+                    <p className="font-mono font-bold text-green-700 text-lg">
+                        +{formatCurrency(selectedBalance?.moneyIn || 0)}
+                    </p>
+                </Card>
                 <Card className="bg-red-50/50 border-red-100 shadow-sm py-2 px-4 border-2">
                     <p className="text-[9px] uppercase font-bold text-red-600 tracking-[0.2em] mb-0.5 flex items-center gap-1">
-                        <TrendingDown className="h-3 w-3" /> Total Debits
+                        <TrendingDown className="h-3 w-3" /> Book Money Out
                     </p>
-                    <p className="font-mono font-bold text-red-600 text-lg">({formatCurrency(totalDebits)})</p>
-                </Card>
-                <Card className="bg-green-50/50 border-green-100 shadow-sm py-2 px-4 border-2">
-                    <p className="text-[9px] uppercase font-bold text-green-600 tracking-[0.2em] mb-0.5 flex items-center gap-1">
-                        <TrendingUp className="h-3 w-3" /> Total Credits
+                    <p className="font-mono font-bold text-red-600 text-lg">
+                        ({formatCurrency(selectedBalance?.moneyOut || 0)})
                     </p>
-                    <p className="font-mono font-bold text-green-600 text-lg">{formatCurrency(totalCredits)}</p>
                 </Card>
                 <Card className="bg-primary/5 border-primary/10 shadow-sm py-2 px-4 border-2">
                     <p className="text-[9px] uppercase font-bold text-primary tracking-[0.2em] mb-0.5 flex items-center gap-1">
-                        <Activity className="h-3 w-3" /> Net Activity
+                        <Activity className="h-3 w-3" /> Current Book Balance
                     </p>
-                    <p className={cn("font-mono font-bold text-lg", netDifference >= 0 ? "text-primary" : "text-destructive")}>
-                        {netDifference >= 0 ? '+' : ''}{formatCurrency(netDifference)}
+                    <p className={cn("font-mono font-bold text-lg", selectedBookBalance >= 0 ? "text-primary" : "text-destructive")}>
+                        {formatCurrency(selectedBookBalance)}
                     </p>
                 </Card>
             </div>
         </div>
 
-        <Card className="shadow-2xl overflow-hidden border-black">
+        <Tabs value={activeDetailTab} onValueChange={(v) => setActiveDetailTab(v as 'register' | 'statement')} className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <TabsList>
+                    <TabsTrigger value="register">
+                        Account Register ({selectedAccountEntries.length})
+                    </TabsTrigger>
+                    <TabsTrigger value="statement">
+                        CSV Statement Preview ({transactions.length})
+                    </TabsTrigger>
+                </TabsList>
+
+                {activeDetailTab === 'register' ? (
+                    <div className="inline-flex rounded-lg border bg-background p-0.5">
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={registerFilter === 'all' ? 'default' : 'ghost'}
+                            className="h-8 px-3 text-xs"
+                            onClick={() => setRegisterFilter('all')}
+                        >
+                            All ({(accountEntriesById.get(accountIdParam) || []).length})
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={registerFilter === 'unreconciled' ? 'default' : 'ghost'}
+                            className="h-8 px-3 text-xs"
+                            onClick={() => setRegisterFilter('unreconciled')}
+                        >
+                            <Clock className="mr-1 h-3.5 w-3.5" /> Unreconciled
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={registerFilter === 'reconciled' ? 'default' : 'ghost'}
+                            className="h-8 px-3 text-xs"
+                            onClick={() => setRegisterFilter('reconciled')}
+                        >
+                            <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Reconciled
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} className="h-8 text-xs font-semibold">
+                            <Upload className="mr-1.5 h-3.5 w-3.5" /> Upload CSV File
+                        </Button>
+                        <Button size="sm" onClick={() => handleOpenReconcileWizard(selectedAccount?.id)} className="h-8 text-xs font-semibold">
+                            <GitMerge className="mr-1.5 h-3.5 w-3.5" /> Match & Reconcile with Books
+                        </Button>
+                    </div>
+                )}
+            </div>
+
+            <TabsContent value="register" className="mt-0">
+                <Card className="shadow-md overflow-hidden border">
+                    <CardHeader className="bg-muted/15 border-b py-3 flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle className="text-sm font-bold flex items-center gap-2">
+                                <BookOpen className="h-4 w-4 text-primary" />
+                                Account Register (Recorded in BKS Ledger)
+                            </CardTitle>
+                            <CardDescription className="text-xs">
+                                Deposits and payments recorded against {selectedAccount?.name}. Mark items reconciled or upload a CSV statement to match automatically.
+                            </CardDescription>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="w-28">Date</TableHead>
+                                    <TableHead>Client / Vendor</TableHead>
+                                    <TableHead>Description & Category</TableHead>
+                                    <TableHead className="w-36">Status</TableHead>
+                                    <TableHead className="text-right w-36">Amount</TableHead>
+                                    <TableHead className="text-right w-36">Action</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {selectedAccountEntries.map((entry) => (
+                                    <TableRow key={`${entry.direction}-${entry.id}`}>
+                                        <TableCell className="text-xs font-mono font-semibold">{entry.date}</TableCell>
+                                        <TableCell className="font-bold text-sm">{entry.counterparty}</TableCell>
+                                        <TableCell>
+                                            <p className="text-xs font-medium">{entry.description}</p>
+                                            <p className="text-[10px] uppercase text-muted-foreground">{entry.category}</p>
+                                        </TableCell>
+                                        <TableCell>
+                                            {entry.isReconciled ? (
+                                                <Badge variant="outline" className="border-green-300 bg-green-50 text-green-800 text-[10px]">
+                                                    <CheckCircle2 className="mr-1 h-3 w-3" /> Reconciled
+                                                </Badge>
+                                            ) : (
+                                                <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-900 text-[10px]">
+                                                    <Clock className="mr-1 h-3 w-3" /> Unreconciled
+                                                </Badge>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className={cn("text-right font-mono font-bold", entry.direction === 'in' ? "text-green-700" : "text-red-600")}>
+                                            {entry.direction === 'in' ? '+' : '-'}{formatCurrency(entry.amount)}
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            {!entry.isReconciled ? (
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-7 px-2.5 text-xs"
+                                                    onClick={() => void handleQuickMarkReconciled(entry.id, entry.direction)}
+                                                >
+                                                    Mark Reconciled
+                                                </Button>
+                                            ) : (
+                                                <span className="text-[11px] text-muted-foreground font-mono">
+                                                    {entry.bankReferenceId || 'Verified'}
+                                                </span>
+                                            )}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                                {selectedAccountEntries.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={6} className="h-48 text-center">
+                                            <div className="flex flex-col items-center justify-center space-y-2 text-muted-foreground">
+                                                <BookOpen className="h-8 w-8 opacity-40" />
+                                                <p className="font-semibold text-sm text-foreground">No ledger entries found for this filter.</p>
+                                                <p className="text-xs">
+                                                    Click &quot;Reconcile CSV Statement&quot; above to import a bank statement and match or post transactions to {selectedAccount?.name}.
+                                                </p>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            </TabsContent>
+
+            <TabsContent value="statement" className="mt-0">
+        <Card className="shadow-md overflow-hidden border">
             <CardHeader className="bg-muted/10 border-b py-3">
                 <CardTitle className="text-sm font-bold flex items-center gap-2">
                     <FileSpreadsheet className="h-4 w-4 text-primary" />
-                    External Transaction Mirror (Information Only)
+                    Uploaded CSV Statement Preview (Net: {netDifference >= 0 ? '+' : ''}{formatCurrency(netDifference)})
                 </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
@@ -883,10 +1244,17 @@ export function BankStatementsView() {
                     </TableBody>
                 </Table>
             </CardContent>
-            <CardFooter className="bg-muted/10 border-t py-3 justify-center">
-                <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-[0.3em]">Operational Node: {selectedAccount?.id} • Evidence Mirror</p>
+            <CardFooter className="bg-muted/10 border-t py-3 justify-between">
+                <p className="text-xs text-muted-foreground">
+                    Account: <strong>{selectedAccount?.name}</strong>
+                </p>
+                <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => handleOpenReconcileWizard(selectedAccount?.id)}>
+                    <GitMerge className="mr-1.5 h-3.5 w-3.5" /> Match & Reconcile with Books
+                </Button>
             </CardFooter>
         </Card>
+            </TabsContent>
+        </Tabs>
         {commonDialogs}
     </div>
   );

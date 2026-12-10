@@ -51,6 +51,11 @@ test('every Accounting Hub card group has balanced 2-column rows and resolves to
   const loanCard = ACCOUNTING_HUB_GROUPS.flatMap((g) => g.items).find((c) => c.id === 'loan-manager');
   assert.ok(loanCard, 'expected Loan Manager card on Accounting Hub');
   assert.equal(loanCard.href, '/accounting/loan-manager');
+
+  const bankCard = ACCOUNTING_HUB_GROUPS.flatMap((g) => g.items).find((c) => c.id === 'bank-statements');
+  assert.ok(bankCard, 'expected Bank & Credit Card Accounts card on Accounting Hub');
+  assert.equal(bankCard.title, 'Bank & Credit Card Accounts');
+  assert.equal(bankCard.href, '/accounting/bank-statements');
 });
 
 test('back navigation labels identify the nearest parent destination', () => {

@@ -478,3 +478,11 @@ export const getDownloadUrl = onCall({ region: REGION, timeoutSeconds: 60, memor
 
   return { url, expiresInSeconds: 15 * 60 };
 });
+
+export {
+  prefillHelcimApplication,
+  verifyHelcimConnection,
+  initializeInvoiceCheckout,
+  paymentPartnerWebhookHandler,
+} from "./payments";
+

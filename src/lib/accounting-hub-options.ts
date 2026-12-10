@@ -94,8 +94,8 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
       },
       {
         id: 'bank-statements',
-        title: 'Reconcile Bank Statements',
-        description: 'Import or review bank statements and match transactions to your books.',
+        title: 'Bank & Credit Card Accounts',
+        description: 'Manage business bank accounts, credit cards, book balances, and reconcile CSV statements against your books.',
         href: '/accounting/bank-statements',
         iconName: 'WalletCards',
       },

@@ -14,7 +14,10 @@ export type ProgressiveDisclosureKey =
   | 'workOrderMultiVisit'
   | 'workOrderAccessNotes'
   | 'fieldAppMaterials'
-  | 'fieldAppSiteDetails';
+  | 'fieldAppSiteDetails'
+  | 'bankAccountRoutingDetails'
+  | 'helcimProcessingProfile'
+  | 'helcimManualToken';
 
 const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosureKey, boolean>>> = {
   default: {
@@ -23,6 +26,9 @@ const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosur
     workOrderAccessNotes: false,
     fieldAppMaterials: false,
     fieldAppSiteDetails: true,
+    bankAccountRoutingDetails: false,
+    helcimProcessingProfile: false,
+    helcimManualToken: false,
   },
   consultant: {
     workOrderEstimate: false,
@@ -30,6 +36,9 @@ const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosur
     workOrderAccessNotes: false,
     fieldAppMaterials: false,
     fieldAppSiteDetails: false,
+    bankAccountRoutingDetails: false,
+    helcimProcessingProfile: false,
+    helcimManualToken: false,
   },
   field_trades: {
     workOrderEstimate: true,
@@ -37,6 +46,9 @@ const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosur
     workOrderAccessNotes: true,
     fieldAppMaterials: true,
     fieldAppSiteDetails: true,
+    bankAccountRoutingDetails: false,
+    helcimProcessingProfile: false,
+    helcimManualToken: false,
   },
   office_dispatcher: {
     workOrderEstimate: true,
@@ -44,6 +56,9 @@ const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosur
     workOrderAccessNotes: true,
     fieldAppMaterials: false,
     fieldAppSiteDetails: true,
+    bankAccountRoutingDetails: false,
+    helcimProcessingProfile: false,
+    helcimManualToken: false,
   },
 };
 

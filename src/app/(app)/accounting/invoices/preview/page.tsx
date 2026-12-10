@@ -11,6 +11,7 @@ import { Printer, ArrowLeft, LoaderCircle, AlertTriangle } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import type { UserProfile } from '@/core/user-profile-service';
 import { calculateDocumentTotals } from '@/lib/document-totals';
+import { HelcimPayButton } from '@/components/accounting/helcim-pay-button';
 
 const INVOICE_PREVIEW_KEY = 'invoicePreviewData';
 
@@ -32,6 +33,7 @@ interface Address {
 }
 
 interface InvoiceData {
+  id?: string;
   invoiceNumber: string;
   businessNumber?: string;
   companyName: string;
@@ -123,6 +125,12 @@ function PreviewContent() {
                     <ArrowLeft className="mr-2 h-4 w-4" /> Back to Invoice Generator
                 </Button>
                 <div className="flex items-center gap-2">
+                    <HelcimPayButton
+                        invoiceId={invoiceData.id}
+                        invoiceNumber={invoiceData.invoiceNumber}
+                        clientName={invoiceData.companyName}
+                        amountDue={total}
+                    />
                     <Button variant="outline" onClick={handlePrint}>
                         <Printer className="mr-2 h-4 w-4"/> Print
                     </Button>

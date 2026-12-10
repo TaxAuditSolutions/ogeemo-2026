@@ -46,7 +46,7 @@ export const accountingMenuItems: MenuItem[] = [
     { href: "/accounting/tax/sales-tax", icon: Percent, label: "Sales Tax Calculator" },
     { href: "/accounting/accounts-payable", icon: FileInput, label: "Accounts Payable" },
     { href: "/accounting/loan-manager", icon: Landmark, label: "Loan Manager" },
-    { href: "/accounting/bank-statements", icon: WalletCards, label: "Bank Statements" },
+    { href: "/accounting/bank-statements", icon: WalletCards, label: "Bank & Credit Card Accounts" },
     { href: "/accounting/asset-management", icon: WalletCards, label: "Capital Assets" },
     { href: "/accounting/payroll/run", icon: PlayCircle, label: "Run Payroll" },
     { href: "/accounting/payroll/settings", icon: Settings, label: "Payroll Settings" },

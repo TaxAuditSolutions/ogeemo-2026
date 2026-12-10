@@ -100,6 +100,17 @@ service cloud.firestore {
       // ONLY collection where they get a cross-tenant exception -- never for business data below.
       allow read: if isRightTenant(orgId) || (isMasterTenant() && isSuperAdmin());
       allow write: if (isRightTenant(orgId) && isOrgAdmin()) || (isMasterTenant() && isSuperAdmin());
+
+      match /integrations/{integrationId} {
+        allow read: if isRightTenant(orgId);
+        allow write: if false; // Written only by Admin SDK / Cloud Functions
+      }
+    }
+
+    // Restricted server-only collection for merchant API tokens and integration secrets.
+    // Completely blocked from client-side read/write access (accessible only by Admin SDK / Cloud Functions).
+    match /org_integrations_secrets/{orgId} {
+      allow read, write: if false;
     }
 
     match /users/{userId} {

@@ -138,6 +138,7 @@ interface ReconciliationWizardProps {
     expenseCategories: ExpenseCategory[];
     companies: Company[];
     onSuccess: () => void;
+    initialAccountId?: string;
 }
 
 const normalizeDate = (dateStr: string): string => {
@@ -164,7 +165,8 @@ export function ReconciliationWizard({
     incomeCategories,
     expenseCategories,
     companies,
-    onSuccess 
+    onSuccess,
+    initialAccountId,
 }: ReconciliationWizardProps) {
     const [step, setStep] = useState<'upload' | 'ledger'>('upload');
     const [isProcessing, setIsProcessing] = useState(false);
@@ -185,7 +187,7 @@ export function ReconciliationWizard({
     // The account this statement is for. Entries are recorded against it, not a generic "Bank Account".
     const [accounts, setAccounts] = useState<InternalAccount[]>([]);
     const [accountsLoaded, setAccountsLoaded] = useState(false);
-    const [statementAccountId, setStatementAccountId] = useState('');
+    const [statementAccountId, setStatementAccountId] = useState(initialAccountId || '');
     const statementAccounts = useMemo(() => accountsForStatement(accounts), [accounts]);
 
     React.useEffect(() => {
@@ -196,14 +198,22 @@ export function ReconciliationWizard({
                 if (cancelled) return;
                 setAccounts(list);
                 const usable = accountsForStatement(list);
-                // Only one choice: no need to ask.
-                setStatementAccountId((current) => (current && usable.some((a) => a.id === current)) ? current : (usable.length === 1 ? usable[0].id : ''));
+                // Prefer initialAccountId if provided and valid; otherwise keep current or auto-pick single account.
+                setStatementAccountId((current) => {
+                    if (initialAccountId && usable.some((a) => a.id === initialAccountId)) {
+                        return initialAccountId;
+                    }
+                    if (current && usable.some((a) => a.id === current)) {
+                        return current;
+                    }
+                    return usable.length === 1 ? usable[0].id : '';
+                });
             })
             .catch((error: any) => toast({ variant: 'destructive', title: 'Could not load accounts', description: error?.message || 'Try again.' }))
             .finally(() => { if (!cancelled) setAccountsLoaded(true); });
         return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, user]);
+    }, [isOpen, user, initialAccountId]);
 
     const reconciliationNodes = useMemo((): ReconciliationNode[] => {
         if (bankTransactions.length === 0) return [];

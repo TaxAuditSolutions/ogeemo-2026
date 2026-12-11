@@ -3,10 +3,10 @@
 import { SiteHeader } from "@/components/landing/header";
 import { SiteFooter } from "@/components/landing/footer";
 import { Badge } from "@/components/ui/badge";
-import { ShieldCheck, Mail, MapPin, Database, Lock, Eye, FileText } from "lucide-react";
+import { ShieldCheck, Mail, MapPin, Database, Lock, Eye, FileText, CreditCard } from "lucide-react";
 
 export default function PrivacyPolicyPage() {
-    const lastUpdated = "August 13, 2026";
+    const lastUpdated = "December 10, 2026";
 
     return (
         <div className="flex flex-col min-h-screen bg-background text-foreground">
@@ -16,13 +16,13 @@ export default function PrivacyPolicyPage() {
                 <section className="relative w-full py-20 md:py-28 overflow-hidden bg-gradient-to-b from-primary/5 to-background border-b">
                     <div className="container px-4 max-w-4xl mx-auto relative z-10 text-center space-y-6">
                         <Badge className="bg-primary/10 text-primary border-primary/20 px-4 py-1.5 rounded-full uppercase tracking-widest text-[10px] font-bold">
-                            Legal
+                            Legal &amp; Data Stewardship
                         </Badge>
                         <h1 className="text-5xl md:text-7xl font-bold font-headline text-primary tracking-tighter leading-none">
                             Privacy Policy
                         </h1>
                         <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                            Your data is your property. This policy explains what we collect, how we use it, and the controls you have.
+                            Your data is your property. This policy explains what we collect, how we protect it, and the controls you have over your business and Client records.
                         </p>
                         <p className="text-sm text-muted-foreground italic">Last updated: {lastUpdated}</p>
                     </div>
@@ -42,10 +42,10 @@ export default function PrivacyPolicyPage() {
                                 <h2 className="text-2xl font-bold font-headline text-primary tracking-tight">1. Introduction</h2>
                             </div>
                             <p className="text-muted-foreground leading-relaxed">
-                                Ogeemo Inc. ("Ogeemo," "we," "us," or "our") is a cloud-based business management platform headquartered in Gilberts Cove, NS, Canada. We provide accounting, human resources, customer relationship management (CRM), project management, and AI-powered automation tools to small businesses, consultants, and professional service firms.
+                                Ogeemo is a software product operating under <strong>TAS Agency Inc.</strong> (&quot;Ogeemo,&quot; &quot;TAS Agency Inc.,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;), a cloud-based business operating platform headquartered in Gilberts Cove, NS, Canada. We provide accounting (the BKS General Ledger), quoting, invoicing, work orders, field operations, human resources, payroll, Client relationship management, project management, and AI-assisted document tools to small businesses, trades, consultants, and professional service firms.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
-                                This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website (www.ogeemo.com) and our software platform (the "Ogeemo Suite"). We are committed to transparency and to treating your data as we would want our own treated.
+                                This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use the Ogeemo Suite. We operate in accordance with Canada&apos;s Personal Information Protection and Electronic Documents Act (PIPEDA) and applicable provincial and North American privacy standards.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
                                 By creating an account or using our services, you agree to the practices described in this policy. If you do not agree, please do not use our services.
@@ -60,16 +60,31 @@ export default function PrivacyPolicyPage() {
                                 </div>
                                 <h2 className="text-2xl font-bold font-headline text-primary tracking-tight">2. Information We Collect</h2>
                             </div>
-                            <p className="text-muted-foreground leading-relaxed font-medium">We collect only the information necessary to provide our services:</p>
+                            <p className="text-muted-foreground leading-relaxed font-medium">We collect only the information necessary to provide and secure our services:</p>
                             <ul className="space-y-3 text-muted-foreground leading-relaxed pl-6 list-disc">
-                                <li><strong>Account Information:</strong> Your name, email address, and password (encrypted) when you register. If you sign in with Google, we receive your Google account name and email.</li>
-                                <li><strong>Business Data:</strong> The data you voluntarily enter into the platform, including contacts, financial transactions, invoices, payroll information, time logs, project details, and documents you upload.</li>
-                                <li><strong>Usage Data:</strong> Information about how you interact with the platform, including IP address, browser type, device information, and log data for security and troubleshooting purposes.</li>
-                                <li><strong>Communication Data:</strong> Records of communications you create in the platform (e.g., meeting notes, email activity logged to a contact).</li>
+                                <li><strong>Account &amp; Workspace Information:</strong> Your name, email address, role preset, organization details, and encrypted authentication credentials when you register or sign in via email or Google Authentication.</li>
+                                <li><strong>Business &amp; Client Operational Data:</strong> The records you voluntarily enter or import into your workspace, including Client and vendor contacts, quotes, work orders, field shift logs, invoices, receipts, BKS General Ledger entries, payroll records, and uploaded files.</li>
+                                <li><strong>Bank &amp; Credit Card Statement CSVs:</strong> When you reconcile your accounts, you may upload CSV statement files exported from your bank or credit card issuer. <strong>Ogeemo never asks for, collects, or stores your online banking username or password, and does not use third-party credential-scraping bank aggregators.</strong></li>
+                                <li><strong>Technical &amp; Security Logs:</strong> IP address, browser type, device metadata, and audit timestamps required to enforce multi-tenant workspace isolation, prevent unauthorized access, and maintain an audit-ready ledger.</li>
                             </ul>
+                        </div>
+
+                        {/* Online Invoice Payments & Helcim */}
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-3">
+                                <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary shrink-0">
+                                    <CreditCard className="h-5 w-5" />
+                                </div>
+                                <h2 className="text-2xl font-bold font-headline text-primary tracking-tight">2A. Online Invoice Payments &amp; Payment Processing (Helcim)</h2>
+                            </div>
                             <p className="text-muted-foreground leading-relaxed">
-                                <strong>We do not collect sensitive financial information directly.</strong> Payment processing is handled by third-party providers. We do not store credit card numbers on our servers.
+                                If you choose to enable online Client invoice payments, Ogeemo integrates with <strong>Helcim Inc.</strong> (headquartered in Calgary, AB, Canada):
                             </p>
+                            <ul className="space-y-3 text-muted-foreground leading-relaxed pl-6 list-disc">
+                                <li><strong>Merchant Onboarding Pre-Fill:</strong> Only when you explicitly click to pre-fill a Helcim merchant application does Ogeemo transmit your business contact, legal/operating name, and business address to Helcim&apos;s Connected Account API so you can complete identity and deposit verification directly on Helcim&apos;s secure portal.</li>
+                                <li><strong>PCI-Compliant Client Checkout:</strong> When your Clients pay an invoice online via <code>HelcimPay.js</code>, credit card, debit card, and ACH/EFT bank details are entered directly into Helcim&apos;s secure iframe. <strong>Ogeemo never sees, processes, or stores full card numbers, CVV codes, or Client bank login credentials.</strong></li>
+                                <li><strong>Server-Only API Token Isolation:</strong> Your merchant API token is stored in a restricted server-only Firestore collection (<code>org_integrations_secrets</code>) that is completely blocked from browser/client read and write access by Firestore Security Rules.</li>
+                            </ul>
                         </div>
 
                         {/* How We Use Information */}

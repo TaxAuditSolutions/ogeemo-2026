@@ -46,7 +46,7 @@ export function AboutContent() {
                                     One operating system. Zero chaos.
                                 </p>
                                 <p className="text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 leading-relaxed font-medium">
-                                    Ogeemo was built for founders, consultants, and operators who need one system for work, visibility, and growth without the software clutter.
+                                    Ogeemo is a software product that operates under <strong>TAS Agency Inc.</strong> — built for founders, consultants, and operators who need one system for work, visibility, and growth without the software clutter.
                                 </p>
 
                                 <p className="text-lg font-medium italic text-primary/70 max-w-3xl leading-relaxed">
@@ -100,6 +100,9 @@ export function AboutContent() {
                                             <p className="text-lg text-muted-foreground leading-relaxed">
                                                 We realized that we were spending too much time managing tools instead of running businesses. We built Ogeemo to be one operating system for the people doing the work: founders, consultants, accountants, and operators who need clarity, not complexity.
                                             </p>
+                                            <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground">
+                                                <span className="font-bold text-primary">Corporate Identity:</span> Ogeemo is a software product developed and operated under <strong>TAS Agency Inc.</strong>
+                                            </div>
                                             <div className="flex items-center gap-6 pt-4">
                                                 <div className="text-center space-y-2">
                                                     <div className="w-16 h-16 mx-auto rounded-full overflow-hidden border-2 border-primary/20">

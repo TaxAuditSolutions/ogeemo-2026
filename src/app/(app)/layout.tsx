@@ -287,11 +287,26 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                         </TooltipProvider>
                       </div>
                     </header>
-                    <main className="flex-1 overflow-y-auto bg-background">
+                    <main className="flex-1 overflow-y-auto bg-background flex flex-col">
                       <div className="px-4 md:px-6 pt-3">
                         <LastPageBack />
                       </div>
-                      {children}
+                      <div className="flex-1">
+                        {children}
+                      </div>
+                      <footer className="border-t bg-muted/10 px-4 py-3 text-center text-xs text-muted-foreground print:hidden">
+                        <div className="flex flex-wrap items-center justify-center gap-4">
+                          <span>&copy; {new Date().getFullYear()} Ogeemo, a software product of TAS Agency Inc.</span>
+                          <span className="opacity-40">•</span>
+                          <Link href="/privacy" className="font-semibold text-primary hover:underline">
+                            Privacy Policy
+                          </Link>
+                          <span className="opacity-40">•</span>
+                          <Link href="/terms" className="font-semibold text-primary hover:underline">
+                            Terms of Service
+                          </Link>
+                        </div>
+                      </footer>
                     </main>
                   </div>
                   <OgeemoCopilotSidebar />

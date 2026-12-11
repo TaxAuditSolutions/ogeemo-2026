@@ -9,9 +9,26 @@ export function SiteFooter() {
     const { user, signInWithGoogle, logout } = useAuth();
 
     return (
-        <footer className="border-t py-6 md:py-8 bg-muted/5">
+        <footer className="border-t py-6 md:py-8 bg-muted/10">
             <div className="container mx-auto px-4 flex flex-col items-center gap-4 text-center text-sm text-muted-foreground">
-                <p>&copy; {new Date().getFullYear()} Ogeemo Inc. All rights reserved.</p>
+                <div className="flex flex-wrap items-center justify-center gap-6 text-sm font-semibold text-foreground">
+                    <Link href="/privacy" className="text-primary hover:underline transition-colors">
+                        Privacy Policy
+                    </Link>
+                    <span className="text-muted-foreground/40">•</span>
+                    <Link href="/terms" className="text-primary hover:underline transition-colors">
+                        Terms of Service
+                    </Link>
+                    <span className="text-muted-foreground/40">•</span>
+                    <Link href="/about" className="hover:text-primary hover:underline transition-colors">
+                        About
+                    </Link>
+                    <span className="text-muted-foreground/40">•</span>
+                    <Link href="/contact" className="hover:text-primary hover:underline transition-colors">
+                        Contact
+                    </Link>
+                </div>
+                <p>&copy; {new Date().getFullYear()} Ogeemo, a software product of TAS Agency Inc. All rights reserved.</p>
                 
                 <div className="flex items-center gap-4">
                     {user ? (

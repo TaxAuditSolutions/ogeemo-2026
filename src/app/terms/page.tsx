@@ -45,7 +45,7 @@ export default function TermsOfServicePage() {
                                 Welcome to Ogeemo. By creating an account, signing in, or using our website (www.ogeemo.com) or software platform (the "Ogeemo Suite"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, you may not access or use our services.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
-                                These Terms form a legally binding agreement between you ("Member," "you," or "your") and Ogeemo Inc. ("Ogeemo," "we," "us," or "our"). If you are using Ogeemo on behalf of a business, you represent that you have the authority to bind that business to these Terms.
+                                These Terms form a legally binding agreement between you (&quot;Member,&quot; &quot;you,&quot; or &quot;your&quot;) and <strong>TAS Agency Inc.</strong>, operating the <strong>Ogeemo</strong> software product (&quot;Ogeemo,&quot; &quot;TAS Agency Inc.,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;). If you are using Ogeemo on behalf of a business, you represent that you have the authority to bind that business to these Terms.
                             </p>
                         </div>
 
@@ -143,7 +143,7 @@ export default function TermsOfServicePage() {
                         <div className="space-y-4">
                             <h2 className="text-2xl font-bold font-headline text-primary tracking-tight">6. Intellectual Property</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                The Ogeemo platform, including its software, design, branding, logos, content, and features, is the intellectual property of Ogeemo Inc. and is protected by Canadian and international copyright, trademark, and patent laws.
+                                The Ogeemo software product, including its software, design, branding, logos, content, and features, operates under and is the intellectual property of <strong>TAS Agency Inc.</strong> and is protected by Canadian and international copyright, trademark, and patent laws.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
                                 You may not:
@@ -172,7 +172,6 @@ export default function TermsOfServicePage() {
                             </p>
                             <ul className="space-y-3 text-muted-foreground leading-relaxed pl-6 list-disc">
                                 <li><strong>Platform Role:</strong> Ogeemo facilitates the connection between members and mentors but is not a party to the consulting agreement. Mentors are independent contractors, not employees of Ogeemo.</li>
-                                <li><strong>Commission:</strong> Ogeemo charges a platform commission of 10–20% on transactions processed through the marketplace. The exact rate is displayed before booking.</li>
                                 <li><strong>Quality Assurance:</strong> Certified Mentors are vetted through a peer-review process. However, Ogeemo does not guarantee the outcome of any consulting engagement.</li>
                                 <li><strong>Disputes:</strong> If you are dissatisfied with a mentor engagement, Ogeemo provides a mediation protocol. Contact info@ogeemo.com to initiate mediation.</li>
                             </ul>
@@ -204,7 +203,7 @@ export default function TermsOfServicePage() {
                                 Ogeemo is provided "as is" and "as available." While we are committed to building a reliable, audit-ready platform, we cannot guarantee uninterrupted service. To the maximum extent permitted by law:
                             </p>
                             <ul className="space-y-3 text-muted-foreground leading-relaxed pl-6 list-disc">
-                                <li>Ogeemo Inc. shall not be liable for indirect, incidental, special, consequential, or punitive damages</li>
+                                <li>TAS Agency Inc. (operating Ogeemo) shall not be liable for indirect, incidental, special, consequential, or punitive damages</li>
                                 <li>Our total liability for any claim arising from these Terms or your use of the platform shall not exceed the amount you paid in the 12 months preceding the claim</li>
                                 <li>We are not liable for data loss caused by your failure to maintain backups, though we provide backup tools and recommend their use</li>
                                 <li>We are not liable for financial decisions made based on data you enter into the platform</li>
@@ -219,7 +218,7 @@ export default function TermsOfServicePage() {
                         <div className="space-y-4">
                             <h2 className="text-2xl font-bold font-headline text-primary tracking-tight">10. Indemnification</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                You agree to indemnify and hold harmless Ogeemo Inc., its officers, directors, employees, and agents from any claims, damages, losses, or expenses (including legal fees) arising from:
+                                You agree to indemnify and hold harmless TAS Agency Inc. (operating the Ogeemo software product), its officers, directors, employees, and agents from any claims, damages, losses, or expenses (including legal fees) arising from:
                             </p>
                             <ul className="space-y-3 text-muted-foreground leading-relaxed pl-6 list-disc">
                                 <li>Your violation of these Terms</li>

@@ -42,6 +42,8 @@ export function SiteHeader() {
             <Button variant="link" asChild className="shrink-0"><Link href="/pricing">Pricing</Link></Button>
             <Button variant="link" asChild className="shrink-0"><Link href="/partners">Partners</Link></Button>
             <Button variant="link" asChild className="shrink-0"><Link href="/contact">Contact</Link></Button>
+            <Button variant="link" asChild className="shrink-0"><Link href="/privacy">Privacy</Link></Button>
+            <Button variant="link" asChild className="shrink-0"><Link href="/terms">Terms</Link></Button>
         </nav>
         <div className="flex items-center justify-end space-x-4 ml-4">
             {!isLoading && (

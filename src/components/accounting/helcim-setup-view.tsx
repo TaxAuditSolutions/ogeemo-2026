@@ -633,6 +633,17 @@ export function HelcimSetupView({ rolePreset = 'default' }: { rolePreset?: RoleP
             </CardContent>
           )}
         </Card>
+
+        <div className="pt-2 text-center">
+          <a
+            href="https://www.helcim.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+          >
+            Learn More about Helcim <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
     </div>
   );

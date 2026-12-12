@@ -13,6 +13,7 @@ import {
   LoaderCircle,
   ShieldCheck,
   Sparkles,
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -255,6 +256,17 @@ export function HelcimBankAccountsBanner() {
                 >
                   I already have a Helcim account
                 </button>
+              </div>
+
+              <div className="pt-2 border-t text-center">
+                <a
+                  href="https://www.helcim.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary underline underline-offset-4 transition-colors"
+                >
+                  Learn More about Helcim <ExternalLink className="h-3.5 w-3.5" />
+                </a>
               </div>
             </div>
           </div>

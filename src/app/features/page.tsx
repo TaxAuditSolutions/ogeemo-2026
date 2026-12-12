@@ -444,7 +444,7 @@ export default function FeaturesPage() {
                         <p className="text-primary-foreground/80 text-xl max-w-2xl mx-auto">Experience the Ogeemo Method — one connected way of running your day. Join {FOUNDING_OFFER.headline}: {FOUNDING_OFFER.terms} — or start a {STANDARD_TRIAL_DAYS}-day free trial.</p>
                         <div className="flex flex-wrap justify-center gap-4">
                             <Button asChild size="lg" variant="secondary" className="font-bold">
-                                <Link href="/pricing">Become a Member</Link>
+                                <Link href="/pricing">See Pricing</Link>
                             </Button>
                             <Button asChild size="lg" variant="outline" className="bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
                                 <Link href="/contact">Get in Touch</Link>

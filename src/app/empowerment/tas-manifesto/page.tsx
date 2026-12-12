@@ -101,7 +101,7 @@ export default function TASManifestoPage() {
                     </div>
                     <div className="md:col-span-3 space-y-6">
                         <p className="text-lg text-slate-400 leading-relaxed">
-                            We treat our members as partners, not targets. There are no "Pro" tiers for the best tools. If we built it, you get it. Your membership price is locked for life, ensuring that as you grow, Ogeemo stays your most stable operational foundation.
+                            We treat our clients as partners, not targets. There are no "Pro" tiers for the best tools. If we built it, you get it. Your subscription price is locked for life, and every active client account gets free membership in the Ogeemo Community.
                         </p>
                     </div>
                 </div>
@@ -130,7 +130,7 @@ export default function TASManifestoPage() {
                 <Card className="bg-slate-900 border-white/10 p-8 space-y-4 group hover:border-primary/50 transition-all">
                     <Lock className="h-8 w-8 text-primary" />
                     <h3 className="text-xl font-bold text-white">Price Lock</h3>
-                    <p className="text-sm text-slate-400">Your membership fee is your contribution to the collective. We lock it forever as a thank you for your early trust.</p>
+                    <p className="text-sm text-slate-400">Your software subscription is locked for life, and your account&apos;s Community membership comes free with it.</p>
                 </Card>
                 <Card className="bg-slate-900 border-white/10 p-8 space-y-4 group hover:border-primary/50 transition-all">
                     <Cpu className="h-8 w-8 text-primary" />

@@ -6,7 +6,9 @@ import { Users, Briefcase, Newspaper, MessageSquare, Info, FileText, ShieldCheck
  * Hard-coded to prevent feature creep and maintain the KISS philosophy.
  */
 
-export const MEMBERSHIP_FEE = 35.00;
+export const SUBSCRIPTION_FEE = 35.00;
+/** @deprecated Use SUBSCRIPTION_FEE — kept as an alias for backwards compatibility. */
+export const MEMBERSHIP_FEE = SUBSCRIPTION_FEE;
 
 export const navLinks = [
     { href: "/for-small-businesses", label: "For Small Businesses", icon: Users },

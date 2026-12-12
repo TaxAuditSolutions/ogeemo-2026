@@ -155,7 +155,7 @@ export function Gateway() {
                                         </p>
                                     </div>
                                     <Button asChild size="lg" className="w-full font-bold">
-                                        <Link href="/pricing">Become a Member</Link>
+                                        <Link href="/pricing">See Pricing &amp; Free Community</Link>
                                     </Button>
                                     <Button asChild variant="ghost" size="sm" className="w-full text-muted-foreground">
                                         <Link href="/about">Read our story <ArrowRight className="ml-2 h-4 w-4" /></Link>
@@ -296,7 +296,7 @@ export function Gateway() {
                             <footer className="text-sm uppercase tracking-widest text-primary-foreground/60">— The Ogeemo founding team</footer>
                         </blockquote>
                         <h2 className="text-3xl md:text-5xl font-bold font-headline">Ready to take back command?</h2>
-                        <p className="text-primary-foreground/80 text-xl max-w-2xl mx-auto">Become a member and find sanity in the Ogeemo Spider Web — every client, task, and dollar connected in one system.</p>
+                        <p className="text-primary-foreground/80 text-xl max-w-2xl mx-auto">Become an Ogeemo client — get the full Spider Web operating system plus free Community membership for your account.</p>
                         <div className="flex flex-wrap justify-center gap-4 pt-4">
                             <Button asChild size="lg" variant="secondary" className="h-14 px-10 text-xl font-bold shadow-2xl">
                                 <Link href="/register">Start Your Free Trial</Link>

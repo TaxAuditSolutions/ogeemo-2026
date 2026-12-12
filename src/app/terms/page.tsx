@@ -60,33 +60,36 @@ export default function TermsOfServicePage() {
                             </p>
                         </div>
 
-                        {/* Membership and Pricing */}
+                        {/* Subscription, Pricing, and Community Membership */}
                         <div className="space-y-4">
                             <div className="flex items-center gap-3">
                                 <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary shrink-0">
                                     <CreditCard className="h-5 w-5" />
                                 </div>
-                                <h2 className="text-2xl font-bold font-headline text-primary tracking-tight">3. Membership and Pricing</h2>
+                                <h2 className="text-2xl font-bold font-headline text-primary tracking-tight">3. Subscription, Pricing, and Community Membership</h2>
                             </div>
                             <div className="space-y-4">
                                 <div className="bg-muted/30 p-6 rounded-2xl border border-primary/10">
-                                    <h3 className="font-bold text-lg mb-3 text-primary">Community Membership</h3>
+                                    <h3 className="font-bold text-lg mb-3 text-primary">Ogeemo Subscription</h3>
                                     <ul className="space-y-2 text-muted-foreground">
-                                        <li><strong>New membership price:</strong> $35.00 CAD per month (total)</li>
-                                        <li><strong>Includes:</strong> 5 user seats</li>
+                                        <li><strong>Standard subscription price:</strong> $35.00 CAD per month (total)</li>
+                                        <li><strong>Includes:</strong> Up to 5 user seats + 1 free Ogeemo Community membership for the client account</li>
                                         <li><strong>Additional users:</strong> $5.00 CAD per user per month</li>
                                         <li><strong>Free trial:</strong> 30 days, no credit card required</li>
                                     </ul>
                                 </div>
                             </div>
                             <p className="text-muted-foreground leading-relaxed">
-                                <strong>Price Lock Guarantee.</strong> Your membership fee is locked for the life of your subscription. We will not increase your base rate as long as your account remains in good standing and your subscription is active. This is our commitment to you — no bait-and-switch pricing, no surprise increases.
+                                <strong>Community Membership (Free for Active Clients).</strong> Membership in the Ogeemo Community is free and is never sold separately. Each active Ogeemo client account receives one (1) Community membership (including roadmap voting and access to the Mentor and Partner network) at no additional charge. Community membership requires an active Ogeemo subscription; if a client&apos;s subscription lapses or is cancelled, Community membership and access end immediately.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
-                                <strong>Founding Member Rate.</strong> A limited group of founding members was granted a protected rate of $25.00/month, locked for life. New members join at $35.00/month total. This historical founder rate remains specific to those original members; it is not a general public pricing tier.
+                                <strong>Price Lock Guarantee.</strong> Your subscription fee is locked for the life of your subscription. We will not increase your base rate as long as your account remains in good standing and your subscription is active. This is our commitment to you — no bait-and-switch pricing, no surprise increases.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
-                                <strong>Billing.</strong> Subscription fees are billed monthly in advance. Payment is processed through our third-party payment provider. If a payment fails, we will notify you and provide a grace period. If payment is not resolved within 15 days, access to the Ogeemo Suite may be suspended (read-only access to your data will remain available for 30 days).
+                                <strong>Founding Client Rate.</strong> The Founding 100 clients receive 6 months free and a protected lifetime rate of $17.50 CAD/month (50% off the $35.00 CAD/month standard subscription rate) for up to 5 users, locked for life while the subscription remains active. Standard clients subscribe at $35.00 CAD/month total.
+                            </p>
+                            <p className="text-muted-foreground leading-relaxed">
+                                <strong>Billing.</strong> Subscription fees are billed monthly in advance. Payment is processed through our third-party payment provider. If a payment fails, we will notify you and provide a grace period. If payment is not resolved within 15 days, access to the Ogeemo Suite may be suspended (read-only access to your data will remain available for 30 days) and Community membership access ends.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
                                 <strong>Taxes.</strong> Applicable taxes (including GST/HST/PST for Canadian residents) are added to your subscription fee at the prevailing rate.
@@ -181,13 +184,13 @@ export default function TermsOfServicePage() {
                         <div className="space-y-4">
                             <h2 className="text-2xl font-bold font-headline text-primary tracking-tight">8. Free Trial</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                New members may be offered a 30-day free trial of the Ogeemo Suite. During the trial:
+                                New clients may be offered a 30-day free trial of the Ogeemo Suite. During the trial:
                             </p>
                             <ul className="space-y-3 text-muted-foreground leading-relaxed pl-6 list-disc">
                                 <li>You have access to the full platform with no feature restrictions</li>
                                 <li>No credit card is required to start the trial</li>
                                 <li>Your data is fully exportable during and after the trial</li>
-                                <li>If you do not convert to a paid membership within 30 days, your account will be deactivated and your data will be subject to our data retention policy (see Privacy Policy, Section 9)</li>
+                                <li>If you do not convert to a paid subscription within 30 days, your account will be deactivated, Community access will end, and your data will be subject to our data retention policy (see Privacy Policy, Section 9)</li>
                             </ul>
                         </div>
 

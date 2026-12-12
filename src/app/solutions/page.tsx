@@ -75,7 +75,7 @@ export default function SolutionsPage() {
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
               <Button asChild size="lg" className="h-12 px-8 text-base font-bold">
-                <Link href="/pricing">See Membership</Link>
+                <Link href="/pricing">See Pricing</Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="h-12 border-white/20 bg-transparent px-8 text-base font-bold text-white hover:bg-white/10">
                 <Link href="/about">Learn Our Story</Link>

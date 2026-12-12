@@ -1,4 +1,4 @@
-import { MEMBERSHIP_FEE } from '@/lib/constants';
+import { SUBSCRIPTION_FEE } from '@/lib/constants';
 
 // Canonical Organization (tenant) shape and creation logic now live in org-actions.ts
 // to avoid two divergent org-creation code paths (see org-actions.ts registerOrganization).
@@ -71,11 +71,12 @@ export async function updateOrganizationDetails(
 }
 
 /**
- * Calculates the monthly membership price based on seat count.
+ * Calculates the monthly Ogeemo subscription price based on seat count.
  * Logic: $35 for the first 5 seats, $5 for each additional seat.
+ * Community membership is included free for the client account.
  */
-export function calculateMembershipPrice(seatCount: number): number {
-    const basePrice = MEMBERSHIP_FEE;
+export function calculateSubscriptionPrice(seatCount: number): number {
+    const basePrice = SUBSCRIPTION_FEE;
     const includedSeats = 5;
     const extraSeatPrice = 5;
 
@@ -86,3 +87,6 @@ export function calculateMembershipPrice(seatCount: number): number {
     const extraSeats = seatCount - includedSeats;
     return basePrice + (extraSeats * extraSeatPrice);
 }
+
+/** @deprecated Use calculateSubscriptionPrice. */
+export const calculateMembershipPrice = calculateSubscriptionPrice;

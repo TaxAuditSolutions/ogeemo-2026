@@ -55,7 +55,7 @@ export function AboutContent() {
 
                                 <div className="flex flex-col sm:flex-row gap-4 pt-4 justify-center lg:justify-start">
                                     <Button asChild size="lg" className="h-14 px-8 text-lg font-bold shadow-lg hover:shadow-xl transition-all">
-                                        <Link href="/pricing">Become a Member</Link>
+                                        <Link href="/pricing">See Pricing</Link>
                                     </Button>
                                     <Button asChild variant="outline" size="lg" className="h-14 px-8 text-lg">
                                         <Link href="/solutions">Explore Solutions</Link>
@@ -291,13 +291,13 @@ export function AboutContent() {
                                                 Join the Collective.
                                             </h2>
                                             <p className="text-lg text-muted-foreground leading-relaxed">
-                                                You aren't just another subscriber. You are a member of a growing network building better systems for the modern business.
+                                                When you become an Ogeemo client, your account also receives free membership in a growing community building better systems for modern business.
                                             </p>
                                             <p className="text-lg text-muted-foreground leading-relaxed">
                                                 Together, we are building a more transparent, more efficient, and more human way to run a business.
                                             </p>
                                             <Button asChild variant="secondary" className="font-bold">
-                                                <Link href="/pricing">See Membership Options <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                                                <Link href="/pricing">See Pricing &amp; Free Community <ArrowRight className="ml-2 h-4 w-4" /></Link>
                                             </Button>
                                         </div>
                                     </div>
@@ -372,10 +372,10 @@ export function AboutContent() {
                             <section className="py-20 bg-card text-card-foreground rounded-3xl shadow-xl border-2 border-primary/5">
                                 <div className="container px-4 lg:px-12 max-w-6xl mx-auto">
                                     <div className="text-center space-y-6 mb-12">
-                                        <Badge className="bg-primary/10 text-primary hover:bg-primary/15 border-transparent py-1.5 px-6 font-bold tracking-widest uppercase">MEMBERSHIP</Badge>
+                                        <Badge className="bg-primary/10 text-primary hover:bg-primary/15 border-transparent py-1.5 px-6 font-bold tracking-widest uppercase">FREE FOR CLIENTS</Badge>
                                         <h2 className="text-4xl md:text-5xl font-bold font-headline text-primary tracking-tight">Built for the people running real work.</h2>
                                         <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-                                            Membership is simple: one access model, one price point, and one promise — the full Ogeemo engine is available to the people who need it most.
+                                            Community membership is free and included with every active Ogeemo client account — one subscription price for the software, and one connected community at no extra cost.
                                         </p>
                                     </div>
 

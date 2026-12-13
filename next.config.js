@@ -7,9 +7,6 @@ const createNextConfig = (phase) => ({
     ignoreBuildErrors: true,
     tsconfigPath: phase === PHASE_PRODUCTION_BUILD ? "tsconfig.build.json" : "tsconfig.json",
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   async redirects() {
     return [
       // The Events Manager used to live at /master-mind. Keep old bookmarks
@@ -39,6 +36,7 @@ const createNextConfig = (phase) => ({
     ];
   },
   images: {
+    qualities: [75, 100],
     remotePatterns: [
       {
         protocol: "https",

@@ -24,6 +24,7 @@ test.js
 .modified
 # Session scratch space (test/tsc output redirected here)
 scratch/
+tmp/
 
 # Firebase service account key
 keys/ogeemo-firebase-firebase-adminsdk-fbsvc-ef0acfe30c.json

@@ -1,0 +1,192 @@
+Task: Upgrade this Next.js application from 15.2.8 to the latest stable Next.js release.
+
+Repository: /Users/nickiliopoulos/Projects/OGEEMO/Ogeemo-AG/ogeemo-2026
+
+Rules:
+- Do not edit files until the repository is safely prepared.
+- Keep changes minimal and focused on the framework upgrade.
+- Do not enable Cache Components, React Compiler, or any unrelated configuration.
+- Do not remove or reset user changes.
+- Use the official Next.js upgrade codemod and migration documentation.
+- Stop and report if dependency installation or migration produces unresolved conflicts.
+- Preserve the existing Firebase, App Hosting, Tailwind, and TypeScript setup.
+
+1. Verify repository state
+
+Run:
+
+git status --short --branch
+git switch main
+git pull --ff-only origin main
+git status --short --branch
+
+Stop if the working tree is not clean or if the pull cannot be fast-forwarded.
+
+2. Create an upgrade branch
+
+Create a dedicated branch:
+
+git switch -c nextjs-16-upgrade
+
+Do not commit until migration and verification are complete.
+
+3. Determine the exact stable versions
+
+Run:
+
+npm view next dist-tags.latest
+npm view react dist-tags.latest
+npm view react-dom dist-tags.latest
+node --version
+npm --version
+
+Record the versions returned. Node.js must be at least 20.9.0.
+
+Do not blindly combine the output with package ranges. Update package.json and package-lock.json consistently.
+
+4. Review the migration before editing
+
+Examine:
+
+- package.json
+- package-lock.json
+- next.config.js
+- src/middleware.ts
+- src/app/**
+- src/components/**
+
+Pay particular attention to:
+
+- Next.js 15 to 16 breaking changes
+- Async params, searchParams, cookies, and headers
+- The middleware-to-proxy rename
+- Removed next lint and ESLint configuration
+- React 19.2 compatibility
+- Turbopack defaults
+- next/image quality and cache defaults
+- Runtime configuration
+- Parallel route requirements
+- Existing serverExternalPackages configuration
+- Existing custom distDir behavior
+
+5. Back up key dependency files
+
+Create a branch only. Do not copy backups into application directories.
+
+6. Run the official Next.js 16 upgrade codemod
+
+Prefer the official Next.js codemod:
+
+npx @next/codemod@canary upgrade latest
+
+Review every generated change.
+
+If the codemod does not expose the exact latest stable version, install that version explicitly after npm view confirms it:
+
+npm install next@<stable-version> react@<stable-react-version> react-dom@<stable-react-dom-version>
+npm install -D @types/react@latest @types/react-dom@latest
+
+Then run the async request API codemod if it is needed:
+
+npx @next/codemod@canary next-async-request-api .
+
+7. Apply application-specific migrations
+
+For this application:
+
+- Rename src/middleware.ts to src/proxy.ts.
+- Replace export function middleware(request: NextRequest) with export function proxy(request: NextRequest).
+- Remove the unused matcher configuration if routing still requires no middleware behavior.
+- Remove the next.config.js eslint section because Next.js 16 no longer supports it.
+- Replace the package.json lint script with an ESLint CLI script or remove it if no ESLint setup exists.
+- Keep serverExternalPackages. It is already in the correct stable Next.js configuration location.
+- Configure next/image quality 75 or add 100 explicitly to images.qualities. Review the logo usage before deciding.
+- Do not enable cacheComponents merely to complete the upgrade.
+- Keep cookies, headers, params, and searchParams async.
+- Do not make broad changes to existing components beyond required migration failures.
+- Review the NEXT_DIST_DIR=.next-dev development setup. Ensure it remains compatible with Next.js 16 and does not interfere with builds.
+
+8. Inspect package changes
+
+After installation and codemods, verify:
+
+- next is pinned to the confirmed stable version
+- react and react-dom are compatible
+- package-lock.json contains matching resolved versions
+- no experimental or removed Next.js flags remain
+- no deprecated middleware export remains
+- no direct next lint command remains
+- no synchronous cookies(), headers(), params, or searchParams use remains
+- no revalidateTag(tag) calls lack a cache profile
+
+9. Run focused static checks
+
+Run:
+
+npm install
+npm run test
+npm run build
+
+If npm run build fails:
+
+- Capture the complete relevant error.
+- Separate Next.js migration errors from existing application errors.
+- Fix migration errors one at a time.
+- Rerun npm run build after each small repair.
+- Do not alter unrelated application behavior to make the build pass.
+
+10. Start the development server
+
+Run:
+
+npm run dev
+
+Verify the server starts successfully and loads the application.
+
+Test at least:
+
+- Login and registration
+- Authenticated navigation
+- Main dashboard
+- One dynamically parameterized route
+- One page using useSearchParams
+- One route handler
+- One Server Action
+- One next/image-rendered page
+- One Firebase-backed read
+- One Firebase-backed write
+
+Stop the server cleanly after verification.
+
+11. Review the final diff
+
+Run:
+
+git diff --stat
+git diff -- package.json package-lock.json next.config.js
+git diff -- src/middleware.ts src/proxy.ts
+git status --short --branch
+
+Audit every modification. Revert only changes introduced during this migration that are clearly incorrect or unrelated.
+
+Do not run destructive Git commands.
+
+12. Final report
+
+Provide:
+
+- Current Next.js version before the upgrade
+- Exact stable Next.js version installed
+- React and React DOM versions installed
+- Files changed
+- Migration codemods applied
+- Configuration changes
+- Remaining warnings or incompatibilities
+- Test results
+- Build result
+- Development server startup result
+- Route-level smoke-test results
+- Unresolved risks
+- The exact git diff summary
+
+Do not commit or push unless explicitly instructed.

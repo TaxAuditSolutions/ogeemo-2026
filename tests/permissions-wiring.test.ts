@@ -91,7 +91,7 @@ test('the notification actions need a signed-in user and are rate limited, so th
   const source = code('src/app/actions/notification-actions.ts');
   assert.match(source, /getCurrentUserId\(\)/);
   assert.match(source, /notifyLimiter\.check\(/);
-  assert.equal((source.match(/const gate = await allowed\(\)/g) ?? []).length, 2, 'both actions must check the gate');
+  assert.equal((source.match(/const gate = await allowed\(\)/g) ?? []).length, 3, 'all three actions must check the gate');
 });
 
 test('a receipt email needs a writer role and is rate limited', () => {

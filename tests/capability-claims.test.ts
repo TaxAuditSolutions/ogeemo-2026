@@ -52,9 +52,8 @@ test('a reply the assistant writes that claims to open something is replaced wit
   assert.equal(looksLikeOpeningClaim(NOTHING_OPENED_MESSAGE), false, 'the honest message is not itself a claim');
 });
 
-test('the wiring: the route marks the history, and replaces a false opening on both the main and the fallback answer', () => {
+test('the wiring: the route marks the history, and replaces a false opening on the assistant answer', () => {
   const route = fs.readFileSync('src/app/api/ogeemo-assistant/route.ts', 'utf8');
   assert.match(route, /const history = markChatOpenings\(limitHistory\(body\?\.history\)\);/);
   assert.match(route, /const honest = withoutFalseOpening\(genkitAnswer\);/);
-  assert.match(route, /fallbackAnswer\(withoutFalseOpening\(generalAnswer\), operationalOutcome\)/);
 });

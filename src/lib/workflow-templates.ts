@@ -48,7 +48,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         items: [
             item('/accounting/receipt-processor', 'Receipt Intake'),
             item('/accounting/ledgers', 'BKS Ledger'),
-            item('/accounting/bank-statements', 'Bank Statements'),
+            item('/accounting/bank-statements', 'Bank & Credit Card Accounts'),
             item('/accounting/invoices/create', 'Create Invoice'),
             item('/accounting/quotes', 'Quote Manager'),
             item('/accounting/tax', 'Tax Center'),

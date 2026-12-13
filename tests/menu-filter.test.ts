@@ -9,18 +9,18 @@ test('sorts menu items by label without mutating the source array', () => {
     const items = [
         allMenuItems.find((item) => item.label === 'Backups')!,
         allMenuItems.find((item) => item.label === 'My Shortcuts')!,
-        accountingMenuItems.find((item) => item.label === 'Bank Statements')!,
+        accountingMenuItems.find((item) => item.label === 'Bank & Credit Card Accounts')!,
     ];
 
     assert.deepEqual(
         sortMenuItemsByLabel(items, 'asc').map((item) => item.label),
-        ['Backups', 'Bank Statements', 'My Shortcuts'],
+        ['Backups', 'Bank & Credit Card Accounts', 'My Shortcuts'],
     );
     assert.deepEqual(
         sortMenuItemsByLabel(items, 'desc').map((item) => item.label),
-        ['My Shortcuts', 'Bank Statements', 'Backups'],
+        ['My Shortcuts', 'Bank & Credit Card Accounts', 'Backups'],
     );
-    assert.deepEqual(items.map((item) => item.label), ['Backups', 'My Shortcuts', 'Bank Statements']);
+    assert.deepEqual(items.map((item) => item.label), ['Backups', 'My Shortcuts', 'Bank & Credit Card Accounts']);
 });
 
 test('sorts empty and single-item menu lists', () => {
@@ -38,19 +38,19 @@ test('returns all menu items for an empty or whitespace-only query', () => {
 test('matches label words by case-insensitive prefix', () => {
     const labels = filterMenuItems(allMenuItems, 'Ba').map((item) => item.label);
 
-    assert.deepEqual(labels, ['Knowledge Base', 'Backups', 'Bank Statements']);
-    assert.ok(!labels.includes('Feedback'));
+    assert.deepEqual(labels, ['Knowledge Base', 'Backups', 'Bank & Credit Card Accounts']);
+    assert.ok(!labels.includes('Community & Feedback'));
 });
 
 test('trims the query and requires each term to match a label word prefix', () => {
     const items: MenuItem[] = [
-        accountingMenuItems.find((item) => item.label === 'Bank Statements')!,
+        accountingMenuItems.find((item) => item.label === 'Bank & Credit Card Accounts')!,
         { ...accountingMenuItems[0], label: 'Financial Statements' },
         allMenuItems.find((item) => item.label === 'Backups')!,
     ];
 
     assert.deepEqual(
-        filterMenuItems(items, '  BANK sta  ').map((item) => item.label),
-        ['Bank Statements'],
+        filterMenuItems(items, '  BANK cre  ').map((item) => item.label),
+        ['Bank & Credit Card Accounts'],
     );
 });

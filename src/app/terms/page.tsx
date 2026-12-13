@@ -73,14 +73,14 @@ export default function TermsOfServicePage() {
                                     <h3 className="font-bold text-lg mb-3 text-primary">Ogeemo Subscription</h3>
                                     <ul className="space-y-2 text-muted-foreground">
                                         <li><strong>Standard subscription price:</strong> $35.00 CAD per month (total)</li>
-                                        <li><strong>Includes:</strong> Up to 5 user seats + 1 free Ogeemo Community membership for the client account</li>
+                                        <li><strong>Includes:</strong> Up to 5 user seats + free Ogeemo Community membership for all users on the active client account</li>
                                         <li><strong>Additional users:</strong> $5.00 CAD per user per month</li>
                                         <li><strong>Free trial:</strong> 30 days, no credit card required</li>
                                     </ul>
                                 </div>
                             </div>
                             <p className="text-muted-foreground leading-relaxed">
-                                <strong>Community Membership (Free for Active Clients).</strong> Membership in the Ogeemo Community is free and is never sold separately. Each active Ogeemo client account receives one (1) Community membership (including roadmap voting and access to the Mentor and Partner network) at no additional charge. Community membership requires an active Ogeemo subscription; if a client&apos;s subscription lapses or is cancelled, Community membership and access end immediately.
+                                <strong>Community Membership &amp; Respectful Conduct Policy (Free for Active Clients).</strong> Membership in the Ogeemo Community is free and is never sold separately. Every user on an active Ogeemo client account receives full access to all Community membership and forum benefits (including Member-to-Member discussions, Member-to-Founders communication, roadmap voting, and the Mentor and Partner network) at no additional charge. Members are welcome to promote their services and seek referrals in the <em>Partnerships &amp; Referrals</em> topic (limited to one promotional spotlight every 14 days per client account) or when replying to a member who requested a recommendation; unsolicited sales pitches in unrelated threads are not permitted. All forum postings must be respectful and constructive; a first violation results in post removal and a warning, and repeated offenses will result in the user losing their ability to participate in the forum. Community membership requires an active Ogeemo subscription; if a client&apos;s subscription lapses or is cancelled, Community membership and forum access end immediately.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
                                 <strong>Price Lock Guarantee.</strong> Your subscription fee is locked for the life of your subscription. We will not increase your base rate as long as your account remains in good standing and your subscription is active. This is our commitment to you — no bait-and-switch pricing, no surprise increases.

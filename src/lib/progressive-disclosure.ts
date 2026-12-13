@@ -17,7 +17,8 @@ export type ProgressiveDisclosureKey =
   | 'fieldAppSiteDetails'
   | 'bankAccountRoutingDetails'
   | 'helcimProcessingProfile'
-  | 'helcimManualToken';
+  | 'helcimManualToken'
+  | 'communityPostTopicAndPrivacy';
 
 const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosureKey, boolean>>> = {
   default: {
@@ -29,6 +30,7 @@ const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosur
     bankAccountRoutingDetails: false,
     helcimProcessingProfile: false,
     helcimManualToken: false,
+    communityPostTopicAndPrivacy: false,
   },
   consultant: {
     workOrderEstimate: false,
@@ -39,6 +41,7 @@ const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosur
     bankAccountRoutingDetails: false,
     helcimProcessingProfile: false,
     helcimManualToken: false,
+    communityPostTopicAndPrivacy: false,
   },
   field_trades: {
     workOrderEstimate: true,
@@ -49,6 +52,7 @@ const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosur
     bankAccountRoutingDetails: false,
     helcimProcessingProfile: false,
     helcimManualToken: false,
+    communityPostTopicAndPrivacy: false,
   },
   office_dispatcher: {
     workOrderEstimate: true,
@@ -59,6 +63,7 @@ const PRESET_DEFAULTS: Record<RolePresetId, Readonly<Record<ProgressiveDisclosur
     bankAccountRoutingDetails: false,
     helcimProcessingProfile: false,
     helcimManualToken: false,
+    communityPostTopicAndPrivacy: false,
   },
 };
 

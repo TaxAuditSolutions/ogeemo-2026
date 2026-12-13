@@ -73,3 +73,32 @@ export async function notifyMediationRequest(input: {
     submittedAt: input.submittedAt,
   });
 }
+
+/**
+ * Notify the Founders when a member submits a "Member to Founders" post in the unified Community & Feedback Forum.
+ */
+export async function notifyFounderForumPost(input: {
+  authorName: string;
+  companyName?: string;
+  category: string;
+  visibility: 'private_founders' | 'community';
+  title: string;
+  body: string;
+  submittedAt?: string;
+}): Promise<{ sent: boolean; error?: string }> {
+  const gate = await allowed();
+  if (!gate.ok) return { sent: false, error: gate.error };
+  return sendFormNotification({
+    formName: 'Member to Founders Forum',
+    heading: `Member to Founders (${input.visibility === 'private_founders' ? 'Private' : 'Open Q&A'} • ${clampText(input.category)}) — ${clampText(input.title)}`,
+    fields: [
+      { label: 'Member', value: clampText(input.authorName) },
+      { label: 'Company', value: clampText(input.companyName || 'Not displayed') },
+      { label: 'Category', value: clampText(input.category) },
+      { label: 'Visibility', value: input.visibility === 'private_founders' ? 'Private (Founders & Member only)' : 'Open Community Q&A' },
+      { label: 'Title', value: clampText(input.title) },
+      { label: 'Message', value: clampText(input.body) },
+    ],
+    submittedAt: input.submittedAt,
+  });
+}

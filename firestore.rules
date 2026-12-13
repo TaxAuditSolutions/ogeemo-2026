@@ -247,5 +247,38 @@ service cloud.firestore {
       allow read: if isOrgAdmin();
       allow update: if isOrgAdmin();
     }
+
+    // ---------------------------------------------------------
+    // Unified Community & Founders Forum (All active Ogeemo users)
+    // ---------------------------------------------------------
+    function isForumSuspended() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('communityForumStanding', 'good') == 'suspended';
+    }
+
+    match /communityThreads/{threadId} {
+      // Community threads are visible to all signed-in users; private Member-to-Founders threads
+      // are visible ONLY to the author, their organization, or Master Tenant Founders.
+      allow read: if isSignedIn() && (
+        resource.data.get('visibility', 'community') == 'community' ||
+        resource.data.get('authorUid', '') == request.auth.uid ||
+        isRightTenant(resource.data.get('orgId', '')) ||
+        (isMasterTenant() && isSuperAdmin())
+      );
+      allow create: if isSignedIn()
+        && !isForumSuspended()
+        && request.resource.data.authorUid == request.auth.uid;
+      allow update: if isSignedIn() && !isForumSuspended();
+      allow delete: if isMasterTenant() && isSuperAdmin();
+
+      match /replies/{replyId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn()
+          && !isForumSuspended()
+          && request.resource.data.authorUid == request.auth.uid;
+        allow update, delete: if isMasterTenant() && isSuperAdmin();
+      }
+    }
   }
 }

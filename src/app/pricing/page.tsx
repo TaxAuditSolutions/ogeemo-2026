@@ -94,7 +94,7 @@ export default function PricingPage() {
                             <span className="text-primary-foreground/80">/month total</span>
                         </div>
                         <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white">
-                            <Check className="h-4 w-4" /> Includes Free Ogeemo Community Membership (1 per client account)
+                            <Check className="h-4 w-4" /> Includes Free Ogeemo Community Membership for All Users on Your Account
                         </div>
                         <div className="mt-4 space-y-1">
                             <p className="font-bold uppercase tracking-[0.2em] text-sm opacity-90">Your subscription price is locked for life • Full suite access</p>
@@ -176,9 +176,9 @@ export default function PricingPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2 text-sm text-muted-foreground">
-                        <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>One Community membership included per active Ogeemo client account</span></div>
-                        <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Direct access to the Mentor Team and partner network</span></div>
-                        <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Voting power on the product roadmap (active while your subscription is active)</span></div>
+                        <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Full Community Forum access for every user on your active Ogeemo account (Member-to-Member &amp; Member-to-Founders)</span></div>
+                        <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Direct access to the Mentor Team, Founders, and partner network</span></div>
+                        <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Voting power on the product roadmap and respectful peer collaboration</span></div>
                     </CardContent>
                 </Card>
             </div>
@@ -311,9 +311,9 @@ export default function PricingPage() {
                             </p>
                         </div>
                         <div className="space-y-2">
-                            <h4 className="font-bold text-base text-foreground">Who gets Community membership, and when does it end?</h4>
+                            <h4 className="font-bold text-base text-foreground">Who gets Community membership, and what are the rules?</h4>
                             <p className="text-sm text-muted-foreground leading-relaxed">
-                                Community membership requires being an active Ogeemo client — each client account receives one Community membership. If your Ogeemo subscription lapses or is cancelled, Community access ends as well.
+                                Every user on an active Ogeemo client account receives full access to all Community membership and forum benefits (both Member-to-Member and Member-to-Founders). All postings must remain respectful — repeated offenses result in losing forum access. If your Ogeemo subscription lapses or is cancelled, Community access ends as well.
                             </p>
                         </div>
                     </div>

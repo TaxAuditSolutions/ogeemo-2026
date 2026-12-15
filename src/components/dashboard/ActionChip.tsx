@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { type ActionChipData } from '@/types/calendar';
 import { cn } from '@/lib/utils';
 import { openModeFor } from '@/lib/action-links';
+import { allMenuItems } from '@/lib/menu-items';
 import { ChevronDown, ChevronUp, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -40,6 +41,12 @@ export const ActionChip = React.forwardRef<HTMLDivElement, ActionChipProps>(
     const router = useRouter();
     const localRef = useRef<HTMLDivElement>(null);
     const { href, label } = chip;
+    const hrefValue = typeof href === 'string' ? href : href?.pathname || '';
+    const canonicalItem = allMenuItems.find((item) => item.href === hrefValue);
+    const displayLabel =
+      hrefValue === '/feedback' && (!label || label === 'Feedback' || label === 'Community & Feedback')
+        ? canonicalItem?.label || 'Ogeemo Community'
+        : label;
 
     const [{ isDragging }, drag] = useDrag({
       type: DraggableItemTypes.ACTION_CHIP,
@@ -114,7 +121,7 @@ export const ActionChip = React.forwardRef<HTMLDivElement, ActionChipProps>(
             (onDelete || onEdit || onMoveUp || onMoveDown) && "pr-8" // Add padding if menu is present
           )}
         >
-          <span className="truncate">{label}</span>
+          <span className="truncate">{displayLabel}</span>
         </Button>
         {(onDelete || onEdit || onMoveUp || onMoveDown) && (
             <DropdownMenu>

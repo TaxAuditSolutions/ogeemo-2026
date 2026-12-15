@@ -24,7 +24,7 @@
     {"route": "/inventory-manager/track", "label": "Inventory", "group": null, "capability": "track inventory items"},
     {"route": "/marketing-manager", "label": "Marketing", "group": "Growth", "capability": "marketing tools landing"},
     {"route": "/idea-board", "label": "Idea Board", "group": "Growth", "capability": "capture ideas; feeds the Action-to-Protocol Bridge"},
-    {"route": "/feedback", "label": "Community & Feedback", "group": "Growth", "capability": "unified Member-to-Member and Member-to-Founders community forum and feedback hub"},
+    {"route": "/feedback", "label": "Ogeemo Community", "group": "Growth", "capability": "unified Member-to-Member and Member-to-Founders community forum and feedback hub"},
     {"route": "/reports", "label": "Reports Hub", "group": "Reports", "capability": "reports landing"},
     {"route": "/reports/work-activity", "label": "Work Activity Summary", "group": "Reports", "capability": "digest of all operational actions and progression"},
     {"route": "/reports/client-statement", "label": "Client Statement", "group": "Reports", "capability": "billable time and expenses per client, audit-ready"},

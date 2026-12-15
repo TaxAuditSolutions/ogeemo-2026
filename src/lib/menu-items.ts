@@ -81,7 +81,7 @@ const combinedMenuItems: MenuItem[] = [
   { href: "/reports/time-log", label: "Employee Time Log Report", icon: Clock },
   { href: "/reports/client-time-log", label: "Client Time Log Report", icon: Clock },
   { href: "/reports/search", label: "Advanced Search", icon: Search },
-  { href: "/feedback", label: "Community & Feedback", icon: Megaphone },
+  { href: "/feedback", label: "Ogeemo Community", icon: Megaphone },
   ...accountingMenuItems,
   ...hrMenuItems,
 ];

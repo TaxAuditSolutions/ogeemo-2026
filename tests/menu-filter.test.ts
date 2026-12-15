@@ -39,7 +39,7 @@ test('matches label words by case-insensitive prefix', () => {
     const labels = filterMenuItems(allMenuItems, 'Ba').map((item) => item.label);
 
     assert.deepEqual(labels, ['Knowledge Base', 'Backups', 'Bank & Credit Card Accounts']);
-    assert.ok(!labels.includes('Community & Feedback'));
+    assert.ok(!labels.includes('Ogeemo Community'));
 });
 
 test('trims the query and requires each term to match a label word prefix', () => {

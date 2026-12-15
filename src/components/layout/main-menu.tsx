@@ -40,7 +40,7 @@ export const groupedMenuItems: Record<string, { icon: any; items: string[]; mast
     Operations: { icon: Bot, items: ['/projects/all', '/project-status', '/accounting'] },
     Accounting: { icon: Landmark, items: ['/accounting', '/accounting/invoices/create', '/accounting/quotes/create', '/accounting/quotes', '/accounting/accounts-receivable', '/accounting/service-items'] },
     Reports: { icon: ClipboardList, items: ['/reports', '/reports/work-activity', '/reports/client-statement', '/reports/time-log', '/reports/client-time-log', '/reports/search'] },
-    Growth: { icon: BarChart3, items: ['/', '/marketing-manager', '/idea-board', '/feedback'] },
+    Growth: { icon: BarChart3, items: ['/feedback', '/', '/marketing-manager', '/idea-board'] },
     Administration: { icon: Settings, items: ['/image-manager', '/backup', '/tools/image-generator', '/user-manager'] },
     'Google Apps': { icon: Chrome, items: ['/google'] },
 };
@@ -165,7 +165,11 @@ export function MainMenu() {
                 }
                 const workflows = await getUserWorkflows(user.uid);
                 if (!cancelled) {
-                    setWorkspaceItems(resolveWorkspaceItemHrefs(workflows, activeId, WORKSPACE_GROUP_ITEMS));
+                    const resolved = resolveWorkspaceItemHrefs(workflows, activeId, WORKSPACE_GROUP_ITEMS);
+                    if (!resolved.includes('/feedback')) {
+                        resolved.push('/feedback');
+                    }
+                    setWorkspaceItems(resolved);
                 }
             } catch {
                 if (!cancelled) setWorkspaceItems([...WORKSPACE_GROUP_ITEMS]);

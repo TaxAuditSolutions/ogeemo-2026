@@ -53,6 +53,7 @@ const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
     // report you have to discover through the Activity Manager.
     { label: 'Time Logs', icon: Clock, href: '/reports/time-log' },
     { label: 'Workers', icon: Users, href: '/workers' },
+    { label: 'Ogeemo Community', icon: Megaphone, href: '/feedback' },
 ];
 
 const iconMap: { [key: string]: LucideIcon } = {
@@ -687,7 +688,30 @@ export async function getActionChips(userId: string, type: string = 'dashboard')
             userId
         })) as ActionChipData[];
     }
-    return getChipsFromCollection(userId, collectionName);
+    const storedChips = await getChipsFromCollection(userId, collectionName);
+    if (type === 'dashboard') {
+        const hasCommunityChip = storedChips.some((c) => {
+            const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
+            return hrefVal === '/feedback' || hrefVal === '/community';
+        });
+        if (!hasCommunityChip) {
+            const trashed = await getChipsFromCollection(userId, TRASHED_ACTION_CHIPS_COLLECTION).catch(() => []);
+            const isTrashed = trashed.some((c) => {
+                const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
+                return hrefVal === '/feedback' || hrefVal === '/community';
+            });
+            if (!isTrashed) {
+                storedChips.push({
+                    id: 'default-/feedback',
+                    label: 'Ogeemo Community',
+                    icon: Megaphone,
+                    href: '/feedback',
+                    userId,
+                });
+            }
+        }
+    }
+    return storedChips;
 }
 
 export async function getAvailableActionChips(userId: string, type: string = 'dashboard'): Promise<ActionChipData[]> {

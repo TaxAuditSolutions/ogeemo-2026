@@ -48,7 +48,7 @@ const INSIGHT_POSTS = [
         cat: "Growth",
         content: `
             <p>Scaling a business requires more than just hard work—it requires a clear line of sight into your daily, weekly, and monthly objectives. Ogeemo's centralized dashboard acts as your growth hub.</p>
-            <p>By unifying your communications, task tracking, and financial ledgers, you eliminate the cognitive load of switching between apps. This unified "Spider Web" of data means you spend less time searching for information and more time acting on it.</p>
+            <p>By unifying your communications, task tracking, and financial ledgers, you eliminate the cognitive load of switching between apps. Because all your client work and bookkeeping live in one connected system, you spend less time searching for information and more time acting on it.</p>
             <p>When your foundational operations run smoothly, your team is empowered to focus on what truly matters: serving clients, acquiring new business, and scaling your organization's footprint.</p>
         `
     },

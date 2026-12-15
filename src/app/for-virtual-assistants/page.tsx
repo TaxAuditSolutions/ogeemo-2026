@@ -170,7 +170,7 @@ export default function ForVirtualAssistantsPage() {
                                 </CardHeader>
                                 <CardContent>
                                     <p className="text-muted-foreground leading-relaxed">
-                                        Build reusable project templates for your clients. Manage their Kanban boards and ensure nothing falls through the "Spider Web."
+                                        Build reusable project templates for your clients. Manage their Kanban boards in one connected project workspace so no deliverable or billable task is missed.
                                     </p>
                                 </CardContent>
                             </Card>

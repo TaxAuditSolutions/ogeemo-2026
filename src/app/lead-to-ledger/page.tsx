@@ -53,7 +53,7 @@ const pipelineStages = [
         step: 3,
         title: "Execute the Work",
         icon: Briefcase,
-        description: "Accepted quotes auto-generate Work Orders in the Project Forge. Kanban boards keep every task visible, assignable, and accountable from kickoff to delivery.",
+        description: "Accepted quotes auto-generate Work Orders in your Project & Job Tracker. Kanban boards keep every task visible, assignable, and accountable from kickoff to delivery.",
         points: ["Auto-Generated Work Orders", "Kanban Task Boards", "Milestone Tracking"],
     },
     {
@@ -99,8 +99,8 @@ export default function LeadToLedgerPage() {
                             </p>
                             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
                                 Most businesses lose 40% of their margin to "administrative gaps"—data that falls
-                                between CRM, calendar, timer, and ledger. Ogeemo eliminates the gaps by treating every
-                                item as a node on a single, interconnected Business Spider Web.
+                                between CRM, calendar, timer, and ledger. Ogeemo eliminates the gaps with a connected
+                                workspace where every client, calendar slot, work order, and invoice links automatically.
                             </p>
                             <div className="flex flex-col sm:flex-row gap-4 pt-4 justify-center">
                                 <Button asChild size="lg" className="h-14 px-8 text-lg font-bold shadow-lg hover:shadow-xl transition-all">
@@ -203,9 +203,9 @@ export default function LeadToLedgerPage() {
                             <div className="space-y-6">
                                 <h3 className="text-2xl font-bold font-headline text-primary">What It Is</h3>
                                 <p className="text-lg text-muted-foreground leading-relaxed">
-                                    The Quote System is a fully native, pipeline-driven quoting engine built into Ogeemo's
-                                    accounting module (BKS — Bookkeeping Kept Simple). Unlike standalone quoting tools, it
-                                    is deeply integrated into the "Spider Web" architecture — a quote knows about the
+                                    The Quote System is a fully native, pipeline-driven quoting engine built into Ogeemo&apos;s
+                                    built-in cash-based bookkeeping and tax-ready ledgers (BKS — Bookkeeping Kept Simple). Unlike standalone quoting tools, it
+                                    lives in the same connected workspace — a quote knows about the
                                     contact who requested it, the invoice it became, and the work order it generated.
                                 </p>
                                 <p className="text-lg text-muted-foreground leading-relaxed">
@@ -281,7 +281,7 @@ export default function LeadToLedgerPage() {
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
                                 {[
                                     { icon: Receipt, title: "Convert to Invoice", desc: "Creates a new invoice in Accounts Receivable with all line items, totals, and client info carried over. Quote status becomes 'Invoiced'." },
-                                    { icon: Briefcase, title: "Convert to Work Order", desc: "Creates a work order in the Project Forge. The work order number is saved back to the quote. Status becomes 'Work in Progress'." },
+                                    { icon: Briefcase, title: "Convert to Work Order", desc: "Creates a work order in your Project & Job Tracker. The work order number is saved back to the quote. Status becomes 'Work in Progress'." },
                                     { icon: Zap, title: "Approve & Invoice", desc: "A one-step shortcut that marks the quote approved and immediately converts it to an invoice, then redirects to AR." },
                                 ].map((path, i) => {
                                     const Icon = path.icon;

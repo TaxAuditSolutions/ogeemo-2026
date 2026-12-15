@@ -65,7 +65,7 @@ export default function ForBookkeepersPage() {
                         <div className="space-y-8">
                             <h2 className="text-4xl md:text-5xl font-bold font-headline text-primary tracking-tight">Ledger Integrity by Default.</h2>
                             <p className="text-xl text-muted-foreground leading-relaxed font-medium">
-                                Ogeemo bridges the gap between daily operations and monthly reconciliation. By working inside the "Spider Web," your clients create a coherent ledger of truth.
+                                Ogeemo bridges the gap between daily operations and monthly reconciliation. Because all client work, time logs, and bookkeeping live in one connected system, your clients create a clean, tax-ready ledger automatically.
                             </p>
                             <div className="space-y-6 pt-4">
                                 <div className="flex gap-4">

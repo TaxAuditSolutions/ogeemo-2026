@@ -88,7 +88,7 @@ export default function TASManifestoPage() {
                     </div>
                     <div className="md:col-span-3 space-y-6">
                         <p className="text-lg text-slate-400 leading-relaxed">
-                            Compliance isn't a year-end event; it's a daily discipline. The Ogeemo Spider Web ensures that your business is defensively documented in real-time. We don't just track time; we build the "Black Box of Evidence."
+                            Compliance isn&apos;t a year-end event; it&apos;s a daily discipline. Ogeemo&apos;s connected workspace ensures that your business is defensively documented in real-time — linking every time log, invoice, and receipt into a complete, audit-ready record.
                         </p>
                     </div>
                 </div>

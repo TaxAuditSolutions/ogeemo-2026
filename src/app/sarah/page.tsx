@@ -37,7 +37,7 @@ export default function SarahStoryPage() {
                 The Story of Sarah
               </h1>
               <p className="text-2xl md:text-3xl text-muted-foreground font-medium tracking-tight">
-                From Fragmentation to the "Spider Web"
+                From Scattered Apps to One Connected Workspace
               </p>
             </div>
 
@@ -116,24 +116,24 @@ export default function SarahStoryPage() {
                     <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
                         <Network className="h-6 w-6 text-primary" />
                     </div>
-                    Discovering the Ogeemo "Spider Web"
+                    Discovering One Connected Workspace
                   </h3>
                   <p className="text-lg text-muted-foreground leading-relaxed">
-                    Then, Sarah found Ogeemo. It wasn’t another app to learn; it was a SaaS wrapper that integrated natively with her Google Workspace. The moment Sarah logged in, the fragmentation vanished. Ogeemo introduced her to the **"Spider Web" Architecture**:
+                    Then, Sarah found Ogeemo. It wasn’t another disconnected app to learn; it integrated natively with her Google Workspace. The moment Sarah logged in, the fragmentation vanished — every client, calendar slot, and invoice linked automatically:
                   </p>
                   <div className="grid grid-cols-1 gap-6">
                     <div className="flex gap-6 items-start p-6 bg-card rounded-2xl border border-primary/5 hover:border-primary/20 transition-all shadow-sm">
                         <div className="p-3 bg-primary/10 rounded-xl shrink-0"><Zap className="h-6 w-6 text-primary"/></div>
                         <div>
-                            <h4 className="font-bold text-xl mb-2">The Master Shortcut</h4>
-                            <p className="text-muted-foreground leading-relaxed">From one central header, Sarah could pivot her entire business view. By managing her shortcuts, she organized Ogeemo to suit her exact needs, reducing clutter and saving time. She gained absolute control over the elements of her spider web.</p>
+                            <h4 className="font-bold text-xl mb-2">Quick-Action Command Bar</h4>
+                            <p className="text-muted-foreground leading-relaxed">From one central header, Sarah could jump straight to her most-used tools. By pinning her favorite one-click workflow actions, she organized Ogeemo around her daily routine, reducing clutter and saving hours each week.</p>
                         </div>
                     </div>
                     <div className="flex gap-6 items-start p-6 bg-card rounded-2xl border border-primary/5 hover:border-primary/20 transition-all shadow-sm">
                         <div className="p-3 bg-primary/10 rounded-xl shrink-0"><BrainCircuit className="h-6 w-6 text-primary"/></div>
                         <div>
-                            <h4 className="font-bold text-xl mb-2">The Calendar</h4>
-                            <p className="text-muted-foreground leading-relaxed">For Sarah, the Ogeemo Calendar became the brain of her business. When she dragged an Idea into a time slot, Ogeemo’s "Action-to-Protocol Bridge" did the heavy lifting. It wasn't just an "event" anymore; it was a billable project that automatically updated her ledgers.</p>
+                            <h4 className="font-bold text-xl mb-2">The Calendar &amp; Automated Workflows</h4>
+                            <p className="text-muted-foreground leading-relaxed">For Sarah, the Ogeemo Calendar became the hub of her workday. When she scheduled a task or note into a time slot, Ogeemo turned that scheduled work directly into billable time and invoice line items that updated her ledgers automatically.</p>
                         </div>
                     </div>
                     <div className="flex gap-6 items-start p-6 bg-card rounded-2xl border border-primary/5 hover:border-primary/20 transition-all shadow-sm">

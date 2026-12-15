@@ -109,11 +109,11 @@ export default function PricingPage() {
                         </h3>
                         <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
                             {[
-                                "BKS Ledger & Audit Shield — Bookkeeping Kept Simple, with every entry traceable to its source document",
+                                "BKS Ledger & Audit Shield — Built-in cash-based bookkeeping and tax-ready ledgers with every entry linked to its source document",
                                 "Neural AI Ingestion Terminal — AI document intake that turns receipts and files into structured, audit-ready entries",
                                 "Integrated Payroll & Remittances",
                                 "GDrive Dual-Mirror Management",
-                                "Project Forge & Kanban Boards",
+                                "Project & Job Tracker with Kanban Boards",
                                 "Live Time Tracking Hub",
                                 "Unified Relationship CRM & Leads",
                                 "Inventory Manager & POS",

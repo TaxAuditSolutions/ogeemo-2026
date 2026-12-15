@@ -143,7 +143,7 @@ export default function ForParalegalsPage() {
                                 </CardHeader>
                                 <CardContent>
                                     <p className="text-muted-foreground leading-relaxed">
-                                        Maintain the firm's high standards. Organize discovery, manage deadlines, and ensure the "Spider Web" is always intact.
+                                        Maintain the firm&apos;s high standards. Organize discovery, manage deadlines, and keep every client matter, document, and time log connected in one workspace.
                                     </p>
                                 </CardContent>
                             </Card>

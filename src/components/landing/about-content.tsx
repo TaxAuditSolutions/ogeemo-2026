@@ -204,7 +204,7 @@ export function AboutContent() {
                                                     The real challenge was not feature count. It was system coherence. A normal product team can build one workflow well. They can also ship a CRM, an invoicing product, and a project tracker separately. What is difficult is building them so they share the same business reality in real time, with consistent permissions, audit trails, and operational logic.
                                                 </p>
                                                 <p className="text-lg leading-relaxed text-muted-foreground">
-                                                    Ogeemo was built to make that hard problem feel simple for the user. The engineering intent is to reduce operational entropy: less data silos, less manual re-entry, less ambiguity, and more accountability from one source of truth.
+                                                    Ogeemo was built to make that hard problem feel simple for the user. The engineering intent is to eliminate scattered spreadsheets, missed billable hours, and duplicate data entry — giving your team more accountability from one reliable source of truth.
                                                 </p>
                                             </div>
                                         </div>
@@ -429,7 +429,7 @@ export function AboutContent() {
                 <section className="py-24 bg-primary text-primary-foreground text-center">
                     <div className="container px-4 text-center space-y-8">
                         <h2 className="text-3xl md:text-5xl font-bold font-headline">Ready to take back command?</h2>
-                        <p className="text-primary-foreground/80 text-xl max-w-2xl mx-auto">Join the visionaries who have found sanity in the Ogeemo Spider Web.</p>
+                        <p className="text-primary-foreground/80 text-xl max-w-2xl mx-auto">Join the business owners running all their client work and bookkeeping in one connected system.</p>
                         <div className="flex flex-wrap justify-center gap-4 pt-4">
                             <Button asChild size="lg" variant="secondary" className="h-14 px-10 text-xl font-bold shadow-2xl">
                                 <Link href="/register">Start Your Free Trial</Link>

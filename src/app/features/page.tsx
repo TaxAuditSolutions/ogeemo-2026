@@ -128,9 +128,9 @@ export default function FeaturesPage() {
     const featureDetails: Record<string, FeatureDetailProps> = {
         actionChips: {
             title: "Shortcuts",
-            description: "The control nodes of your business spider web.",
+            description: "One-click workflow actions for your daily tools.",
             icon: Zap,
-            overview: "Shortcuts are revolutionary control nodes that allow you to sculpt Ogeemo to match your exact business mind. They aren't just links; they are programmable entry points that carry your context across the platform, eliminating digital noise and maximizing navigation speed.",
+            overview: "Shortcuts are customizable quick-action buttons that let you tailor Ogeemo to your daily workflow. Pin the screens and tools you use most so you can jump between clients, calendar slots, and billing in one click.",
             usageSteps: [
                 { title: "Personalize Your Hub", description: "Visit Manage Shortcuts to view all available modules. Drag your most-used tools into the 'My Shortcuts' list.", icon: Settings },
                 { title: "One-Click Hub Pivots", description: "Your shortcuts automatically populate your dashboard and sidebar 'Command Strip'. Click a shortcut to jump between context hubs instantly.", icon: Zap },
@@ -141,18 +141,18 @@ export default function FeaturesPage() {
             title: "Calendar",
             description: "Plan your schedule and track time as work happens.",
             icon: BrainCircuit,
-            overview: "Built on a Temporal Matrix, the Calendar allows you to divide every hour into 5-minute increments. This provides the granularity needed to track 'invisible work'—the quick client calls and rapid administrative tasks that usually go unrecorded.",
+            overview: "With 5-minute time slots, the Calendar makes it easy to schedule jobs and capture quick client calls or administrative tasks that usually go unbilled.",
             usageSteps: [
-                { title: "Schedule with Fidelity", description: "Drag tasks from your project Forge directly into the calendar. Use the slots to define exactly when work will happen.", icon: Calendar },
+                { title: "Schedule with Fidelity", description: "Drag tasks from your project & job tracker directly into the calendar. Use the slots to define exactly when work will happen.", icon: Calendar },
                 { title: "Start Live Sessions", description: "Use the 'Time Sessions' card in the Activity Manager to start a live timer. Your active context follows you across the app as you work.", icon: Timer },
-                { title: "Capture the Micro", description: "Record even 5-minute consults. These slots sync natively with BKS Accounting for precision billable time recovery.", icon: Clock }
+                { title: "Capture the Micro", description: "Record even 5-minute consults. These slots sync natively with your built-in cash-based bookkeeping and invoicing for accurate billable time recovery.", icon: Clock }
             ]
         },
         bksAccounting: {
-            title: "BKS Accounting",
-            description: "Bookkeeping Kept Simple & Audit-Ready.",
+            title: "Built-In Bookkeeping (BKS)",
+            description: "Built-in cash-based bookkeeping and tax-ready ledgers.",
             icon: Calculator,
-            overview: "BKS is a cash-basis system designed to build a 'Black Box of Evidence'. It prioritizes audit-readiness by creating a one-to-one link between every ledger entry and its digital source document, categorized natively by CRA line numbers.",
+            overview: "BKS (Bookkeeping Kept Simple) is built-in cash-based bookkeeping designed to keep your books tax-ready year-round. Every ledger entry links directly to its source receipt or invoice and maps cleanly to standard CRA tax categories.",
             usageSteps: [
                 { title: "Post Transactions", description: "Enter income and expenses as they happen. Map them to standard CRA categories to stay compliant 365 days a year.", icon: PlusCircle },
                 { title: "Link Digital Proof", description: "Upload or link a PDF receipt to every expense entry. This creates a defensible audit trail that accountants respect.", icon: FolderSync },
@@ -160,13 +160,13 @@ export default function FeaturesPage() {
             ]
         },
         projectForge: {
-            title: "Project Forge",
-            description: "Break big goals into steps and track progress.",
+            title: "Project & Job Tracker",
+            description: "Break client work into steps and track progress.",
             icon: Briefcase,
-            overview: "The Project Forge is where your high-level goals are broken down into actionable reality. It combines visual Kanban boards with reusable templates to ensure that your business protocols are followed perfectly every time.",
+            overview: "The Project & Job Tracker is your client project workspace where estimates and goals are broken down into clear tasks. It combines visual Kanban boards with reusable templates so your team delivers work consistently every time.",
             usageSteps: [
                 { title: "Blueprint Your Outcomes", description: "Define a project for any goal requiring multiple steps. Use the 'Project Plan' view to list out every mandatory action.", icon: Route },
-                { title: "Forge Reusable Templates", description: "Save successful project structures as templates. Next time, launch a full task board with one click.", icon: FilePlus2 },
+                { title: "Reusable Project Templates", description: "Save successful project structures as templates. Next time, launch a full task board with one click.", icon: FilePlus2 },
                 { title: "Kanban Execution", description: "Move tasks from 'To Do' to 'Done'. Completed tasks sync with your time logs and client communication history.", icon: ListChecks }
             ]
         }
@@ -216,7 +216,7 @@ export default function FeaturesPage() {
                                     <Zap className="h-6 w-6" />
                                 </div>
                                 <CardTitle>Shortcuts</CardTitle>
-                                <CardDescription>The control nodes of your business spider web.</CardDescription>
+                                <CardDescription>One-click workflow actions for your daily tools.</CardDescription>
                             </CardHeader>
                             <CardContent className="text-sm text-muted-foreground space-y-2">
                                 <p>Manage your own custom dashboard of "Favorite" actions that follow you everywhere.</p>
@@ -267,8 +267,8 @@ export default function FeaturesPage() {
                                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
                                     <Calculator className="h-6 w-6" />
                                 </div>
-                                <CardTitle>BKS Accounting</CardTitle>
-                                <CardDescription>Bookkeeping Kept Simple & Audit-Ready.</CardDescription>
+                                <CardTitle>Built-In Bookkeeping (BKS)</CardTitle>
+                                <CardDescription>Built-in cash-based bookkeeping and tax-ready ledgers.</CardDescription>
                             </CardHeader>
                             <CardContent className="text-sm text-muted-foreground space-y-2">
                                 <p>Cash-based accounting that links every single ledger entry to a source document.</p>
@@ -293,8 +293,8 @@ export default function FeaturesPage() {
                                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
                                     <Briefcase className="h-6 w-6" />
                                 </div>
-                                <CardTitle>Project Forge</CardTitle>
-                                <CardDescription>Break big goals into steps and track progress.</CardDescription>
+                                <CardTitle>Project &amp; Job Tracker</CardTitle>
+                                <CardDescription>Break client work into steps and track progress.</CardDescription>
                             </CardHeader>
                             <CardContent className="text-sm text-muted-foreground space-y-2">
                                 <p>Visual Kanban boards that sync natively with your schedule and billing.</p>
@@ -390,7 +390,7 @@ export default function FeaturesPage() {
                     </div>
                 </section>
 
-                {/* The "Spider Web" Integration Section */}
+                {/* Connected Workspace Integration Section */}
                 <section className="py-24 container px-4 mx-auto">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                         <div className="relative aspect-square rounded-2xl overflow-hidden shadow-2xl border-8 border-card">
@@ -400,7 +400,7 @@ export default function FeaturesPage() {
                             <div className="space-y-4">
                                 <h2 className="text-4xl font-bold font-headline text-primary">Native Integration. No "Gaps."</h2>
                                 <p className="text-lg text-muted-foreground leading-relaxed">
-                                    Traditional software creates "administrative gaps"—time spent moving data from your email to your calendar, or your timer to your invoice. Ogeemo solves this by treating every item as a node on your <strong>Business Spider Web</strong> — one connected architecture where every client, project, document, and dollar links to the next.
+                                    Traditional software creates "administrative gaps"—time spent moving data from your email to your calendar, or your timer to your invoice. Ogeemo solves this with a <strong>connected workspace where every client, calendar slot, document, and invoice links automatically</strong>.
                                 </p>
                             </div>
 

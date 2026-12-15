@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export const metadata: Metadata = {
     title: 'Features',
     description:
-        'Explore the Ogeemo ecosystem: Co-Pilot, My Shortcuts, the Calendar, BKS Accounting, Project Forge, and a unified document manager - all connected.',
+        'Explore the Ogeemo operating system: Co-Pilot, one-click workflow shortcuts, Calendar & Time Tracking, built-in cash-based bookkeeping, Project & Job Tracker, and Google Drive document management — all connected.',
 };
 
 export default function FeaturesLayout({ children }: { children: ReactNode }) {

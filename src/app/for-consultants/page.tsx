@@ -75,8 +75,8 @@ export default function ForConsultantsPage() {
                                         <Clock className="h-6 w-6 text-primary" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-xl tracking-tight">Temporal Matrix</h4>
-                                        <p className="text-muted-foreground">Track high-density work sessions with 5-minute precision to capture "invisible" billable time.</p>
+                                        <h4 className="font-bold text-xl tracking-tight">5-Minute Calendar Precision</h4>
+                                        <p className="text-muted-foreground">Track high-density work sessions with 5-minute precision to capture every billable call and task.</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-4">
@@ -140,11 +140,11 @@ export default function ForConsultantsPage() {
                                     <div className="p-4 bg-primary/10 rounded-2xl w-fit mb-4">
                                         <Briefcase className="h-8 w-8 text-primary" />
                                     </div>
-                                    <CardTitle className="text-2xl font-bold font-headline tracking-tight">Project Forge</CardTitle>
+                                    <CardTitle className="text-2xl font-bold font-headline tracking-tight">Project &amp; Job Tracker</CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <p className="text-muted-foreground leading-relaxed">
-                                        Manage complex client deliverables. Use the "Action-to-Protocol Bridge" to turn simple ideas into scheduled, billable tasks.
+                                        Manage complex client deliverables in one client project workspace and turn any scheduled job or note directly into an invoice.
                                     </p>
                                 </CardContent>
                             </Card>

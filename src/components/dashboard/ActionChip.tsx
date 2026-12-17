@@ -44,9 +44,11 @@ export const ActionChip = React.forwardRef<HTMLDivElement, ActionChipProps>(
     const hrefValue = typeof href === 'string' ? href : href?.pathname || '';
     const canonicalItem = allMenuItems.find((item) => item.href === hrefValue);
     const displayLabel =
-      hrefValue === '/feedback' && (!label || label === 'Feedback' || label === 'Community & Feedback')
-        ? canonicalItem?.label || 'Ogeemo Community'
-        : label;
+      hrefValue === '/action-manager'
+        ? 'Action Manager'
+        : hrefValue === '/feedback' && (!label || label === 'Feedback' || label === 'Community & Feedback')
+          ? canonicalItem?.label || 'Ogeemo Community'
+          : label;
 
     const [{ isDragging }, drag] = useDrag({
       type: DraggableItemTypes.ACTION_CHIP,

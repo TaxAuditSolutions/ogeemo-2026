@@ -7,11 +7,22 @@ export type { Organization } from '@/app/actions/org-actions';
 import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { getFirebaseServices } from '@/firebase';
 import type { Organization } from '@/app/actions/org-actions';
+import {
+    getOrganizationServer,
+    updateOrganizationDetailsServer,
+    updateOrganizationNameServer,
+} from '@/app/actions/profile-actions';
 
 const ORGANIZATIONS_COLLECTION = 'organizations';
 
 /** Fetches a single organization's company-identity fields for display (issuer info on invoices). */
 export async function getOrganization(orgId: string): Promise<Pick<Organization, 'id' | 'name' | 'businessAddress' | 'businessPhone' | 'email' | 'businessNumber' | 'numbering' | 'receiptOcrSettings' | 'payrollSettings'> | null> {
+    try {
+        const res = await getOrganizationServer(orgId);
+        if (res.ok) return (res.org as any) ?? null;
+    } catch {
+        // Fall back to client SDK
+    }
     const { db } = getFirebaseServices();
     const snap = await getDoc(doc(db, ORGANIZATIONS_COLLECTION, orgId));
     if (!snap.exists()) return null;
@@ -47,6 +58,13 @@ export async function getOrganizationsByIds(orgIds: string[]): Promise<Record<st
 
 /** Renames a tenant. Firestore rules restrict this to the org's own org_admin/super_admin. */
 export async function updateOrganizationName(orgId: string, name: string): Promise<void> {
+    try {
+        const res = await updateOrganizationNameServer(orgId, name);
+        if (res.ok) return;
+        if (res.error) throw new Error(res.error);
+    } catch (err: any) {
+        if (err?.message?.includes('Only workspace administrators')) throw err;
+    }
     const { db } = getFirebaseServices();
     await updateDoc(doc(db, ORGANIZATIONS_COLLECTION, orgId), {
         name,
@@ -61,6 +79,13 @@ export async function updateOrganizationDetails(
     orgId: string,
     details: Partial<Pick<Organization, 'businessAddress' | 'businessPhone' | 'email' | 'businessNumber' | 'numbering' | 'receiptOcrSettings' | 'payrollSettings'>>
 ): Promise<void> {
+    try {
+        const res = await updateOrganizationDetailsServer(orgId, details as Record<string, unknown>);
+        if (res.ok) return;
+        if (res.error) throw new Error(res.error);
+    } catch (err: any) {
+        if (err?.message?.includes('Only workspace administrators')) throw err;
+    }
     const { db } = getFirebaseServices();
     const payload: Record<string, unknown> = { updatedAt: serverTimestamp() };
     (Object.keys(details) as (keyof typeof details)[]).forEach((key) => {

@@ -8,19 +8,19 @@ import { allMenuItems, type MenuItem } from '../src/lib/menu-items';
 test('sorts menu items by label without mutating the source array', () => {
     const items = [
         allMenuItems.find((item) => item.label === 'Backups')!,
-        allMenuItems.find((item) => item.label === 'My Shortcuts')!,
+        allMenuItems.find((item) => item.label === 'Action Manager')!,
         accountingMenuItems.find((item) => item.label === 'Bank & Credit Card Accounts')!,
     ];
 
     assert.deepEqual(
         sortMenuItemsByLabel(items, 'asc').map((item) => item.label),
-        ['Backups', 'Bank & Credit Card Accounts', 'My Shortcuts'],
+        ['Action Manager', 'Backups', 'Bank & Credit Card Accounts'],
     );
     assert.deepEqual(
         sortMenuItemsByLabel(items, 'desc').map((item) => item.label),
-        ['My Shortcuts', 'Bank & Credit Card Accounts', 'Backups'],
+        ['Bank & Credit Card Accounts', 'Backups', 'Action Manager'],
     );
-    assert.deepEqual(items.map((item) => item.label), ['Backups', 'My Shortcuts', 'Bank & Credit Card Accounts']);
+    assert.deepEqual(items.map((item) => item.label), ['Backups', 'Action Manager', 'Bank & Credit Card Accounts']);
 });
 
 test('sorts empty and single-item menu lists', () => {

@@ -18,7 +18,7 @@ import {
 import { getFirebaseServices } from '@/firebase';
 import { type Project, type Event as TaskEvent, type ProjectTemplate, type TaskStatus, type ProjectStep, type ActionChipData, type ProjectStatus } from '@/types/calendar-types';
 export type { Project, ProjectStep, ProjectTemplate, TaskStatus, ActionChipData, ProjectStatus, Event } from '@/types/calendar-types';
-import { Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, Info, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, Link as LinkIcon, FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA } from 'lucide-react';
+import { Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, Info, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, Link as LinkIcon, FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { accountingMenuItems } from '@/data/accounting-menu-items';
 import hrMenuItems from '@/data/hr-menu-items';
@@ -43,6 +43,7 @@ const HR_QUICK_NAV_ITEMS_COLLECTION = 'hrQuickNavItems';
 const AVAILABLE_HR_NAV_ITEMS_COLLECTION = 'availableHrNavItems';
 
 const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
+    { label: 'Action Manager', icon: LayoutDashboard, href: '/action-manager' },
     { label: 'Contacts Hub', icon: Contact, href: '/contacts' },
     { label: 'Projects', icon: Briefcase, href: '/projects/all' },
     { label: 'Activity Manager', icon: BrainCircuit, href: '/event-manager' },
@@ -58,7 +59,7 @@ const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
 
 const iconMap: { [key: string]: LucideIcon } = {
     Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, Info, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, LinkIcon,
-    FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA
+    FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard
 };
 
 function getDb() {
@@ -690,25 +691,46 @@ export async function getActionChips(userId: string, type: string = 'dashboard')
     }
     const storedChips = await getChipsFromCollection(userId, collectionName);
     if (type === 'dashboard') {
+        const trashed = await getChipsFromCollection(userId, TRASHED_ACTION_CHIPS_COLLECTION).catch(() => []);
+        const isHrefTrashed = (targetHref: string) =>
+            trashed.some((c) => {
+                const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
+                return hrefVal === targetHref;
+            });
+
+        const hasActionManagerChip = storedChips.some((c) => {
+            const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
+            return hrefVal === '/action-manager';
+        });
+        if (!hasActionManagerChip && !isHrefTrashed('/action-manager')) {
+            storedChips.unshift({
+                id: 'default-/action-manager',
+                label: 'Action Manager',
+                icon: LayoutDashboard,
+                href: '/action-manager',
+                userId,
+            });
+        } else {
+            storedChips.forEach((c) => {
+                const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
+                if (hrefVal === '/action-manager') {
+                    c.label = 'Action Manager';
+                }
+            });
+        }
+
         const hasCommunityChip = storedChips.some((c) => {
             const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
             return hrefVal === '/feedback' || hrefVal === '/community';
         });
-        if (!hasCommunityChip) {
-            const trashed = await getChipsFromCollection(userId, TRASHED_ACTION_CHIPS_COLLECTION).catch(() => []);
-            const isTrashed = trashed.some((c) => {
-                const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
-                return hrefVal === '/feedback' || hrefVal === '/community';
+        if (!hasCommunityChip && !isHrefTrashed('/feedback') && !isHrefTrashed('/community')) {
+            storedChips.push({
+                id: 'default-/feedback',
+                label: 'Ogeemo Community',
+                icon: Megaphone,
+                href: '/feedback',
+                userId,
             });
-            if (!isTrashed) {
-                storedChips.push({
-                    id: 'default-/feedback',
-                    label: 'Ogeemo Community',
-                    icon: Megaphone,
-                    href: '/feedback',
-                    userId,
-                });
-            }
         }
     }
     return storedChips;

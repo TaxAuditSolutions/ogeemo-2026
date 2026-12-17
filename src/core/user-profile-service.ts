@@ -8,6 +8,7 @@ import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/e
 import { ensureSystemFolders } from '@/services/contact-folder-service';
 import { addContact, updateContact, getContacts } from '@/services/contact-service';
 import { resolveDefaultContactFolderId } from '@/lib/contact-folders';
+import { updateSelfProfileServer } from '@/app/actions/profile-actions';
 
 function getDb() {
     const { db } = getFirebaseServices();
@@ -214,19 +215,14 @@ export async function updateUserProfile(
             const contactId = docSnap.exists() ? docSnap.data().contactId : null;
 
             if (contactId) {
-                // Mirror only into the ACTIVE workspace. The profile's linked contact can
-                // belong to the user's home tenant while the session is switched elsewhere;
-                // canUpdateOrgDoc() denies that cross-tenant write by design, so skip
-                // cleanly instead of surfacing a permission error on every profile save.
-                const activeOrgId = await getCurrentOrgId();
-                const contactSnap = await getDoc(doc(db, CONTACTS_COLLECTION, contactId));
-                const contactOrgId = contactSnap.exists() ? contactSnap.data()?.orgId ?? null : null;
-                if (!contactSnap.exists()) {
-                    console.info('[User Profile] Linked contact no longer exists; skipping Contact Hub mirror.');
-                } else if (contactOrgId !== activeOrgId) {
-                    console.info(
-                        `[User Profile] Linked contact lives in workspace "${contactOrgId ?? 'unset'}" (active: "${activeOrgId}"); skipping cross-tenant Contact Hub mirror.`
-                    );
+                // Mirror only into the ACTIVE workspace. Querying via getContacts() (which is
+                // scoped by where('orgId', '==', activeOrgId)) avoids a direct getDoc() on a
+                // deleted or cross-tenant contactId, which Firestore rules reject with
+                // "Missing or insufficient permissions" because resource.data is null or in another org.
+                const orgContacts = await getContacts(userId);
+                const matchingContact = orgContacts.find((c) => c.id === contactId);
+                if (!matchingContact) {
+                    console.info('[User Profile] Linked contact is not in the active workspace; skipping Contact Hub mirror.');
                 } else {
                     await updateContact(contactId, {
                         name: data.displayName,
@@ -251,13 +247,23 @@ export async function updateUserProfile(
         } catch (syncError) {
             // The Contact Hub mirror must never block the profile save itself:
             // contact/folder docs can predate orgId (legacy) or sit in a different
-            // tenant, which their tenant-scoped rules then deny. Log loudly and
-            // continue so the profile registry still updates.
-            console.error('[User Profile] Contact Hub sync skipped - profile save continues:', syncError);
+            // tenant, which their tenant-scoped rules then deny. Use console.warn
+            // so Next.js 16 dev overlay does not treat a skipped mirror as a fatal error.
+            console.warn('[User Profile] Contact Hub sync skipped - profile save continues:', syncError);
         }
     }
 
-    // 2. Update the Profile registry
+    // 2. Update the Profile registry (prefer server action to avoid stale token claim mismatches)
+    try {
+        const serverPayload = dataWithTimestamp.contactId
+            ? { ...data, contactId: dataWithTimestamp.contactId }
+            : { ...data };
+        const serverRes = await updateSelfProfileServer(userId, email, serverPayload);
+        if (serverRes.ok) return;
+    } catch {
+        // Fall back to client Firestore
+    }
+
     if (docSnap.exists()) {
         await updateDoc(docRef, dataWithTimestamp);
     } else {

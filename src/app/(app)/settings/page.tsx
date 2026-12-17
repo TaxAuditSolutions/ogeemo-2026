@@ -85,21 +85,34 @@ export default function SettingsPage() {
               orgName = (await getOrganization(activeOrgId))?.name || '';
             }
           } catch (orgError) {
-            console.error('Failed to load organization name:', orgError);
+            console.warn('Failed to load organization name:', orgError);
           }
-          form.reset({
-            displayName: userProfile.displayName || user.displayName || '',
-            email: userProfile.email || user.email || '',
-            companyName: orgName,
-            website: userProfile.website || '',
-            businessPhone: userProfile.businessPhone || '',
-            cellPhone: userProfile.cellPhone || '',
-            bestPhone: userProfile.bestPhone || 'cell',
-            employeeNumber: userProfile.employeeNumber || '',
-          });
+          if (orgName) {
+            form.reset({
+              displayName: userProfile.displayName || user.displayName || '',
+              email: userProfile.email || user.email || '',
+              companyName: orgName,
+              website: userProfile.website || '',
+              businessPhone: userProfile.businessPhone || '',
+              cellPhone: userProfile.cellPhone || '',
+              bestPhone: userProfile.bestPhone || 'cell',
+              employeeNumber: userProfile.employeeNumber || '',
+            });
+          } else {
+            form.reset({
+              displayName: userProfile.displayName || user.displayName || '',
+              email: userProfile.email || user.email || '',
+              companyName: userProfile.companyName || '',
+              website: userProfile.website || '',
+              businessPhone: userProfile.businessPhone || '',
+              cellPhone: userProfile.cellPhone || '',
+              bestPhone: userProfile.bestPhone || 'cell',
+              employeeNumber: userProfile.employeeNumber || '',
+            });
+          }
         }
       } catch (error) {
-        console.error("Failed to load user profile:", error);
+        console.warn("Failed to load user profile:", error);
         toast({
           variant: "destructive",
           title: "Failed to load profile",
@@ -142,7 +155,7 @@ export default function SettingsPage() {
           }
         } catch (orgErr: any) {
           orgError = orgErr?.message || 'Missing or insufficient permissions.';
-          console.error('Settings: company name could not be updated (profile was still saved):', orgErr);
+          console.warn('Settings: company name could not be updated (profile was still saved):', orgErr);
         }
       }
 

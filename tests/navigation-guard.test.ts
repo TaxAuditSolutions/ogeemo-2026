@@ -58,7 +58,7 @@ test('shortcuts rename the existing destinations without duplicating them', () =
   const shortcuts = allMenuItems.filter((item) => item.href === '/action-manager');
   const manage = allMenuItems.filter((item) => item.href === '/action-manager/manage');
   assert.equal(shortcuts.length, 1);
-  assert.equal(shortcuts[0].label, 'My Shortcuts');
+  assert.equal(shortcuts[0].label, 'Action Manager');
   assert.equal(manage.length, 1);
   assert.equal(manage[0].label, 'Manage Shortcuts');
 });

@@ -166,6 +166,9 @@ export function MainMenu() {
                 const workflows = await getUserWorkflows(user.uid);
                 if (!cancelled) {
                     const resolved = resolveWorkspaceItemHrefs(workflows, activeId, WORKSPACE_GROUP_ITEMS);
+                    if (!resolved.includes('/action-manager')) {
+                        resolved.push('/action-manager');
+                    }
                     if (!resolved.includes('/feedback')) {
                         resolved.push('/feedback');
                     }

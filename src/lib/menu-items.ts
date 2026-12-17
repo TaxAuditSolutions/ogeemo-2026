@@ -45,7 +45,7 @@ export interface MenuItem {
 }
 
 const combinedMenuItems: MenuItem[] = [
-  { href: "/action-manager", label: "My Shortcuts", icon: LayoutDashboard },
+  { href: "/action-manager", label: "Action Manager", icon: LayoutDashboard },
   { href: "/welcome", label: "Your Day", icon: Sun },
   { href: "/knowledge-base", label: "Knowledge Base", icon: BookOpen },
   { href: "/event-manager", label: "Activity Manager", icon: PlayCircle },

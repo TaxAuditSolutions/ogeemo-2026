@@ -45,7 +45,10 @@ export function ActionChipMenu({ chips, isLoading }: ActionChipMenuProps) {
                 const hrefValue = typeof chip.href === 'string' ? chip.href : chip.href?.pathname || '#';
                 const canonicalItem = allMenuItems.find(item => item.href === hrefValue);
                 const Icon = canonicalItem?.icon || chip.icon || Wand2; // Fallback to canonical, then stored, then default
-                const label = canonicalItem?.label || chip.label;
+                const label =
+                    hrefValue === '/action-manager'
+                        ? 'Action Manager'
+                        : canonicalItem?.label || chip.label;
                 const isActive = pathname === hrefValue;
 
                 return (

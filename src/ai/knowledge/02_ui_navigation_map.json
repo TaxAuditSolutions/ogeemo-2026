@@ -64,6 +64,7 @@
     {"route": "/accounting/payroll/settings", "label": "Payroll Settings", "group": "Accounting", "capability": "payroll configuration"},
     {"route": "/accounting/payroll/history", "label": "Payroll History", "group": "Accounting", "capability": "past payroll runs and stubs"},
     {"route": "/accounting/tax", "label": "Tax Center", "group": "Accounting", "capability": "filings, categories and tax status"},
+    {"route": "/accounting/ai-audit", "label": "AI Accounting Audit", "group": "Accounting", "capability": "analytical ledger review"},
     {"route": "/accounting/audit-readiness", "label": "Audit Readiness", "group": "Accounting", "capability": "audit readiness checklist and evidence review"},
     {"route": "/accounting/tax/categories", "label": "Tax Categories", "group": "Accounting", "capability": "tax category configuration"},
     {"route": "/accounting/financial-snapshot", "label": "Financial Snapshot", "group": "Accounting", "capability": "high-level financial health snapshot"},

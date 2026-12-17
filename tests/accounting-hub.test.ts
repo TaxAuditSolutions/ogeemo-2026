@@ -56,6 +56,12 @@ test('every Accounting Hub card group has balanced 2-column rows and resolves to
   assert.ok(bankCard, 'expected Bank & Credit Card Accounts card on Accounting Hub');
   assert.equal(bankCard.title, 'Bank & Credit Card Accounts');
   assert.equal(bankCard.href, '/accounting/bank-statements');
+
+  const aiAuditCard = ACCOUNTING_HUB_GROUPS.flatMap((g) => g.items).find((c) => c.id === 'ai-audit');
+  assert.ok(aiAuditCard, 'expected AI Accounting Audit card on Accounting Hub');
+  assert.equal(aiAuditCard.title, 'AI Accounting Audit');
+  assert.equal(aiAuditCard.href, '/accounting/ai-audit');
+  assert.ok(accountingMenuItems.some((item) => item.href === '/accounting/ai-audit' && item.label === 'AI Accounting Audit'));
 });
 
 test('back navigation labels identify the nearest parent destination', () => {

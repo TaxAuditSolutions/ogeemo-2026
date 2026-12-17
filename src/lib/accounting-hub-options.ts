@@ -143,6 +143,13 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
     heading: 'Review books, taxes & reports',
     items: [
       {
+        id: 'ai-audit',
+        title: 'AI Accounting Audit',
+        description: 'CRA-inspired analytical review of your ledgers, transactions, and supporting evidence.',
+        href: '/accounting/ai-audit',
+        iconName: 'ShieldCheck',
+      },
+      {
         id: 'bks-ledger',
         title: 'BKS General Ledger',
         description: 'View, filter, and manage all income and expense entries in your complete general ledger.',
@@ -169,6 +176,13 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         description: 'Verify receipt documentation, review auditor checklists, and keep your books defensible.',
         href: '/accounting/audit-readiness',
         iconName: 'FileText',
+      },
+      {
+        id: 'accrual-adjustments',
+        title: 'Accrual Adjustments',
+        description: 'Record and review deferred revenue and prepaid expense adjustments.',
+        href: '/accounting/reports/accrual-adjustments',
+        iconName: 'BookOpen',
       },
     ],
   },

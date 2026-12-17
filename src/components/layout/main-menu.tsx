@@ -38,7 +38,7 @@ export const groupedMenuItems: Record<string, { icon: any; items: string[]; mast
     // outward-facing (contacts, leads).
     People: { icon: Users2, items: ['/workers', '/hr-manager', '/hr-manager/time-off'] },
     Operations: { icon: Bot, items: ['/projects/all', '/project-status', '/accounting'] },
-    Accounting: { icon: Landmark, items: ['/accounting', '/accounting/invoices/create', '/accounting/quotes/create', '/accounting/quotes', '/accounting/accounts-receivable', '/accounting/service-items'] },
+    Accounting: { icon: Landmark, items: ['/accounting', '/accounting/invoices/create', '/accounting/quotes/create', '/accounting/quotes', '/accounting/accounts-receivable', '/accounting/service-items', '/accounting/ai-audit'] },
     Reports: { icon: ClipboardList, items: ['/reports', '/reports/work-activity', '/reports/client-statement', '/reports/time-log', '/reports/client-time-log', '/reports/search'] },
     Growth: { icon: BarChart3, items: ['/feedback', '/', '/marketing-manager', '/idea-board'] },
     Administration: { icon: Settings, items: ['/image-manager', '/backup', '/tools/image-generator', '/user-manager'] },

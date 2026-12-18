@@ -192,6 +192,14 @@ export default function AuditReadinessPage() {
                 </div>
             </div>
         </CardContent>
+        <CardFooter className="border-t bg-muted/20 justify-center py-5">
+            <Button asChild size="lg" className="font-bold">
+                <Link href="/accounting/ai-audit">
+                    <Search className="mr-2 h-4 w-4" />
+                    Check Audit Readiness
+                </Link>
+            </Button>
+        </CardFooter>
       </Card>
 
       <footer className="bg-primary/5 p-8 rounded-xl border border-dashed border-primary/30 text-center space-y-4">

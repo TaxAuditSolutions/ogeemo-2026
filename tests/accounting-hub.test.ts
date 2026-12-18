@@ -64,6 +64,12 @@ test('every Accounting Hub card group has balanced 2-column rows and resolves to
   assert.ok(accountingMenuItems.some((item) => item.href === '/accounting/ai-audit' && item.label === 'AI Accounting Audit'));
 });
 
+test('the Auditor checklist offers a route to the AI accounting audit', () => {
+  const auditReadiness = readFileSync('src/app/(app)/accounting/audit-readiness/page.tsx', 'utf8');
+  assert.match(auditReadiness, /Check Audit Readiness/);
+  assert.match(auditReadiness, /href="\/accounting\/ai-audit"/);
+});
+
 test('back navigation labels identify the nearest parent destination', () => {
   assert.equal(getAccountingBackLabel('Quote Manager'), 'Back to Quote Manager');
   assert.equal(getAccountingBackLabel('Accounting Hub'), 'Back to Accounting Hub');

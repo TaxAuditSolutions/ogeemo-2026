@@ -58,13 +58,13 @@ test('every Accounting Hub card group has balanced 2-column rows and resolves to
   assert.equal(bankCard.href, '/accounting/bank-statements');
 
   const aiAuditCard = ACCOUNTING_HUB_GROUPS.flatMap((g) => g.items).find((c) => c.id === 'ai-audit');
-  assert.ok(aiAuditCard, 'expected AI Accounting Audit card on Accounting Hub');
-  assert.equal(aiAuditCard.title, 'AI Accounting Audit');
+  assert.ok(aiAuditCard, 'expected Accounting Audit card on Accounting Hub');
+  assert.equal(aiAuditCard.title, 'Accounting Audit');
   assert.equal(aiAuditCard.href, '/accounting/ai-audit');
-  assert.ok(accountingMenuItems.some((item) => item.href === '/accounting/ai-audit' && item.label === 'AI Accounting Audit'));
+  assert.ok(accountingMenuItems.some((item) => item.href === '/accounting/ai-audit' && item.label === 'Accounting Audit'));
 });
 
-test('the Auditor checklist offers a route to the AI accounting audit', () => {
+test('the Auditor checklist offers a route to the accounting audit', () => {
   const auditReadiness = readFileSync('src/app/(app)/accounting/audit-readiness/page.tsx', 'utf8');
   assert.match(auditReadiness, /Check Audit Readiness/);
   assert.match(auditReadiness, /href="\/accounting\/ai-audit"/);

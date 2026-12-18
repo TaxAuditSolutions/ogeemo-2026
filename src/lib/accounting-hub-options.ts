@@ -144,8 +144,8 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
     items: [
       {
         id: 'ai-audit',
-        title: 'AI Accounting Audit',
-        description: 'CRA-inspired analytical review of your ledgers, transactions, and supporting evidence.',
+        title: 'Accounting Audit',
+        description: 'Review your ledgers, transaction patterns, exceptions, and supporting evidence.',
         href: '/accounting/ai-audit',
         iconName: 'ShieldCheck',
       },

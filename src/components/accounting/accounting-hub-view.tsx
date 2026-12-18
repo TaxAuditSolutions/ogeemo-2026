@@ -194,6 +194,35 @@ export function AccountingHubView() {
             </div>
           </div>
 
+          <section className="relative overflow-hidden rounded-2xl border border-primary/30 bg-primary text-primary-foreground shadow-md">
+            <div className="absolute -right-16 -top-20 h-48 w-48 rounded-full border border-white/10" />
+            <div className="absolute -bottom-24 right-28 h-48 w-48 rounded-full border border-white/10" />
+            <div className="relative flex flex-col gap-5 p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
+              <div className="max-w-xl">
+                <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-foreground/80">
+                  <ShieldCheck className="h-4 w-4" />
+                  Accounting flagship
+                </div>
+                <h2 className="text-2xl font-bold font-headline">Know what deserves a closer look</h2>
+                <p className="mt-2 text-sm leading-relaxed text-primary-foreground/85">
+                  Run an analytical review of transaction patterns, exceptions, duplicate records, and supporting evidence.
+                  The results help you review your books — they are not proof of wrongdoing.
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-col gap-2 sm:flex-row md:flex-col lg:flex-row">
+                <Button asChild size="lg" variant="secondary" className="font-bold">
+                  <Link href="/accounting/ai-audit">
+                    Run Accounting Audit
+                    <ChevronRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-primary-foreground hover:bg-white/10 hover:text-primary-foreground">
+                  <Link href="/accounting/audit-readiness">Audit Readiness</Link>
+                </Button>
+              </div>
+            </div>
+          </section>
+
           <div className="space-y-7">
             {ACCOUNTING_HUB_GROUPS.map((group) => (
               <section key={group.heading} className="space-y-3">

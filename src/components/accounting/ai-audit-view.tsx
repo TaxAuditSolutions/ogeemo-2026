@@ -190,7 +190,7 @@ export function AiAuditView() {
 
   return (
     <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
-      <AccountingPageHeader pageTitle="AI Accounting Audit" />
+      <AccountingPageHeader pageTitle="Accounting Audit" />
 
       <Alert className="border-primary/20 bg-primary/5">
         <ShieldCheck className="h-5 w-5 text-primary" />

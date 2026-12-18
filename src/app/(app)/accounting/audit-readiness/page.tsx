@@ -57,7 +57,7 @@ export default function AuditReadinessPage() {
         </div>
         <h2 className="text-4xl font-bold font-headline text-primary tracking-tight uppercase">Audit Readiness</h2>
         <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            "The power to audit is the power to destroy." – Expert perspective on maintaining a defensible business.
+            Review your books, supporting evidence, and transaction patterns before an accountant or tax reviewer asks for them.
         </p>
       </header>
 
@@ -69,7 +69,12 @@ export default function AuditReadinessPage() {
         </AlertDescription>
       </Alert>
 
-      <div className="flex justify-center">
+      <div className="flex flex-col sm:flex-row justify-center gap-3">
+          <Button asChild size="lg" className="h-14 px-10 text-lg font-bold shadow-xl border-b-4 border-black/20 active:mt-1 active:border-b-0">
+              <Link href="/accounting/ai-audit">
+                  <Search className="mr-2 h-5 w-5" /> Check Audit Readiness
+              </Link>
+          </Button>
           <Button asChild size="lg" className="h-14 px-10 text-lg font-bold shadow-xl border-b-4 border-black/20 active:mt-1 active:border-b-0">
               <Link href="/philosophy/record-keeping">
                   <BookOpen className="mr-2 h-5 w-5" /> Read the Philosophy of Good Record Keeping

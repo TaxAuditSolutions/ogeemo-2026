@@ -67,7 +67,7 @@ Explain that Benford deviation is a review signal only. If fewer than 300 record
     });
     return { ok: true, summary: result.text.trim() || 'No additional review commentary was generated.' };
   } catch (error: any) {
-    console.warn('[AI Accounting Audit] Summary generation failed:', error?.message || error);
+    console.warn('[Accounting Audit] Summary generation failed:', error?.message || error);
     return {
       ok: false,
       error: 'The AI summary is unavailable right now. Your deterministic audit results are unaffected.',

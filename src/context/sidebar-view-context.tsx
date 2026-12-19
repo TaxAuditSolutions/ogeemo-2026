@@ -16,14 +16,12 @@ const SidebarViewContext = createContext<SidebarViewContextType | undefined>(und
 export function SidebarViewProvider({ children }: { children: ReactNode }) {
   const [view, setView] = useState<SidebarViewType>('grouped');
   const { preferences, isLoading } = useUserPreferences();
-  const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
-    if (!isLoading && preferences && !isInitialized) {
+    if (!isLoading && preferences) {
       setView(preferences.defaultSidebarView || 'grouped');
-      setIsInitialized(true);
     }
-  }, [preferences, isLoading, isInitialized]);
+  }, [preferences?.defaultSidebarView, isLoading]);
   
 
   const value = { view, setView };

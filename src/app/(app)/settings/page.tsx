@@ -47,11 +47,23 @@ export default function SettingsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const { view: sidebarView, setView } = useSidebarView();
-  const { preferences, updatePreferences } = useUserPreferences();
+  const { preferences, updatePreferences, isLoading: isLoadingPreferences } = useUserPreferences();
+  const [isSavingSidebarView, setIsSavingSidebarView] = useState(false);
 
-  const applySidebarView = (value: SidebarViewType) => {
+  const applySidebarView = async (value: SidebarViewType) => {
+    const previousView = sidebarView;
+    setIsSavingSidebarView(true);
     setView(value);
-    updatePreferences({ defaultSidebarView: value });
+    const saved = await updatePreferences({ defaultSidebarView: value });
+    setIsSavingSidebarView(false);
+    if (!saved) {
+      setView(current => current === value ? previousView : current);
+      toast({
+        variant: "destructive",
+        title: "Sidebar layout not saved",
+        description: "Please try again.",
+      });
+    }
   };
 
   const form = useForm<ProfileFormData>({
@@ -249,7 +261,9 @@ export default function SettingsPage() {
                   <Button
                     key={value}
                     type="button"
-                    variant={sidebarView === value ? 'default' : 'outline'}
+                    variant={preferences?.defaultSidebarView === value ? 'default' : 'outline'}
+                    aria-pressed={preferences?.defaultSidebarView === value}
+                    disabled={!user || isLoadingPreferences || isSavingSidebarView}
                     onClick={() => applySidebarView(value)}
                     className="flex-1 min-w-[120px]"
                   >

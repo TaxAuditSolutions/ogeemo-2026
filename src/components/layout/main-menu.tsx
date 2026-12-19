@@ -146,6 +146,7 @@ export function MainMenu() {
     const { user, accessLevel, isMasterTenant } = useAuth();
     const { toast } = useToast();
     const { view, setView } = useSidebarView();
+    const [isSavingDefaultView, setIsSavingDefaultView] = useState(false);
     const [isLoadingChips, setIsLoadingChips] = useState(true);
     const [profileAccessLevel, setProfileAccessLevel] = useState<AccessLevel | null>(null);
     const [sidebarAccess, setSidebarAccess] = useState<SidebarAccessConfig | undefined>(undefined);
@@ -304,9 +305,19 @@ export function MainMenu() {
     const savedView = preferences?.defaultSidebarView || 'grouped';
     const isViewSaved = savedView === view;
 
-    const handleSetDefaultView = () => {
+    const handleSetDefaultView = async () => {
         if (isViewSaved) return;
-        updatePreferences({ defaultSidebarView: view });
+        setIsSavingDefaultView(true);
+        const saved = await updatePreferences({ defaultSidebarView: view });
+        setIsSavingDefaultView(false);
+        if (!saved) {
+            toast({
+                variant: 'destructive',
+                title: 'Default view not saved',
+                description: 'Please try again.',
+            });
+            return;
+        }
         toast({
             title: 'Default view saved',
             description: `The sidebar will open on ${VIEW_LABELS[view]} next time.`,
@@ -373,6 +384,7 @@ export function MainMenu() {
                                 size="icon"
                                 className="h-8 w-8 shrink-0 text-black"
                                 onClick={handleSetDefaultView}
+                                disabled={!user || isLoadingPreferences || isSavingDefaultView}
                                 aria-label={isViewSaved ? `${VIEW_LABELS[view]} is your default view` : `Save ${VIEW_LABELS[view]} as your default view`}
                                 aria-pressed={isViewSaved}
                             >

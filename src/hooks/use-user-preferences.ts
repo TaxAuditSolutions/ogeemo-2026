@@ -47,7 +47,7 @@ let currentUserId: string | null = null;
 const listeners = new Set<(prefs: UserProfile['preferences'], loading: boolean) => void>();
 
 export function useUserPreferences() {
-    const { user } = useAuth();
+    const { user, isLoading: isAuthLoading } = useAuth();
     const [preferences, setPreferences] = useState<UserProfile['preferences']>(globalPrefs);
     const [isLoading, setIsLoading] = useState<boolean>(globalLoading);
 
@@ -60,6 +60,7 @@ export function useUserPreferences() {
         notify();
         try {
             const profile = await getUserProfile(userId);
+            if (currentUserId !== userId) return;
             if (profile?.preferences) {
                 const loadedThemeColors = { ...defaultPreferences?.themeColors, ...(profile.preferences.themeColors || {}) };
                 let needsUpdate = false;
@@ -83,18 +84,6 @@ export function useUserPreferences() {
                     }
                 };
 
-                // One-time migration: the old implicit default sidebar view was
-                // 'fullMenu'; the new default is 'grouped' (the list of groups).
-                // The flag records that migration ran, so a later explicit
-                // "Set as Default View" of Full Menu is preserved.
-                if (!globalPrefs.sidebarViewDefaultMigrated) {
-                    if (globalPrefs.defaultSidebarView === 'fullMenu') {
-                        globalPrefs = { ...globalPrefs, defaultSidebarView: 'grouped' };
-                    }
-                    globalPrefs = { ...globalPrefs, sidebarViewDefaultMigrated: true };
-                    needsUpdate = true;
-                }
-
                 if (needsUpdate) {
                     // Migration writes must not poison the load: if this fails
                     // (e.g. a rules denial), still keep the loaded prefs below
@@ -109,8 +98,10 @@ export function useUserPreferences() {
         } catch (error) {
             console.error("useUserPreferences: Load failed", error);
         } finally {
-            globalLoading = false;
-            notify();
+            if (currentUserId === userId) {
+                globalLoading = false;
+                notify();
+            }
         }
     }, [notify]);
 
@@ -120,10 +111,12 @@ export function useUserPreferences() {
             setIsLoading(l);
         };
         listeners.add(listener);
+        listener(globalPrefs, globalLoading);
 
         // Load data if user changes
         if (user && user.uid !== currentUserId) {
             currentUserId = user.uid;
+            globalPrefs = defaultPreferences;
             fetchPreferences(user.uid);
         } else if (!user) {
             currentUserId = null;
@@ -142,7 +135,7 @@ export function useUserPreferences() {
 
         // 1. Optimistic Global Update (kept for revert if persistence fails)
         const previousPrefs = globalPrefs;
-        globalPrefs = { ...globalPrefs, ...newPrefs, sidebarViewDefaultMigrated: true };
+        globalPrefs = { ...globalPrefs, ...newPrefs };
         notify();
 
         // 2. Persist to Firestore
@@ -154,8 +147,10 @@ export function useUserPreferences() {
             // Roll back the optimistic update so the UI reflects reality.
             // A silent failure here is how "it saved but came back after
             // reload" bugs hide (e.g. the welcome page's active workflow).
-            globalPrefs = previousPrefs;
-            notify();
+            if (currentUserId === user.uid) {
+                globalPrefs = previousPrefs;
+                notify();
+            }
             return false;
         }
     };
@@ -163,7 +158,7 @@ export function useUserPreferences() {
     return { 
         preferences, 
         updatePreferences, 
-        isLoading, 
+        isLoading: isAuthLoading || (user ? isLoading || currentUserId !== user.uid : false),
         loadPreferences: () => user && fetchPreferences(user.uid) 
     };
 }

@@ -196,7 +196,7 @@ export function AiAuditView() {
         <ShieldCheck className="h-5 w-5 text-primary" />
         <AlertTitle>AI-assisted analytical review of your books</AlertTitle>
         <AlertDescription>
-          CRA-inspired review techniques for spotting records worth a closer look. This is not a CRA audit or proof of wrongdoing.
+          CRA-inspired review techniques for spotting records worth a closer look. The results could be indicitive of how the taxman could see your accounting.
         </AlertDescription>
       </Alert>
 

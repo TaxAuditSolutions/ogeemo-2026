@@ -169,6 +169,17 @@ export default function FeaturesPage() {
                 { title: "Reusable Project Templates", description: "Save successful project structures as templates. Next time, launch a full task board with one click.", icon: FilePlus2 },
                 { title: "Kanban Execution", description: "Move tasks from 'To Do' to 'Done'. Completed tasks sync with your time logs and client communication history.", icon: ListChecks }
             ]
+        },
+        auditReady: {
+            title: "Run Audit Ready Test",
+            description: "Review accounting records for patterns worth a closer look.",
+            icon: ShieldCheck,
+            overview: "The accounting review uses analytical checks to help you identify transaction patterns and missing evidence to review. Its findings are prompts for closer examination, not proof of wrongdoing.",
+            usageSteps: [
+                { title: "Choose Your Records", description: "Select the transaction dataset and date range you want to review.", icon: Settings },
+                { title: "Run the Review", description: "Analyze transaction totals for patterns and other records that may need attention.", icon: Search },
+                { title: "Examine the Findings", description: "Explore flagged transactions and review possible duplicates or missing evidence.", icon: ListChecks }
+            ]
         }
     };
 
@@ -201,7 +212,7 @@ export default function FeaturesPage() {
 
                 {/* Core Pillars Grid */}
                 <section className="py-24 container px-4 mx-auto">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
                         <Card className="border-primary/10 bg-card text-card-foreground shadow-lg hover:shadow-xl transition-all relative group">
                             <Button 
                                 variant="ghost" 
@@ -303,6 +314,36 @@ export default function FeaturesPage() {
                                     <li>Automated Task Flow</li>
                                     <li>Idea board triage</li>
                                 </ul>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="border-primary/10 bg-card text-card-foreground shadow-lg hover:shadow-xl transition-all relative group">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="absolute top-2 right-2 h-8 w-8 text-primary rounded-full hover:bg-primary/10"
+                                onClick={() => handleInfoClick('auditReady')}
+                                aria-label="Learn about Run Audit Ready Test"
+                            >
+                                <Info className="h-5 w-5" />
+                            </Button>
+                            <CardHeader>
+                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
+                                    <ShieldCheck className="h-6 w-6" />
+                                </div>
+                                <CardTitle>Run Audit Ready Test</CardTitle>
+                                <CardDescription>Review accounting records for patterns worth a closer look.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="text-sm text-muted-foreground space-y-2">
+                                <p>Find records that may need attention before an accounting review.</p>
+                                <ul className="list-disc pl-4 space-y-1">
+                                    <li>Transaction pattern checks</li>
+                                    <li>Possible duplicates</li>
+                                    <li>Missing evidence</li>
+                                </ul>
+                                <Button asChild variant="link" className="h-auto p-0">
+                                    <Link href="/accounting/ai-audit">Run Audit Ready Test <ArrowRight className="ml-1 h-4 w-4" /></Link>
+                                </Button>
                             </CardContent>
                         </Card>
                     </div>

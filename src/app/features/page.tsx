@@ -171,7 +171,7 @@ export default function FeaturesPage() {
             ]
         },
         auditReady: {
-            title: "Run Audit Ready Test",
+            title: "Audit Readiness Test",
             description: "Review accounting records for patterns worth a closer look.",
             icon: ShieldCheck,
             overview: "The accounting review uses analytical checks to help you identify transaction patterns and missing evidence to review. Its findings are prompts for closer examination, not proof of wrongdoing.",
@@ -292,9 +292,36 @@ export default function FeaturesPage() {
                         </Card>
 
                         <Card className="border-primary/10 bg-card text-card-foreground shadow-lg hover:shadow-xl transition-all relative group">
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="absolute top-2 right-2 h-8 w-8 text-primary rounded-full hover:bg-primary/10"
+                                onClick={() => handleInfoClick('auditReady')}
+                                aria-label="Learn about Audit Readiness Test"
+                            >
+                                <Info className="h-5 w-5" />
+                            </Button>
+                            <CardHeader>
+                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
+                                    <ShieldCheck className="h-6 w-6" />
+                                </div>
+                                <CardTitle>Audit Readiness Test</CardTitle>
+                                <CardDescription>Review accounting records for patterns worth a closer look.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="text-sm text-muted-foreground space-y-2">
+                                <p>Find records that may need attention before an accounting review.</p>
+                                <ul className="list-disc pl-4 space-y-1">
+                                    <li>Transaction pattern checks</li>
+                                    <li>Possible duplicates</li>
+                                    <li>Missing evidence</li>
+                                </ul>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="border-primary/10 bg-card text-card-foreground shadow-lg hover:shadow-xl transition-all relative group">
+                            <Button
+                                variant="ghost"
+                                size="icon"
                                 className="absolute top-2 right-2 h-8 w-8 text-primary rounded-full hover:bg-primary/10"
                                 onClick={() => handleInfoClick('projectForge')}
                             >
@@ -314,36 +341,6 @@ export default function FeaturesPage() {
                                     <li>Automated Task Flow</li>
                                     <li>Idea board triage</li>
                                 </ul>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="border-primary/10 bg-card text-card-foreground shadow-lg hover:shadow-xl transition-all relative group">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="absolute top-2 right-2 h-8 w-8 text-primary rounded-full hover:bg-primary/10"
-                                onClick={() => handleInfoClick('auditReady')}
-                                aria-label="Learn about Run Audit Ready Test"
-                            >
-                                <Info className="h-5 w-5" />
-                            </Button>
-                            <CardHeader>
-                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
-                                    <ShieldCheck className="h-6 w-6" />
-                                </div>
-                                <CardTitle>Run Audit Ready Test</CardTitle>
-                                <CardDescription>Review accounting records for patterns worth a closer look.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="text-sm text-muted-foreground space-y-2">
-                                <p>Find records that may need attention before an accounting review.</p>
-                                <ul className="list-disc pl-4 space-y-1">
-                                    <li>Transaction pattern checks</li>
-                                    <li>Possible duplicates</li>
-                                    <li>Missing evidence</li>
-                                </ul>
-                                <Button asChild variant="link" className="h-auto p-0">
-                                    <Link href="/accounting/ai-audit">Run Audit Ready Test <ArrowRight className="ml-1 h-4 w-4" /></Link>
-                                </Button>
                             </CardContent>
                         </Card>
                     </div>

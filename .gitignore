@@ -26,6 +26,9 @@ test.js
 scratch/
 tmp/
 
+# dev archives
+dev/guides/archive/
+
 # Firebase service account key
 keys/ogeemo-firebase-firebase-adminsdk-fbsvc-ef0acfe30c.json
 GOOGLE_APPLICATION_CREDjson

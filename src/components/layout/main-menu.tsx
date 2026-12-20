@@ -170,6 +170,9 @@ export function MainMenu() {
                     if (!resolved.includes('/action-manager')) {
                         resolved.push('/action-manager');
                     }
+                    if (!resolved.includes('/learn')) {
+                        resolved.push('/learn');
+                    }
                     if (!resolved.includes('/feedback')) {
                         resolved.push('/feedback');
                     }

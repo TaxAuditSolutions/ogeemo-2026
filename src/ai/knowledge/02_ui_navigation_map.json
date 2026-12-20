@@ -4,6 +4,7 @@
     {"route": "/action-manager", "label": "Action Manager", "group": "Workspace", "capability": "personal shortcut dashboard"},
     {"route": "/welcome", "label": "Your Day", "group": "Workspace", "capability": "daily planning and review"},
     {"route": "/knowledge-base", "label": "Knowledge Base", "group": "Workspace", "capability": "read-only assistant; selectively retrieves source-backed product instructions and cites sources; no account changes"},
+    {"route": "/learn", "label": "Learn Ogeemo", "group": "Workspace", "capability": "new-user overview, practical quick-start path, guided lessons and tool guides; also available as a default shortcut"},
     {"route": "/event-manager", "label": "Activity Manager", "group": "Workspace", "capability": "default landing: timers, sessions, and billable work"},
     {"route": "/workflows", "label": "Workflows", "group": "Workspace", "capability": "ordered workflows; your standard drives Workspace and Your Day"},
     {"route": "/", "label": "Ogeemo Web", "group": "Growth", "capability": "open the public Ogeemo Web community and marketing site"},

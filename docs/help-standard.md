@@ -23,8 +23,9 @@ Do not add instructions because the interface is unclear — fix the interface.
 - Ends with a `Learn more →` link into the relevant Learn Ogeemo topic
 
 ### Level 3 — Learn Ogeemo (`/learn`)
-- The single home for all teaching: the guided path (foundations) plus the
-  guide library (`/learn/guides/*`) for every tool
+- The single home for all teaching: a new-user overview and quick-start path,
+  the guided path (foundations), plus the guide library (`/learn/guides/*`)
+  for every tool
 - Deep-linkable: `/learn?topic=<step-id>` scrolls to a foundation step;
   `Learn more →` links land on the exact guide chapter
 - Anything longer than a `?` answer belongs here
@@ -52,7 +53,7 @@ Do not add instructions because the interface is unclear — fix the interface.
 
 | Content | Lives at | Notes |
 |---|---|---|
-| Guided path (8 steps) | `/learn` | Deep-link: `?topic=<step-id>` |
+| Overview, quick start & guided path (8 steps) | `/learn` | Direct Workspace menu item and default Learn Ogeemo shortcut; deep-link: `?topic=<step-id>`; guided-path anchor: `#guided-path` |
 | All tool guides (17) | `/learn/guides/<slug>` | Formerly 16 scattered `/…/instructions` routes + the inline Inventory card; old routes 302-redirect via `next.config.js` |
 | Help index | `/help` | Doorway to Learn; keeps the guide directory + principles |
 | Contextual help | `<HelpTip>` (`src/components/ui/help-tip.tsx`) | Placed only on priority screens: My Shortcuts, Manage Shortcuts, Invoices, Calendar |

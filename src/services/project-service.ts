@@ -18,7 +18,7 @@ import {
 import { getFirebaseServices } from '@/firebase';
 import { type Project, type Event as TaskEvent, type ProjectTemplate, type TaskStatus, type ProjectStep, type ActionChipData, type ProjectStatus } from '@/types/calendar-types';
 export type { Project, ProjectStep, ProjectTemplate, TaskStatus, ActionChipData, ProjectStatus, Event } from '@/types/calendar-types';
-import { Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, Info, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, Link as LinkIcon, FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard } from 'lucide-react';
+import { Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, Info, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, Link as LinkIcon, FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, BookOpen, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { accountingMenuItems } from '@/data/accounting-menu-items';
 import hrMenuItems from '@/data/hr-menu-items';
@@ -54,12 +54,13 @@ const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
     // report you have to discover through the Activity Manager.
     { label: 'Time Logs', icon: Clock, href: '/reports/time-log' },
     { label: 'Workers', icon: Users, href: '/workers' },
+    { label: 'Learn Ogeemo', icon: BookOpen, href: '/learn' },
     { label: 'Ogeemo Community', icon: Megaphone, href: '/feedback' },
 ];
 
 const iconMap: { [key: string]: LucideIcon } = {
     Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, Info, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, LinkIcon,
-    FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard
+    FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, BookOpen, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard
 };
 
 function getDb() {
@@ -716,6 +717,20 @@ export async function getActionChips(userId: string, type: string = 'dashboard')
                 if (hrefVal === '/action-manager') {
                     c.label = 'Action Manager';
                 }
+            });
+        }
+
+        const hasLearnChip = storedChips.some((c) => {
+            const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
+            return hrefVal === '/learn';
+        });
+        if (!hasLearnChip && !isHrefTrashed('/learn')) {
+            storedChips.push({
+                id: 'default-/learn',
+                label: 'Learn Ogeemo',
+                icon: BookOpen,
+                href: '/learn',
+                userId,
             });
         }
 

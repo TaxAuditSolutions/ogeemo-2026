@@ -99,6 +99,51 @@ const LEARN_STEPS: LearnStep[] = [
   },
 ];
 
+const OVERVIEW_BENEFITS: Array<{ title: string; description: string; icon: LucideIcon }> = [
+  {
+    title: 'Find client information faster',
+    description: 'Keep contacts, projects, tasks, documents and schedules connected, so the context behind your work is easier to find.',
+    icon: Users,
+  },
+  {
+    title: 'Make more of your time visible',
+    description: 'Plan appointments and record activities or time, including the short work sessions that are easy to overlook.',
+    icon: Calendar,
+  },
+  {
+    title: 'Reduce repeated data entry',
+    description: 'Carry connected information from daily work into quotes, invoices and BKS (Bookkeeping Kept Simple) records.',
+    icon: Landmark,
+  },
+  {
+    title: 'Keep a clearer review trail',
+    description: 'Keep supporting documents beside financial records so accounting reviews and tax preparation start with better organized information.',
+    icon: BookOpen,
+  },
+];
+
+const QUICK_START_STEPS: Array<{
+  title: string;
+  description: string;
+  link: { label: string; href: string };
+}> = [
+  {
+    title: 'Add one real client',
+    description: 'A client record gives your projects, activities, documents and invoices a shared starting point.',
+    link: { label: 'Open Contacts', href: '/contacts' },
+  },
+  {
+    title: 'Organize one piece of work',
+    description: 'Create a project for a larger outcome, or add a task for the next action that needs to be done.',
+    link: { label: 'Open Projects', href: '/projects/all' },
+  },
+  {
+    title: 'Schedule or record the work',
+    description: 'Use Activity Manager to plan appointments, record activity and track time against the client or project.',
+    link: { label: 'Open Activity Manager', href: '/event-manager' },
+  },
+];
+
 /** Every tool guide, as chapters of the Learn Ogeemo library (docs/help-standard.md). */
 const LEARN_GUIDES: { group: string; guides: { slug: string; title: string; description: string }[] }[] = [
   {
@@ -224,63 +269,187 @@ function LearnOgeemoContent() {
           </div>
           <h1 className="text-3xl font-bold font-headline text-primary">Learn Ogeemo</h1>
           <p className="text-muted-foreground">
-            A guided path through the whole engine — in the order a person should meet it.
+            Start with the overview and quick-start path, then use the guided lessons and detailed guides whenever you need them.
           </p>
         </header>
 
-        <div className="mb-8">
-          <div className="mb-2 flex items-center justify-between text-xs font-medium text-muted-foreground">
-            <span>
-              {completedCount} of {LEARN_STEPS.length} steps complete
-            </span>
-            <span>{progressPct}%</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progressPct}%` }} />
-          </div>
-        </div>
+        <section aria-labelledby="ogeemo-overview-title" className="mb-8 space-y-4">
+          <Card className="border-primary/20 bg-primary/5">
+            <CardContent className="p-5 sm:p-6">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                Ogeemo at a glance
+              </p>
+              <h2 id="ogeemo-overview-title" className="mt-2 text-2xl font-bold font-headline text-primary">
+                One connected place to run your business
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Ogeemo brings your clients, work, schedule, time, documents, billing and bookkeeping together.
+                The benefit is not simply having more tools—it is spending less time searching, re-entering
+                information and losing track of what happens next.
+              </p>
+              <div className="mt-4 rounded-lg border border-primary/10 bg-card p-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-foreground">One connected flow</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  Contacts → Projects &amp; Tasks → Activity &amp; Time → Quotes &amp; Invoices → BKS
+                </p>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <Button asChild>
+                  <Link href="/contacts">
+                    Start with a client <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="#guided-path">
+                    <BookOpen className="mr-2 h-4 w-4" /> Explore the guided path
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
 
-        <div className="space-y-4 pb-6">
-          {LEARN_STEPS.map((step, index) => {
-            const StepIcon = step.icon;
-            const isDone = completed.has(step.id);
-            return (
-              <Card
-                key={step.id}
-                data-topic={step.id}
-                className={`${isDone ? 'border-primary/30 bg-primary/5' : ''} ${highlighted === step.id ? 'ring-2 ring-primary' : ''}`}
-              >
-                <CardContent className="flex gap-4 p-5">
-                  <Checkbox
-                    checked={isDone}
-                    onCheckedChange={() => toggleStep(step.id)}
-                    aria-label={`Mark "${step.title}" complete`}
-                    className="mt-1"
-                  />
-                  <div className="flex min-w-0 flex-1 gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                      <StepIcon className="h-5 w-5 text-primary" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {OVERVIEW_BENEFITS.map((benefit) => {
+              const BenefitIcon = benefit.icon;
+              return (
+                <Card key={benefit.title}>
+                  <CardContent className="p-4">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
+                      <BenefitIcon className="h-4 w-4 text-primary" />
                     </div>
+                    <h3 className="mt-3 text-sm font-semibold">{benefit.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      {benefit.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+
+        <section aria-labelledby="quick-start-title" className="mb-8">
+          <div className="mb-4">
+            <h2 id="quick-start-title" className="text-xl font-bold font-headline text-primary">
+              Your best first steps
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              You do not need to set up every module. Learn the connected flow with one real client and one
+              real piece of work; personalize the workspace after that.
+            </p>
+          </div>
+          <Card>
+            <CardContent className="p-5 sm:p-6">
+              <ol className="space-y-5">
+                {QUICK_START_STEPS.map((step, index) => (
+                  <li key={step.title} className="flex gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
+                    >
+                      {index + 1}
+                    </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-                        Step {index + 1}
+                      <h3 className="font-semibold">{step.title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        {step.description}
                       </p>
-                      <h3 className="font-bold text-primary">{step.title}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {step.links.map((link) => (
-                          <Button key={link.href + link.label} asChild size="sm" variant="outline" className="h-8">
-                            <Link href={link.href}>{link.label}</Link>
-                          </Button>
-                        ))}
+                      <Button asChild size="sm" variant="outline" className="mt-3 h-8">
+                        <Link href={step.link.href}>
+                          {step.link.label} <ArrowRight className="ml-2 h-3.5 w-3.5" />
+                        </Link>
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-5 border-t pt-4 text-sm leading-relaxed text-muted-foreground">
+                <p>
+                  Next, make your daily tools one click away with{' '}
+                  <Link href="/action-manager/manage" className="font-medium text-primary underline-offset-4 hover:underline">
+                    My Shortcuts
+                  </Link>
+                  . When you are ready for billing or bookkeeping, continue to the{' '}
+                  <Link href="/accounting" className="font-medium text-primary underline-offset-4 hover:underline">
+                    Accounting Hub
+                  </Link>
+                  .
+                </p>
+                <p className="mt-2">
+                  Not sure where to go? Ask{' '}
+                  <Link href="/co-pilot" className="font-medium text-primary underline-offset-4 hover:underline">
+                    Co-Pilot
+                  </Link>{' '}
+                  for practical guidance as you work.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
+
+        <section id="guided-path" aria-labelledby="guided-path-title" className="scroll-mt-6">
+          <div className="mb-4">
+            <h2 id="guided-path-title" className="text-xl font-bold font-headline text-primary">
+              Guided path
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Go deeper one lesson at a time. Your checkmarks are saved on this device.
+            </p>
+          </div>
+          <div className="mb-8">
+            <div className="mb-2 flex items-center justify-between text-xs font-medium text-muted-foreground">
+              <span>
+                {completedCount} of {LEARN_STEPS.length} steps complete
+              </span>
+              <span>{progressPct}%</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progressPct}%` }} />
+            </div>
+          </div>
+
+          <div className="space-y-4 pb-6">
+            {LEARN_STEPS.map((step, index) => {
+              const StepIcon = step.icon;
+              const isDone = completed.has(step.id);
+              return (
+                <Card
+                  key={step.id}
+                  data-topic={step.id}
+                  className={`${isDone ? 'border-primary/30 bg-primary/5' : ''} ${highlighted === step.id ? 'ring-2 ring-primary' : ''}`}
+                >
+                  <CardContent className="flex gap-4 p-5">
+                    <Checkbox
+                      checked={isDone}
+                      onCheckedChange={() => toggleStep(step.id)}
+                      aria-label={`Mark "${step.title}" complete`}
+                      className="mt-1"
+                    />
+                    <div className="flex min-w-0 flex-1 gap-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                        <StepIcon className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+                          Step {index + 1}
+                        </p>
+                        <h3 className="font-bold text-primary">{step.title}</h3>
+                        <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {step.links.map((link) => (
+                            <Button key={link.href + link.label} asChild size="sm" variant="outline" className="h-8">
+                              <Link href={link.href}>{link.label}</Link>
+                            </Button>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Level 3 library: every tool guide is a chapter here (help-standard). */}
         <div className="space-y-6 pb-6">

@@ -17,7 +17,8 @@ import { allMenuItems, WORKSPACE_GROUP_ITEMS, type MenuItem } from '../src/lib/m
  *     AI Co-Pilot's one global entry is the header pill, and Trash /
  *     A-Z Sort belong to Manage Shortcuts. Ogeemo Web is intentionally
  *     restored at / and is also available in the Growth group.
- *  4. Guidance is Help-only: no instruction pages in the sidebar menu.
+ *  4. Learn Ogeemo is intentionally available directly from Workspace and as
+ *     a default shortcut; legacy instruction pages stay out of the menu.
  *  5. Every menu destination resolves to a real page file.
  *
  * Chips are not covered here: ActionChipMenu already resolves each chip's
@@ -121,7 +122,30 @@ test('Ogeemo Web is available once from the sidebar and Growth group', () => {
   assert.ok(source.includes("item.href !== '/'"), 'the root link must not be active on every page');
 });
 
-test('guidance pages are reachable only through Help', () => {
+test('Learn Ogeemo is a direct Workspace destination and default shortcut', () => {
+  const learnItems = allMenuItems.filter((item) => item.href === '/learn');
+  assert.equal(learnItems.length, 1);
+  assert.equal(learnItems[0].label, 'Learn Ogeemo');
+  assert.ok(WORKSPACE_GROUP_ITEMS.includes('/learn'));
+
+  const projectService = readFileSync(path.join(REPO_ROOT, 'src', 'services', 'project-service.ts'), 'utf8');
+  assert.ok(
+    projectService.includes("{ label: 'Learn Ogeemo', icon: BookOpen, href: '/learn' }"),
+    'new users must receive the Learn Ogeemo chip by default',
+  );
+  assert.ok(
+    projectService.includes("!hasLearnChip && !isHrefTrashed('/learn')"),
+    'existing users must receive the chip unless they removed it',
+  );
+
+  const mainMenu = readFileSync(path.join(REPO_ROOT, 'src', 'components', 'layout', 'main-menu.tsx'), 'utf8');
+  assert.ok(
+    mainMenu.includes("!resolved.includes('/learn')"),
+    'a custom workflow must not hide the Learn Ogeemo sidebar destination',
+  );
+});
+
+test('legacy instruction pages stay out of the sidebar menu', () => {
   const offenders = menuHrefs(allMenuItems).filter((href) => href.includes('instructions'));
   assert.deepEqual(offenders, []);
 });

@@ -70,6 +70,24 @@ test('the help standard exists and names Learn Ogeemo as the teaching home', () 
   assert.ok(doc.includes('Never') || doc.includes('never auto'), 'the standard must ban auto-opening help');
 });
 
+test('Learn Ogeemo opens with an overview and practical first steps', () => {
+  const learn = readFileSync(
+    path.join(REPO_ROOT, 'src', 'app', '(app)', 'learn', 'page.tsx'),
+    'utf8',
+  );
+  for (const content of [
+    'Ogeemo at a glance',
+    'Your best first steps',
+    'One connected flow',
+    "href: '/contacts'",
+    "href: '/projects/all'",
+    "href: '/event-manager'",
+    'href="#guided-path"',
+  ]) {
+    assert.ok(learn.includes(content), `Learn Ogeemo is missing: ${content}`);
+  }
+});
+
 test('hover tooltips stay behind the global Button Tips preference', () => {
   const tooltip = readFileSync(
     path.join(REPO_ROOT, 'src', 'components', 'ui', 'tooltip.tsx'),

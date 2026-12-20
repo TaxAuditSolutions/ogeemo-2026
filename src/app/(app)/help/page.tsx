@@ -7,9 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 
 /**
- * The single Help entry point (navigation tier: utilities). Every how-to
- * guide, principle page and the guided tour live here so the sidebar keeps
- * work destinations only — guidance never competes with navigation.
+ * Help directory for guides, principles and support. Learn Ogeemo also has
+ * direct Workspace and shortcut entry points so new users can find it easily.
  */
 
 const guideSections: { title: string; description: string; links: { label: string; href: string }[] }[] = [

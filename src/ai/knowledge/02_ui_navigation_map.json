@@ -1,7 +1,7 @@
 {
   "about": "Navigation truth for the Co-Pilot. Generated from src/lib/menu-items.ts (allMenuItems + groupedMenuItems) - route and label are authoritative. Enforced by tests/knowledge-base.test.ts; update in the same commit as menu changes.",
   "modules": [
-    {"route": "/action-manager", "label": "Action Manager", "group": "Workspace", "capability": "personal shortcut dashboard"},
+    {"route": "/action-manager", "label": "My Menu", "group": "Workspace", "capability": "personal shortcut dashboard"},
     {"route": "/welcome", "label": "Your Day", "group": "Workspace", "capability": "daily planning and review"},
     {"route": "/knowledge-base", "label": "Knowledge Base", "group": "Workspace", "capability": "read-only assistant; selectively retrieves source-backed product instructions and cites sources; no account changes"},
     {"route": "/learn", "label": "Learn Ogeemo", "group": "Workspace", "capability": "new-user overview, practical quick-start path, guided lessons and tool guides; also available as a default shortcut"},

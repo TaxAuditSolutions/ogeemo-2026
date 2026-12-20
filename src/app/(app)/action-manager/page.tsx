@@ -90,12 +90,10 @@ export default function ActionManagerDashboardPage() {
                             <p>The Ogeemo Method of managing your day</p>
                         </TooltipContent>
                       </Tooltip>
-                      {/* Label already says it: a tip that restates
-                          "Manage Shortcuts" was pure noise in beta. */}
                       <Button asChild variant="outline" className="h-9">
                           <Link href="/action-manager/manage">
                               <Settings className="mr-2 h-4 w-4" />
-                              Manage Shortcuts
+                              Manage My Menu
                           </Link>
                       </Button>
                 </TooltipProvider>
@@ -120,7 +118,7 @@ export default function ActionManagerDashboardPage() {
                         <Button asChild>
                            <Link href="/action-manager/manage">
                              <Plus className="mr-2 h-4 w-4" />
-                             Manage Shortcuts
+                             Manage My Menu
                            </Link>
                         </Button>
                     </div>

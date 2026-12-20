@@ -45,12 +45,12 @@ export interface MenuItem {
 }
 
 const combinedMenuItems: MenuItem[] = [
-  { href: "/action-manager", label: "Action Manager", icon: LayoutDashboard },
+  { href: "/action-manager", label: "My Menu", icon: LayoutDashboard },
   { href: "/welcome", label: "Your Day", icon: Sun },
   { href: "/knowledge-base", label: "Knowledge Base", icon: BookOpen },
   { href: "/learn", label: "Learn Ogeemo", icon: BookOpen },
   { href: "/event-manager", label: "Activity Manager", icon: PlayCircle },
-  { href: "/action-manager/manage", label: "My Menu", icon: LayoutDashboard },
+  { href: "/action-manager/manage", label: "Manage My Menu", icon: LayoutDashboard },
   { href: "/workflows", label: "Workflows", icon: Workflow },
   { href: "/", label: "Ogeemo Web", icon: Globe },
   { href: "/hr-manager", label: "HR Hub", icon: Users2 },

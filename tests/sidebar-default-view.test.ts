@@ -25,13 +25,14 @@ test('shortcut names connect the page, sidebar, settings, and Activity Manager',
   const dashboard = read('src', 'app', '(app)', 'action-manager', 'page.tsx');
   assert.match(dashboard, /<h1[^>]*>\s*My Menu\s*<\/h1>/);
   assert.match(dashboard, /title="My Menu"/);
+  assert.equal((dashboard.match(/Manage My Menu/g) || []).length, 2);
 
   const menu = read('src', 'components', 'layout', 'main-menu.tsx');
   assert.ok(menu.includes("{ value: 'dashboard', label: 'Shortcuts', Icon: Star }"));
   assert.ok(menu.includes('<span>Shortcuts</span>'));
 
   const menuItems = read('src', 'lib', 'menu-items.ts');
-  assert.match(menuItems, /\{ href: "\/action-manager\/manage", label: "My Menu"/);
+  assert.match(menuItems, /\{ href: "\/action-manager\/manage", label: "Manage My Menu"/);
 
   const managePage = read('src', 'components', 'dashboard', 'manage-dashboard-view.tsx');
   assert.match(managePage, /<h1[^>]*>Manage my menu<\/h1>/);

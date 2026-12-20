@@ -14,12 +14,18 @@ firestore-debug.log
 node_modules
 dist/
 coverage/
+functions/lib/
+
+# OS metadata
+.DS_Store
 
 # TypeScript build info (auto-generated, changes every build)
 *.tsbuildinfo
 
 # Temp/debug files
 temp-ai-debug.log
+dev-launch-err.txt
+tmp-tsc.txt
 test.js
 .modified
 # Session scratch space (test/tsc output redirected here)
@@ -32,6 +38,7 @@ dev/guides/archive/
 # Firebase service account key
 keys/ogeemo-firebase-firebase-adminsdk-fbsvc-ef0acfe30c.json
 GOOGLE_APPLICATION_CREDjson
+GOOGLE_APPLICATION_CREDENjson
 tmp/thread-*.json
 # Dev server log (recreated by scripts/start-dev.ps1 -Detached on every run)
 dev-server.log

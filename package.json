@@ -19,6 +19,8 @@
     "workers:non-employees": "node --import tsx scripts/clean-non-employee-workers.ts",
     "access:cleanup": "node --import tsx scripts/clean-access-data.ts",
     "knowledge:compare": "node --import tsx scripts/compare-knowledge-base.ts",
+    "ai-studio:sync": "node --import tsx scripts/sync-ai-studio-branch.ts",
+    "ai-studio:pull": "node --import tsx scripts/pull-ai-studio-edits.ts",
     "clean": "rm -rf .next .next-dev .next-build node_modules",
     "fix-disk": "npm cache clean --force && rm -rf .next .next-dev .next-build node_modules && rm -rf functions/node_modules functions/lib"
   },

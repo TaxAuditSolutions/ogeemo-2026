@@ -1,0 +1,772 @@
+{
+  "documents": [
+    {
+      "id": "activity-manager.selection-and-quick-actions",
+      "module": "Activity Manager",
+      "title": "Select an existing activity and Quick actions",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "how-to",
+        "navigation",
+        "editing",
+        "favorites"
+      ],
+      "keywords": [
+        "select activity",
+        "existing activity",
+        "search activities",
+        "completed activities",
+        "quick actions",
+        "shortcuts",
+        "manage shortcuts",
+        "favorites",
+        "favourites",
+        "favorite shortcuts",
+        "my favorite shortcuts",
+        "my favorites",
+        "my shortcuts",
+        "favorite actions",
+        "new activity"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The toolbar above the activity form provides New activity, Select an existing activity, and Quick actions. New activity resets the form. Select an existing activity searches open activities by subject, notes, linked client, or linked project; enable Show completed activities to include completed records. Quick actions mirrors the signed-in user's shortcuts in the same order as My Menu, and Manage Shortcuts opens the existing customization screen. To finish an activity, set its Status to Done and Save. Timer controls and Log actual time are in the Time Sessions card, the meeting agenda is under More tools beside Notes, and Delete Activity is at the bottom of the form. Switching records or following an internal Quick action asks before discarding unsaved edits.",
+      "sourceFiles": [
+        "src/components/time/activity-picker.tsx",
+        "src/components/time/favorite-actions-menu.tsx",
+        "src/components/time/time-manager-view.tsx"
+      ]
+    },
+    {
+      "id": "activity-manager.capture.types-and-fields",
+      "module": "Activity Manager",
+      "title": "Subject, Notes and the activity form fields",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "how-to",
+        "fields",
+        "activity-types"
+      ],
+      "keywords": [
+        "action",
+        "task",
+        "appointment",
+        "project",
+        "note",
+        "subject",
+        "title",
+        "details",
+        "notes",
+        "create",
+        "activity",
+        "type"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Open Activity Manager at /event-manager. There is no Action, Project, or Note chooser: every activity is filled in the same way. Enter the required Subject, then set When, and optionally Client, Project, Assign to, and Notes. Client, Project, and Assign to are optional searchable dropdowns. Behind the scenes a new activity is stored as a task; an older appointment, project, or note record keeps its stored type when opened and saved. To link an activity to a project, use the Project dropdown.",
+      "sourceFiles": [
+        "src/components/time/activity-form-fields.tsx",
+        "src/components/time/time-manager-view.tsx",
+        "src/types/calendar-types.ts"
+      ]
+    },
+    {
+      "id": "activity-manager.when.next-free-slot",
+      "module": "Activity Manager",
+      "title": "How Next free slot chooses a time",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "how-to",
+        "scheduling",
+        "business-rule"
+      ],
+      "keywords": [
+        "next free",
+        "available",
+        "slot",
+        "schedule",
+        "time",
+        "calendar",
+        "30 minutes",
+        "working hours",
+        "assignee",
+        "auto populate"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "For a new activity opened directly in Activity Manager, the When band defaults to Next free slot. Ogeemo searches the selected assignee's scheduled, unfinished, timed events for the first 30-minute gap inside 9:00 AM–5:00 PM. It searches today from the next five-minute boundary, then subsequent weekdays. Today is still allowed on a weekend. Completed, all-day, unscheduled, and untimed items do not block a slot. The suggestion follows an assignee change until the user edits the date or time. If no suitable time exists within 14 days, no slot is suggested.",
+      "sourceFiles": [
+        "src/lib/next-free-slot.ts",
+        "src/hooks/use-activity-form.ts",
+        "src/hooks/use-activity-reference-data.ts"
+      ]
+    },
+    {
+      "id": "activity-manager.when.choices-and-editing",
+      "module": "Activity Manager",
+      "title": "When choices and schedule preservation",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "how-to",
+        "scheduling",
+        "editing"
+      ],
+      "keywords": [
+        "when",
+        "pick a time",
+        "no set time",
+        "unscheduled",
+        "all day",
+        "start",
+        "end",
+        "existing",
+        "calendar click",
+        "change time"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The When band under Subject has three choices: Next free slot, Pick a time, and No set time. Next free slot supplies a calendar-based suggestion. Pick a time keeps scheduling enabled and lets the user choose Start, End, or All-day. No set time saves the activity unscheduled. Editing a suggested date or time changes the band to Pick a time so later refreshes do not overwrite the user's choice. Opening an existing event or arriving through a calendar handoff preserves that event's own schedule instead of applying the new-activity suggestion.",
+      "sourceFiles": [
+        "src/components/time/activity-form-fields.tsx",
+        "src/hooks/use-activity-form.ts",
+        "src/lib/schedule-dates.ts"
+      ]
+    },
+    {
+      "id": "activity-manager.save.controls",
+      "module": "Activity Manager",
+      "title": "Save, Save & New, Cancel and Delete",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "how-to",
+        "buttons",
+        "save"
+      ],
+      "keywords": [
+        "save",
+        "save and new",
+        "save & new",
+        "cancel",
+        "delete",
+        "create activity",
+        "buttons",
+        "top"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Save, Save & New, and Cancel are in a row at the top of Activity Manager, above the New activity, Select an existing activity, and Quick actions toolbar. Save stores the activity and returns to the previous page. Save & New stores it, refreshes the calendar used for availability, resets the form, and suggests another free slot so the just-used time is not reused. Cancel asks before discarding unsaved edits, then returns to the previous page. A Subject is required before Save or Save & New. Delete Activity is at the bottom of the form when editing an existing activity; deletion returns Activity Manager to a clean New activity state.",
+      "sourceFiles": [
+        "src/components/time/time-manager-view.tsx"
+      ]
+    },
+    {
+      "id": "activity-manager.time-sessions",
+      "module": "Activity Manager",
+      "title": "Time sessions and billing",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "how-to",
+        "time-tracking",
+        "billing"
+      ],
+      "keywords": [
+        "timer",
+        "session",
+        "actual time",
+        "billable",
+        "hourly rate",
+        "status",
+        "time log",
+        "pause"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The Time Sessions card records actual work on an activity. Start a session to run the timer; pause, resume, or log the session as needed. The Log actual time button in the same card adds a manual hours-and-minutes session ending now for a saved activity, and the Calendar's Log Actual Time link opens the same dialog for the selected activity. Actual sessions take precedence over the planned schedule span for recorded duration. Mark as billable controls whether the activity can be included on an invoice and reveals the hourly rate. Status can be To Do, In Progress, or Done. Scheduled time by itself is planning information, not automatically billable work.",
+      "sourceFiles": [
+        "src/components/time/time-manager-view.tsx",
+        "src/lib/duration-source.ts"
+      ]
+    },
+    {
+      "id": "projects.list.register",
+      "module": "Projects",
+      "title": "Use and sort the Master Project Register",
+      "routes": [
+        "/projects/all"
+      ],
+      "intents": [
+        "how-to",
+        "sort",
+        "overview"
+      ],
+      "keywords": [
+        "project list",
+        "register",
+        "sort",
+        "project name",
+        "contact",
+        "client",
+        "current status",
+        "Employee",
+        "unassigned",
+        "select",
+        "columns"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The Project List shows Project Name, Contact (Client/Lead), Current Status, Employee, and Actions. Click a heading to sort by name, contact, status, or Employee; click again to reverse. Ties sort by project name, and empty values such as Unassigned always sink to the bottom. Status sorts by lifecycle order. The Employee column is derived from Activity Manager entries linked to the project and lists each Employee's name. Click a project name to open its Task Board.",
+      "sourceFiles": [
+        "src/components/tasks/project-list-view.tsx",
+        "src/lib/project-picker.ts"
+      ]
+    },
+    {
+      "id": "projects.list.actions",
+      "module": "Projects",
+      "title": "Project actions: board, planner, edit and template",
+      "routes": [
+        "/projects/all"
+      ],
+      "intents": [
+        "how-to",
+        "edit",
+        "template"
+      ],
+      "keywords": [
+        "project menu",
+        "go to project board",
+        "project planner",
+        "edit project details",
+        "save as template",
+        "template",
+        "three dots"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Each Project List row has a three-dot menu: Go to Project Board opens the project's task board; Open Project Planner opens its planning steps; Edit Project Details changes its name, description, and client; Save as Template stores the project's name, description, and steps as a reusable template named '<project> Template'; and Delete Project removes it. Editing a project's details saves the changes and returns to the Project List.",
+      "sourceFiles": [
+        "src/components/tasks/project-list-view.tsx",
+        "src/app/(app)/projects/[projectId]/edit/page.tsx"
+      ]
+    },
+    {
+      "id": "projects.delete.cascade",
+      "module": "Projects",
+      "title": "What deleting a project removes",
+      "routes": [
+        "/projects/all"
+      ],
+      "intents": [
+        "business-rule",
+        "delete",
+        "warning"
+      ],
+      "keywords": [
+        "delete project",
+        "bulk delete",
+        "delete selected",
+        "permanent",
+        "tasks deleted",
+        "cannot be undone",
+        "remove project"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Deleting a project is permanent. Deleting one project removes the project and all of its associated tasks and logs; Ogeemo asks for confirmation first. To delete several, select projects in the Project List and choose Delete Selected; the bulk confirmation warns that associated task boards and timelines will be destroyed. Deleting a project removes its linked tasks, so review the project's work before confirming.",
+      "sourceFiles": [
+        "src/components/tasks/project-list-view.tsx",
+        "src/services/project-service.ts"
+      ]
+    },
+    {
+      "id": "todo.trash.bin",
+      "module": "Projects",
+      "title": "Trash a to-do, restore it, or empty the trash",
+      "routes": [
+        "/to-do"
+      ],
+      "intents": [
+        "how-to",
+        "tasks",
+        "delete",
+        "restore"
+      ],
+      "keywords": [
+        "trash",
+        "trash bin",
+        "delete",
+        "remove",
+        "restore",
+        "undelete",
+        "undo",
+        "empty trash",
+        "to-do list",
+        "move to trash",
+        "deleted task"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "On the To-Do List, drag a task card onto the Trash bin above the columns, or open the card's menu and choose Move to Trash. The task leaves the list at once and a message offers Undo. Click the bin to open the trash: each item shows its status and when it was trashed, with a Restore button that puts it back on the list (a project or client that has since been deleted is left off and the message says so), and a button to delete it for good. Empty trash deletes everything in it for good, after asking, and cannot be undone. A task that is on an invoice or quote, or part of an open work order, cannot be trashed, and neither can one with recorded time, because that time feeds payroll and the time reports; archive that task instead, which keeps the time. The trash is shared by everyone in the workspace, and only editors and administrators can trash or restore. Delete Task in the card menu still deletes at once with no trash.",
+      "sourceFiles": [
+        "src/components/tasks/tasks-view.tsx",
+        "src/components/tasks/todo-trash.tsx",
+        "src/services/trash-service.ts",
+        "src/lib/task-trash.ts"
+      ]
+    },
+    {
+      "id": "projects.task-board.columns",
+      "module": "Projects",
+      "title": "Work a project's Task Board",
+      "routes": [
+        "/projects/all"
+      ],
+      "intents": [
+        "how-to",
+        "tasks",
+        "status"
+      ],
+      "keywords": [
+        "task board",
+        "to do",
+        "in progress",
+        "done",
+        "drag task",
+        "complete",
+        "mark as done",
+        "kanban",
+        "columns",
+        "reorder"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "A project's Task Board has three columns: To Do, In Progress, and Done. Drag a task card between columns to change its status, or reorder cards within a column. Choose Add Task in the To Do column to create a task. A card's menu offers Edit / View Details, Schedule to Calendar, Add to To-Do List, Mark as Done (when the task is not already done), Archive, and Delete Task. Marking a completed task again reopens it to To Do. Archive saves the task content to the File Manager.",
+      "sourceFiles": [
+        "src/components/tasks/project-tasks-view.tsx",
+        "src/components/tasks/TaskCard.tsx",
+        "src/components/tasks/TaskColumn.tsx"
+      ]
+    },
+    {
+      "id": "projects.planner.steps",
+      "module": "Projects",
+      "title": "Plan a project with steps",
+      "routes": [
+        "/projects/all"
+      ],
+      "intents": [
+        "how-to",
+        "planning",
+        "steps"
+      ],
+      "keywords": [
+        "project planner",
+        "steps",
+        "plan",
+        "add step",
+        "task created",
+        "rename",
+        "edit details",
+        "schedule step",
+        "archive step",
+        "delete step"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Open Project Planner from a project's menu. Type a step in 'Add a new step to the plan...' and press Enter or choose Add. Each new step automatically creates a linked To Do task on the project's board. A step's menu offers Edit Details, Rename, Schedule to Calendar, Add to To-Do List, Archive, and Delete Step. Editing a step's title or description also updates its linked task. Deleting a step also deletes its linked task. Use Back to Task Board to return to the board.",
+      "sourceFiles": [
+        "src/components/tasks/project-steps-view.tsx",
+        "src/app/(app)/project-plan/page.tsx"
+      ]
+    },
+    {
+      "id": "projects.planner.schedule-and-template",
+      "module": "Projects",
+      "title": "Schedule a step or save a plan as a template",
+      "routes": [
+        "/projects/all",
+        "/event-manager"
+      ],
+      "intents": [
+        "how-to",
+        "scheduling",
+        "template"
+      ],
+      "keywords": [
+        "schedule to calendar",
+        "schedule step",
+        "save to templates",
+        "template",
+        "30 minutes",
+        "activity manager",
+        "project plan",
+        "step"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Schedule to Calendar on a planner step opens that step in Activity Manager. If the step already has a linked task, the existing task opens; otherwise Activity Manager opens with the step's title, description, and project prefilled and a 30-minute window starting now. Save to Templates in the planner stores the plan as a reusable template. The template can later be chosen when creating a project.",
+      "sourceFiles": [
+        "src/components/tasks/project-steps-view.tsx",
+        "src/app/(app)/projects/create/page.tsx"
+      ]
+    },
+    {
+      "id": "projects.activity-link",
+      "module": "Projects",
+      "title": "How projects connect to Activity Manager",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "business-rule",
+        "integration",
+        "how-to"
+      ],
+      "keywords": [
+        "project picker",
+        "activity manager",
+        "project",
+        "link activity",
+        "active first",
+        "by client",
+        "a-z",
+        "completed",
+        "sort projects",
+        "create project inline"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "In Activity Manager, the Project picker links an activity to a project. Its ordering buttons are Active first, By client, and A-Z; none hides a project. Active first lists the chosen client's open work first, then In progress and Planning projects, with Completed projects dimmed at the bottom but still selectable. By client groups by contact, and projects without a client appear under No client. Each result shows the client and status. A new project can be created from the picker with a name and Create; it starts in Planning.",
+      "sourceFiles": [
+        "src/components/time/activity-form-fields.tsx",
+        "src/lib/project-picker.ts"
+      ]
+    },
+    {
+      "id": "projects.overview.screens",
+      "module": "Projects",
+      "title": "Project List, Project Board and Project Planner",
+      "routes": [
+        "/projects/all",
+        "/project-status"
+      ],
+      "intents": [
+        "overview",
+        "navigation",
+        "how-to"
+      ],
+      "keywords": [
+        "project",
+        "project list",
+        "project board",
+        "project planner",
+        "task board",
+        "master project register",
+        "idea board",
+        "status",
+        "navigate"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Projects are managed on connected screens. Projects at /projects/all opens the Project List, the Master Project Register of every project. Project Status at /project-status opens the Project Board, where projects are columns by status. The Idea Board is reachable from the same header. Each project also has a Task Board at /projects/<id>/tasks and a Project Planner for its steps. The Project List, Project Board, and Idea Board buttons appear in a shared header; the Project Planner button appears for a specific project.",
+      "sourceFiles": [
+        "src/components/tasks/ProjectManagementHeader.tsx",
+        "src/components/tasks/project-list-view.tsx",
+        "src/components/tasks/project-status-view.tsx",
+        "src/app/(app)/project-plan/page.tsx"
+      ]
+    },
+    {
+      "id": "projects.create.blank-or-template",
+      "module": "Projects",
+      "title": "Create a project from scratch or a template",
+      "routes": [
+        "/projects/all"
+      ],
+      "intents": [
+        "how-to",
+        "create"
+      ],
+      "keywords": [
+        "create project",
+        "new project",
+        "blank project",
+        "template",
+        "start from a template",
+        "project name",
+        "client",
+        "save project",
+        "planner"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "From the Project List choose Create New Project. First choose Start a Blank Project or Start from a Template. A template pre-fills the name, description, and steps from one of your saved templates; template menus allow editing or deleting a template. On Project Details, Project Name is required, Description is optional, and Client is optional with a searchable list plus a New button to create a contact. Choose Save Project. A new project is saved with Planning status and opens the Project Planner. Starting a project from a contact's menu opens the same screen with that client preselected.",
+      "sourceFiles": [
+        "src/app/(app)/projects/create/page.tsx",
+        "src/services/project-service.ts"
+      ]
+    },
+    {
+      "id": "projects.status.lifecycle",
+      "module": "Projects",
+      "title": "Project statuses and the Project Board",
+      "routes": [
+        "/project-status"
+      ],
+      "intents": [
+        "business-rule",
+        "how-to",
+        "status"
+      ],
+      "keywords": [
+        "status",
+        "planning",
+        "active",
+        "on hold",
+        "completed",
+        "drag",
+        "board",
+        "move project",
+        "in planning",
+        "columns"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "A project's status is Planning, Active, On Hold, or Completed. Project Status shows these as four columns: In Planning, Active, On Hold, and Completed. Drag a project card to another column to change its status; Ogeemo shows a confirmation and reverts the card if saving fails. Click a card to open its Task Board. Edit Details and Delete Project are available from a card's menu only while the project is in the In Planning column. A project with no recorded status is treated as Planning.",
+      "sourceFiles": [
+        "src/components/tasks/project-status-view.tsx",
+        "src/components/dashboard/DraggableProjectCard.tsx",
+        "src/types/calendar-types.ts"
+      ]
+    },
+    {
+      "id": "workflows.sidebar-fallback",
+      "module": "Workflows",
+      "title": "When the sidebar falls back to default Workspace",
+      "routes": [
+        "/workflows"
+      ],
+      "intents": [
+        "business-rule",
+        "troubleshooting",
+        "sidebar"
+      ],
+      "keywords": [
+        "fallback",
+        "default workspace",
+        "sidebar",
+        "workspace group",
+        "deleted workflow",
+        "empty workflow",
+        "dead link",
+        "not showing",
+        "standard workflow",
+        "refresh"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The sidebar's Workspace group uses your standard workflow only when it is valid. It falls back to the default Workspace destinations when there is no standard workflow, the standard workflow was deleted, it has no steps, or none of its steps match real Ogeemo destinations. Steps that no longer match a real destination are skipped and duplicate destinations appear once. Saving, applying, or deleting a workflow refreshes the sidebar without a page reload.",
+      "sourceFiles": [
+        "src/lib/workspace-workflow.ts",
+        "src/components/layout/main-menu.tsx"
+      ]
+    },
+    {
+      "id": "workflows.delete",
+      "module": "Workflows",
+      "title": "Delete a workflow",
+      "routes": [
+        "/workflows"
+      ],
+      "intents": [
+        "how-to",
+        "delete",
+        "warning"
+      ],
+      "keywords": [
+        "delete workflow",
+        "remove workflow",
+        "standard",
+        "confirm",
+        "default workspace returns"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Delete a workflow from its card's trash button or from its Open view. Ogeemo asks for confirmation and removes the workflow and its steps. If the deleted workflow was your standard workflow, the standard is cleared and the default Workspace destinations return. Deleting a workflow does not delete the destinations themselves, only the saved arrangement.",
+      "sourceFiles": [
+        "src/app/(app)/workflows/page.tsx"
+      ]
+    },
+    {
+      "id": "workflows.welcome-integration",
+      "module": "Workflows",
+      "title": "Workflows on the Welcome page",
+      "routes": [
+        "/workflows"
+      ],
+      "intents": [
+        "how-to",
+        "welcome",
+        "integration"
+      ],
+      "keywords": [
+        "welcome",
+        "start your day",
+        "your workflow",
+        "edit order",
+        "back to your workflow",
+        "create your workflow",
+        "standard workflow",
+        "login"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The Welcome page's Start Your Day tile shows Your workflow followed by the standard workflow's name; it says Create your workflow when you have none yet, and a neutral Your workflow while loading. With a standard workflow, a Start your day button opens it, and an Edit order link opens that workflow directly in the editor at /workflows. A Back to your workflow link returns you to it.",
+      "sourceFiles": [
+        "src/app/(app)/welcome/page.tsx",
+        "src/app/(app)/workflows/page.tsx"
+      ]
+    },
+    {
+      "id": "workflows.overview.standard",
+      "module": "Workflows",
+      "title": "What Workflows are and the standard workflow",
+      "routes": [
+        "/workflows"
+      ],
+      "intents": [
+        "overview",
+        "concept",
+        "how-to"
+      ],
+      "keywords": [
+        "workflow",
+        "workflows",
+        "standard workflow",
+        "set as standard",
+        "clear standard",
+        "restore default",
+        "default workspace",
+        "named",
+        "ordered",
+        "destinations",
+        "login"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Workflows at /workflows are named, ordered sets of destinations that represent a way of working, such as Bookkeeping or Quotes. Choose Set as standard on a workflow to save it as your default. A standard workflow stays selected across logins, drives the Welcome page's Start your day button, and the sidebar's Workspace group follows it. Only one workflow is standard at a time and it is marked Standard. Choose Clear standard, or Restore default Workspace, to return to the default Workspace destinations. Nothing is applied automatically.",
+      "sourceFiles": [
+        "src/app/(app)/workflows/page.tsx",
+        "src/services/workflow-service.ts",
+        "src/lib/workspace-workflow.ts"
+      ]
+    },
+    {
+      "id": "workflows.create.edit",
+      "module": "Workflows",
+      "title": "Create, edit, reorder and sort a workflow",
+      "routes": [
+        "/workflows"
+      ],
+      "intents": [
+        "how-to",
+        "create",
+        "edit"
+      ],
+      "keywords": [
+        "new workflow",
+        "create workflow",
+        "edit workflow",
+        "workflow name",
+        "steps",
+        "destinations",
+        "palette",
+        "drag",
+        "reorder",
+        "move up",
+        "move down",
+        "sort",
+        "name a-z",
+        "search destinations",
+        "save"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Choose New Workflow, enter a name such as Bookkeeping, and create it. A name is required. Choose Edit on a workflow to open its editor. Add steps by dragging destinations from the Destinations palette or clicking them; search the palette to find one. Reorder steps by dragging or with a step's move up and move down menu, and remove a step by dragging it back to the palette or using its menu. Sort offers Name A to Z or Name Z to A. Choose Save to store the workflow; Back asks before discarding unsaved changes. Open shows the steps as numbered tiles.",
+      "sourceFiles": [
+        "src/app/(app)/workflows/page.tsx",
+        "src/lib/workflow-sort.ts"
+      ]
+    },
+    {
+      "id": "workflows.templates",
+      "module": "Workflows",
+      "title": "Start from a template workflow",
+      "routes": [
+        "/workflows"
+      ],
+      "intents": [
+        "how-to",
+        "templates"
+      ],
+      "keywords": [
+        "template",
+        "template workflows",
+        "start from a template",
+        "accountant",
+        "lawyer",
+        "consultant",
+        "virtual assistant",
+        "paralegal",
+        "field contractor",
+        "marketing agency",
+        "property manager",
+        "it",
+        "msp",
+        "role"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Template Workflows offers nine role-based starting points: Accountant, Lawyer, Consultant, Virtual Assistant, Paralegal, Field Contractor, Marketing Agency, Property Manager, and IT & MSP. Choosing one copies it into your own list; it is never applied automatically. After copying it is an ordinary workflow you can rename, edit, or delete. If a workflow with the same name is already in your list, Ogeemo tells you it is already there instead of adding a duplicate.",
+      "sourceFiles": [
+        "src/lib/workflow-templates.ts",
+        "src/app/(app)/workflows/page.tsx"
+      ]
+    }
+  ]
+}

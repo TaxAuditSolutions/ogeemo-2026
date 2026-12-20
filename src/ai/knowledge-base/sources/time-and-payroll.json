@@ -1,0 +1,746 @@
+{
+  "documents": [
+    {
+      "id": "time.payroll.history-and-stubs",
+      "module": "Payroll",
+      "title": "Payroll History, pay stubs and paying nobody twice",
+      "routes": [
+        "/accounting/payroll/history",
+        "/accounting/payroll/run"
+      ],
+      "intents": [
+        "how-to",
+        "business-rule",
+        "payroll"
+      ],
+      "keywords": [
+        "payroll history",
+        "pay stub",
+        "pay statement",
+        "year to date",
+        "ytd",
+        "download report",
+        "csv",
+        "paid twice",
+        "overlapping pay period",
+        "already paid",
+        "deductions estimate",
+        "past payroll runs"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Payroll History at /accounting/payroll/history lists the payroll runs you have really saved, newest first, with the pay period, pay date, gross pay, net pay and number of employees, and a total across all runs. It used to show three made-up 2024 runs that were not your data. If none has been run it says so and links to Run Payroll. The row menu opens the details (gross, estimated deductions with the percentage that run used, net, and each Employee's gross and net), the pay stubs, and a CSV report with a row per Employee and a totals row to the cent. A pay stub shows what that run recorded for the Employee. Year to date is added up from the runs actually saved in the same calendar year up to that stub, not assumed to be 14 pay periods. The deduction line is the single estimate the run used, shown with its percentage, because the run never calculated tax, EI and CPP separately and the stub no longer invents a 60, 20 and 20 split. The company name and address come from Settings and the Employee's address from their contact, and are left blank when missing. Emailing a stub is not built, and the button says so instead of pretending to send. Run Payroll refuses a pay period that overlaps one already paid to the same Employee, names who and when, and lets you remove them or pick another period; a different set of Employees for the same period is allowed.",
+      "sourceFiles": [
+        "src/lib/payroll-history.ts",
+        "src/lib/payroll-stub.ts",
+        "src/lib/payroll-report.ts",
+        "src/components/accounting/payroll-history-view.tsx",
+        "src/services/payroll-service.ts"
+      ]
+    },
+    {
+      "id": "time.billing.eligibility",
+      "module": "Time Tracking",
+      "title": "Which time can be billed",
+      "routes": [
+        "/reports/time-log",
+        "/accounting/invoices/create"
+      ],
+      "intents": [
+        "business-rule",
+        "billing",
+        "eligibility"
+      ],
+      "keywords": [
+        "billable",
+        "eligible",
+        "eligibility",
+        "can be billed",
+        "billed",
+        "unbilled",
+        "invoiced",
+        "not billable",
+        "bill time",
+        "which time can i bill",
+        "client required",
+        "duplicate billing"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Only time that meets every rule is offered for invoicing: it is marked billable, has more than zero duration, has a client attached, is actually worked rather than just scheduled, and has not already been invoiced. Entries with no client, scheduled-only placeholders, zero-length entries and already-invoiced entries are never offered. Already-invoiced entries stay visible but disabled and labelled Invoiced with the invoice number, and a billed entry shows an Invoiced badge in the Time Log Report. The same records are used from both directions, so a time entry can never be billed twice.",
+      "sourceFiles": [
+        "src/lib/billing-eligibility.ts",
+        "docs/time-billing-model.md",
+        "src/components/accounting/time-log-import-dialog.tsx"
+      ]
+    },
+    {
+      "id": "time.billing.to-invoice",
+      "module": "Time Tracking",
+      "title": "Turn time into an invoice",
+      "routes": [
+        "/reports/time-log",
+        "/accounting/invoices/create"
+      ],
+      "intents": [
+        "how-to",
+        "billing",
+        "invoice"
+      ],
+      "keywords": [
+        "create invoice",
+        "add to invoice",
+        "add from time log",
+        "invoice from time",
+        "bill client",
+        "time to invoice",
+        "handoff",
+        "pre-checked",
+        "invoice generator",
+        "unbilled hours",
+        "billable entries"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "You can bill time from either the Employee Time Log Report or the Client Time Log Report. On the Employee report, Create Invoice in the footer takes all eligible entries for a client; with one client it goes straight to the invoice, and with several it asks which client first, each carrying only its own entries. Add to Invoice on a row sends just that entry. On the Client report, Create Invoice (in the footer once a client is chosen, or on a row) takes that client's eligible entries in the current view, so the date filters narrow what is carried. Either way the Invoice Generator opens for that client with those entries pre-checked in Add from Time Log, which you can also open yourself from the invoice. Only eligible entries are carried; if there are none, the invoice still opens for the client with nothing pre-checked. Each added entry becomes an invoice line with hours and your billable rate, and saving the invoice marks the source time as invoiced. The hand-off is used once, so a refresh will not re-apply it.",
+      "sourceFiles": [
+        "src/app/(app)/reports/time-log/page.tsx",
+        "src/lib/invoice-handoff.ts",
+        "src/lib/billing-eligibility.ts",
+        "src/components/accounting/invoice-generator-view.tsx"
+      ]
+    },
+    {
+      "id": "time.client-log.report",
+      "module": "Time Tracking",
+      "title": "The Client Time Log Report",
+      "routes": [
+        "/reports/client-time-log"
+      ],
+      "intents": [
+        "how-to",
+        "reports",
+        "clients"
+      ],
+      "keywords": [
+        "client time log",
+        "client time log report",
+        "client hours",
+        "hours for a client",
+        "client report",
+        "billable totals",
+        "billed",
+        "unbilled",
+        "prepare invoices",
+        "accounts receivable",
+        "client engagement"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Open Client Time Log Report at /reports/client-time-log to see the work done for clients. Only entries that have a client attached appear; internal work is left out. Pick a client with the contact selector and set a Start and End date, then use Clear Filters to reset. Columns are Client, Employee, Date, Subject, Duration and Billing; click a heading to sort. Scheduled-only entries are labelled Scheduled – not yet worked and are not counted in the Billable Totals row. With a client selected, Create Invoice for that client opens a new invoice for them with that client's eligible, unbilled, worked entries in the current view pre-checked in Add from Time Log, so narrow the date range first if you only want part of the period. Use + Log Time Event to add a missed entry. As on the Employee Time Log Report, manual entries can be edited or deleted, while Activity Manager entries open in Activity Manager.",
+      "sourceFiles": [
+        "src/app/(app)/reports/client-time-log/page.tsx"
+      ]
+    },
+    {
+      "id": "time.work-activity.summary",
+      "module": "Time Tracking",
+      "title": "The Work Activity Summary and Evidence PDF",
+      "routes": [
+        "/reports/work-activity"
+      ],
+      "intents": [
+        "how-to",
+        "reports",
+        "evidence"
+      ],
+      "keywords": [
+        "work activity summary",
+        "work activity",
+        "evidence",
+        "print evidence pdf",
+        "summary only",
+        "include notes",
+        "rituals",
+        "client work report",
+        "timeline",
+        "billable total",
+        "generate work report"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Work Activity Summary at /reports/work-activity assembles one client's work into a printable record. First choose a client; the page stays empty until you do. Optionally set a Start and End date, and choose Detail Level: Summary Only, or Include Notes to show each entry's notes beneath it. It shows Total Time, Billable Time, Rituals (Automated) and Billable Total, then a Work Activity Log with Date, Task / Activity, Source, Duration and Billing. Print Evidence PDF prints a client-ready version. Scheduled-only entries are labelled and excluded from the totals. Rituals are system-generated sessions from your planning rituals. A contact's menu can open this report for that client.",
+      "sourceFiles": [
+        "src/components/reports/work-activity-view.tsx",
+        "src/app/(app)/reports/work-activity/page.tsx"
+      ]
+    },
+    {
+      "id": "time.reports.hub",
+      "module": "Time Tracking",
+      "title": "Which report answers which question",
+      "routes": [
+        "/reports"
+      ],
+      "intents": [
+        "overview",
+        "navigation",
+        "reports"
+      ],
+      "keywords": [
+        "reports hub",
+        "which report",
+        "reports",
+        "time reports",
+        "client statement",
+        "income statement",
+        "advanced search",
+        "export my data",
+        "operational evidence",
+        "financial intelligence"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The Reports Hub at /reports groups reports by purpose. Operational Evidence has the Work Activity Summary (one client's timeline of sessions and tasks), Employee Time Logs (work attributed to staff) and Client Time Log (hours scoped to client engagements). Financial Intelligence has Client Statement, Income Statement (T2125) and Accrual Adjustments. Global Discovery has Advanced AI Search across contacts, files and projects. Data Portability has Export My Data, which opens Backups so you can download your full ledger and files. In short: use the Employee Time Log for who did what, the Client Time Log for what a client owes you time for, and the Work Activity Summary for something to show the client.",
+      "sourceFiles": [
+        "src/app/(app)/reports/page.tsx"
+      ]
+    },
+    {
+      "id": "time.entries.invoiced-lock",
+      "module": "Activity Manager",
+      "title": "Invoiced time and activities cannot be deleted or changed",
+      "routes": [
+        "/event-manager",
+        "/reports/time-log"
+      ],
+      "intents": [
+        "business-rule",
+        "troubleshooting",
+        "billing",
+        "delete"
+      ],
+      "keywords": [
+        "invoiced",
+        "on an invoice",
+        "cannot be deleted",
+        "cannot be changed",
+        "locked",
+        "billed",
+        "time log",
+        "activity",
+        "delete project",
+        "release",
+        "audit trail",
+        "rate",
+        "client",
+        "hours"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "When time is put on an invoice, the time log or activity is stamped as billed and the invoice line points back at it. To keep the invoice and the work it was built from in agreement, an invoiced time log or activity cannot be deleted, and the things the invoice depends on cannot be changed: the time or time sessions, the start and end of a time log, the billable setting, the rate and the client (and the Employee on a time log). The message says which of those you tried to change. Notes, subject, title, status and the schedule can still be edited. A project that contains an invoiced activity cannot be deleted, and a bulk delete or bulk project delete is all or nothing, so nothing is removed if any chosen item is on an invoice. Converting an activity to a project or archiving it is refused first for the same reason, so it does not leave a copy behind. To release an entry, delete the invoice or take the line off it; the entry then becomes billable again and can be changed or deleted. A time log must end after it starts, its recorded length cannot be longer than the time between the two (it may be shorter, for a break), and a rate cannot be negative. Time logs are also checked when the Field App clock-out saves one; a shift under a minute is not logged, and a paused shift ends when the pause began.",
+      "sourceFiles": [
+        "src/lib/time-entry-lock.ts",
+        "src/services/timelog-service.ts",
+        "src/services/project-service.ts"
+      ]
+    },
+    {
+      "id": "action-manager.shortcuts.links",
+      "module": "Activity Manager",
+      "title": "My Shortcuts: custom links, labels and duplicates",
+      "routes": [
+        "/action-manager/manage",
+        "/action-manager"
+      ],
+      "intents": [
+        "how-to",
+        "business-rule"
+      ],
+      "keywords": [
+        "my favorite shortcuts",
+        "my favorites",
+        "my shortcuts",
+        "shortcuts",
+        "manage shortcuts",
+        "favorite shortcuts",
+        "favorite actions",
+        "custom url",
+        "shortcut link",
+        "add shortcut",
+        "label",
+        "duplicate shortcut",
+        "https",
+        "internal page",
+        "path",
+        "javascript",
+        "another site",
+        "customize shortcuts"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "On Manage Shortcuts, Create Shortcut offers an Internal Page from a list or a Custom URL. A custom link is either a page path that starts with a single slash, such as /contacts, or a full http or https web address with a real site name, such as https://example.com. Anything else is refused with a message: a path that starts with two slashes (a browser reads it as another website), javascript: and data: links, other schemes, a bare word, a web address with no site name or with a user name and password in it, and links with spaces. A web address opens in a new tab. A label must not be blank, is trimmed to one line and can have at most 40 characters. If you already have a shortcut to the same page, ignoring capital letters and a trailing slash, you are told which one instead of getting a second. A shortcut already stored with an unsafe link does nothing when clicked. The same dialog is used for the Accounting and HR shortcut menus. Saving your daily or weekly planning ritual replaces only your own ritual entries, not other people's.",
+      "sourceFiles": [
+        "src/lib/action-links.ts",
+        "src/components/dashboard/AddActionDialog.tsx",
+        "src/components/dashboard/ActionChip.tsx"
+      ]
+    },
+    {
+      "id": "action-manager.archive.restore",
+      "module": "Activity Manager",
+      "title": "Archiving and restoring tasks and ideas, and why a task cannot be deleted",
+      "routes": [
+        "/event-manager",
+        "/action-manager",
+        "/document-manager",
+        "/idea-board"
+      ],
+      "intents": [
+        "how-to",
+        "business-rule",
+        "troubleshooting",
+        "delete"
+      ],
+      "keywords": [
+        "archive",
+        "archived",
+        "archive task",
+        "archive idea",
+        "restore",
+        "restore task",
+        "undo archive",
+        "archived tasks",
+        "archived ideas",
+        "file manager",
+        "still in use",
+        "cannot be deleted",
+        "recorded time",
+        "work order",
+        "quote",
+        "delete project",
+        "empty archive"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Archive on a task, a project step or an idea saves everything to the File Manager and removes the original in one step, so you never end up with both or with neither. The file (\"Archived Task - title\" in the Archived Tasks folder, or \"Archived Idea - title\" in Archived Ideas) is a readable summary: the title, status, schedule, notes, the time recorded and whether it is billable, followed by an exact copy that Ogeemo uses to restore it. Do not edit the lines after the marker. To bring it back, open the File Manager, choose the file menu and choose Restore. The task or idea returns with its notes, schedule, client, billable rate and every time session, and the archive file is removed so it cannot be restored twice. A restored task is never marked as invoiced. If its project or client has been deleted since, it comes back without that link and the message says so. Archives made before this change (they hold only a title) are empty, and Restore says so instead of creating a blank task. Deleting an archive file is permanent: the task cannot be restored afterwards. A task cannot be archived or deleted while other work depends on it: an invoice line or quote line built from its time, or a work order that is still open (pending, scheduled or in progress; a completed or cancelled work order does not block). The message names what uses it. A task with recorded time cannot be deleted outright, because that time feeds payroll and the time reports, but it can be archived, since the archive keeps the time and Restore puts it back. Converting a task to a project is checked before the project is made, so a refusal leaves nothing behind. Deleting a project, or several, is refused if any of its activities is in use in these ways, and a bulk delete is all or nothing.",
+      "sourceFiles": [
+        "src/lib/task-archive.ts",
+        "src/lib/task-restore.ts",
+        "src/lib/task-links.ts",
+        "src/services/archive-service.ts",
+        "src/services/restore-service.ts",
+        "src/services/project-service.ts",
+        "src/components/files/files-view.tsx"
+      ]
+    },
+    {
+      "id": "time.payroll.deductions-rate",
+      "module": "Time Tracking",
+      "title": "Adjusting payroll deductions",
+      "routes": [
+        "/accounting/payroll/settings",
+        "/accounting/payroll/run"
+      ],
+      "intents": [
+        "how-to",
+        "business-rule",
+        "payroll",
+        "settings"
+      ],
+      "keywords": [
+        "deductions",
+        "deduction rate",
+        "deduction percentage",
+        "20%",
+        "net pay",
+        "tax",
+        "cpp",
+        "ei",
+        "withholding",
+        "estimate",
+        "change deductions",
+        "override",
+        "payroll history",
+        "percent"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Payroll deductions are an estimate of tax, EI, CPP and benefits, taken as one percentage of each Employee's gross pay. The default is 20%. A workspace administrator can change the default in Payroll Settings, under Pay Periods & Deductions, to any value from 0 to 100. On Run Payroll the Deductions field starts at that default and can be changed for that one run without changing the default; Reset puts the default back. Gross pay, deductions and net pay all update at once, and net pay is gross minus deductions to the cent. The percentage used is saved on the payroll run, so a past run keeps the rate it actually used even if the default changes later. A run cannot be submitted while the percentage is blank or outside 0 to 100. This is a flat estimate, not a tax calculation: Ogeemo does not work out actual tax, EI or CPP tables.",
+      "sourceFiles": [
+        "src/lib/payroll-deductions.ts",
+        "src/components/accounting/deduction-rate-field.tsx",
+        "src/components/accounting/run-payroll-view.tsx"
+      ]
+    },
+    {
+      "id": "time.payroll.pay-periods",
+      "module": "Time Tracking",
+      "title": "Pay periods and the pay schedule",
+      "routes": [
+        "/accounting/payroll/settings",
+        "/accounting/payroll/run"
+      ],
+      "intents": [
+        "how-to",
+        "business-rule",
+        "payroll",
+        "settings"
+      ],
+      "keywords": [
+        "pay period",
+        "pay periods",
+        "pay schedule",
+        "weekly",
+        "bi-weekly",
+        "biweekly",
+        "semi-monthly",
+        "monthly",
+        "payroll dates",
+        "period dates",
+        "start date",
+        "end date",
+        "anchor",
+        "payroll settings",
+        "last completed",
+        "custom dates",
+        "gap",
+        "overlap"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Payroll periods follow a pay schedule saved once for the whole workspace in Payroll Settings, under Pay Periods & Deductions, so every payroll run uses the same dates. Choose Weekly (and the weekday each week starts), Bi-weekly (every 2 weeks, with the first day of any one real pay period so every period stays in step), Semi-monthly (1st to 15th and 16th to the end of the month) or Monthly (1st to the end of the month). The card shows the exact dates of your last completed, current and next period. Each period starts the day after the previous one ends, so there are no gaps or overlaps. Run Payroll opens on the last completed period, and the arrows step to the previous or next period, with the exact start and end dates shown. Use custom dates is still available for a one-off, but it warns when the dates are not a whole pay period of your schedule, and it warns when a period has not finished yet. Until a schedule is saved, Run Payroll shows a notice linking to Payroll Settings, and Bi-weekly cannot work out periods until its first-day date is entered. Only a workspace administrator can change the schedule.",
+      "sourceFiles": [
+        "src/lib/payroll-periods.ts",
+        "src/lib/payroll-settings.ts",
+        "src/components/accounting/pay-schedule-card.tsx",
+        "src/components/accounting/pay-period-picker.tsx"
+      ]
+    },
+    {
+      "id": "time.payroll.from-time",
+      "module": "Time Tracking",
+      "title": "How tracked time feeds payroll",
+      "routes": [
+        "/accounting/payroll/run"
+      ],
+      "intents": [
+        "business-rule",
+        "payroll",
+        "how-to"
+      ],
+      "keywords": [
+        "payroll",
+        "run payroll",
+        "hours tracked",
+        "hourly",
+        "salary",
+        "salaried",
+        "annual salary",
+        "prorated",
+        "gross pay",
+        "pay period",
+        "worked time",
+        "payroll time",
+        "Employees",
+        "deductions",
+        "net pay"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Run Payroll at /accounting/payroll/run is a three-step flow: select a pay period, select Employees, then review and submit. For each Employee it adds up the time worked in the period, counting both Activity Manager time and manual time logs, and shows it as hours tracked. Planned schedule spans with no session recorded are never paid. For an hourly Employee, gross pay is hours times the hourly rate. For a salaried Employee the Rate is the annual salary, and pay is that salary for exactly the period selected, prorated by the number of days: a 7-day period pays 7/365 of the year, a full calendar year pays the whole salary, and leap years and periods that cross New Year are handled exactly. The review step names the length of the period. Deductions are an estimate: a percentage of gross pay, 20% by default, which can be changed in Payroll Settings or for a single run on this screen. Net pay is gross minus that estimate. A period and at least one Employee are required to submit. The pay period comes from the workspace pay schedule; see the pay periods and deductions entry.",
+      "sourceFiles": [
+        "src/components/accounting/run-payroll-view.tsx",
+        "docs/time-billing-model.md"
+      ]
+    },
+    {
+      "id": "time.entries.no-set-time",
+      "module": "Time Tracking",
+      "title": "Timed work on an activity with No set time",
+      "routes": [
+        "/reports/time-log",
+        "/event-manager"
+      ],
+      "intents": [
+        "business-rule",
+        "troubleshooting",
+        "reports"
+      ],
+      "keywords": [
+        "no set time",
+        "unscheduled",
+        "missing from report",
+        "report date",
+        "wrong date",
+        "1970",
+        "invalid date",
+        "report blank",
+        "timer on unscheduled",
+        "date of entry",
+        "session date"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "An activity saved with No set time has no scheduled start, but it can still have worked time from a timer session. In the Employee Time Log, Client Time Log and Work Activity reports such an entry is dated by the day the work was actually done (its earliest session), and if there is no session, by the day the activity was created. A scheduled start always takes priority when there is one. Reports no longer fail to display, or show 1 January 1970, for these entries, and they appear on the day you worked.",
+      "sourceFiles": [
+        "src/lib/time-entry-date.ts",
+        "src/app/(app)/reports/time-log/page.tsx",
+        "src/app/(app)/reports/client-time-log/page.tsx",
+        "src/components/reports/work-activity-view.tsx"
+      ]
+    },
+    {
+      "id": "time.log.report",
+      "module": "Time Tracking",
+      "title": "The Employee Time Log Report",
+      "routes": [
+        "/reports/time-log"
+      ],
+      "intents": [
+        "how-to",
+        "reports",
+        "overview"
+      ],
+      "keywords": [
+        "time log",
+        "time logs",
+        "Employee time log report",
+        "time log report",
+        "report",
+        "Employee",
+        "filter",
+        "start date",
+        "end date",
+        "clear filters",
+        "sort",
+        "totals",
+        "where do i find time logs"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Open Employee Time Log Report at /reports/time-log (it is in the sidebar's Workspace group). It combines two sources in one table: manually logged time cards and Activity Manager activities that have recorded time. Columns are Employee, Client, Date, Billing status, Notes and Duration; click Employee, Client, Date or Billing to sort. Use the Employee picker and the Start and End date filters, or click a Employee's name to show only their entries, and Clear Filters to reset. The footer shows Total Hours (Actual Worked), Scheduled (not yet worked), Billable Hours Only and Total Billable Amount. Entries with no client show as Internal.",
+      "sourceFiles": [
+        "src/app/(app)/reports/time-log/page.tsx"
+      ]
+    },
+    {
+      "id": "time.log.manual-entry",
+      "module": "Time Tracking",
+      "title": "Log time after the fact",
+      "routes": [
+        "/reports/time-log"
+      ],
+      "intents": [
+        "how-to",
+        "manual",
+        "create"
+      ],
+      "keywords": [
+        "log time",
+        "log time event",
+        "time card",
+        "log time after the fact",
+        "manual time",
+        "add time",
+        "operational date",
+        "Employee",
+        "billable to client",
+        "hourly rate",
+        "non-billable"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "On the Time Log Report choose + Log Time Event to open the Log Time Card Entry form. A Employee and an Operational Date are required, plus a Breakdown of Tasks (Details); Subject, Client and the billing choice are optional. Start defaults to the current time and End to one hour later, and End must be after Start. Choose Non-Billable or Billable to Client; billable reveals an Hourly Rate that defaults to 100. Save records a completed work session. Use Add Employee on the same page if the Employee you need is not in the list. Manual entries can be edited or deleted later from the row menu.",
+      "sourceFiles": [
+        "src/components/reports/log-time-dialog.tsx",
+        "src/app/(app)/reports/time-log/page.tsx"
+      ]
+    },
+    {
+      "id": "time.log.row-actions",
+      "module": "Time Tracking",
+      "title": "Time Log row actions: edit, delete, schedule, invoice",
+      "routes": [
+        "/reports/time-log"
+      ],
+      "intents": [
+        "how-to",
+        "edit",
+        "delete",
+        "actions"
+      ],
+      "keywords": [
+        "row menu",
+        "edit details",
+        "edit activity",
+        "delete time log",
+        "schedule an event",
+        "view Employee documents",
+        "add to invoice",
+        "calendar event",
+        "restricted",
+        "manual log",
+        "activity manager entry"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Each Time Log row has a three-dot menu. Add to Invoice sends an eligible entry to invoicing; Schedule an event opens Activity Manager prefilled with the entry's title, notes and client; View Employee Documents opens the Employee's document folder when there is one. For a manually logged entry, Edit Details reopens the time card and Delete permanently removes it after confirmation. For an Activity Manager entry, Edit Activity opens it in Activity Manager instead, and it cannot be deleted from this report: calendar events must be deleted from the Calendar or the Task Board.",
+      "sourceFiles": [
+        "src/app/(app)/reports/time-log/page.tsx"
+      ]
+    },
+    {
+      "id": "time.timer.start-pause-log",
+      "module": "Time Tracking",
+      "title": "Start, pause, resume and log a timer session",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "how-to",
+        "timer",
+        "sessions"
+      ],
+      "keywords": [
+        "timer",
+        "start session",
+        "start new session",
+        "pause session",
+        "resume session",
+        "stop and log",
+        "log session",
+        "session notes",
+        "active session",
+        "time sessions",
+        "track time"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Open an activity in Activity Manager and find the Time Sessions card. Choose Start New Session to run the timer; if the activity has not been saved yet, Ogeemo first saves it as an In Progress activity (untitled ones are named Untitled Session). While it runs the card shows an Active session clock; choose Pause Session and Resume Session as needed, and the paused time is not counted. Add notes in Active Session Notes. Choose Stop & Log, or Log Session, to record the elapsed time as a session on the activity and clear the timer. Logging with no elapsed time is refused. Only one timer can run at a time: starting a second on another activity is refused and names the one already running, because the first one You can also start a timer from a calendar event's menu using Start Timer.",
+      "sourceFiles": [
+        "src/components/time/time-manager-view.tsx",
+        "src/components/calendar/CalendarEvent.tsx"
+      ]
+    },
+    {
+      "id": "time.timer.running-indicator",
+      "module": "Time Tracking",
+      "title": "How the running timer is remembered across pages",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "business-rule",
+        "timer",
+        "troubleshooting"
+      ],
+      "keywords": [
+        "running timer",
+        "timer indicator",
+        "timer on another page",
+        "timer stuck",
+        "abandoned",
+        "browser",
+        "local storage",
+        "one timer",
+        "welcome",
+        "current work",
+        "timer lost"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The running timer is kept in your browser, not on the server, so it keeps counting while you move between Ogeemo pages and shows as an indicator in the app and in the Welcome page's current-work panel. Only one timer runs at a time. Because it lives in this browser, it does not follow you to another browser or computer. A timer started a very long time ago is treated as abandoned on the Welcome page rather than shown as current work. The time only becomes a recorded session when you choose Stop & Log.",
+      "sourceFiles": [
+        "src/components/layout/active-timer-indicator.tsx",
+        "src/components/welcome/current-work-panel.tsx",
+        "src/components/time/time-manager-view.tsx"
+      ]
+    },
+    {
+      "id": "time.sessions.edit-and-save",
+      "module": "Time Tracking",
+      "title": "Edit or delete a recorded session",
+      "routes": [
+        "/event-manager"
+      ],
+      "intents": [
+        "how-to",
+        "sessions",
+        "edit"
+      ],
+      "keywords": [
+        "edit session",
+        "delete session",
+        "recorded session",
+        "edit recorded session",
+        "apply changes",
+        "hours minutes",
+        "session notes",
+        "total on this event",
+        "save"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Each recorded session in the Time Sessions list shows its duration and notes. Use the pencil to open Edit Recorded Session, change the Hours, Minutes and Session Notes, and choose Apply Changes; the length must be whole hours and minutes, at least one minute, with minutes up to 59 and at most 24 hours in one session, and otherwise a message says what to correct; use the trash can to remove a session. These changes apply to the form and are stored only when you save the activity, so choose Save afterwards. The header shows Total on this event, the sum of all sessions. Deleting the whole activity removes all its sessions and cannot be undone.",
+      "sourceFiles": [
+        "src/components/time/time-manager-view.tsx"
+      ]
+    },
+    {
+      "id": "time.duration.scheduled-vs-worked",
+      "module": "Time Tracking",
+      "title": "Scheduled time versus worked time",
+      "routes": [
+        "/event-manager",
+        "/reports/time-log"
+      ],
+      "intents": [
+        "business-rule",
+        "billing",
+        "concept"
+      ],
+      "keywords": [
+        "scheduled",
+        "scheduled not yet worked",
+        "worked time",
+        "actual time",
+        "planned time",
+        "placeholder",
+        "not billable until",
+        "duration",
+        "billable",
+        "span",
+        "sessions"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Ogeemo keeps three different durations apart. Scheduled time is the planned start-to-end span on the calendar and is never billed by itself. Worked time is what sessions or a manual log actually recorded and is the only legitimate billing source. The reported duration is a total whose source is remembered. An activity that is scheduled but has no session shows as Scheduled (not yet worked) with the note that it is not billable until a session is logged. Recording a session replaces the placeholder on the same activity, with no duplicate row, and the planned start and end are kept for the calendar. Manually entered durations count as worked time.",
+      "sourceFiles": [
+        "src/lib/duration-source.ts",
+        "docs/time-billing-model.md",
+        "src/components/time/time-manager-view.tsx"
+      ]
+    }
+  ]
+}

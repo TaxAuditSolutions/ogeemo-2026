@@ -1,0 +1,515 @@
+{
+  "documents": [
+    {
+      "id": "calendar.quick-entry.create",
+      "module": "Calendar",
+      "title": "Create entries from a calendar time slot",
+      "routes": [
+        "/calendar"
+      ],
+      "intents": [
+        "how-to",
+        "create",
+        "quick-entry"
+      ],
+      "keywords": [
+        "calendar",
+        "slot",
+        "quick entry",
+        "click",
+        "type",
+        "enter",
+        "add",
+        "appointment",
+        "all day"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Open Calendar at /calendar and click an empty time slot. Type a one-line entry and press Enter to save it and move to the next slot. Calendar slots can use 5-to-60-minute divisions. Use the expansion option when the one-line entry needs the full Activity Manager form. The Add + button opens the complete New Calendar Entry dialog at the current date and time; its When band also offers Next free slot, Pick a time, and No set time. All-day notes can be entered in the all-day area.",
+      "sourceFiles": [
+        "src/components/calendar/calendar-view.tsx",
+        "src/components/calendar/quick-entry-input.tsx",
+        "src/components/calendar/activity-form-dialog.tsx"
+      ]
+    },
+    {
+      "id": "calendar.events.done-and-menu",
+      "module": "Calendar",
+      "title": "Calendar event menu, Done and Reopen",
+      "routes": [
+        "/calendar"
+      ],
+      "intents": [
+        "how-to",
+        "completion",
+        "menu"
+      ],
+      "keywords": [
+        "three dots",
+        "menu",
+        "done",
+        "reopen",
+        "complete",
+        "completed",
+        "edit",
+        "delete",
+        "timer",
+        "agenda"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Use the three-dot menu on a calendar event to open or edit it, view its agenda, start a timer, log actual time, open its project workspace when linked, or delete it. Choose Done to mark an unfinished event completed. For a completed event, the same menu shows Reopen, which returns its status to To Do. The completion checkbox and Done menu item use the same status-update behaviour.",
+      "sourceFiles": [
+        "src/components/calendar/CalendarEvent.tsx",
+        "src/components/calendar/calendar-view.tsx"
+      ]
+    },
+    {
+      "id": "calendar.events.overdue",
+      "module": "Calendar",
+      "title": "Why unfinished calendar items turn amber",
+      "routes": [
+        "/calendar"
+      ],
+      "intents": [
+        "business-rule",
+        "overdue",
+        "troubleshooting"
+      ],
+      "keywords": [
+        "amber",
+        "overdue",
+        "unfinished",
+        "missed",
+        "appointment",
+        "task",
+        "ritual",
+        "drag forward",
+        "past"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "An unfinished scheduled task whose end time has passed is considered overdue and can appear amber so it can be dragged forward. Stored appointments and daily or weekly planning rituals are not flagged overdue. Completed items are not overdue. This distinction is why existing appointments keep their stored appointment type when opened in the Activity Manager. A newly created activity is stored as a task, so a missed scheduled activity can be flagged overdue.",
+      "sourceFiles": [
+        "src/lib/calendar-quick-entry.ts",
+        "src/components/calendar/CalendarEvent.tsx"
+      ]
+    },
+    {
+      "id": "calendar.events.move-and-duration",
+      "module": "Calendar",
+      "title": "Move calendar events by dragging",
+      "routes": [
+        "/calendar"
+      ],
+      "intents": [
+        "how-to",
+        "drag",
+        "reschedule"
+      ],
+      "keywords": [
+        "drag",
+        "drop",
+        "move",
+        "reschedule",
+        "duration",
+        "slot",
+        "time"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Drag a calendar event to another visible slot to reschedule it. Dropping preserves the event's planned duration while changing its Start and End to the destination slot. Open the event in Activity Manager when more detailed schedule, billing, notes, or time-session changes are needed.",
+      "sourceFiles": [
+        "src/components/calendar/calendar-view.tsx",
+        "src/lib/calendar-quick-entry.ts"
+      ]
+    },
+    {
+      "id": "contacts.merge.duplicates",
+      "module": "Contacts",
+      "title": "Merge a duplicate contact",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "how-to",
+        "merge",
+        "duplicates",
+        "delete"
+      ],
+      "keywords": [
+        "merge",
+        "duplicate",
+        "merge duplicate",
+        "master contact",
+        "duplicates",
+        "combine contacts",
+        "same person",
+        "reassign",
+        "linked records"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "In Contacts Hub, open a duplicate contact's three-dot menu and choose Merge Duplicate. Pick the master contact to keep, then choose Merge Contact and confirm. Ogeemo first moves the duplicate's tasks, projects, quotes, invoices, work orders, time logs, leave requests and supplier links to the master, then copies across details the master is missing (email, phone numbers, website, company details, birth date, an address, and notes). Anything the master already has is kept, and identity, folder, payroll and HR data are never copied. Only then is the duplicate permanently deleted, and the result lists how many records were moved. If a step fails, the duplicate is left in place and the merge can be safely retried. A contact that is linked to a sign-in account cannot be merged away; merge the other way round or ask an administrator to unlink the account first. Merging cannot be undone.",
+      "sourceFiles": [
+        "src/services/contact-service.ts",
+        "src/lib/contact-merge.ts",
+        "src/components/contacts/MergeContactsDialog.tsx",
+        "src/components/contacts/contacts-view.tsx"
+      ]
+    },
+    {
+      "id": "contacts.merge.workers",
+      "module": "Contacts",
+      "title": "Merge a duplicate worker or employee",
+      "routes": [
+        "/workers"
+      ],
+      "intents": [
+        "how-to",
+        "merge",
+        "duplicates",
+        "workers",
+        "employees"
+      ],
+      "keywords": [
+        "merge duplicate worker",
+        "duplicate worker",
+        "workers",
+        "manage workers",
+        "merge duplicate Employee",
+        "duplicate Employee",
+        "Employees",
+        "manage Employees",
+        "employee",
+        "contractor",
+        "merge worker",
+        "payroll history",
+        "time logs",
+        "leave requests"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "On Employees (the Manage Employees screen), open an Employee's menu and choose Merge Duplicate, pick the master Employee, and confirm. Employees are Contact Hub records, so this works exactly like merging contacts: the duplicate's time logs, leave requests, tasks, projects, quotes, invoices and work orders are moved to the master first, missing details are copied across without overwriting the master's own, and only then is the duplicate permanently deleted. Past payroll runs are left unchanged and keep the name that was paid at the time. An Employee linked to a sign-in account cannot be merged away. Merging cannot be undone.",
+      "sourceFiles": [
+        "src/services/payroll-service.ts",
+        "src/services/contact-service.ts",
+        "src/components/accounting/MergeWorkerDialog.tsx",
+        "src/components/accounting/payroll-employees-view.tsx"
+      ]
+    },
+    {
+      "id": "contacts.search.and-checks",
+      "module": "Contacts",
+      "title": "Searching contacts, duplicate warnings and SIN checks",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "how-to",
+        "business-rule",
+        "contacts"
+      ],
+      "keywords": [
+        "search contacts",
+        "find a contact",
+        "search box",
+        "phone number search",
+        "duplicate contact",
+        "same email",
+        "save anyway",
+        "possible duplicate",
+        "SIN",
+        "social insurance number",
+        "check digit",
+        "invalid SIN",
+        "no contacts match",
+        "selected contacts"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The Contacts Hub has a search box above the list. Every word you type must match somewhere in the contact's name, email, company, city, job role or notes, in any order and in any case, so bob barrie finds Bob Smith of Barrie. A phone number matches however it was punctuated: 705-555-0123, (705) 555-0123 and 7055550123 all find the same contact, but a digit run shorter than three is not treated as a phone search. The SIN is never searched. The search works together with the folder you are in, and the count under the folder name says how many match. If nothing matches, the list says so. Changing the folder or the search drops any selected rows that are no longer visible, so Delete (count) never deletes contacts you cannot see. When you create a contact, or change a name or email, Ogeemo checks for an existing contact with the same email address or the same name and asks Save anyway or Go back; a blank email never counts as a match. A SIN, when entered, must be 9 digits (spaces and dashes are fine) and pass the check-digit test, so a mistyped digit is caught before payroll relies on it; leave it blank for contacts who are not Employees.",
+      "sourceFiles": [
+        "src/lib/contact-search.ts",
+        "src/lib/contact-clean.ts",
+        "src/components/contacts/contacts-view.tsx",
+        "src/components/contacts/contact-form-dialog.tsx"
+      ]
+    },
+    {
+      "id": "contacts.create.manual",
+      "module": "Contacts",
+      "title": "Create a contact in Contacts Hub",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "how-to",
+        "create",
+        "required-fields"
+      ],
+      "keywords": [
+        "contact",
+        "client",
+        "new contact",
+        "create identity",
+        "full legal name",
+        "role assignment",
+        "folder",
+        "email",
+        "phone"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Open Contacts Hub at /contacts and choose New Contact. Full Legal Name and Role Assignment (Folder) are required. Email is optional but must be valid when supplied. Review Core Profile, Business & Tax Configuration, and Contact Intelligence for company, tax, phone, address, and administrative-note fields. Choose Create Identity to save. Cancel closes without creating the record. When you save, the form checks for an existing contact with the same email address or the same name, ignoring capital letters and extra spaces, and asks whether to save anyway; it never blocks you, but two records for one person split their work. Names and emails are saved trimmed, with the email in lower case. A SIN is checked for 9 digits and the check-digit test and is stored as plain digits.",
+      "sourceFiles": [
+        "src/components/contacts/contacts-view.tsx",
+        "src/components/contacts/contact-form-dialog.tsx",
+        "src/services/contact-service.ts"
+      ]
+    },
+    {
+      "id": "contacts.folders.defaults-and-system",
+      "module": "Contacts",
+      "title": "Contact folders, roles and the Other default",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "business-rule",
+        "folders",
+        "organization"
+      ],
+      "keywords": [
+        "folder",
+        "role",
+        "other",
+        "default",
+        "system",
+        "clients",
+        "employees",
+        "suppliers",
+        "prospects",
+        "personal",
+        "friends",
+        "family",
+        "no folder",
+        "not choose",
+        "unfiled",
+        "where do new contacts go",
+        "default folder",
+        "system folders"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "A contact's Role Assignment is its Contacts Hub folder. Ogeemo ensures these system folders exist in this order: Clients; Suppliers; Prospects; Employees; Personal with Friends and Family beneath it; and Other. When a new contact has no selected or forced folder, Other is the neutral default rather than an arbitrary first folder. The folder must resolve to a valid folder in the active organization before the contact can be saved.",
+      "sourceFiles": [
+        "src/services/contact-folder-service.ts",
+        "src/lib/contact-folders.ts",
+        "src/components/contacts/contact-form-dialog.tsx"
+      ]
+    },
+    {
+      "id": "contacts.folders.manage",
+      "module": "Contacts",
+      "title": "Browse, move, rename and delete contact folders",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "how-to",
+        "folders",
+        "organization"
+      ],
+      "keywords": [
+        "folder",
+        "subfolder",
+        "move",
+        "drag",
+        "rename",
+        "delete",
+        "protected",
+        "all contacts",
+        "descendants",
+        "browse"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Use All Contacts or select a folder in the Contacts Hub left panel. Selecting a parent also includes contacts in its descendant folders. The default system hierarchy is Clients, Suppliers, Prospects, Employees, Personal (with Friends and Family subfolders), and Other. New Folder creates a top-level folder; a folder menu can create subfolders or rename a non-system folder. Drag a contact onto a folder to change its Role Assignment. Non-system folders can be moved by dragging; protected system folders cannot be moved or renamed. Deleting a folder asks for confirmation. Its contacts move up to the parent folder (or to Other for a top-level folder) and its subfolders move up one level, so nothing inside it is lost or left pointing at a folder that no longer exists. System folders cannot be deleted. A folder cannot be moved into itself or one of its own subfolders, and a folder name cannot repeat a sibling or copy a system folder name such as Clients.",
+      "sourceFiles": [
+        "src/components/contacts/contacts-view.tsx",
+        "src/services/contact-folder-service.ts"
+      ]
+    },
+    {
+      "id": "contacts.edit.delete",
+      "module": "Contacts",
+      "title": "Edit or delete a contact",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "how-to",
+        "edit",
+        "delete"
+      ],
+      "keywords": [
+        "edit",
+        "save changes",
+        "delete",
+        "bulk delete",
+        "select",
+        "required",
+        "blank",
+        "contact details"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Open a contact's three-dot menu and choose Edit Details, or select exactly one contact and use Edit. Change the form and choose Save Changes. Full Legal Name and Role Assignment cannot be blanked during an edit. If nothing changed, the form reports that there are no changes to save. Use Delete in the contact menu for one record, or select multiple rows and use Delete (count) for bulk deletion. Both paths require confirmation. These are permanent contact-record deletions, and a contact that is still in use cannot be deleted. If any task, project, quote, invoice, work order, time log, leave request or inventory item still names the contact, the delete is refused, nothing is deleted (a bulk delete is all or nothing), and a dialog lists each contact with what uses it, for example 3 tasks and 1 invoice. Deleting it would leave that work pointing at nobody. The dialog offers Merge, which moves the work to another contact and then removes the duplicate; you can also delete or reassign the linked work first. The same rule applies to Employees in Payroll and to prospects on the Prospects board. A contact linked to a sign-in account is also refused. Removing a team member in Settings keeps their contact record when work still names it, and says so. Past payroll runs do not count as work in use because each stores the Employee name as a permanent snapshot. If a save fails the form says Save Failed instead of reporting success.",
+      "sourceFiles": [
+        "src/components/contacts/contacts-view.tsx",
+        "src/components/contacts/contact-form-dialog.tsx",
+        "src/services/contact-service.ts"
+      ]
+    },
+    {
+      "id": "contacts.actions.workflow-links",
+      "module": "Contacts",
+      "title": "Start work from a contact's action menu",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "how-to",
+        "workflow",
+        "navigation"
+      ],
+      "keywords": [
+        "log time",
+        "schedule task",
+        "work report",
+        "invoice",
+        "project",
+        "documents",
+        "activity manager",
+        "contact menu",
+        "client"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "A contact row's three-dot menu connects the identity to work: Log Time opens the time-entry dialog for that contact; Schedule Task opens Activity Manager with the contact preselected; Generate Work Report opens Work Activity with the contact filter; Create Invoice opens invoice creation; Start Project opens project creation; and View Documents opens the contact's document folder when one exists. Open Client Record or click the contact's name for the consolidated client view.",
+      "sourceFiles": [
+        "src/components/contacts/contacts-view.tsx",
+        "src/components/contacts/client-record-view.tsx"
+      ]
+    },
+    {
+      "id": "contacts.client-record.overview",
+      "module": "Contacts",
+      "title": "Use the consolidated Client Record",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "how-to",
+        "client-record",
+        "overview"
+      ],
+      "keywords": [
+        "client record",
+        "overview",
+        "recent activity",
+        "active tasks",
+        "scheduled tasks",
+        "accounts receivable",
+        "projects",
+        "notes",
+        "invoicing",
+        "documents"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Click a contact's name in Contacts Hub to open the consolidated Client Record. Its section dropdown provides Overview, Notes, Tasks, Projects, Schedule, Invoicing, and Documents. Overview includes a date-filterable Recent Activity stream, summary cards for projects, active tasks, scheduled tasks, and Accounts Receivable, plus Client Details and Key Information. The Activity Manager button starts work with this contact. The action menu also provides Edit Details, Schedule Task, Generate Work Report, Create Invoice, Start Project, and View Documents.",
+      "sourceFiles": [
+        "src/components/contacts/client-record-view.tsx"
+      ]
+    },
+    {
+      "id": "contacts.documents.provisioning",
+      "module": "Contacts",
+      "title": "How contact document folders are created",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "business-rule",
+        "documents",
+        "integration"
+      ],
+      "keywords": [
+        "document folder",
+        "documents",
+        "document manager",
+        "provision",
+        "view documents",
+        "contact folder",
+        "rename"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "When Ogeemo creates a contact, it also attempts to provision the contact's Document Manager folder and stores the resulting documentFolderId. Editing a contact's name or Role Assignment synchronizes that document location again. View Documents is enabled only when the contact has a documentFolderId. This document folder is separate from the Role Assignment folder used to categorize the contact inside Contacts Hub.",
+      "sourceFiles": [
+        "src/services/contact-service.ts",
+        "src/components/contacts/contacts-view.tsx",
+        "src/core/file-manager-folders.ts"
+      ]
+    },
+    {
+      "id": "contacts.hr.conditional-fields",
+      "module": "Contacts",
+      "title": "Employee-only payroll and HR fields",
+      "routes": [
+        "/contacts"
+      ],
+      "intents": [
+        "business-rule",
+        "privacy",
+        "hr"
+      ],
+      "keywords": [
+        "Employee",
+        "employee",
+        "contractor",
+        "payroll",
+        "hr",
+        "sin",
+        "pay rate",
+        "salary",
+        "hourly",
+        "confidential",
+        "hire date"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "Payroll & HR Details appears when the selected Role Assignment is Employees, Employees, or Contractors. It includes employment type, hourly or salary pay model, rate, SIN, hire and start dates, agreement status, emergency-contact information, and special needs. When a contact is created outside those Employee roles, HR and payroll metadata is stripped from the new contact payload. Treat these fields as confidential; the read-only Knowledge Base does not need or request their values to explain the feature.",
+      "sourceFiles": [
+        "src/components/contacts/contact-form-dialog.tsx"
+      ]
+    }
+  ]
+}

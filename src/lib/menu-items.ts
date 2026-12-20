@@ -50,7 +50,7 @@ const combinedMenuItems: MenuItem[] = [
   { href: "/knowledge-base", label: "Knowledge Base", icon: BookOpen },
   { href: "/learn", label: "Learn Ogeemo", icon: BookOpen },
   { href: "/event-manager", label: "Activity Manager", icon: PlayCircle },
-  { href: "/action-manager/manage", label: "Manage Shortcuts", icon: LayoutDashboard },
+  { href: "/action-manager/manage", label: "My Menu", icon: LayoutDashboard },
   { href: "/workflows", label: "Workflows", icon: Workflow },
   { href: "/", label: "Ogeemo Web", icon: Globe },
   { href: "/hr-manager", label: "HR Hub", icon: Users2 },

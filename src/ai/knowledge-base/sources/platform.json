@@ -19,7 +19,7 @@
       "intents": ["overview", "definition"],
       "keywords": ["ogeemo", "platform", "business", "operating system", "bks", "bookkeeping", "projects", "contacts"],
       "audiences": ["all"],
-      "content": "Ogeemo is a business operating system built by Tax Audit Solutions (TAS). It connects contacts, projects, activities, scheduling, time tracking, documents, workflows, and Bookkeeping Kept Simple (BKS). The Activity Manager is the main execution hub. My Shortcuts provides personalized navigation. The operational Co-Pilot can perform supported actions, while this separate Knowledge Base only explains documented product behaviour.",
+      "content": "Ogeemo is a business operating system built by Tax Audit Solutions (TAS). It connects contacts, projects, activities, scheduling, time tracking, documents, workflows, and Bookkeeping Kept Simple (BKS). The Activity Manager is the main execution hub. My Menu provides personalized navigation. The operational Co-Pilot can perform supported actions, while this separate Knowledge Base only explains documented product behaviour.",
       "sourceFiles": ["src/ai/knowledge/01_platform_identity.md", "src/lib/menu-items.ts"]
     }
   ]

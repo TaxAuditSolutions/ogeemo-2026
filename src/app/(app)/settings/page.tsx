@@ -279,7 +279,7 @@ export default function SettingsPage() {
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <LayoutDashboard className="h-6 w-6 text-primary" />
-                  <CardTitle>My Shortcuts</CardTitle>
+                  <CardTitle>My Menu</CardTitle>
                 </div>
                 <CardDescription>
                   Your personal workspace landing: open it directly, or choose which shortcuts appear on it.
@@ -288,7 +288,7 @@ export default function SettingsPage() {
               <CardFooter className="flex flex-wrap gap-2">
                 <Button asChild className="flex-1 min-w-[160px] font-bold shadow-lg">
                   <Link href="/action-manager">
-                    Open My Shortcuts <ArrowRight className="ml-2 h-4 w-4" />
+                    Open My Menu <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
                 <Button asChild variant="outline" className="flex-1 min-w-[160px] font-bold">

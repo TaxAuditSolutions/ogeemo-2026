@@ -32,10 +32,10 @@ const LEARN_STEPS: LearnStep[] = [
   {
     id: 'action-manager',
     icon: LayoutDashboard,
-    title: 'Start with My Shortcuts',
+    title: 'Start with My Menu',
     description:
       'Your dashboard and the heartbeat of Ogeemo — tasks, actions, and your day at a glance. Spend real time here; everything else orbits it.',
-    links: [{ label: 'Open My Shortcuts', href: '/action-manager' }],
+    links: [{ label: 'Open My Menu', href: '/action-manager' }],
   },
   {
     id: 'make-it-yours',
@@ -155,7 +155,7 @@ const LEARN_GUIDES: { group: string; guides: { slug: string; title: string; desc
       { slug: 'meetings', title: 'Meetings & agendas', description: 'Build meeting agendas and send them to the calendar.' },
       { slug: 'projects', title: 'Projects', description: 'Group related work together and track it to completion.' },
       { slug: 'document-manager', title: 'Document Manager', description: 'Keep paperwork beside the records it belongs to.' },
-      { slug: 'customize-shortcuts', title: 'Manage Shortcuts', description: 'Choose the Ogeemo tools you want available from My Shortcuts.' },
+      { slug: 'customize-shortcuts', title: 'Manage Shortcuts', description: 'Choose the Ogeemo tools you want available from My Menu.' },
       { slug: 'rituals', title: 'Daily & weekly rituals', description: 'Set up the routines that keep your business on schedule.' },
     ],
   },
@@ -367,7 +367,7 @@ function LearnOgeemoContent() {
                 <p>
                   Next, make your daily tools one click away with{' '}
                   <Link href="/action-manager/manage" className="font-medium text-primary underline-offset-4 hover:underline">
-                    My Shortcuts
+                    Manage my menu
                   </Link>
                   . When you are ready for billing or bookkeeping, continue to the{' '}
                   <Link href="/accounting" className="font-medium text-primary underline-offset-4 hover:underline">
@@ -492,7 +492,7 @@ function LearnOgeemoContent() {
             </Link>{' '}
             or straight to the{' '}
             <Link href="/action-manager" className="underline">
-              My Shortcuts
+              My Menu
             </Link>
             .
           </p>

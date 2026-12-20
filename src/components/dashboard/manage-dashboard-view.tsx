@@ -382,17 +382,17 @@ export function ManageDashboardView() {
         <header className="flex items-center justify-between">
             <div className="text-center flex-1">
                 <div className="flex items-center justify-center gap-1">
-                    <h1 className="text-2xl font-bold font-headline text-primary">Manage Shortcuts</h1>
+                    <h1 className="text-2xl font-bold font-headline text-primary">Manage my menu</h1>
                     <HelpTip
-                        title="Manage Shortcuts"
+                        title="Manage my menu"
                         learnHref="/learn/guides/customize-shortcuts"
-                        learnLabel="Learn how to manage shortcuts"
+                        learnLabel="Learn how to manage menu items"
                     >
-                        Choose the Ogeemo tools you want available from My Shortcuts. Drag to reorder them.
+                        Choose the Ogeemo tools you want on your dashboard. Drag to reorder them.
                     </HelpTip>
                 </div>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                    Drag and drop shortcuts to customize your dashboard.
+                    Drag and drop menu items to customize your dashboard.
                 </p>
             </div>
             <div className="flex items-center gap-2">
@@ -408,15 +408,15 @@ export function ManageDashboardView() {
                     <Link href="/action-manager/trash"><Trash2 className="mr-2 h-4 w-4"/> Trash</Link>
                 </Button>
                 <Button asChild variant="outline" className="h-6 px-2 py-1 text-xs">
-                    <Link href="/action-manager"><ArrowLeft className="mr-2 h-4 w-4"/> Back to My Shortcuts</Link></Button>
+                    <Link href="/action-manager"><ArrowLeft className="mr-2 h-4 w-4"/> Back to My Menu</Link></Button>
             </div>
         </header>
 
         <div className="space-y-6">
             <Card>
                 <CardHeader className="text-center">
-                    <CardTitle className="text-lg">My Shortcuts</CardTitle>
-                    <CardDescription>Shortcuts currently on your dashboard. Drag to reorder or add from "Available Shortcuts".</CardDescription>
+                    <CardTitle className="text-lg">My Chosen menu items</CardTitle>
+                    <CardDescription>Menu items currently on your dashboard. Drag to reorder or add from "Available menu items".</CardDescription>
                     <div className="flex justify-center gap-2 pt-2">
                         <Button variant="outline" onClick={() => handleSortUserChips('asc')} className="h-6 px-2 py-1 text-xs"><ArrowDownAZ className="mr-2 h-4 w-4" /> Sort A-Z</Button>
                         <Button variant="outline" onClick={() => handleSortUserChips('desc')} className="h-6 px-2 py-1 text-xs"><ArrowUpZA className="mr-2 h-4 w-4" /> Sort Z-A</Button>
@@ -435,16 +435,16 @@ export function ManageDashboardView() {
             
             <Card>
                 <CardHeader className="text-center">
-                    <CardTitle className="text-lg">Available Shortcuts</CardTitle>
-                    <CardDescription>Drag shortcuts to "My Shortcuts" to add them to your dashboard.</CardDescription>
+                    <CardTitle className="text-lg">Available menu items</CardTitle>
+                    <CardDescription>Drag menu items to "My Chosen menu items" to add them to your dashboard.</CardDescription>
                     <div className="flex flex-col items-center gap-2 pt-2">
                         <div className="relative w-full max-w-xs">
                             <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 value={availableSearch}
                                 onChange={(e) => setAvailableSearch(e.target.value)}
-                                placeholder="Search shortcuts..."
-                                aria-label="Search available shortcuts"
+                                placeholder="Search menu items..."
+                                aria-label="Search available menu items"
                                 className="h-8 pl-8 pr-8 text-sm"
                             />
                             {availableSearch && (
@@ -459,7 +459,7 @@ export function ManageDashboardView() {
                                 </Button>
                             )}
                         </div>
-                        <div className="flex justify-center gap-2" role="group" aria-label="Available shortcuts view">
+                        <div className="flex justify-center gap-2" role="group" aria-label="Available menu items view">
                             <Button
                                 type="button"
                                 variant={availableView === 'grouped' ? 'default' : 'outline'}
@@ -476,7 +476,7 @@ export function ManageDashboardView() {
                                 aria-pressed={availableView === 'all'}
                                 className="h-6 px-2 py-1 text-xs"
                             >
-                                <List className="mr-1.5 h-3.5 w-3.5" /> All Shortcuts
+                                <List className="mr-1.5 h-3.5 w-3.5" /> All menu items
                             </Button>
                         </div>
                         <div className="flex justify-center gap-2">
@@ -485,7 +485,7 @@ export function ManageDashboardView() {
                         </div>
                         {availableSearch.trim() && (
                             <p className="text-xs text-muted-foreground" aria-live="polite">
-                                {filteredAvailableChips.length} of {totalAvailableCount} shortcuts match
+                                {filteredAvailableChips.length} of {totalAvailableCount} menu items match
                             </p>
                         )}
                     </div>
@@ -497,8 +497,8 @@ export function ManageDashboardView() {
                     {filteredAvailableChips.length === 0 ? (
                         <p className="w-full py-8 text-center text-sm text-muted-foreground">
                             {availableSearch.trim()
-                                ? <>No shortcuts match &ldquo;{availableSearch.trim()}&rdquo;.</>
-                                : 'No available shortcuts right now.'}
+                                ? <>No menu items match &ldquo;{availableSearch.trim()}&rdquo;.</>
+                                : 'No available menu items right now.'}
                         </p>
                     ) : availableView === 'all' ? (
                         /* Flat view: every chip in one list, so Sort A-Z/Z-A and

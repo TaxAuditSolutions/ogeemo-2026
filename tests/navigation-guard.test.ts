@@ -61,7 +61,7 @@ test('shortcuts rename the existing destinations without duplicating them', () =
   assert.equal(shortcuts.length, 1);
   assert.equal(shortcuts[0].label, 'Action Manager');
   assert.equal(manage.length, 1);
-  assert.equal(manage[0].label, 'Manage Shortcuts');
+  assert.equal(manage[0].label, 'My Menu');
 });
 
 test('Activity Manager is the default authenticated landing destination', () => {

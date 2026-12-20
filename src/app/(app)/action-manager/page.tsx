@@ -59,12 +59,12 @@ export default function ActionManagerDashboardPage() {
         <header className="text-center mb-6">
           <div className="flex items-center justify-center gap-1">
             <h1 className="text-3xl font-bold font-headline text-primary">
-              My Shortcuts
+              My Menu
             </h1>
             <HelpTip
-              title="My Shortcuts"
+              title="My Menu"
               learnHref="/learn?topic=action-manager"
-              learnLabel="Learn about My Shortcuts"
+              learnLabel="Learn about My Menu"
             >
               Your personal dashboard of one-click shortcuts. Add, remove, and reorder them to match how you work.
             </HelpTip>

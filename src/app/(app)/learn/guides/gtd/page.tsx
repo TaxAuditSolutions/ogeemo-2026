@@ -20,7 +20,7 @@ export default function GtdInstructionsPage() {
     return (
         <div className="p-4 sm:p-6 space-y-6">
             <SectionHeader
-                parent={{ label: 'My Shortcuts', href: '/action-manager' }}
+                parent={{ label: 'My Menu', href: '/action-manager' }}
                 title="The Ogeemo Method (TOM)"
                 description="Run your daily business operations with ease."
                 actions={

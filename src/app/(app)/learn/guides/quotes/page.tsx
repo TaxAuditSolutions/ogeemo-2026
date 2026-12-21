@@ -3,7 +3,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { SectionHeader } from '@/components/layout/section-header';
-import { FileText, TrendingUp, ClipboardList, Receipt, MoreVertical } from 'lucide-react';
+import { MoreVertical } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 
 export default function QuoteManagerInstructionsPage() {
     return (
@@ -17,8 +18,8 @@ export default function QuoteManagerInstructionsPage() {
             <div className="grid gap-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <FileText className="h-5 w-5 text-primary" />
+                        <CardTitle className="flex items-center gap-2.5">
+                            <OgeemoIcon name="quote-manager" className="h-6 w-6" />
                             What is the Quote Manager?
                         </CardTitle>
                     </CardHeader>
@@ -37,8 +38,8 @@ export default function QuoteManagerInstructionsPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <TrendingUp className="h-5 w-5 text-primary" />
+                        <CardTitle className="flex items-center gap-2.5">
+                            <OgeemoIcon name="financial-snapshot" className="h-6 w-6" />
                             Understanding Quote Statuses
                         </CardTitle>
                     </CardHeader>
@@ -67,8 +68,8 @@ export default function QuoteManagerInstructionsPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <ClipboardList className="h-5 w-5 text-primary" />
+                        <CardTitle className="flex items-center gap-2.5">
+                            <OgeemoIcon name="create-quote" className="h-6 w-6" />
                             Creating and Editing Quotes
                         </CardTitle>
                     </CardHeader>
@@ -84,8 +85,8 @@ export default function QuoteManagerInstructionsPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Receipt className="h-5 w-5 text-primary" />
+                        <CardTitle className="flex items-center gap-2.5">
+                            <OgeemoIcon name="create-invoice" className="h-6 w-6" />
                             Converting Quotes
                         </CardTitle>
                     </CardHeader>

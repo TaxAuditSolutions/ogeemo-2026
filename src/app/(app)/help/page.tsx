@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Compass, Scale, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Compass, Scale } from 'lucide-react';
+import { OgeemoIcon, OGEEMO_ICONS, type OgeemoIconName, type OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
@@ -11,9 +12,10 @@ import { Button } from '@/components/ui/button';
  * direct Workspace and shortcut entry points so new users can find it easily.
  */
 
-const guideSections: { title: string; description: string; links: { label: string; href: string }[] }[] = [
+const guideSections: { title: string; icon: OgeemoIconName; description: string; links: { label: string; href: string }[] }[] = [
   {
     title: 'Getting started',
+    icon: 'learn-ogeemo',
     description: 'Start here if Ogeemo is new to you.',
     links: [
       { label: 'Learn Ogeemo — guided tour', href: '/learn' },
@@ -23,6 +25,7 @@ const guideSections: { title: string; description: string; links: { label: strin
   },
   {
     title: 'Workspace guides',
+    icon: 'your-day',
     description: 'How your day-to-day tools work.',
     links: [
       { label: 'Activity Manager guide', href: '/learn/guides/activity-manager' },
@@ -36,6 +39,7 @@ const guideSections: { title: string; description: string; links: { label: strin
   },
   {
     title: 'Accounting guides',
+    icon: 'accounting-hub',
     description: 'Bookkeeping, invoices and tax workflows.',
     links: [
       { label: 'BKS bookkeeping guide', href: '/learn/guides/bookkeeping' },
@@ -48,6 +52,7 @@ const guideSections: { title: string; description: string; links: { label: strin
   },
   {
     title: 'Administration guides',
+    icon: 'user-manager',
     description: 'Managing people and workspaces.',
     links: [
       { label: 'User Manager guide', href: '/learn/guides/user-manager' },
@@ -57,9 +62,9 @@ const guideSections: { title: string; description: string; links: { label: strin
   },
 ];
 
-const principleLinks = [
-  { label: 'Record Keeping Credo', href: '/philosophy/record-keeping', icon: Scale, description: 'How Ogeemo thinks about evidence and records.' },
-  { label: 'Audit Ready', href: '/accounting/audit-readiness', icon: ShieldCheck, description: 'Building a defensible bookkeeping trail.' },
+const principleLinks: Array<{ label: string; href: string; icon: OgeemoMenuIcon; description: string }> = [
+  { label: 'Record Keeping Credo', href: '/philosophy/record-keeping', icon: OGEEMO_ICONS['knowledge-base'], description: 'How Ogeemo thinks about evidence and records.' },
+  { label: 'Audit Ready', href: '/accounting/audit-readiness', icon: OGEEMO_ICONS['audit-readiness'], description: 'Building a defensible bookkeeping trail.' },
   { label: 'Mentor Mediation', href: '/support/mentor-mediation', icon: Compass, description: 'How mentor and mediation sessions work.' },
 ];
 
@@ -67,7 +72,10 @@ export default function HelpPage() {
   return (
     <div className="p-4 sm:p-6 space-y-6 max-w-5xl mx-auto">
       <header className="text-center">
-        <h1 className="text-3xl font-bold font-headline text-primary">Help &amp; Guides</h1>
+        <h1 className="flex items-center justify-center gap-3 text-3xl font-bold font-headline text-primary">
+          <OgeemoIcon name="learn-ogeemo" className="h-10 w-10" />
+          <span>Help &amp; Guides</span>
+        </h1>
         <p className="text-muted-foreground max-w-2xl mx-auto">
           Everything that teaches Ogeemo lives here, so the sidebar stays focused on your work.
         </p>
@@ -94,8 +102,8 @@ export default function HelpPage() {
       {guideSections.map((section) => (
         <Card key={section.title}>
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <BookOpen className="h-5 w-5 text-primary" />
+            <CardTitle className="flex items-center gap-2.5 text-lg">
+              <OgeemoIcon name={section.icon} className="h-6 w-6" />
               {section.title}
             </CardTitle>
             <CardDescription>{section.description}</CardDescription>
@@ -133,7 +141,7 @@ export default function HelpPage() {
                 className="group rounded-lg border p-4 transition-colors hover:border-primary/40 hover:bg-muted/50"
               >
                 <div className="flex items-center gap-2 font-semibold">
-                  <Icon className="h-4 w-4 text-primary" />
+                  <Icon className="h-5 w-5 text-primary" />
                   {link.label}
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{link.description}</p>

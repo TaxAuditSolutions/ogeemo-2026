@@ -23,7 +23,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PlusCircle, MoreVertical, Pencil, Trash2, LoaderCircle, Info, GitMerge, PlayCircle, UserPlus } from "lucide-react";
+import { PlusCircle, MoreVertical, Pencil, Trash2, LoaderCircle, GitMerge, PlayCircle, UserPlus } from "lucide-react";
+import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getWorkers, addWorker, updateWorker, deleteWorker, type Worker, deleteWorkers, mergeWorkers } from '@/services/payroll-service';

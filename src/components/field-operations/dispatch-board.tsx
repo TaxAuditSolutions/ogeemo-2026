@@ -28,6 +28,7 @@ import {
 import { isInvoiced } from '@/lib/work-orders';
 import { CreateWorkOrderDialog } from '@/components/accounting/create-work-order-dialog';
 import { Button } from '@/components/ui/button';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -157,13 +158,13 @@ export function DispatchBoard() {
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm">
             <Link href="/accounting/work-orders">
-              <ClipboardList className="mr-2 h-4 w-4" />
+              <OgeemoIcon name="work-orders" className="mr-2 h-4 w-4" />
               All Work Orders
             </Link>
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link href="/calendar">
-              <Calendar className="mr-2 h-4 w-4" />
+              <OgeemoIcon name="calendar" className="mr-2 h-4 w-4" />
               Open Calendar
             </Link>
           </Button>
@@ -177,8 +178,8 @@ export function DispatchBoard() {
       <Card className="border-black/10 shadow-md">
         <CardHeader className="border-b bg-muted/20">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <MapPin className="h-6 w-6" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border bg-white p-1.5 shadow-xs">
+              <OgeemoIcon name="work-orders" className="h-9 w-9" framed={false} />
             </div>
             <div>
               <CardTitle className="text-2xl text-primary">Dispatch Board</CardTitle>

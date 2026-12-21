@@ -2,7 +2,8 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Inbox, BrainCircuit, BookOpen, Folder, Calendar, CheckCircle, Rocket, Info, MoreVertical, Zap } from "lucide-react";
+import { Inbox, BrainCircuit, BookOpen, Folder, Calendar, CheckCircle, Rocket, MoreVertical, Zap } from "lucide-react";
+import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import Link from "next/link";
 import { SectionHeader } from '@/components/layout/section-header';
 import {

@@ -11,29 +11,23 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  ArrowRight,
-  Users,
-  Banknote,
-  Clock,
-  CalendarOff,
-  Folder,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { OgeemoIcon, type OgeemoIconName } from '@/components/icons/ogeemo-icons';
 
 interface FeatureCardProps {
-  icon: React.ElementType;
+  icon: OgeemoIconName;
   title: string;
   description: string;
   href: string;
   cta: string;
 }
 
-const FeatureCard: React.FC<FeatureCardProps> = ({ icon: Icon, title, description, href, cta }) => (
+const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description, href, cta }) => (
   <Card className="flex flex-col">
     <CardHeader>
       <div className="flex items-start gap-4">
-        <div className="p-3 bg-primary/10 rounded-lg">
-          <Icon className="h-6 w-6 text-primary" />
+        <div className="p-1.5 bg-white border rounded-xl shadow-xs">
+          <OgeemoIcon name={icon} className="h-10 w-10" framed={false} />
         </div>
         <div>
           <CardTitle>{title}</CardTitle>
@@ -56,35 +50,35 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon: Icon, title, descriptio
 export default function HrHubPage() {
   const features: FeatureCardProps[] = [
     {
-      icon: Users,
+      icon: 'employees',
       title: "Employee Directory & Records",
       description: "Manage employee profiles, contact info, and employment details.",
       href: "/workers",
       cta: "Manage Employees",
     },
     {
-      icon: Banknote,
+      icon: 'run-payroll',
       title: "Payroll Processing",
       description: "Process payroll, view history, and manage payroll settings.",
       href: "/accounting",
       cta: "Go to Payroll Hub",
     },
     {
-      icon: Clock,
+      icon: 'employee-time-log-report',
       title: "Log Employee Time",
       description: "Enter hours worked by employees for payroll processing.",
       href: "/hr-manager/log-time",
       cta: "Log Time",
     },
     {
-      icon: CalendarOff,
+      icon: 'time-off-leave',
       title: "Time Off & Leave Management",
       description: "Manage employee vacation, sick leave, and other time off requests.",
       href: "/hr-manager/time-off",
       cta: "Manage Leave",
     },
     {
-      icon: Folder,
+      icon: 'document-manager',
       title: "HR Documents",
       description: "Store and manage important HR documents like contracts and policies.",
       href: "/document-manager",
@@ -96,7 +90,7 @@ export default function HrHubPage() {
     <div className="p-4 sm:p-6 space-y-6">
       <header className="text-center mb-6">
         <div className="flex justify-center items-center gap-4 mb-2">
-            <Users className="h-10 w-10 text-primary" />
+            <OgeemoIcon name="hr-hub" className="h-12 w-12" />
             <h1 className="text-4xl font-bold font-headline text-primary">
             Human Resources Hub
             </h1>

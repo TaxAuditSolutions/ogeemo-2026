@@ -21,6 +21,7 @@ import {
   CardFooter,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { 
     Plus, 
     ShieldCheck, 
@@ -925,8 +926,8 @@ export function BankStatementsView({ rolePreset = 'default' }: { rolePreset?: Ro
                                 );
                             })}
                             {accounts.length === 0 && !isLoadingData && (
-                                <div className="col-span-full py-12 text-center border-2 border-dashed rounded-xl opacity-60">
-                                    <Landmark className="h-12 w-12 mx-auto mb-2 text-primary" />
+                                <div className="col-span-full py-12 text-center border-2 border-dashed rounded-xl">
+                                    <OgeemoIcon name="bank-and-credit-card-accounts" className="h-14 w-14 mx-auto mb-2" />
                                     <p className="font-bold">No bank or credit card accounts added yet.</p>
                                     <p className="text-xs text-muted-foreground mt-1">Click &quot;Add Account&quot; to set up your first business chequing, savings, or credit card account.</p>
                                 </div>

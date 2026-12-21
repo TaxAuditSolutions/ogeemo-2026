@@ -7,6 +7,7 @@ import { type Meeting } from '@/types/meetings';
 import { format } from 'date-fns';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Users, Calendar, Plus, CalendarDays, Edit2, ArrowLeft } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { useSearchParams } from 'next/navigation';
@@ -107,7 +108,7 @@ function MeetingsPageContent() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                        <Users className="h-8 w-8 text-primary" />
+                        <OgeemoIcon name="meetings" className="h-10 w-10" />
                         Meetings & Agendas
                     </h1>
                     <p className="text-muted-foreground mt-2">
@@ -126,7 +127,9 @@ function MeetingsPageContent() {
                 </div>
             ) : meetings.length === 0 ? (
                 <Card className="flex flex-col items-center justify-center py-16 text-center bg-muted/30 border-dashed">
-                    <CalendarDays className="h-12 w-12 text-muted-foreground mb-4 opacity-50" />
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border bg-white p-1.5 shadow-xs">
+                        <OgeemoIcon name="meetings" className="h-11 w-11" framed={false} />
+                    </div>
                     <h3 className="text-lg font-medium">No meetings found</h3>
                     <p className="text-muted-foreground mt-2 max-w-md">
                         Get started by creating your first meeting agenda to keep your team aligned.

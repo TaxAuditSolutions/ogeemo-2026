@@ -4,27 +4,27 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { 
-    Clock, 
-    Landmark, 
-    FileSignature, 
-    Calculator, 
-    Settings, 
-    Check, 
-    ChevronsUpDown, 
-    Plus,
-    Calendar as CalendarIcon,
-    ShieldCheck,
-    Contact as ContactIcon,
-    Save,
-    LoaderCircle,
-    Info,
-    Percent,
-    Wallet,
-    X,
-    Pencil,
-    Trash2
+import {
+  Clock,
+  Landmark,
+  FileSignature,
+  Calculator,
+  Settings,
+  Check,
+  ChevronsUpDown,
+  Plus,
+  Calendar as CalendarIcon,
+  ShieldCheck,
+  Contact as ContactIcon,
+  Save,
+  LoaderCircle,
+  Percent,
+  Wallet,
+  X,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
+import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 
 import {
   Dialog,

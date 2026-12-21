@@ -22,17 +22,12 @@ import {
   Settings,
   Calendar as CalendarIcon,
   X,
-  Info,
-  BookOpen,
   BellRing,
   BrainCircuit,
   ChevronDown,
   ArrowRight,
-  ListTodo,
-  PlayCircle,
-  Briefcase,
-  Lightbulb,
 } from 'lucide-react';
+import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -486,7 +481,8 @@ export function CalendarView() {
       <div className="p-4 sm:p-6 flex flex-col h-full bg-background max-w-6xl mx-auto">
         <header className="print:hidden flex flex-wrap items-start justify-between gap-4 mb-6">
           <div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2.5">
+              <OgeemoIcon name="calendar" className="h-10 w-10" />
               <h1 className="text-3xl font-bold font-headline text-primary">
                 Calendar
               </h1>
@@ -516,7 +512,7 @@ export function CalendarView() {
                     <TooltipTrigger asChild>
                         <Button variant="outline" asChild size="sm">
                             <Link href="/to-do">
-                                <ListTodo className="mr-2 h-4 w-4" /> To-Do List
+                                <OgeemoIcon name="to-do-list" className="mr-2 h-4 w-4" /> To-Do List
                             </Link>
                         </Button>
                     </TooltipTrigger>
@@ -526,7 +522,7 @@ export function CalendarView() {
                     <TooltipTrigger asChild>
                         <Button variant="outline" asChild size="sm">
                             <Link href="/event-manager">
-                                <PlayCircle className="mr-2 h-4 w-4" /> Activity Manager
+                                <OgeemoIcon name="activity-manager" className="mr-2 h-4 w-4" /> Activity Manager
                             </Link>
                         </Button>
                     </TooltipTrigger>
@@ -536,7 +532,7 @@ export function CalendarView() {
                     <TooltipTrigger asChild>
                         <Button variant="outline" asChild size="sm">
                             <Link href="/projects/all">
-                                <Briefcase className="mr-2 h-4 w-4" /> Project List
+                                <OgeemoIcon name="projects" className="mr-2 h-4 w-4" /> Project List
                             </Link>
                         </Button>
                     </TooltipTrigger>
@@ -546,7 +542,7 @@ export function CalendarView() {
                     <TooltipTrigger asChild>
                         <Button variant="outline" asChild size="sm">
                             <Link href="/idea-board">
-                                <Lightbulb className="mr-2 h-4 w-4" /> Idea Board
+                                <OgeemoIcon name="idea-board" className="mr-2 h-4 w-4" /> Idea Board
                             </Link>
                         </Button>
                     </TooltipTrigger>
@@ -556,7 +552,7 @@ export function CalendarView() {
                     <TooltipTrigger asChild>
                         <Button variant="outline" asChild size="sm">
                             <Link href="/learn/guides/calendar">
-                                <BookOpen className="mr-2 h-4 w-4" /> Instructions
+                                <OgeemoIcon name="learn-ogeemo" className="mr-2 h-4 w-4" /> Instructions
                             </Link>
                         </Button>
                     </TooltipTrigger>
@@ -659,7 +655,7 @@ export function CalendarView() {
                   <TooltipTrigger asChild>
                     <Button asChild variant="ghost" size="icon">
                       <Link href="/learn/guides/gtd">
-                        <BookOpen className="h-4 w-4" />
+                        <OgeemoIcon name="learn-ogeemo" className="h-5 w-5" />
                       </Link>
                     </Button>
                   </TooltipTrigger>

@@ -3,7 +3,8 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Clock, Calendar, Save, Link as LinkIcon, Info, Pencil, Trash2, MessageSquare, Search, Star } from "lucide-react";
+import { Clock, Calendar, Save, Link as LinkIcon, Pencil, Trash2, MessageSquare, Search, Star } from "lucide-react";
+import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import Link from "next/link";
 import { SectionHeader } from '@/components/layout/section-header';
 import {

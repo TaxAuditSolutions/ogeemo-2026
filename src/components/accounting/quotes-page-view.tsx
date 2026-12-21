@@ -8,12 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from '@/components/ui/dropdown-menu';
-import { LoaderCircle, CheckCircle, MoreVertical, Pencil, FileDigit, Trash2, ArrowUpDown, ClipboardList, Inbox, Send, FileText, XCircle, Receipt, TrendingUp, Wrench, CheckCheck, DollarSign, LayoutGrid, Info, Route, Plus, ChevronDown, RefreshCw, AlertTriangle } from 'lucide-react';
+import { LoaderCircle, CheckCircle, MoreVertical, Pencil, FileDigit, Trash2, ArrowUpDown, ClipboardList, Inbox, Send, FileText, XCircle, Receipt, TrendingUp, Wrench, CheckCheck, DollarSign, LayoutGrid, Route, Plus, ChevronDown, RefreshCw, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getQuotes, getInvoices, type Quote, type QuoteStatus, convertQuoteToInvoice, convertQuoteToWorkOrder, updateQuoteStatus, deleteQuote } from '@/core/accounting-service';
 import { InvoicePageHeader } from '@/components/accounting/invoice-page-header';
+import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { Badge } from '@/components/ui/badge';
 
 const formatCurrency = (amount: number) => {
@@ -306,23 +307,28 @@ export function QuotesPageView() {
       
       {/* Header */}
       <header className="print:hidden flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold font-headline text-primary flex items-center gap-2">
-            Quote Manager
-            <Link href="/learn/guides/quotes" className="inline-flex">
-              <Info className="h-6 w-6 text-muted-foreground hover:text-primary transition-colors" />
-            </Link>
-          </h1>
-          <p className="text-muted-foreground max-w-2xl">
-            Track proposals and convert accepted quotes into invoices with one click.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl border bg-white p-1.5 shadow-xs">
+            <OgeemoIcon name="quote-manager" className="h-9 w-9" framed={false} />
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold font-headline text-primary flex items-center gap-2">
+              Quote Manager
+              <Link href="/learn/guides/quotes" className="inline-flex">
+                <Info className="h-6 w-6 text-muted-foreground hover:text-primary transition-colors" />
+              </Link>
+            </h1>
+            <p className="text-muted-foreground max-w-2xl">
+              Track proposals and convert accepted quotes into invoices with one click.
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => router.push('/accounting/quotes/create')}>
-            <Plus className="mr-2 h-4 w-4" /> Create Quote
+            <OgeemoIcon name="create-quote" className="mr-2 h-4 w-4" /> Create Quote
           </Button>
           <Button variant="outline" onClick={() => router.push('/accounting/work-orders')}>
-            <Wrench className="mr-2 h-4 w-4" /> Work Orders
+            <OgeemoIcon name="work-orders" className="mr-2 h-4 w-4" /> Work Orders
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

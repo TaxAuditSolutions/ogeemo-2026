@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format, isSameDay } from 'date-fns';
 import { useRouter } from 'next/navigation';
 import { Logo } from '../logo';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { getUserProfile, type UserProfile } from '@/core/user-profile-service';
 import {
@@ -655,10 +656,10 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                         <Plus className="mr-1.5 h-4 w-4" /> Create Work Order
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => router.push('/field-operations')}>
-                        <MapPin className="mr-2 h-4 w-4" /> Field Ops Hub
+                        <OgeemoIcon name="field-app" className="mr-2 h-4 w-4" /> Field Ops Hub
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => router.push('/action-manager')}>
-                        <Landmark className="mr-2 h-4 w-4" /> Hub
+                        <OgeemoIcon name="my-menu" className="mr-2 h-4 w-4" /> Hub
                     </Button>
                 </div>
             </header>
@@ -667,8 +668,8 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                 <Card className="border-t-4 border-t-primary shadow-md">
                     <CardContent className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="bg-primary/10 p-3 rounded-xl text-primary">
-                                <User className="h-6 w-6" />
+                            <div className="rounded-xl border bg-white p-1.5 shadow-xs">
+                                <OgeemoIcon name="employees" className="h-8 w-8" framed={false} />
                             </div>
                             <div>
                                 <div className="flex items-center gap-2">
@@ -715,7 +716,7 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                       <CardHeader className="pb-3 border-b bg-muted/15 space-y-3">
                         <div>
                           <CardTitle className="text-base flex items-center gap-2">
-                            <Briefcase className="h-4 w-4 text-primary" />
+                            <OgeemoIcon name="work-orders" className="h-5 w-5" />
                             1. Select Work Order ({filteredJobs.length})
                           </CardTitle>
                           <CardDescription className="text-xs mt-0.5">

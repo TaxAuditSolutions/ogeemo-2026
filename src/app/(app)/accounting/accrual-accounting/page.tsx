@@ -2,14 +2,17 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AccountingPageHeader } from "@/components/accounting/page-header";
-import { DollarSign } from "lucide-react";
+import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
 
 export default function AccrualAccountingPage() {
   return (
     <div className="p-4 sm:p-6 space-y-6">
       <AccountingPageHeader pageTitle="Accrual Accounting" />
       <header className="text-center">
-        <h1 className="text-3xl font-bold font-headline text-primary">Accrual Accounting Explained</h1>
+        <div className="flex items-center justify-center gap-3 mb-2">
+          <OgeemoIcon name="accrual-accounting" className="h-11 w-11" />
+          <h1 className="text-3xl font-bold font-headline text-primary">Accrual Accounting Explained</h1>
+        </div>
         <p className="text-muted-foreground max-w-2xl mx-auto">
           Understanding the "when" of recording income and expenses.
         </p>
@@ -18,7 +21,7 @@ export default function AccrualAccountingPage() {
       <Card className="max-w-3xl mx-auto">
         <CardHeader>
           <CardTitle className="flex items-center gap-3">
-            <DollarSign className="h-6 w-6 text-primary" />
+            <OgeemoIcon name="accrual-accounting" className="h-7 w-7" />
             Cash vs. Accrual: What's the Difference?
           </CardTitle>
         </CardHeader>

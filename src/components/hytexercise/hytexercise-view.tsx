@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { HeartPulse, Timer, Settings, PlayCircle, BarChart, OctagonAlert } from 'lucide-react';
+import { Timer, PlayCircle } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -132,11 +133,14 @@ export function HytexerciseView() {
     <>
       <div className="p-4 sm:p-6 space-y-6">
         <header className="relative flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left border-b pb-4">
-          <div>
-            <h1 className="text-3xl font-bold font-headline text-primary">Hytexercise Wellness Manager</h1>
-            <p className="text-muted-foreground max-w-2xl mt-1">
-              Combat the effects of prolonged sitting and take charge of your well-being with guided, five-minute chair exercises every hour.
-            </p>
+          <div className="flex items-center gap-4">
+            <OgeemoIcon name="hytexercise" className="h-12 w-12 shrink-0" />
+            <div>
+              <h1 className="text-3xl font-bold font-headline text-primary">Hytexercise Wellness Manager</h1>
+              <p className="text-muted-foreground max-w-2xl mt-1">
+                Combat the effects of prolonged sitting and take charge of your well-being with guided, five-minute chair exercises every hour.
+              </p>
+            </div>
           </div>
           <Button size="lg" className="shadow-md whitespace-nowrap" onClick={handleStartRoutine}>
             <PlayCircle className="mr-2 h-5 w-5" /> Start Routine
@@ -147,7 +151,7 @@ export function HytexerciseView() {
           {/* Status & Controls Card */}
           <Card className="flex flex-col">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><HeartPulse className="h-5 w-5"/> Status & Controls</CardTitle>
+              <CardTitle className="flex items-center gap-2"><OgeemoIcon name="hytexercise" className="h-5 w-5"/> Status & Controls</CardTitle>
               <CardDescription>Activate the app to start receiving break reminders.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6 flex-1">
@@ -186,7 +190,7 @@ export function HytexerciseView() {
           {/* Settings Card */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Settings className="h-5 w-5"/> Settings</CardTitle>
+              <CardTitle className="flex items-center gap-2"><OgeemoIcon name="settings" className="h-5 w-5"/> Settings</CardTitle>
               <CardDescription>Customize your break schedule.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -238,7 +242,7 @@ export function HytexerciseView() {
           <Card className="lg:col-span-3">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <CardTitle className="flex items-center gap-2"><BarChart className="h-5 w-5"/> My Progress</CardTitle>
+                <CardTitle className="flex items-center gap-2"><OgeemoIcon name="reports-hub" className="h-5 w-5"/> My Progress</CardTitle>
                 <CardDescription>Track your consistency and see how you're doing over time.</CardDescription>
               </div>
               <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>

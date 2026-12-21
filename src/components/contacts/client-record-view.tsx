@@ -8,13 +8,9 @@ import { displayStatus, invoiceBalance, isInvoiceOverdue } from '@/lib/invoice-s
 import { roundCents } from '@/lib/document-totals';
 import {
   ArrowLeft,
-  Briefcase,
   Calendar as CalendarIcon,
   CheckCircle2,
   ChevronRight,
-  ClipboardList,
-  FileDigit,
-  Files,
   FolderOpen,
   Mail,
   MapPin,
@@ -23,10 +19,10 @@ import {
   Pencil,
   Phone,
   Plus,
-  Receipt,
   Eye,
   EyeOff,
 } from 'lucide-react';
+import { OgeemoIcon, OGEEMO_ICONS, type OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -156,7 +152,7 @@ function SummaryCard({
   sub,
   onClick,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: OgeemoMenuIcon;
   label: string;
   value: string;
   sub: string;
@@ -176,8 +172,8 @@ function SummaryCard({
       }}
     >
       <CardContent className="flex items-center gap-3 p-4">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-          <Icon className="h-5 w-5 text-primary" />
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-white p-1 shadow-xs">
+          <Icon className="h-8 w-8" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -380,7 +376,7 @@ export function ClientRecordView() {
         <div className="flex items-center gap-2">
           <Button asChild>
             <Link href={`/event-manager?contactId=${contact.id}`}>
-              <Plus className="mr-2 h-4 w-4" /> Activity Manager
+              <OgeemoIcon name="activity-manager" className="mr-2 h-4 w-4" /> Activity Manager
             </Link>
           </Button>
           <DropdownMenu>
@@ -394,23 +390,23 @@ export function ClientRecordView() {
                 <Pencil className="mr-2 h-4 w-4" /> Edit Details
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => router.push(`/event-manager?contactId=${contact.id}`)}>
-                <CalendarIcon className="mr-2 h-4 w-4" /> Schedule Task
+                <OgeemoIcon name="calendar" className="mr-2 h-4 w-4" /> Schedule Task
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => router.push(`/reports/work-activity?contactId=${contact.id}`)}>
-                <ClipboardList className="mr-2 h-4 w-4" /> Generate Work Report
+                <OgeemoIcon name="work-activity-summary" className="mr-2 h-4 w-4" /> Generate Work Report
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => router.push(`/accounting/invoices/create?contactId=${contact.id}`)}>
-                <FileDigit className="mr-2 h-4 w-4" /> Create Invoice
+                <OgeemoIcon name="create-invoice" className="mr-2 h-4 w-4" /> Create Invoice
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => router.push(`/projects/create?contactId=${contact.id}`)}>
-                <Briefcase className="mr-2 h-4 w-4" /> Start Project
+                <OgeemoIcon name="projects" className="mr-2 h-4 w-4" /> Start Project
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 disabled={!contact.documentFolderId}
                 onSelect={() => router.push(`/document-manager?highlight=${contact.documentFolderId}`)}
               >
-                <Files className="mr-2 h-4 w-4" /> View Documents
+                <OgeemoIcon name="document-manager" className="mr-2 h-4 w-4" /> View Documents
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -564,28 +560,28 @@ export function ClientRecordView() {
             {/* Summary cards (spec: Active Tasks / Scheduled Tasks / AR outstanding) */}
             <div className="space-y-4">
               <SummaryCard
-                icon={FolderOpen}
+                icon={OGEEMO_ICONS['projects']}
                 label="Projects"
                 value={String(projects.length)}
                 sub={projects.length === 1 ? '1 Active project' : `${projects.length} Projects`}
                 onClick={() => setSection('projects')}
               />
               <SummaryCard
-                icon={CheckCircle2}
+                icon={OGEEMO_ICONS['to-do-list']}
                 label="Active Tasks"
                 value={String(activeTasks.length)}
                 sub={`${activeTasks.length - inProgressCount} open · ${inProgressCount} in progress`}
                 onClick={() => setSection('tasks')}
               />
               <SummaryCard
-                icon={CalendarIcon}
+                icon={OGEEMO_ICONS['calendar']}
                 label="Scheduled Tasks"
                 value={String(upcomingTasks.length)}
                 sub={upcomingTasks.length === 1 ? '1 Upcoming activity' : `${upcomingTasks.length} Upcoming activities`}
                 onClick={() => setSection('schedule')}
               />
               <SummaryCard
-                icon={Receipt}
+                icon={OGEEMO_ICONS['accounts-receivable']}
                 label="Invoicing"
                 value={formatCurrency(outstandingTotal)}
                 sub="Outstanding"
@@ -803,8 +799,8 @@ export function ClientRecordView() {
                 href={`/projects/${project.id}/tasks`}
                 className="group flex items-center gap-3 rounded-md border p-3 transition-colors hover:border-primary hover:bg-muted/60"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <FolderOpen className="h-4 w-4 text-primary" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white p-1">
+                  <OgeemoIcon name="projects" className="h-6 w-6" framed={false} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold group-hover:text-primary">{project.name}</span>
@@ -838,8 +834,8 @@ export function ClientRecordView() {
                 onClick={() => router.push(`/event-manager?eventId=${task.id}`)}
                 className="group flex w-full items-center gap-3 rounded-md border p-3 text-left transition-colors hover:border-primary hover:bg-muted/60"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <CalendarIcon className="h-4 w-4 text-primary" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white p-1">
+                  <OgeemoIcon name="calendar" className="h-6 w-6" framed={false} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold group-hover:text-primary">{task.title}</span>
@@ -887,8 +883,8 @@ export function ClientRecordView() {
                   href="/accounting/accounts-receivable"
                   className="group flex items-center gap-3 rounded-md border p-3 transition-colors hover:border-primary hover:bg-muted/60"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <Receipt className="h-4 w-4 text-primary" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white p-1">
+                    <OgeemoIcon name="accounts-receivable" className="h-6 w-6" framed={false} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold group-hover:text-primary">
@@ -930,7 +926,7 @@ export function ClientRecordView() {
                     : '/document-manager'
                 }
               >
-                <Files className="mr-1.5 h-3.5 w-3.5" /> Open Document Manager
+                <OgeemoIcon name="document-manager" className="mr-1.5 h-4 w-4" /> Open Document Manager
               </Link>
             </Button>
           </CardHeader>

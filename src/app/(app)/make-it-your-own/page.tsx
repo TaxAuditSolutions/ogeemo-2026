@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, BookOpen, Building2, Palette, PanelLeft, Settings, Workflow, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, Palette } from 'lucide-react';
+import { OgeemoIcon, OGEEMO_ICONS, type OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
@@ -17,13 +18,13 @@ import { Button } from '@/components/ui/button';
 const personalizeSections: {
   title: string;
   description: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: OgeemoMenuIcon;
   links: { label: string; href: string }[];
 }[] = [
   {
     title: 'Your shortcuts',
     description: "Add, remove and reorder shortcuts — your selections appear on your dashboard and in the sidebar's Shortcuts section.",
-    icon: Zap,
+    icon: OGEEMO_ICONS['manage-my-menu'],
     links: [
       { label: 'Manage your shortcuts', href: '/action-manager/manage' },
       { label: 'Read the Shortcut Guide', href: '/action-chips-info' },
@@ -32,7 +33,7 @@ const personalizeSections: {
   {
     title: 'Your workflows',
     description: 'Create named, ordered workflows — e.g. Bookkeeping or Quotes — from any destinations, then set one as your standard workflow: it saves to your account, greets you at every login, and the sidebar Workspace follows it. Start from a ready-made template (Accountant, Lawyer, Consultant and more) or build your own. Restore the default anytime.',
-    icon: Workflow,
+    icon: OGEEMO_ICONS['workflows'],
     links: [
       { label: 'Create a workflow', href: '/workflows' },
       { label: 'Start from a template', href: '/workflows?templates=1' },
@@ -41,7 +42,7 @@ const personalizeSections: {
   {
     title: 'Your sidebar',
     description: 'Choose what the left sidebar shows: Groups, Full Menu or Shortcuts — and whether Shortcuts starts expanded.',
-    icon: PanelLeft,
+    icon: OGEEMO_ICONS['my-menu'],
     links: [{ label: 'Open the Sidebar Layout card in Settings', href: '/settings' }],
   },
   {
@@ -59,13 +60,13 @@ const personalizeSections: {
   {
     title: 'Settings',
     description: 'Manage your profile, preferences and defaults — voice dictation, button tips, tax rate and planning rituals.',
-    icon: Settings,
+    icon: OGEEMO_ICONS['settings'],
     links: [{ label: 'Open Settings', href: '/settings' }],
   },
   {
     title: 'Learn it first',
     description: 'The Make it your own chapter in Learn walks through each option step by step.',
-    icon: BookOpen,
+    icon: OGEEMO_ICONS['learn-ogeemo'],
     links: [{ label: 'Open the Learn chapter', href: '/learn' }],
   },
 ];
@@ -80,7 +81,10 @@ export default function MakeItYourOwnPage() {
       </Button>
 
       <header className="text-center">
-        <h1 className="text-3xl font-bold font-headline text-primary">Make It Your Own</h1>
+        <h1 className="flex items-center justify-center gap-3 text-3xl font-bold font-headline text-primary">
+          <OgeemoIcon name="settings" className="h-10 w-10" />
+          <span>Make It Your Own</span>
+        </h1>
         <p className="mx-auto max-w-2xl text-muted-foreground">
           Ogeemo adapts to how you work. Each area below opens where that personalization lives — your choices save to your account.
         </p>
@@ -92,8 +96,8 @@ export default function MakeItYourOwnPage() {
           return (
             <Card key={section.title}>
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Icon className="h-5 w-5 text-primary" />
+                <CardTitle className="flex items-center gap-2.5 text-lg">
+                  <Icon className="h-6 w-6 text-primary" />
                   {section.title}
                 </CardTitle>
                 <CardDescription>{section.description}</CardDescription>

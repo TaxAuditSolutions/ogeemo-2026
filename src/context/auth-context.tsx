@@ -4,7 +4,7 @@ import type { User, Auth } from 'firebase/auth';
 import { createContext, useState, useContext, ReactNode, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { GoogleAuthProvider, signInWithPopup, signOut, setPersistence, browserLocalPersistence } from 'firebase/auth';
-import { getFirebaseServices } from '@/firebase';
+import { getFirebaseServices, isFirebaseConfigured } from '@/firebase';
 import type { AccessLevel } from '@/core/user-profile-service';
 import { getUserProfile, updateUserProfile } from '@/core/user-profile-service';
 
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [accessLevel, setAccessLevel] = useState<AccessLevel | null>(null);
   const [isMasterTenant, setIsMasterTenant] = useState(false);
-  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [isAuthLoading, setIsAuthLoading] = useState(() => isFirebaseConfigured());
   const [firebaseAuth, setFirebaseAuth] = useState<Auth | null>(null);
   const [firebaseServices, setFirebaseServices] = useState<ReturnType<typeof getFirebaseServices> | null>(null);
 
@@ -58,12 +58,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
+    if (!isFirebaseConfigured()) {
+      setIsAuthLoading(false);
+      return;
+    }
     try {
       const services = getFirebaseServices();
       setFirebaseAuth(services.auth);
       setFirebaseServices(services);
-    } catch (error) {
-      console.warn('Auth Context: Firebase services unavailable during prerender or build.', error);
+    } catch {
       setIsAuthLoading(false);
     }
   }, []);

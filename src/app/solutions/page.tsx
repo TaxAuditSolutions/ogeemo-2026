@@ -6,50 +6,51 @@ import { SiteFooter } from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Building2, Briefcase, BookOpen, Users, Scale, Landmark, FileText } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { OGEEMO_ICONS } from '@/components/icons/ogeemo-icons';
 
 const solutionCards = [
   {
     title: 'For Small Businesses',
     description: 'One operating system for founders who need less chaos and more visibility.',
     href: '/for-small-businesses',
-    icon: Building2,
+    icon: OGEEMO_ICONS['my-menu'],
   },
   {
     title: 'For Consultants',
     description: 'Turn project work, client communication, and profitability into one clear system.',
     href: '/for-consultants',
-    icon: Briefcase,
+    icon: OGEEMO_ICONS['projects'],
   },
   {
     title: 'For Accountants',
     description: 'Keep client activity, compliance, and financial operations tightly aligned.',
     href: '/for-accountants',
-    icon: Scale,
+    icon: OGEEMO_ICONS['accounting-hub'],
   },
   {
     title: 'For Bookkeepers',
     description: 'Bring bookkeeping, time, receipts, and reconciliation into one accurate flow.',
     href: '/for-bookkeepers',
-    icon: BookOpen,
+    icon: OGEEMO_ICONS['my-ledger'],
   },
   {
     title: 'For Virtual Assistants',
     description: 'Structure work, retain margins, and give every client an organized operating rhythm.',
     href: '/for-virtual-assistants',
-    icon: Users,
+    icon: OGEEMO_ICONS['activity-manager'],
   },
   {
     title: 'For Lawyers',
     description: 'Track client intake, work, deadlines, and trust-building operations without spreadsheet sprawl.',
     href: '/for-lawyers',
-    icon: Landmark,
+    icon: OGEEMO_ICONS['audit-readiness'],
   },
   {
     title: 'For Paralegals',
     description: 'Organize evidence, deadlines, and case activity in one accountable workspace.',
     href: '/for-paralegals',
-    icon: FileText,
+    icon: OGEEMO_ICONS['document-manager'],
   },
 ];
 
@@ -96,8 +97,8 @@ export default function SolutionsPage() {
               {solutionCards.map(({ title, description, href, icon: Icon }) => (
                 <Card key={title} className="group border border-primary/10 bg-card shadow-lg transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
                   <CardHeader className="pb-4">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="h-6 w-6" />
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border bg-white p-1.5 shadow-xs">
+                      <Icon className="h-9 w-9" />
                     </div>
                     <CardTitle className="text-2xl font-headline text-foreground">{title}</CardTitle>
                     <CardDescription className="text-base leading-relaxed text-muted-foreground">

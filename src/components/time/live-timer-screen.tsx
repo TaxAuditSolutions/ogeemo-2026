@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Pause, Play, RotateCcw, Square, Timer } from 'lucide-react';
+import { ArrowLeft, Pause, Play, RotateCcw, Square } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -338,8 +339,8 @@ export function LiveTimerScreen({
       <Card className="shadow-md border-black/10">
         <CardContent className="p-6 sm:p-8 space-y-6">
           <div className="flex items-start gap-4 border-b pb-5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Timer className="h-6 w-6" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-white p-1.5 shadow-xs">
+              <OgeemoIcon name="activity-manager" className="h-9 w-9" framed={false} />
             </div>
             <div>
               <h1 className="text-2xl font-bold font-headline text-primary">Live Time Tracking</h1>
@@ -446,8 +447,12 @@ export function LiveTimerScreen({
 
 
             <div className="flex flex-col items-center justify-center rounded-xl border bg-muted/10 p-6 text-center space-y-5">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Timer className={cn('h-8 w-8', timerState?.isActive && !timerState.isPaused && 'animate-pulse')} />
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border bg-white p-2 shadow-sm">
+                <OgeemoIcon
+                  name="activity-manager"
+                  className={cn('h-12 w-12', timerState?.isActive && !timerState.isPaused && 'animate-pulse')}
+                  framed={false}
+                />
               </div>
 
               <div>

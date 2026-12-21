@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Plus, MoreVertical, Trash2, Briefcase, ListChecks, LoaderCircle, Pencil, Archive, Calendar, ArrowLeft, X, MessageSquare } from 'lucide-react';
 import {
   DropdownMenu,
@@ -206,9 +207,14 @@ export function IdeaListView() {
     <>
       <div className="p-4 sm:p-6 flex flex-col h-full items-center max-w-6xl mx-auto">
         <header className="print:hidden flex flex-wrap items-start justify-between gap-4 mb-6 w-full max-w-2xl">
-          <div>
-            <h1 className="text-3xl font-bold font-headline text-primary">Idea Board</h1>
-            <p className="text-muted-foreground">A simple place to quickly capture your ideas.</p>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl border bg-white p-1.5 shadow-xs">
+              <OgeemoIcon name="idea-board" className="h-9 w-9" framed={false} />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold font-headline text-primary">Idea Board</h1>
+              <p className="text-muted-foreground">A simple place to quickly capture your ideas.</p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild>

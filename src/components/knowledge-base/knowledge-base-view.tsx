@@ -5,7 +5,8 @@ import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import { isInternalPath } from '@/lib/ai-input';
 import remarkGfm from 'remark-gfm';
-import { BookOpen, ExternalLink, LoaderCircle, RotateCcw, Send, ShieldCheck } from 'lucide-react';
+import { ExternalLink, LoaderCircle, RotateCcw, Send, ShieldCheck } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,8 +62,8 @@ export function KnowledgeBaseView() {
     <div className="mx-auto flex h-full w-full max-w-5xl flex-col gap-4 overflow-y-auto p-4 sm:p-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-7 w-7 text-primary" />
+          <div className="flex items-center gap-3">
+            <OgeemoIcon name="knowledge-base" className="h-9 w-9" />
             <h1 className="text-3xl font-bold font-headline text-primary">Ogeemo Knowledge Base</h1>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">Source-backed answers about how Ogeemo works.</p>

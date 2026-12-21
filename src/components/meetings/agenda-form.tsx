@@ -13,7 +13,8 @@ import { type Meeting, type AgendaItem } from '@/types/meetings';
 import { addMeeting } from '@/services/meetings-service';
 import { addTask } from '@/services/project-service';
 import { useAuth } from '@/context/auth-context';
-import { Trash2, Plus, Calendar, Clock, Printer, Info } from 'lucide-react';
+import { Trash2, Plus, Calendar, Clock, Printer } from 'lucide-react';
+import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { format } from 'date-fns';
 import Link from 'next/link';
 

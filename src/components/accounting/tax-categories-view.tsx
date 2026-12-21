@@ -6,7 +6,6 @@ import {
   Plus,
   Trash2,
   Edit,
-  Info,
   GitMerge,
   FileSignature,
   ShieldAlert,
@@ -18,6 +17,7 @@ import {
   TrendingDown,
   X,
 } from 'lucide-react';
+import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { AccountingPageHeader } from '@/components/accounting/page-header';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/context/auth-context';

@@ -3,7 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { SectionHeader } from '@/components/layout/section-header';
-import { Calendar, Users, FileText } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 
 export default function MeetingsInstructionsPage() {
     return (
@@ -17,8 +17,8 @@ export default function MeetingsInstructionsPage() {
             <div className="grid gap-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <FileText className="h-5 w-5 text-primary" />
+                        <CardTitle className="flex items-center gap-2.5">
+                            <OgeemoIcon name="meetings" className="h-6 w-6" />
                             What is an Agenda?
                         </CardTitle>
                     </CardHeader>
@@ -35,8 +35,8 @@ export default function MeetingsInstructionsPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Calendar className="h-5 w-5 text-primary" />
+                        <CardTitle className="flex items-center gap-2.5">
+                            <OgeemoIcon name="calendar" className="h-6 w-6" />
                             Calendar Integration
                         </CardTitle>
                     </CardHeader>
@@ -57,8 +57,8 @@ export default function MeetingsInstructionsPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Users className="h-5 w-5 text-primary" />
+                        <CardTitle className="flex items-center gap-2.5">
+                            <OgeemoIcon name="contacts-hub" className="h-6 w-6" />
                             Tips for Effective Meetings
                         </CardTitle>
                     </CardHeader>

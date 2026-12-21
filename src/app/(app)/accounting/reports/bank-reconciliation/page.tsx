@@ -20,16 +20,15 @@ import {
     TableFooter,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { 
-    LoaderCircle, 
-    Printer, 
-    ShieldCheck, 
-    Scale, 
-    Info, 
-    CheckCircle2, 
-    Clock,
-    XCircle,
-    ArrowRight
+import {
+  LoaderCircle,
+  Printer,
+  ShieldCheck,
+  Scale,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  ArrowRight,
 } from 'lucide-react';
 import { format, parseISO, isValid } from 'date-fns';
 import { useAuth } from '@/context/auth-context';

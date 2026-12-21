@@ -4,35 +4,35 @@ import { useState } from 'react';
 import { SiteHeader } from "@/components/landing/header";
 import { SiteFooter } from "@/components/landing/footer";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { 
-    Calculator, 
-    Briefcase, 
-    Users, 
-    BrainCircuit, 
-    Calendar, 
-    ShieldCheck, 
-    ArrowRight,
-    Search,
-    Clock,
-    Zap,
-    Layers,
-    FileDigit,
-    LayoutDashboard,
-    Globe,
-    Bot,
-    FolderSync,
-    Info,
-    CheckCircle2,
-    MousePointerClick,
-    Settings,
-    Timer,
-    PlusCircle,
-    Route,
-    FilePlus2,
-    ListChecks
+import {
+  Calculator,
+  Briefcase,
+  Users,
+  BrainCircuit,
+  Calendar,
+  ShieldCheck,
+  ArrowRight,
+  Search,
+  Clock,
+  Zap,
+  Layers,
+  FileDigit,
+  LayoutDashboard,
+  Globe,
+  Bot,
+  FolderSync,
+  CheckCircle2,
+  MousePointerClick,
+  Settings,
+  Timer,
+  PlusCircle,
+  Route,
+  FilePlus2,
+  ListChecks,
 } from "lucide-react";
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
+import { OGEEMO_ICONS, OgeemoIcon, OgeemoInfoIcon as Info } from "@/components/icons/ogeemo-icons";
 import { Badge } from "@/components/ui/badge";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import {
@@ -129,56 +129,56 @@ export default function FeaturesPage() {
         actionChips: {
             title: "Shortcuts",
             description: "One-click workflow actions for your daily tools.",
-            icon: Zap,
+            icon: OGEEMO_ICONS['my-menu'],
             overview: "Shortcuts are customizable quick-action buttons that let you tailor Ogeemo to your daily workflow. Pin the screens and tools you use most so you can jump between clients, calendar slots, and billing in one click.",
             usageSteps: [
-                { title: "Personalize Your Hub", description: "Visit Manage Shortcuts to view all available modules. Drag your most-used tools into the 'My Shortcuts' list.", icon: Settings },
-                { title: "One-Click Hub Pivots", description: "Your shortcuts automatically populate your dashboard and sidebar 'Command Strip'. Click a shortcut to jump between context hubs instantly.", icon: Zap },
-                { title: "Sculpt Your Focus", description: "Remove shortcuts for modules you don't use. This keeps your workspace clean, professional, and optimized for high-speed operation.", icon: Layers }
+                { title: "Personalize Your Hub", description: "Visit Manage Shortcuts to view all available modules. Drag your most-used tools into the 'My Shortcuts' list.", icon: OGEEMO_ICONS['manage-my-menu'] },
+                { title: "One-Click Hub Pivots", description: "Your shortcuts automatically populate your dashboard and sidebar 'Command Strip'. Click a shortcut to jump between context hubs instantly.", icon: OGEEMO_ICONS['my-menu'] },
+                { title: "Sculpt Your Focus", description: "Remove shortcuts for modules you don't use. This keeps your workspace clean, professional, and optimized for high-speed operation.", icon: OGEEMO_ICONS['settings'] }
             ]
         },
         commandCentre: {
             title: "Calendar",
             description: "Plan your schedule and track time as work happens.",
-            icon: BrainCircuit,
+            icon: OGEEMO_ICONS['calendar'],
             overview: "With 5-minute time slots, the Calendar makes it easy to schedule jobs and capture quick client calls or administrative tasks that usually go unbilled.",
             usageSteps: [
-                { title: "Schedule with Fidelity", description: "Drag tasks from your project & job tracker directly into the calendar. Use the slots to define exactly when work will happen.", icon: Calendar },
-                { title: "Start Live Sessions", description: "Use the 'Time Sessions' card in the Activity Manager to start a live timer. Your active context follows you across the app as you work.", icon: Timer },
-                { title: "Capture the Micro", description: "Record even 5-minute consults. These slots sync natively with your built-in cash-based bookkeeping and invoicing for accurate billable time recovery.", icon: Clock }
+                { title: "Schedule with Fidelity", description: "Drag tasks from your project & job tracker directly into the calendar. Use the slots to define exactly when work will happen.", icon: OGEEMO_ICONS['calendar'] },
+                { title: "Start Live Sessions", description: "Use the 'Time Sessions' card in the Activity Manager to start a live timer. Your active context follows you across the app as you work.", icon: OGEEMO_ICONS['activity-manager'] },
+                { title: "Capture the Micro", description: "Record even 5-minute consults. These slots sync natively with your built-in cash-based bookkeeping and invoicing for accurate billable time recovery.", icon: OGEEMO_ICONS['work-activity-summary'] }
             ]
         },
         bksAccounting: {
             title: "Built-In Bookkeeping (BKS)",
             description: "Built-in cash-based bookkeeping and tax-ready ledgers.",
-            icon: Calculator,
+            icon: OGEEMO_ICONS['accounting-hub'],
             overview: "BKS (Bookkeeping Kept Simple) is built-in cash-based bookkeeping designed to keep your books tax-ready year-round. Every ledger entry links directly to its source receipt or invoice and maps cleanly to standard CRA tax categories.",
             usageSteps: [
-                { title: "Post Transactions", description: "Enter income and expenses as they happen. Map them to standard CRA categories to stay compliant 365 days a year.", icon: PlusCircle },
-                { title: "Link Digital Proof", description: "Upload or link a PDF receipt to every expense entry. This creates a defensible audit trail that accountants respect.", icon: FolderSync },
-                { title: "Review Financial Snapshots", description: "Check your YTD profitability and tax position instantly. Use the Sales Tax Calculator to prepare for quarterly remittances.", icon: FileDigit }
+                { title: "Post Transactions", description: "Enter income and expenses as they happen. Map them to standard CRA categories to stay compliant 365 days a year.", icon: OGEEMO_ICONS['my-ledger'] },
+                { title: "Link Digital Proof", description: "Upload or link a PDF receipt to every expense entry. This creates a defensible audit trail that accountants respect.", icon: OGEEMO_ICONS['receipt-archive'] },
+                { title: "Review Financial Snapshots", description: "Check your YTD profitability and tax position instantly. Use the Sales Tax Calculator to prepare for quarterly remittances.", icon: OGEEMO_ICONS['financial-snapshot'] }
             ]
         },
         projectForge: {
             title: "Project & Job Tracker",
             description: "Break client work into steps and track progress.",
-            icon: Briefcase,
+            icon: OGEEMO_ICONS['projects'],
             overview: "The Project & Job Tracker is your client project workspace where estimates and goals are broken down into clear tasks. It combines visual Kanban boards with reusable templates so your team delivers work consistently every time.",
             usageSteps: [
-                { title: "Blueprint Your Outcomes", description: "Define a project for any goal requiring multiple steps. Use the 'Project Plan' view to list out every mandatory action.", icon: Route },
-                { title: "Reusable Project Templates", description: "Save successful project structures as templates. Next time, launch a full task board with one click.", icon: FilePlus2 },
-                { title: "Kanban Execution", description: "Move tasks from 'To Do' to 'Done'. Completed tasks sync with your time logs and client communication history.", icon: ListChecks }
+                { title: "Blueprint Your Outcomes", description: "Define a project for any goal requiring multiple steps. Use the 'Project Plan' view to list out every mandatory action.", icon: OGEEMO_ICONS['workflows'] },
+                { title: "Reusable Project Templates", description: "Save successful project structures as templates. Next time, launch a full task board with one click.", icon: OGEEMO_ICONS['projects'] },
+                { title: "Kanban Execution", description: "Move tasks from 'To Do' to 'Done'. Completed tasks sync with your time logs and client communication history.", icon: OGEEMO_ICONS['project-status'] }
             ]
         },
         auditReady: {
             title: "Audit Readiness Test",
             description: "Review accounting records for patterns worth a closer look.",
-            icon: ShieldCheck,
+            icon: OGEEMO_ICONS['audit-readiness'],
             overview: "The accounting review uses analytical checks to help you identify transaction patterns and missing evidence to review. Its findings are prompts for closer examination, not proof of wrongdoing.",
             usageSteps: [
-                { title: "Choose Your Records", description: "Select the transaction dataset and date range you want to review.", icon: Settings },
-                { title: "Run the Review", description: "Analyze transaction totals for patterns and other records that may need attention.", icon: Search },
-                { title: "Examine the Findings", description: "Explore flagged transactions and review possible duplicates or missing evidence.", icon: ListChecks }
+                { title: "Choose Your Records", description: "Select the transaction dataset and date range you want to review.", icon: OGEEMO_ICONS['settings'] },
+                { title: "Run the Review", description: "Analyze transaction totals for patterns and other records that may need attention.", icon: OGEEMO_ICONS['accounting-audit'] },
+                { title: "Examine the Findings", description: "Explore flagged transactions and review possible duplicates or missing evidence.", icon: OGEEMO_ICONS['audit-readiness'] }
             ]
         }
     };
@@ -223,8 +223,8 @@ export default function FeaturesPage() {
                                 <Info className="h-5 w-5" />
                             </Button>
                             <CardHeader>
-                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
-                                    <Zap className="h-6 w-6" />
+                                <div className="w-12 h-12 bg-white border rounded-xl shadow-xs flex items-center justify-center mb-4 p-1.5">
+                                    <OgeemoIcon name="my-menu" className="h-9 w-9" framed={false} />
                                 </div>
                                 <CardTitle>Shortcuts</CardTitle>
                                 <CardDescription>One-click workflow actions for your daily tools.</CardDescription>
@@ -249,8 +249,8 @@ export default function FeaturesPage() {
                                 <Info className="h-5 w-5" />
                             </Button>
                             <CardHeader>
-                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
-                                    <BrainCircuit className="h-6 w-6" />
+                                <div className="w-12 h-12 bg-white border rounded-xl shadow-xs flex items-center justify-center mb-4 p-1.5">
+                                    <OgeemoIcon name="calendar" className="h-9 w-9" framed={false} />
                                 </div>
                                 <CardTitle>Calendar</CardTitle>
                                 <CardDescription>Plan your schedule and track time as work happens.</CardDescription>
@@ -275,8 +275,8 @@ export default function FeaturesPage() {
                                 <Info className="h-5 w-5" />
                             </Button>
                             <CardHeader>
-                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
-                                    <Calculator className="h-6 w-6" />
+                                <div className="w-12 h-12 bg-white border rounded-xl shadow-xs flex items-center justify-center mb-4 p-1.5">
+                                    <OgeemoIcon name="accounting-hub" className="h-9 w-9" framed={false} />
                                 </div>
                                 <CardTitle>Built-In Bookkeeping (BKS)</CardTitle>
                                 <CardDescription>Built-in cash-based bookkeeping and tax-ready ledgers.</CardDescription>
@@ -302,8 +302,8 @@ export default function FeaturesPage() {
                                 <Info className="h-5 w-5" />
                             </Button>
                             <CardHeader>
-                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
-                                    <ShieldCheck className="h-6 w-6" />
+                                <div className="w-12 h-12 bg-white border rounded-xl shadow-xs flex items-center justify-center mb-4 p-1.5">
+                                    <OgeemoIcon name="audit-readiness" className="h-9 w-9" framed={false} />
                                 </div>
                                 <CardTitle>Audit Readiness Test</CardTitle>
                                 <CardDescription>Review accounting records for patterns worth a closer look.</CardDescription>
@@ -319,17 +319,17 @@ export default function FeaturesPage() {
                         </Card>
 
                         <Card className="border-primary/10 bg-card text-card-foreground shadow-lg hover:shadow-xl transition-all relative group">
-                            <Button
-                                variant="ghost"
-                                size="icon"
+                            <Button 
+                                variant="ghost" 
+                                size="icon" 
                                 className="absolute top-2 right-2 h-8 w-8 text-primary rounded-full hover:bg-primary/10"
                                 onClick={() => handleInfoClick('projectForge')}
                             >
                                 <Info className="h-5 w-5" />
                             </Button>
                             <CardHeader>
-                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
-                                    <Briefcase className="h-6 w-6" />
+                                <div className="w-12 h-12 bg-white border rounded-xl shadow-xs flex items-center justify-center mb-4 p-1.5">
+                                    <OgeemoIcon name="projects" className="h-9 w-9" framed={false} />
                                 </div>
                                 <CardTitle>Project &amp; Job Tracker</CardTitle>
                                 <CardDescription>Break client work into steps and track progress.</CardDescription>
@@ -444,8 +444,8 @@ export default function FeaturesPage() {
 
                             <div className="space-y-6">
                                 <div className="flex gap-4">
-                                    <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary shrink-0">
-                                        <FolderSync className="h-5 w-5" />
+                                    <div className="h-11 w-11 bg-white border rounded-xl shadow-xs flex items-center justify-center shrink-0 p-1.5">
+                                        <OgeemoIcon name="document-manager" className="h-8 w-8" framed={false} />
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-lg">Unified Document Manager</h4>
@@ -453,8 +453,8 @@ export default function FeaturesPage() {
                                     </div>
                                 </div>
                                 <div className="flex gap-4">
-                                    <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary shrink-0">
-                                        <Users className="h-5 w-5" />
+                                    <div className="h-11 w-11 bg-white border rounded-xl shadow-xs flex items-center justify-center shrink-0 p-1.5">
+                                        <OgeemoIcon name="contacts-hub" className="h-8 w-8" framed={false} />
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-lg">Relationship Intelligence</h4>
@@ -462,8 +462,8 @@ export default function FeaturesPage() {
                                     </div>
                                 </div>
                                 <div className="flex gap-4">
-                                    <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary shrink-0">
-                                        <Bot className="h-5 w-5" />
+                                    <div className="h-11 w-11 bg-white border rounded-xl shadow-xs flex items-center justify-center shrink-0 p-1.5">
+                                        <OgeemoIcon name="workflows" className="h-8 w-8" framed={false} />
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-lg">Ogeemo Co-Pilot</h4>

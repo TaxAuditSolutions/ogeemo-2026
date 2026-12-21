@@ -17,6 +17,7 @@ import { getUserProfile, updateUserProfile } from "@/core/user-profile-service";
 import { DraggableAppButton } from "./DraggableAppButton";
 import Link from "next/link";
 import { allApps, type GoogleApp } from '@/lib/google-apps';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 
 
 export function GoogleIntegrationView() {
@@ -80,6 +81,9 @@ export function GoogleIntegrationView() {
             <div className="w-full max-w-2xl space-y-6">
                 <Card>
                     <CardHeader className="text-center relative">
+                        <div className="mx-auto mb-2 rounded-xl border bg-white p-1.5 shadow-xs w-fit">
+                            <OgeemoIcon name="google-apps" className="h-10 w-10" framed={false} />
+                        </div>
                         <CardTitle>Google Document Manager</CardTitle>
                         <CardDescription>
                         A hub to manage Google Drive Files & Folders

@@ -16,7 +16,7 @@ import {
     Trash2,
     Workflow as WorkflowIcon,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import type { OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { useUserPreferences } from '@/hooks/use-user-preferences';
@@ -104,7 +104,7 @@ function StepTile({ step, item }: { step: number; item: WorkflowItem }) {
                 {step}
             </span>
             <span className="flex min-w-0 items-center gap-2">
-                <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <Icon className="h-5 w-5 shrink-0" />
                 <span className="truncate text-sm font-medium">{item.label}</span>
             </span>
         </button>
@@ -409,10 +409,10 @@ export default function WorkflowsPage() {
                 .map(([name]) => name),
             OTHER_GROUP,
         ];
-        const iconFor = (name: string): LucideIcon =>
+        const iconFor = (name: string): OgeemoMenuIcon =>
             name === OTHER_GROUP
                 ? LayoutGrid
-                : ((groupedMenuItems[name]?.icon as LucideIcon | undefined) ?? LayoutGrid);
+                : ((groupedMenuItems[name]?.icon as OgeemoMenuIcon | undefined) ?? LayoutGrid);
         return order
             .filter((name) => buckets.has(name))
             .map((name) => ({ name, icon: iconFor(name), chips: buckets.get(name)! }));

@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Archive, Download, LoaderCircle, Search } from 'lucide-react';
+import { Download, LoaderCircle, Search } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -75,7 +76,9 @@ export function ReceiptArchiveView() {
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <Archive className="h-6 w-6 text-primary" />
+              <div className="rounded-xl border bg-white p-1.5 shadow-xs">
+                <OgeemoIcon name="receipt-archive" className="h-8 w-8" framed={false} />
+              </div>
               <div>
                 <CardTitle>Receipt Archive</CardTitle>
                 <CardDescription>

@@ -7,25 +7,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { 
-    LoaderCircle, 
-    Save, 
-    Plus, 
-    Info, 
-    Clock, 
-    Play, 
-    Pause, 
-    Trash2, 
-    Pencil, 
-    RefreshCw, 
-    BellRing, 
-    Mail, 
-    Inbox,
-    User, 
-    Square,
-    ArrowRight,
-    ListPlus
+import {
+  LoaderCircle,
+  Save,
+  Plus,
+  Clock,
+  Play,
+  Pause,
+  Trash2,
+  Pencil,
+  RefreshCw,
+  BellRing,
+  Mail,
+  Inbox,
+  User,
+  Square,
+  ArrowRight,
+  ListPlus,
 } from 'lucide-react';
+import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/context/auth-context';
 import { type Event as TaskEvent, type TimeSession, type StoredTimerState } from '@/types/calendar-types';

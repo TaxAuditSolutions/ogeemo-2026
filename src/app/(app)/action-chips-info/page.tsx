@@ -5,16 +5,14 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
-    Zap, 
     ArrowRight, 
     Trash2, 
     Plus, 
     Save, 
-    Layers,
-    BrainCircuit,
     X,
     GripVertical
 } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import {
   Accordion,
   AccordionContent,
@@ -27,8 +25,8 @@ export default function ActionChipsInfoPage() {
   return (
     <div className="p-4 sm:p-6 space-y-8 flex flex-col items-center bg-muted/10 min-h-full">
       <header className="text-center space-y-4 max-w-3xl relative w-full">
-        <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
-            <Zap className="h-12 w-12 text-primary" />
+        <div className="mx-auto rounded-2xl border bg-white p-2.5 shadow-sm w-fit">
+            <OgeemoIcon name="my-menu" className="h-12 w-12" framed={false} />
         </div>
         <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary tracking-tight">Shortcut Guide</h1>
         <p className="text-xl text-muted-foreground leading-relaxed">
@@ -62,14 +60,14 @@ export default function ActionChipsInfoPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                         <div className="space-y-3 p-4 bg-muted/30 rounded-lg border">
                             <div className="flex items-center gap-2 text-primary font-bold">
-                                <Layers className="h-5 w-5" />
+                                <OgeemoIcon name="manage-my-menu" className="h-5 w-5" />
                                 Eliminate Digital Noise
                             </div>
                             <p className="text-sm text-muted-foreground">Most businesses use only 20% of their software's features. Shortcuts let you turn off the other 80%, creating a zero-clutter workspace focused on execution.</p>
                         </div>
                         <div className="space-y-3 p-4 bg-muted/30 rounded-lg border">
                             <div className="flex items-center gap-2 text-primary font-bold">
-                                <BrainCircuit className="h-5 w-5" />
+                                <OgeemoIcon name="workflows" className="h-5 w-5" />
                                 Reduce Cognitive Load
                             </div>
                             <p className="text-sm text-muted-foreground">Stop hunting through deep menus. Your curated shortcuts follow you in the sidebar 'Command Strip', allowing for instant context pivots.</p>

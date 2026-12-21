@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import type { AssistantContactDraft } from '@/ai/assistant-actions';
 import { type Contact } from '@/data/contacts';
 import { useToast } from '@/hooks/use-toast';
@@ -570,9 +571,14 @@ export function ContactsView() {
     <>
       <div className="relative flex flex-col h-full text-black max-w-6xl mx-auto">
         <header className="print:hidden flex flex-wrap items-center justify-between gap-4 py-4 sm:py-6 px-4 sm:px-6">
-          <div>
-            <h1 className="text-3xl font-bold font-headline text-primary">Contacts Hub</h1>
-            <p className="text-muted-foreground">Manage your relationships and folders</p>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl border bg-white p-1.5 shadow-xs">
+              <OgeemoIcon name="contacts-hub" className="h-9 w-9" framed={false} />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold font-headline text-primary">Contacts Hub</h1>
+              <p className="text-muted-foreground">Manage your relationships and folders</p>
+            </div>
           </div>
           <Button variant="ghost" size="icon" onClick={() => router.back()}><X className="h-5 w-5" /></Button>
         </header>
@@ -582,7 +588,7 @@ export function ContactsView() {
               <div className="flex h-full flex-col p-2">
                 <div className="p-2"><Button className="w-full" onClick={() => { setNewFolderParentId(null); setNewFolderName(''); setIsNewFolderDialogOpen(true); }}><FolderPlus className="mr-2 h-4 w-4" /> New Folder</Button></div>
                 <nav className="flex flex-col gap-1 py-2 px-1 overflow-y-auto">
-                  <Button variant={selectedFolderId === 'all' ? "secondary" : "ghost"} className="w-full justify-start gap-3" onClick={() => handleSelectFolder('all')}><Users className="h-4 w-4" /><span>All Contacts</span></Button>
+                  <Button variant={selectedFolderId === 'all' ? "secondary" : "ghost"} className="w-full justify-start gap-3" onClick={() => handleSelectFolder('all')}><OgeemoIcon name="contacts-hub" className="h-4 w-4" /><span>All Contacts</span></Button>
                   {sortContactFolders(folders.filter(f => !f.parentId)).map(folder => (
                     <FolderTreeItem
                       key={folder.id} folder={folder} allFolders={folders} level={0} selectedFolderId={selectedFolderId} expandedFolders={expandedFolders}

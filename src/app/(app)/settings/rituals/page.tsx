@@ -12,7 +12,8 @@ import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getUserProfile, updateUserProfile, type PlanningRitual } from '@/core/user-profile-service';
 import { addMinutes, format, eachDayOfInterval, getDay, set, addDays, isWeekend, parseISO } from 'date-fns';
-import { LoaderCircle, Save, ArrowLeft, BrainCircuit, Calendar as CalendarIcon, X } from 'lucide-react';
+import { LoaderCircle, Save, ArrowLeft, Calendar as CalendarIcon, X } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { addTask, deleteRitualTasks } from '@/services/project-service';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CustomCalendar } from '@/components/ui/custom-calendar';
@@ -210,7 +211,10 @@ export default function PlanningRitualsPage() {
                         <Link href="/calendar"><ArrowLeft className="mr-2 h-4 w-4" /> Back</Link>
                     </Button>
                 </div>
-                <h1 className="text-3xl font-bold text-primary">Planning Rituals</h1>
+                <h1 className="flex items-center justify-center gap-2.5 text-3xl font-bold text-primary">
+                    <OgeemoIcon name="planning-rituals" className="h-6 w-6" />
+                    Planning Rituals
+                </h1>
                 <p className="text-muted-foreground mt-2">Automate your focus blocks.</p>
             </header>
 

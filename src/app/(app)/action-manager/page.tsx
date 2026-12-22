@@ -83,7 +83,7 @@ export default function ActionManagerDashboardPage() {
                         <TooltipTrigger asChild>
                            <Button asChild variant="outline" className="h-9">
                                 <Link href="/learn/guides/gtd">
-                                    <OgeemoIcon name="learn-ogeemo" className="mr-2 h-4 w-4" />
+                                    <OgeemoIcon name="ogeemo-method" className="mr-2 h-4 w-4" />
                                     TOM
                                 </Link>
                             </Button>

@@ -18,13 +18,11 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { 
-    Calendar, 
     MousePointerClick, 
     GripVertical, 
     Columns, 
     Clock, 
     Zap, 
-    BrainCircuit, 
     ShieldCheck, 
     Route, 
     Briefcase, 
@@ -35,6 +33,7 @@ import {
     Calculator,
     Users
 } from "lucide-react";
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 
 /**
  * @fileOverview Operational instructions for the Calendar.
@@ -52,7 +51,7 @@ export default function CalendarInstructionsPage() {
                 <Card className="border-2 border-primary/10">
                     <CardHeader className="bg-primary/5 border-b">
                         <CardTitle className="flex items-center gap-3">
-                            <Calendar className="h-6 w-6 text-primary" />
+                            <OgeemoIcon name="calendar-guide" className="h-5 w-5" />
                             Why it's your "Execution Hub"
                         </CardTitle>
                     </CardHeader>
@@ -118,8 +117,8 @@ export default function CalendarInstructionsPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <BrainCircuit className="h-5 w-5 text-primary" />
+                        <CardTitle className="flex items-center gap-2.5">
+                            <OgeemoIcon name="ogeemo-method" className="h-5 w-5" />
                             The Core Philosophy: The Ogeemo Spider Web
                         </CardTitle>
                         <CardDescription>Everything is connected by your shortcuts.</CardDescription>

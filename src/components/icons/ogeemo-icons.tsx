@@ -19,12 +19,15 @@ export const OGEEMO_ICON_PATHS = {
   'backups': '/assets/aistudio/backups_e3e23c3e.png',
   'bank-and-credit-card-accounts': '/assets/aistudio/bank-and-credit-card-accounts_6e176758.png',
   'calendar': '/assets/aistudio/calendar_8fbd8eb0.png',
+  'calendar-guide': '/assets/aistudio/calendar-guide_63d7b091.png',
+  'calendar-settings': '/assets/aistudio/calendar-settings_ccf00209.png',
   'capital-assets': '/assets/aistudio/capital-assets_271f9535.png',
   'client-statement': '/assets/aistudio/client-statement_5e9bda2c.png',
   'client-time-log-report': '/assets/aistudio/client-time-log-report_30d285a7.png',
   'contacts-hub': '/assets/aistudio/contacts-hub_d4188f02.png',
   'create-invoice': '/assets/aistudio/create-invoice_14181f94.png',
   'create-quote': '/assets/aistudio/create-quote_ac24806b.png',
+  'create-reminder': '/assets/aistudio/create-reminder_3f3da0ab.png',
   'crm-hub': '/assets/aistudio/crm-hub_a4bd7e16.png',
   'document-manager': '/assets/aistudio/document-manager_67d59f0a.png',
   'employee-time-log-report': '/assets/aistudio/employee-time-log-report_929e083c.png',
@@ -52,10 +55,12 @@ export const OGEEMO_ICON_PATHS = {
   'my-ledger': '/assets/aistudio/my-ledger_1af358b3.png',
   'my-menu': '/assets/aistudio/my-menu_20b873d5.png',
   'ogeemo-community': '/assets/aistudio/ogeemo-community_c69ec41e.png',
+  'ogeemo-method': '/assets/aistudio/ogeemo-method_78fa5e69.png',
   'ogeemo-web': '/assets/aistudio/ogeemo-web_8461930d.png',
   'payroll-history': '/assets/aistudio/payroll-history_cb836c98.png',
   'payroll-settings': '/assets/aistudio/payroll-settings_c3bae229.png',
   'petty-cash': '/assets/aistudio/petty-cash_d41984c5.png',
+  'planning-rituals': '/assets/aistudio/planning-rituals_e995794a.png',
   'products-and-services': '/assets/aistudio/products-and-services_1ffc04f5.png',
   'project-status': '/assets/aistudio/project-status_af47c9c7.png',
   'projects': '/assets/aistudio/projects_c571f580.png',
@@ -96,6 +101,15 @@ export interface OgeemoIconProps extends OgeemoIconComponentProps {
   framed?: boolean;
 }
 
+const UNFRAMED_OGEEMO_ICONS = new Set<OgeemoIconName>([
+  'info',
+  'planning-rituals',
+  'create-reminder',
+  'calendar-guide',
+  'ogeemo-method',
+  'calendar-settings',
+]);
+
 export function OgeemoIcon({
   name,
   className,
@@ -105,7 +119,7 @@ export function OgeemoIcon({
 }: OgeemoIconProps) {
   const src = OGEEMO_ICON_PATHS[name];
   const isDecorative = alt === '' && ariaHidden === undefined;
-  const shouldFrame = framed ?? name !== 'info';
+  const shouldFrame = framed ?? !UNFRAMED_OGEEMO_ICONS.has(name);
 
   return (
     <img
@@ -153,13 +167,13 @@ export const OGEEMO_ICON_BY_HREF: Record<string, OgeemoIconName> = {
   '/knowledge-base': 'knowledge-base',
   '/learn': 'learn-ogeemo',
   '/learn/guides/activity-manager': 'activity-manager',
-  '/learn/guides/gtd': 'to-do-list',
-  '/learn/guides/calendar': 'calendar',
+  '/learn/guides/gtd': 'ogeemo-method',
+  '/learn/guides/calendar': 'calendar-guide',
   '/learn/guides/meetings': 'meetings',
   '/learn/guides/projects': 'projects',
   '/learn/guides/document-manager': 'document-manager',
   '/learn/guides/customize-shortcuts': 'manage-my-menu',
-  '/learn/guides/rituals': 'workflows',
+  '/learn/guides/rituals': 'planning-rituals',
   '/learn/guides/bookkeeping': 'accounting-hub',
   '/learn/guides/invoices': 'create-invoice',
   '/learn/guides/quotes': 'quote-manager',
@@ -194,7 +208,7 @@ export const OGEEMO_ICON_BY_HREF: Record<string, OgeemoIconName> = {
   '/tools/image-generator': 'image-generator',
   '/settings': 'settings',
   '/settings/site-images': 'image-manager',
-  '/settings/rituals': 'workflows',
+  '/settings/rituals': 'planning-rituals',
   '/image-manager': 'image-manager',
   '/backup': 'backups',
   '/user-manager': 'user-manager',
@@ -206,6 +220,7 @@ export const OGEEMO_ICON_BY_HREF: Record<string, OgeemoIconName> = {
   '/project-status': 'project-status',
   '/to-do': 'to-do-list',
   '/calendar': 'calendar',
+  '/calendar/reminders': 'create-reminder',
   '/document-manager': 'document-manager',
   '/user-notes': 'user-notes',
   '/meetings': 'meetings',

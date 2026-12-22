@@ -150,13 +150,13 @@ const LEARN_GUIDES: { group: string; guides: { slug: string; title: string; desc
     group: 'Workspace guides',
     guides: [
       { slug: 'activity-manager', title: 'Activity Manager', description: 'Plan and run your day: events, tasks, and follow-ups in one place.', icon: 'activity-manager' },
-      { slug: 'gtd', title: 'Tasks, projects and GTD', description: 'How work flows through Ogeemo, from idea to done.', icon: 'to-do-list' },
-      { slug: 'calendar', title: 'Calendar', description: 'Scheduling, reminders, and planning rituals on one calendar.', icon: 'calendar' },
+      { slug: 'gtd', title: 'Tasks, projects and GTD', description: 'How work flows through Ogeemo, from idea to done.', icon: 'ogeemo-method' },
+      { slug: 'calendar', title: 'Calendar', description: 'Scheduling, reminders, and planning rituals on one calendar.', icon: 'calendar-guide' },
       { slug: 'meetings', title: 'Meetings & agendas', description: 'Build meeting agendas and send them to the calendar.', icon: 'meetings' },
       { slug: 'projects', title: 'Projects', description: 'Group related work together and track it to completion.', icon: 'projects' },
       { slug: 'document-manager', title: 'Document Manager', description: 'Keep paperwork beside the records it belongs to.', icon: 'document-manager' },
       { slug: 'customize-shortcuts', title: 'Manage Shortcuts', description: 'Choose the Ogeemo tools you want available from My Menu.', icon: 'manage-my-menu' },
-      { slug: 'rituals', title: 'Daily & weekly rituals', description: 'Set up the routines that keep your business on schedule.', icon: 'workflows' },
+      { slug: 'rituals', title: 'Daily & weekly rituals', description: 'Set up the routines that keep your business on schedule.', icon: 'planning-rituals' },
     ],
   },
   {

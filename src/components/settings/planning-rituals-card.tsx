@@ -5,12 +5,16 @@ import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "@/comp
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
 
 export function PlanningRitualsCard() {
     return (
         <Card>
             <CardHeader className="bg-primary/5 border-b">
-                <CardTitle className="text-base">Planning Rituals</CardTitle>
+                <CardTitle className="flex items-center gap-2 text-base">
+                    <OgeemoIcon name="planning-rituals" className="h-5 w-5" />
+                    Planning Rituals
+                </CardTitle>
                 <CardDescription>Configure your automated daily and weekly planning sessions to build a routine of focus and clarity.</CardDescription>
             </CardHeader>
             <CardFooter>

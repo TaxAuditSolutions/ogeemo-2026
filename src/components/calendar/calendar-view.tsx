@@ -19,15 +19,12 @@ import {
 import {
   ChevronLeft,
   ChevronRight,
-  Settings,
   Calendar as CalendarIcon,
   X,
-  BellRing,
-  BrainCircuit,
   ChevronDown,
   ArrowRight,
 } from 'lucide-react';
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -552,7 +549,7 @@ export function CalendarView() {
                     <TooltipTrigger asChild>
                         <Button variant="outline" asChild size="sm">
                             <Link href="/learn/guides/calendar">
-                                <OgeemoIcon name="learn-ogeemo" className="mr-2 h-4 w-4" /> Instructions
+                                <OgeemoIcon name="calendar-guide" className="mr-2 h-4 w-4" /> Instructions
                             </Link>
                         </Button>
                     </TooltipTrigger>
@@ -631,7 +628,7 @@ export function CalendarView() {
                   <TooltipTrigger asChild>
                     <Button asChild variant="ghost" size="icon">
                       <Link href="/settings/rituals">
-                        <BrainCircuit className="h-4 w-4" />
+                        <OgeemoIcon name="planning-rituals" className="h-5 w-5" />
                       </Link>
                     </Button>
                   </TooltipTrigger>
@@ -643,7 +640,7 @@ export function CalendarView() {
                   <TooltipTrigger asChild>
                     <Button asChild variant="ghost" size="icon">
                       <Link href="/calendar/reminders">
-                        <BellRing className="h-4 w-4" />
+                        <OgeemoIcon name="create-reminder" className="h-5 w-5" />
                       </Link>
                     </Button>
                   </TooltipTrigger>
@@ -655,7 +652,7 @@ export function CalendarView() {
                   <TooltipTrigger asChild>
                     <Button asChild variant="ghost" size="icon">
                       <Link href="/learn/guides/gtd">
-                        <OgeemoIcon name="learn-ogeemo" className="h-5 w-5" />
+                        <OgeemoIcon name="ogeemo-method" className="h-5 w-5" />
                       </Link>
                     </Button>
                   </TooltipTrigger>
@@ -667,7 +664,7 @@ export function CalendarView() {
                   <TooltipTrigger asChild>
                     <Button asChild variant="ghost" size="icon">
                       <Link href="/learn/guides/calendar">
-                        <Info className="h-4 w-4" />
+                        <OgeemoIcon name="calendar-guide" className="h-5 w-5" />
                       </Link>
                     </Button>
                   </TooltipTrigger>
@@ -675,14 +672,20 @@ export function CalendarView() {
                     <p>How to use the calendar</p>
                   </TooltipContent>
                 </Tooltip>
-              </TooltipProvider>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Settings">
-                    <Settings className="h-4 w-4" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-80">
+                <Popover>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <PopoverTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label="Display Settings">
+                          <OgeemoIcon name="calendar-settings" className="h-5 w-5" />
+                        </Button>
+                      </PopoverTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">
+                      <p>Display Settings</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <PopoverContent className="w-80">
                   <div>
                     <div className="grid gap-4">
                       <div className="space-y-2">
@@ -741,8 +744,9 @@ export function CalendarView() {
                       </PopoverClose>
                     </div>
                   </div>
-                </PopoverContent>
-              </Popover>
+                  </PopoverContent>
+                </Popover>
+              </TooltipProvider>
             </div>
           </div>
         </div>

@@ -258,7 +258,7 @@ const TimeSlot = ({
       className={cn(
         'relative h-full flex items-start p-1 gap-1 group cursor-text hover:bg-slate-50/80 dark:hover:bg-slate-900/40 transition-colors',
         isOver && canDrop && 'bg-emerald-100/55 dark:bg-emerald-900/35 ring-1 ring-inset ring-emerald-500/50',
-        slot < slotsPerHour - 1 && 'border-b border-dashed border-slate-200/75 dark:border-slate-800/75'
+        slot < slotsPerHour - 1 && 'border-b border-dashed border-slate-300 dark:border-slate-600'
       )}
     >
       <div className="flex-1 flex flex-col gap-1 w-full h-full min-w-0">
@@ -1214,7 +1214,7 @@ export function CalendarView() {
               </SelectContent>
             </Select>
 
-            {/* Display Settings Popover with Custom Icon & Hover Tooltip */}
+            {/* Time Settings Popover with Custom Icon & Hover Tooltip */}
             <TooltipProvider delayDuration={200}>
               <Popover>
                 <Tooltip>
@@ -1223,24 +1223,24 @@ export function CalendarView() {
                       <Button
                         variant="outline"
                         size="sm"
-                        aria-label="Display Settings"
+                        aria-label="Time Settings"
                         className="h-9 px-3 text-xs font-medium border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 whitespace-nowrap"
                       >
                         <OgeemoIcon name="calendar-settings" className="mr-1.5 h-4 w-4" />
-                        <span>Display settings</span>
+                        <span>Time settings</span>
                         <ChevronDown className="ml-1.5 h-3.5 w-3.5 text-slate-400" />
                       </Button>
                     </PopoverTrigger>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">
-                    <p>Display Settings</p>
+                    <p>Time Settings</p>
                   </TooltipContent>
                 </Tooltip>
                 <PopoverContent align="end" className="w-80 border-slate-200 dark:border-slate-800">
                   <div className="grid gap-4">
                     <div className="space-y-1">
                       <h4 className="font-semibold text-sm leading-none text-slate-900 dark:text-slate-100">
-                        Display Settings
+                        Time Settings
                       </h4>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         Choose visible hours for your day. Click any hour label on the grid to customize its number of time slots.
@@ -1464,10 +1464,10 @@ export function CalendarView() {
                 onQuickExpand={handleQuickExpand}
               />
             ) : (
-              <div className="flex flex-1 min-h-0 flex-col rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
+              <div className="flex flex-1 min-h-0 flex-col rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
                 {/* Day Column Headers */}
-                <div className="grid grid-cols-[5.25rem,1fr] border-b border-slate-200/80 dark:border-slate-800 shrink-0">
-                  <div className="border-r border-slate-200/75 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30" />
+                <div className="grid grid-cols-[5.25rem,1fr] border-b border-slate-300 dark:border-slate-700 shrink-0">
+                  <div className="border-r border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30" />
                   <div
                     className="grid"
                     style={{ gridTemplateColumns: `repeat(${visibleColCount}, minmax(0, 1fr))` }}
@@ -1492,7 +1492,7 @@ export function CalendarView() {
                           className={cn(
                             'py-2.5 px-1 flex flex-col items-center justify-center gap-0.5 transition-colors',
                             index < visibleColCount - 1 &&
-                              'border-r border-slate-200/75 dark:border-slate-800',
+                              'border-r border-slate-300 dark:border-slate-700',
                             todayCol
                               ? 'bg-emerald-50/45 dark:bg-emerald-950/20'
                               : 'hover:bg-slate-50/80 dark:hover:bg-slate-900/40',
@@ -1527,8 +1527,8 @@ export function CalendarView() {
                 </div>
 
                 {/* All-Day Strip */}
-                <div className="grid grid-cols-[5.25rem,1fr] border-b border-slate-200/80 dark:border-slate-800 shrink-0">
-                  <div className="border-r border-slate-200/75 dark:border-slate-800 flex items-center justify-end pr-2.5 py-2 bg-slate-50/30 dark:bg-slate-900/20">
+                <div className="grid grid-cols-[5.25rem,1fr] border-b border-slate-300 dark:border-slate-700 shrink-0">
+                  <div className="border-r border-slate-300 dark:border-slate-700 flex items-center justify-end pr-2.5 py-2 bg-slate-50/40 dark:bg-slate-900/20">
                     <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       All day
                     </span>
@@ -1545,7 +1545,7 @@ export function CalendarView() {
                           key={date.toISOString()}
                           className={cn(
                             index < visibleColCount - 1 &&
-                              'border-r border-slate-200/75 dark:border-slate-800'
+                              'border-r border-slate-300 dark:border-slate-700'
                           )}
                         >
                           <AllDayDropZone
@@ -1584,10 +1584,10 @@ export function CalendarView() {
                     return (
                       <div
                         key={hour}
-                        className="flex border-b border-slate-200/75 dark:border-slate-800 last:border-b-0"
+                        className="flex border-b border-slate-300 dark:border-slate-700 last:border-b-0"
                       >
                         {/* Per-Hour Variable Slot Selector Gutter */}
-                        <div className="w-[5.25rem] shrink-0 border-r border-slate-200/75 dark:border-slate-800 bg-slate-50/25 dark:bg-slate-900/15 flex items-start justify-end p-1">
+                        <div className="w-[5.25rem] shrink-0 border-r border-slate-300 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-900/15 flex items-start justify-end p-1">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button
@@ -1653,7 +1653,7 @@ export function CalendarView() {
                                 className={cn(
                                   'relative grid',
                                   index < visibleColCount - 1 &&
-                                    'border-r border-slate-200/75 dark:border-slate-800',
+                                    'border-r border-slate-300 dark:border-slate-700',
                                   todayCol && 'bg-emerald-50/25 dark:bg-emerald-950/10'
                                 )}
                                 style={{

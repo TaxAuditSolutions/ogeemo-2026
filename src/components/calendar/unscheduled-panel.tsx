@@ -146,7 +146,7 @@ export function UnscheduledPanel({
         drop(node);
       }}
       className={cn(
-        'w-full lg:w-[272px] xl:w-[296px] shrink-0 flex flex-col rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden transition-colors',
+        'w-full lg:w-[272px] xl:w-[296px] shrink-0 flex flex-col rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden transition-colors',
         isOver && canDrop && 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/30 dark:bg-emerald-950/20'
       )}
     >

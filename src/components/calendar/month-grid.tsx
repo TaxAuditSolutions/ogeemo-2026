@@ -100,7 +100,7 @@ function MonthDayCell({
       }}
       title={isEntering ? undefined : `Click to add a note on ${format(date, 'MMM d')}`}
       className={cn(
-        'min-h-[118px] p-1.5 flex flex-col gap-1 border-b border-r border-slate-200/75 dark:border-slate-800 transition-colors cursor-text',
+        'min-h-[118px] p-1.5 flex flex-col gap-1 border-b border-r border-slate-300 dark:border-slate-700 transition-colors cursor-text',
         !inCurrentMonth && 'bg-slate-50/55 dark:bg-slate-900/35',
         today && 'bg-emerald-50/35 dark:bg-emerald-950/20',
         isOver && canDrop && 'bg-emerald-100/50 dark:bg-emerald-900/35 ring-1 ring-inset ring-emerald-500/60'
@@ -269,13 +269,13 @@ export function MonthGrid({
   );
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-[0_1px_3px_rgba(15,23,42,0.03)] overflow-hidden">
+    <div className="flex flex-1 min-h-0 flex-col rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
       {/* Weekday Header */}
-      <div className="grid grid-cols-7 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 shrink-0">
+      <div className="grid grid-cols-7 border-b border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40 shrink-0">
         {WEEKDAY_LABELS.map((day) => (
           <div
             key={day}
-            className="py-2.5 px-2 text-center text-xs font-medium text-slate-500 dark:text-slate-400 border-r last:border-r-0 border-slate-200/70 dark:border-slate-800"
+            className="py-2.5 px-2 text-center text-xs font-medium text-slate-600 dark:text-slate-300 border-r last:border-r-0 border-slate-300 dark:border-slate-700"
           >
             {day}
           </div>

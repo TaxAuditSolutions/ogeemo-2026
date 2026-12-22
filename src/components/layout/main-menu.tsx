@@ -305,7 +305,7 @@ export function MainMenu() {
     // Save the view currently shown (All / Groups / Shortcuts) as the one the
     // sidebar opens with on later visits. Same preference as Settings >
     // Sidebar Layout, so both places stay in step.
-    const VIEW_LABELS: Record<typeof view, string> = { fullMenu: 'All', grouped: 'Groups', dashboard: 'Shortcuts' };
+    const VIEW_LABELS: Record<typeof view, string> = { fullMenu: 'All', grouped: 'Groups', dashboard: 'My Menu' };
     const savedView = preferences?.defaultSidebarView || 'grouped';
     const isViewSaved = savedView === view;
 
@@ -362,25 +362,46 @@ export function MainMenu() {
     return (
         <div className="flex flex-col h-full p-2">
             <div className="mb-2 flex items-center gap-1 rounded-md bg-muted p-1 text-black group-data-[collapsible=icon]:hidden">
-                {([
-                    { value: 'fullMenu', label: 'All', Icon: Menu },
-                    { value: 'grouped', label: 'Groups', Icon: Layers },
-                    { value: 'dashboard', label: 'Shortcuts', Icon: Star },
-                ] as const).map(({ value, label, Icon }) => (
-                    <Button
-                        key={value}
-                        type="button"
-                        variant={view === value ? 'secondary' : 'ghost'}
-                        className="h-8 min-w-0 flex-1 gap-1 px-1 text-[11px] text-black"
-                        onClick={() => setView(value)}
-                        aria-pressed={view === value}
-                        aria-label={`Show ${label} sidebar view`}
-                    >
-                        <Icon className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{label}</span>
-                    </Button>
-                ))}
                 <TooltipProvider>
+                    {([
+                        {
+                            value: 'fullMenu',
+                            label: 'All',
+                            Icon: Menu,
+                            tooltip: 'Show every Ogeemo module in one searchable list',
+                        },
+                        {
+                            value: 'grouped',
+                            label: 'Groups',
+                            Icon: Layers,
+                            tooltip: 'Browse Ogeemo modules organized by category',
+                        },
+                        {
+                            value: 'dashboard',
+                            label: 'My Menu',
+                            Icon: Star,
+                            tooltip: 'Show only your personalized My Menu shortcuts',
+                        },
+                    ] as const).map(({ value, label, Icon, tooltip }) => (
+                        <Tooltip key={value}>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant={view === value ? 'secondary' : 'ghost'}
+                                    className="h-8 min-w-0 flex-1 gap-1 px-1 text-[11px] text-black"
+                                    onClick={() => setView(value)}
+                                    aria-pressed={view === value}
+                                    aria-label={`Show ${label} sidebar view`}
+                                >
+                                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="truncate">{label}</span>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom">
+                                <p>{tooltip}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    ))}
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button

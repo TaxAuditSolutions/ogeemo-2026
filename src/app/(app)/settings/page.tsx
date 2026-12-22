@@ -262,7 +262,7 @@ export default function SettingsPage() {
                 {([
                   ['grouped', 'Groups'],
                   ['fullMenu', 'Full Menu'],
-                  ['dashboard', 'Shortcuts'],
+                  ['dashboard', 'My Menu'],
                 ] as [SidebarViewType, string][]).map(([value, label]) => (
                   <Button
                     key={value}

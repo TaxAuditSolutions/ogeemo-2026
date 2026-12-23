@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { collection, onSnapshot, query, Unsubscribe } from 'firebase/firestore';
-import { getFirebaseServices, isFirebaseConfigured } from '@/firebase';
+import { getFirebaseServices } from '@/firebase';
 import { useToast } from './use-toast';
 
 export interface SiteImage {
@@ -18,13 +18,10 @@ export function useSiteImages() {
     const { toast } = useToast();
 
     useEffect(() => {
-        if (!isFirebaseConfigured()) {
-            setIsLoading(false);
-            return;
-        }
         try {
             setServices(getFirebaseServices());
-        } catch {
+        } catch (error) {
+            console.warn('Site images: Firebase services unavailable during prerender or build.', error);
             setIsLoading(false);
         }
     }, []);

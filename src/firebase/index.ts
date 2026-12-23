@@ -18,10 +18,6 @@ interface FirebaseServices {
 
 let services: FirebaseServices | null = null;
 
-export function isFirebaseConfigured(): boolean {
-  return Boolean(firebaseConfig.apiKey && firebaseConfig.apiKey.trim());
-}
-
 /**
  * Initializes and returns Firebase client services.
  * Implements the singleton pattern to ensure one instance across the client.
@@ -29,10 +25,6 @@ export function isFirebaseConfigured(): boolean {
 export function getFirebaseServices(): FirebaseServices {
   if (services) {
     return services;
-  }
-
-  if (!isFirebaseConfigured()) {
-    throw new Error('Firebase client API key is not configured (NEXT_PUBLIC_FIREBASE_API_KEY).');
   }
 
   const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
@@ -51,9 +43,6 @@ export function getFirebaseServices(): FirebaseServices {
  * Ensures the default app is initialized if it hasn't been already.
  */
 export function initializeFirebase() {
-    if (!firebaseConfig.apiKey) {
-        return;
-    }
     if (getApps().length === 0) {
         initializeApp(firebaseConfig);
     }

@@ -15,6 +15,7 @@ import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getIncomeTransactions, getExpenseTransactions, addExpenseTransaction, type IncomeTransaction, type ExpenseTransaction } from '@/core/accounting-service';
 import { AccountingPageHeader } from '@/components/accounting/page-header';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { t2125ExpenseCategories } from '@/data/standard-expense-categories';
@@ -150,7 +151,10 @@ export default function SalesTaxPage() {
         <div className="p-4 sm:p-6 space-y-6 text-black">
             <AccountingPageHeader pageTitle="Sales Tax" hubPath="/accounting/tax" hubLabel="Tax Center" />
             <header className="text-center">
-                <h1 className="text-3xl font-bold font-headline text-primary">Sales Tax Calculator</h1>
+                <div className="flex items-center justify-center gap-3 mb-2">
+                    <OgeemoIcon name="sales-tax-calculator" className="h-11 w-11" />
+                    <h1 className="text-3xl font-bold font-headline text-primary">Sales Tax Calculator</h1>
+                </div>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
                     Select a date range to calculate your net sales tax for the period.
                 </p>

@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Sparkles, LayoutDashboard, Wand2, Users, Calendar,
-  Landmark, Bot, HeartHandshake, type LucideIcon,
+  ArrowLeft, ArrowRight, Bot,
 } from 'lucide-react';
+import { OGEEMO_ICONS, OgeemoIcon, type OgeemoIconName, type OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 
 interface LearnStep {
   id: string;
-  icon: LucideIcon;
+  icon: OgeemoMenuIcon;
   title: string;
   description: string;
   links: Array<{ label: string; href: string }>;
@@ -23,7 +23,7 @@ interface LearnStep {
 const LEARN_STEPS: LearnStep[] = [
   {
     id: 'what-is-ogeemo',
-    icon: Sparkles,
+    icon: OGEEMO_ICONS['ogeemo-web'],
     title: 'What Ogeemo is',
     description:
       'One place for your whole operation — built on a record-keeping discipline: everything captured, everything findable. Start by reading the credo behind it.',
@@ -31,7 +31,7 @@ const LEARN_STEPS: LearnStep[] = [
   },
   {
     id: 'action-manager',
-    icon: LayoutDashboard,
+    icon: OGEEMO_ICONS['my-menu'],
     title: 'Start with My Menu',
     description:
       'Your dashboard and the heartbeat of Ogeemo — tasks, actions, and your day at a glance. Spend real time here; everything else orbits it.',
@@ -39,7 +39,7 @@ const LEARN_STEPS: LearnStep[] = [
   },
   {
     id: 'make-it-yours',
-    icon: Wand2,
+    icon: OGEEMO_ICONS['manage-my-menu'],
     title: 'Make it your own',
     description:
       'Shortcuts are one-click launchers that shape Ogeemo around the way you work. Learn them once, then shape the workspace around how you work.',
@@ -50,7 +50,7 @@ const LEARN_STEPS: LearnStep[] = [
   },
   {
     id: 'people-records',
-    icon: Users,
+    icon: OGEEMO_ICONS['contacts-hub'],
     title: 'Your people & records',
     description:
       'Contacts is your data home — every person and relationship. The Document Manager keeps the paperwork right beside it.',
@@ -61,7 +61,7 @@ const LEARN_STEPS: LearnStep[] = [
   },
   {
     id: 'time-meetings',
-    icon: Calendar,
+    icon: OGEEMO_ICONS['calendar'],
     title: 'Time, tasks & meetings',
     description:
       'The Calendar, To-Do list, and Activity Manager keep your day moving — schedule, track, and never lose a follow-up.',
@@ -72,7 +72,7 @@ const LEARN_STEPS: LearnStep[] = [
   },
   {
     id: 'money',
-    icon: Landmark,
+    icon: OGEEMO_ICONS['accounting-hub'],
     title: 'The money side',
     description:
       'Invoices, quotes, receivables — and the Audit-Ready ledger that keeps you ahead of the tax conversation instead of behind it.',
@@ -91,7 +91,7 @@ const LEARN_STEPS: LearnStep[] = [
   },
   {
     id: 'people-behind',
-    icon: HeartHandshake,
+    icon: OGEEMO_ICONS['ogeemo-community'],
     title: 'The people behind Ogeemo',
     description:
       'You are not alone in here. Mentors, support, and mediation are one click away whenever you need a human.',
@@ -99,26 +99,26 @@ const LEARN_STEPS: LearnStep[] = [
   },
 ];
 
-const OVERVIEW_BENEFITS: Array<{ title: string; description: string; icon: LucideIcon }> = [
+const OVERVIEW_BENEFITS: Array<{ title: string; description: string; icon: OgeemoMenuIcon }> = [
   {
     title: 'Find client information faster',
     description: 'Keep contacts, projects, tasks, documents and schedules connected, so the context behind your work is easier to find.',
-    icon: Users,
+    icon: OGEEMO_ICONS['contacts-hub'],
   },
   {
     title: 'Make more of your time visible',
     description: 'Plan appointments and record activities or time, including the short work sessions that are easy to overlook.',
-    icon: Calendar,
+    icon: OGEEMO_ICONS['calendar'],
   },
   {
     title: 'Reduce repeated data entry',
     description: 'Carry connected information from daily work into quotes, invoices and BKS (Bookkeeping Kept Simple) records.',
-    icon: Landmark,
+    icon: OGEEMO_ICONS['accounting-hub'],
   },
   {
     title: 'Keep a clearer review trail',
     description: 'Keep supporting documents beside financial records so accounting reviews and tax preparation start with better organized information.',
-    icon: BookOpen,
+    icon: OGEEMO_ICONS['audit-readiness'],
   },
 ];
 
@@ -145,37 +145,37 @@ const QUICK_START_STEPS: Array<{
 ];
 
 /** Every tool guide, as chapters of the Learn Ogeemo library (docs/help-standard.md). */
-const LEARN_GUIDES: { group: string; guides: { slug: string; title: string; description: string }[] }[] = [
+const LEARN_GUIDES: { group: string; guides: { slug: string; title: string; description: string; icon: OgeemoIconName }[] }[] = [
   {
     group: 'Workspace guides',
     guides: [
-      { slug: 'activity-manager', title: 'Activity Manager', description: 'Plan and run your day: events, tasks, and follow-ups in one place.' },
-      { slug: 'gtd', title: 'Tasks, projects and GTD', description: 'How work flows through Ogeemo, from idea to done.' },
-      { slug: 'calendar', title: 'Calendar', description: 'Scheduling, reminders, and planning rituals on one calendar.' },
-      { slug: 'meetings', title: 'Meetings & agendas', description: 'Build meeting agendas and send them to the calendar.' },
-      { slug: 'projects', title: 'Projects', description: 'Group related work together and track it to completion.' },
-      { slug: 'document-manager', title: 'Document Manager', description: 'Keep paperwork beside the records it belongs to.' },
-      { slug: 'customize-shortcuts', title: 'Manage Shortcuts', description: 'Choose the Ogeemo tools you want available from My Menu.' },
-      { slug: 'rituals', title: 'Daily & weekly rituals', description: 'Set up the routines that keep your business on schedule.' },
+      { slug: 'activity-manager', title: 'Activity Manager', description: 'Plan and run your day: events, tasks, and follow-ups in one place.', icon: 'activity-manager' },
+      { slug: 'gtd', title: 'Tasks, projects and GTD', description: 'How work flows through Ogeemo, from idea to done.', icon: 'ogeemo-method' },
+      { slug: 'calendar', title: 'Calendar', description: 'Scheduling, reminders, and planning rituals on one calendar.', icon: 'calendar-guide' },
+      { slug: 'meetings', title: 'Meetings & agendas', description: 'Build meeting agendas and send them to the calendar.', icon: 'meetings' },
+      { slug: 'projects', title: 'Projects', description: 'Group related work together and track it to completion.', icon: 'projects' },
+      { slug: 'document-manager', title: 'Document Manager', description: 'Keep paperwork beside the records it belongs to.', icon: 'document-manager' },
+      { slug: 'customize-shortcuts', title: 'Manage Shortcuts', description: 'Choose the Ogeemo tools you want available from My Menu.', icon: 'manage-my-menu' },
+      { slug: 'rituals', title: 'Daily & weekly rituals', description: 'Set up the routines that keep your business on schedule.', icon: 'planning-rituals' },
     ],
   },
   {
     group: 'Accounting guides',
     guides: [
-      { slug: 'bookkeeping', title: 'BKS bookkeeping', description: 'How Ogeemo records money in and money out.' },
-      { slug: 'invoices', title: 'Invoices', description: 'Create, send, and track invoices for your work.' },
-      { slug: 'quotes', title: 'Quotes', description: 'Prepare quotes and turn them into invoices.' },
-      { slug: 'receipt-intake', title: 'Receipt intake', description: 'Get receipts and statements into your books.' },
-      { slug: 'accounting-navigation', title: 'Accounting navigation', description: 'Find your way around the accounting hub.' },
-      { slug: 'inventory', title: 'Inventory', description: 'Add items, update stock, and read the transaction history.' },
+      { slug: 'bookkeeping', title: 'BKS bookkeeping', description: 'How Ogeemo records money in and money out.', icon: 'accounting-hub' },
+      { slug: 'invoices', title: 'Invoices', description: 'Create, send, and track invoices for your work.', icon: 'create-invoice' },
+      { slug: 'quotes', title: 'Quotes', description: 'Prepare quotes and turn them into invoices.', icon: 'quote-manager' },
+      { slug: 'receipt-intake', title: 'Receipt intake', description: 'Get receipts and statements into your books.', icon: 'receipt-intake' },
+      { slug: 'accounting-navigation', title: 'Accounting navigation', description: 'Find your way around the accounting hub.', icon: 'accounting-hub' },
+      { slug: 'inventory', title: 'Inventory', description: 'Add items, update stock, and read the transaction history.', icon: 'inventory' },
     ],
   },
   {
     group: 'Administration guides',
     guides: [
-      { slug: 'user-manager', title: 'User Manager', description: 'Add people and set what they can access.' },
-      { slug: 'user-list', title: 'User list', description: 'See everyone who can sign in to your workspace.' },
-      { slug: 'tenant-manager', title: 'Tenant Manager', description: 'Manage workspaces and how they connect.' },
+      { slug: 'user-manager', title: 'User Manager', description: 'Add people and set what they can access.', icon: 'user-manager' },
+      { slug: 'user-list', title: 'User list', description: 'See everyone who can sign in to your workspace.', icon: 'user-manager' },
+      { slug: 'tenant-manager', title: 'Tenant Manager', description: 'Manage workspaces and how they connect.', icon: 'settings' },
     ],
   },
 ];
@@ -264,8 +264,8 @@ function LearnOgeemoContent() {
         </Button>
 
         <header className="print:hidden mb-8 mt-4">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-            <BookOpen className="h-6 w-6 text-primary" />
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/15 bg-white shadow-sm">
+            <OgeemoIcon name="learn-ogeemo" className="h-10 w-10" />
           </div>
           <h1 className="text-3xl font-bold font-headline text-primary">Learn Ogeemo</h1>
           <p className="text-muted-foreground">
@@ -301,7 +301,7 @@ function LearnOgeemoContent() {
                 </Button>
                 <Button asChild variant="outline">
                   <Link href="#guided-path">
-                    <BookOpen className="mr-2 h-4 w-4" /> Explore the guided path
+                    <OgeemoIcon name="learn-ogeemo" className="mr-2 h-4 w-4" /> Explore the guided path
                   </Link>
                 </Button>
               </div>
@@ -314,8 +314,8 @@ function LearnOgeemoContent() {
               return (
                 <Card key={benefit.title}>
                   <CardContent className="p-4">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
-                      <BenefitIcon className="h-4 w-4 text-primary" />
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-primary/15 bg-white shadow-sm">
+                      <BenefitIcon className="h-8 w-8" />
                     </div>
                     <h3 className="mt-3 text-sm font-semibold">{benefit.title}</h3>
                     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -470,13 +470,18 @@ function LearnOgeemoContent() {
                     key={guide.slug}
                     href={`/learn/guides/${guide.slug}`}
                     data-topic={`guide-${guide.slug}`}
-                    className={`group rounded-lg border p-3 transition-colors hover:border-primary/40 hover:bg-muted/50 ${highlighted === `guide-${guide.slug}` ? 'ring-2 ring-primary' : ''}`}
+                    className={`group flex items-start gap-3 rounded-lg border p-3 transition-colors hover:border-primary/40 hover:bg-muted/50 ${highlighted === `guide-${guide.slug}` ? 'ring-2 ring-primary' : ''}`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold">{guide.title}</span>
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white p-1 shadow-xs">
+                      <OgeemoIcon name={guide.icon} className="h-7 w-7" framed={false} />
                     </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{guide.description}</p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold">{guide.title}</span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{guide.description}</p>
+                    </div>
                   </Link>
                 ))}
               </div>

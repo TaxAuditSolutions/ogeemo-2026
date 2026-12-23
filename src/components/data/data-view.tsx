@@ -1,9 +1,10 @@
 'use client';
 
-import { MoreVertical, Plus, LoaderCircle, Trash2, Pencil, KeyRound, Info, UserPlus } from "lucide-react";
+import { MoreVertical, Plus, LoaderCircle, Trash2, Pencil, KeyRound, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { OgeemoIcon, OgeemoInfoIcon as Info } from "@/components/icons/ogeemo-icons";
 import {
   Card,
   CardContent,
@@ -149,9 +150,14 @@ export function UserListView() {
     <>
       <div className="space-y-6 p-4 sm:p-6">
         <header className="flex items-start justify-between gap-4 text-left">
-          <div>
-            <h1 className="text-3xl font-bold font-headline text-primary">User Manager</h1>
-            <p className="text-muted-foreground">Manage the accounts and permissions for your team.</p>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl border bg-white p-1.5 shadow-xs">
+              <OgeemoIcon name="user-manager" className="h-9 w-9" framed={false} />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold font-headline text-primary">User Manager</h1>
+              <p className="text-muted-foreground">Manage the accounts and permissions for your team.</p>
+            </div>
           </div>
           <Button asChild variant="ghost" size="icon" className="h-9 w-9 rounded-full" aria-label="Open user manager instructions">
             <Link href="/learn/guides/user-manager">

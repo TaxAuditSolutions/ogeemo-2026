@@ -4,7 +4,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { LoaderCircle, Settings, Plus, BookOpen } from 'lucide-react';
+import { LoaderCircle, Plus } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getActionChips, type ActionChipData } from '@/services/project-service';
@@ -57,7 +58,8 @@ export default function ActionManagerDashboardPage() {
   return (
     <div className="p-4 sm:p-6 flex flex-col items-center h-full">
         <header className="text-center mb-6">
-          <div className="flex items-center justify-center gap-1">
+          <div className="flex items-center justify-center gap-2">
+            <OgeemoIcon name="my-menu" className="h-9 w-9" />
             <h1 className="text-3xl font-bold font-headline text-primary">
               My Menu
             </h1>
@@ -81,7 +83,7 @@ export default function ActionManagerDashboardPage() {
                         <TooltipTrigger asChild>
                            <Button asChild variant="outline" className="h-9">
                                 <Link href="/learn/guides/gtd">
-                                    <BookOpen className="mr-2 h-4 w-4" />
+                                    <OgeemoIcon name="ogeemo-method" className="mr-2 h-4 w-4" />
                                     TOM
                                 </Link>
                             </Button>
@@ -92,7 +94,7 @@ export default function ActionManagerDashboardPage() {
                       </Tooltip>
                       <Button asChild variant="outline" className="h-9">
                           <Link href="/action-manager/manage">
-                              <Settings className="mr-2 h-4 w-4" />
+                              <OgeemoIcon name="manage-my-menu" className="mr-2 h-4 w-4" />
                               Manage My Menu
                           </Link>
                       </Button>

@@ -12,7 +12,8 @@ import { useUserPreferences } from '@/hooks/use-user-preferences';
 import { DraggableMenuItem } from './DraggableMenuItem';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { Save, Briefcase, Users, Users2, Bot, BarChart3, Settings, ExternalLink, PlayCircle, ClipboardList, Landmark, Crown, Chrome, Pin, PinOff, Search, X, ArrowDownAZ, ArrowUpZA, ChevronDown, Menu, Layers, Star } from 'lucide-react';
+import { Save, ExternalLink, Crown, Pin, PinOff, Search, X, ArrowDownAZ, ArrowUpZA, ChevronDown, Menu, Layers, Star } from 'lucide-react';
+import { OGEEMO_ICONS, OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getActionChips } from '@/services/project-service';
@@ -32,17 +33,17 @@ export const groupedMenuItems: Record<string, { icon: any; items: string[]; mast
     // Core workflow first (customer -> project -> work -> schedule -> time,
     // OG-065), then personal extras. Contacts/Projects also remain in their
     // module groups - cross-group duplication already has precedent.
-    Workspace: { icon: Briefcase, items: WORKSPACE_GROUP_ITEMS },
-    Relationships: { icon: Users, items: ['/contacts', '/crm/plan'] },
+    Workspace: { icon: OGEEMO_ICONS['my-menu'], items: WORKSPACE_GROUP_ITEMS },
+    Relationships: { icon: OGEEMO_ICONS['contacts-hub'], items: ['/contacts', '/crm/plan'] },
     // People = your internal team (workers, HR, leave); Relationships stays
     // outward-facing (contacts, leads).
-    People: { icon: Users2, items: ['/workers', '/hr-manager', '/hr-manager/time-off'] },
-    Operations: { icon: Bot, items: ['/projects/all', '/project-status', '/accounting'] },
-    Accounting: { icon: Landmark, items: ['/accounting', '/accounting/ai-audit', '/accounting/audit-readiness', '/accounting/invoices/create', '/accounting/quotes/create', '/accounting/quotes', '/accounting/accounts-receivable', '/accounting/service-items'] },
-    Reports: { icon: ClipboardList, items: ['/reports', '/reports/work-activity', '/reports/client-statement', '/reports/time-log', '/reports/client-time-log', '/reports/search'] },
-    Growth: { icon: BarChart3, items: ['/feedback', '/', '/marketing-manager', '/idea-board'] },
-    Administration: { icon: Settings, items: ['/image-manager', '/backup', '/tools/image-generator', '/user-manager'] },
-    'Google Apps': { icon: Chrome, items: ['/google'] },
+    People: { icon: OGEEMO_ICONS['hr-hub'], items: ['/workers', '/hr-manager', '/hr-manager/time-off'] },
+    Operations: { icon: OGEEMO_ICONS['projects'], items: ['/projects/all', '/project-status', '/accounting'] },
+    Accounting: { icon: OGEEMO_ICONS['accounting-hub'], items: ['/accounting', '/accounting/ai-audit', '/accounting/audit-readiness', '/accounting/invoices/create', '/accounting/quotes/create', '/accounting/quotes', '/accounting/accounts-receivable', '/accounting/service-items'] },
+    Reports: { icon: OGEEMO_ICONS['reports-hub'], items: ['/reports', '/reports/work-activity', '/reports/client-statement', '/reports/time-log', '/reports/client-time-log', '/reports/search'] },
+    Growth: { icon: OGEEMO_ICONS['marketing'], items: ['/feedback', '/', '/marketing-manager', '/idea-board'] },
+    Administration: { icon: OGEEMO_ICONS['settings'], items: ['/image-manager', '/backup', '/tools/image-generator', '/user-manager'] },
+    'Google Apps': { icon: OGEEMO_ICONS['google-apps'], items: ['/google'] },
 };
 
 const GroupedMenuView = memo(({ pathname, isAdmin, isMasterTenant, accessLevel, workspaceItems }: { pathname: string, isAdmin: boolean, isMasterTenant: boolean, accessLevel: string | null, workspaceItems: string[] }) => (
@@ -60,7 +61,7 @@ const GroupedMenuView = memo(({ pathname, isAdmin, isMasterTenant, accessLevel, 
                     <AccordionItem value="google-apps" key="google-apps" className="border-b-0">
                         <AccordionTrigger aria-label="Google Apps" className="p-0 hover:no-underline group-data-[collapsible=icon]:[&>svg]:hidden">
                             <div className="flex h-9 w-full items-center justify-start gap-2 rounded-md p-2 text-sm font-bold text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center">
-                                <Chrome className="h-4 w-4" />
+                                <OgeemoIcon name="google-apps" className="h-5 w-5" />
                                 <span className="group-data-[collapsible=icon]:hidden">Google Apps</span>
                             </div>
                         </AccordionTrigger>
@@ -110,7 +111,7 @@ const GroupedMenuView = memo(({ pathname, isAdmin, isMasterTenant, accessLevel, 
                 <AccordionItem value={groupName} key={groupName} className="border-b-0">
                     <AccordionTrigger aria-label={groupName} className="p-0 hover:no-underline group-data-[collapsible=icon]:[&>svg]:hidden">
                         <div className="flex h-9 w-full items-center justify-start gap-2 rounded-md p-2 text-sm font-bold text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center">
-                            <CategoryIcon className="h-4 w-4" />
+                            <CategoryIcon className="h-5 w-5 shrink-0" />
                             <span className="group-data-[collapsible=icon]:hidden">{groupName}</span>
                         </div>
                     </AccordionTrigger>
@@ -304,7 +305,7 @@ export function MainMenu() {
     // Save the view currently shown (All / Groups / Shortcuts) as the one the
     // sidebar opens with on later visits. Same preference as Settings >
     // Sidebar Layout, so both places stay in step.
-    const VIEW_LABELS: Record<typeof view, string> = { fullMenu: 'All', grouped: 'Groups', dashboard: 'Shortcuts' };
+    const VIEW_LABELS: Record<typeof view, string> = { fullMenu: 'All', grouped: 'Groups', dashboard: 'My Menu' };
     const savedView = preferences?.defaultSidebarView || 'grouped';
     const isViewSaved = savedView === view;
 
@@ -361,25 +362,46 @@ export function MainMenu() {
     return (
         <div className="flex flex-col h-full p-2">
             <div className="mb-2 flex items-center gap-1 rounded-md bg-muted p-1 text-black group-data-[collapsible=icon]:hidden">
-                {([
-                    { value: 'fullMenu', label: 'All', Icon: Menu },
-                    { value: 'grouped', label: 'Groups', Icon: Layers },
-                    { value: 'dashboard', label: 'Shortcuts', Icon: Star },
-                ] as const).map(({ value, label, Icon }) => (
-                    <Button
-                        key={value}
-                        type="button"
-                        variant={view === value ? 'secondary' : 'ghost'}
-                        className="h-8 min-w-0 flex-1 gap-1 px-1 text-[11px] text-black"
-                        onClick={() => setView(value)}
-                        aria-pressed={view === value}
-                        aria-label={`Show ${label} sidebar view`}
-                    >
-                        <Icon className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{label}</span>
-                    </Button>
-                ))}
                 <TooltipProvider>
+                    {([
+                        {
+                            value: 'fullMenu',
+                            label: 'All',
+                            Icon: Menu,
+                            tooltip: 'Show every Ogeemo module in one searchable list',
+                        },
+                        {
+                            value: 'grouped',
+                            label: 'Groups',
+                            Icon: Layers,
+                            tooltip: 'Browse Ogeemo modules organized by category',
+                        },
+                        {
+                            value: 'dashboard',
+                            label: 'My Menu',
+                            Icon: Star,
+                            tooltip: 'Show only your personalized My Menu shortcuts',
+                        },
+                    ] as const).map(({ value, label, Icon, tooltip }) => (
+                        <Tooltip key={value}>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant={view === value ? 'secondary' : 'ghost'}
+                                    className="h-8 min-w-0 flex-1 gap-1 px-1 text-[11px] text-black"
+                                    onClick={() => setView(value)}
+                                    aria-pressed={view === value}
+                                    aria-label={`Show ${label} sidebar view`}
+                                >
+                                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="truncate">{label}</span>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom">
+                                <p>{tooltip}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    ))}
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button

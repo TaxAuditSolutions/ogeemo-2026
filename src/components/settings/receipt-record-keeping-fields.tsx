@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Info } from 'lucide-react';
+import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { RECORD_KEEPING_MODES, type RecordKeepingMode, type ReceiptOcrSettings } from '@/lib/receipt-ocr-options';

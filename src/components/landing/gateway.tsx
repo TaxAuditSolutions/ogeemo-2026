@@ -32,6 +32,7 @@ import {
     Wrench,
     Zap
 } from 'lucide-react';
+import { OGEEMO_ICONS, OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useState } from 'react';
 import { FOUNDING_OFFER, STANDARD_TRIAL_DAYS, foundingClaimLabel } from '@/lib/launch-offer';
 import { SUBSCRIPTION_FEE } from '@/lib/constants';
@@ -46,31 +47,31 @@ const ROLES: { value: Role; label: string; hint: string }[] = [
 
 const BUSINESS_INTENTS = [
     {
-        icon: BookOpenCheck,
+        icon: OGEEMO_ICONS['accounting-hub'],
         title: 'Get my books in order',
         description: 'Built-in cash-based bookkeeping and tax-ready ledgers.',
         href: '/for-accountants',
     },
     {
-        icon: Users,
+        icon: OGEEMO_ICONS['crm-hub'],
         title: 'Track clients & leads',
         description: 'One CRM for contacts, clients, and follow-ups.',
         href: '/solutions',
     },
     {
-        icon: FileText,
+        icon: OGEEMO_ICONS['quote-manager'],
         title: 'Quote & invoice jobs',
         description: 'Smart quotes, estimates, and automated invoicing.',
         href: '/lead-to-ledger',
     },
     {
-        icon: Clock,
+        icon: OGEEMO_ICONS['calendar'],
         title: 'Manage my time & team',
         description: 'The Calendar: schedule, dispatch, and time control.',
         href: '/features',
     },
     {
-        icon: Compass,
+        icon: OGEEMO_ICONS['ogeemo-web'],
         title: 'Not sure yet',
         description: 'Show me everything Ogeemo can do.',
         href: '/explore',
@@ -80,28 +81,28 @@ const BUSINESS_INTENTS = [
 const CORE_WORKFLOW_STEPS = [
     {
         step: '01',
-        icon: FileText,
+        icon: OGEEMO_ICONS['create-quote'],
         stage: 'Lead / Quote',
         title: 'Send a clear estimate in minutes',
         description: 'Pull client details from your Contact Hub, add reusable service items, and send a branded quote ready for approval.',
     },
     {
         step: '02',
-        icon: CalendarCheck,
+        icon: OGEEMO_ICONS['calendar'],
         stage: 'Scheduled Time',
         title: 'Book the job on your calendar',
         description: 'Approved quotes turn into work orders and scheduled calendar slots for you or your crew — with zero double-entry.',
     },
     {
         step: '03',
-        icon: Wrench,
+        icon: OGEEMO_ICONS['work-orders'],
         stage: 'Delivered Work',
         title: 'Track time, notes, and receipts',
         description: 'Log work sessions, attach job photos or expense receipts, and keep every task visible in your client project workspace.',
     },
     {
         step: '04',
-        icon: Receipt,
+        icon: OGEEMO_ICONS['create-invoice'],
         stage: 'Paid Invoice & Ledger Entry',
         title: 'Turn finished work into a paid invoice',
         description: 'Convert tracked hours and approved quotes into an invoice in one click, and post payments straight to your tax-ready ledger.',
@@ -176,7 +177,9 @@ export function Gateway() {
                             {/* Door A: Business Operations (Primary) */}
                             <Card className={`border transition-all duration-300 h-full flex flex-col ${highlight('solo')}`}>
                                 <CardHeader>
-                                    <Zap className="h-10 w-10 text-primary mb-4" />
+                                    <div className="mb-4 w-fit rounded-xl border bg-white p-1.5 shadow-xs">
+                                        <OgeemoIcon name="my-menu" className="h-10 w-10" framed={false} />
+                                    </div>
                                     <CardTitle className="text-2xl font-bold font-headline">I need to run my business</CardTitle>
                                     <CardDescription>All your client work, scheduling, and bookkeeping in one connected system.</CardDescription>
                                 </CardHeader>
@@ -188,7 +191,7 @@ export function Gateway() {
                                                 href={intent.href}
                                                 className="flex items-center gap-3 p-3 rounded-xl border border-primary/10 bg-background hover:bg-primary/5 hover:border-primary/30 transition-all group"
                                             >
-                                                <intent.icon className="h-5 w-5 text-primary shrink-0" />
+                                                <intent.icon className="h-6 w-6 shrink-0" />
                                                 <span className="flex-1 min-w-0">
                                                     <span className="block text-sm font-bold text-foreground">{intent.title}</span>
                                                     <span className="block text-xs text-muted-foreground truncate">{intent.description}</span>
@@ -206,15 +209,17 @@ export function Gateway() {
                             {/* Door B: Accountants, Bookkeepers & Partners */}
                             <Card className={`border transition-all duration-300 h-full flex flex-col ${highlight('partner')}`}>
                                 <CardHeader>
-                                    <Handshake className="h-10 w-10 text-primary mb-4" />
+                                    <div className="mb-4 w-fit rounded-xl border bg-white p-1.5 shadow-xs">
+                                        <OgeemoIcon name="accounting-hub" className="h-10 w-10" framed={false} />
+                                    </div>
                                     <CardTitle className="text-2xl font-bold font-headline">I&apos;m evaluating or partnering</CardTitle>
                                     <CardDescription>Built for accountants, bookkeepers, and service partners.</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4 flex-1 flex flex-col">
                                     <ul className="space-y-3 text-sm text-muted-foreground leading-relaxed flex-1">
-                                        <li className="flex items-start gap-2"><Code2 className="h-4 w-4 text-primary mt-0.5 shrink-0" /> A quick-action command bar and automated step-by-step workflows that turn any scheduled job or note directly into an invoice.</li>
-                                        <li className="flex items-start gap-2"><ShieldCheck className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Built-in cash-based bookkeeping and tax-ready ledgers with every transaction linked to its source receipt.</li>
-                                        <li className="flex items-start gap-2"><Handshake className="h-4 w-4 text-primary mt-0.5 shrink-0" /> Multi-company workspace switching for accountants, bookkeepers, and fractional operators.</li>
+                                        <li className="flex items-start gap-2"><OgeemoIcon name="workflows" className="h-4 w-4 mt-0.5 shrink-0" /> A quick-action command bar and automated step-by-step workflows that turn any scheduled job or note directly into an invoice.</li>
+                                        <li className="flex items-start gap-2"><OgeemoIcon name="audit-readiness" className="h-4 w-4 mt-0.5 shrink-0" /> Built-in cash-based bookkeeping and tax-ready ledgers with every transaction linked to its source receipt.</li>
+                                        <li className="flex items-start gap-2"><OgeemoIcon name="user-manager" className="h-4 w-4 mt-0.5 shrink-0" /> Multi-company workspace switching for accountants, bookkeepers, and fractional operators.</li>
                                     </ul>
                                     <Button asChild size="lg" variant="outline" className="w-full font-bold">
                                         <Link href="/partners">Review Partnership Paths</Link>
@@ -228,7 +233,9 @@ export function Gateway() {
                             {/* Door C: Peer Community (Included Free) */}
                             <Card className={`border transition-all duration-300 h-full flex flex-col ${highlight('builder')}`}>
                                 <CardHeader>
-                                    <HeartHandshake className="h-10 w-10 text-primary mb-4" />
+                                    <div className="mb-4 w-fit rounded-xl border bg-white p-1.5 shadow-xs">
+                                        <OgeemoIcon name="ogeemo-community" className="h-10 w-10" framed={false} />
+                                    </div>
                                     <CardTitle className="text-2xl font-bold font-headline">I&apos;m here for the community</CardTitle>
                                     <CardDescription>Free peer &amp; founder forum included with every active client account.</CardDescription>
                                 </CardHeader>
@@ -285,8 +292,8 @@ export function Gateway() {
                                     <Card key={item.step} className="border border-primary/15 bg-card shadow-md flex flex-col">
                                         <CardHeader className="pb-3">
                                             <div className="flex items-center justify-between mb-2">
-                                                <div className="h-11 w-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                                                    <Icon className="h-5 w-5" />
+                                                <div className="h-12 w-12 rounded-xl border bg-white p-1.5 shadow-xs flex items-center justify-center">
+                                                    <Icon className="h-9 w-9" />
                                                 </div>
                                                 <span className="text-xs font-mono font-bold uppercase tracking-widest text-primary/70">
                                                     Step {item.step} • {item.stage}
@@ -456,8 +463,8 @@ export function Gateway() {
                         </div>
                         <div className="grid gap-8 md:grid-cols-3 text-center md:text-left">
                             <div className="space-y-2">
-                                <div className="mx-auto md:mx-0 h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                                    <Scale className="h-5 w-5 text-primary" />
+                                <div className="mx-auto md:mx-0 h-12 w-12 rounded-xl border bg-white p-1.5 shadow-xs flex items-center justify-center">
+                                    <OgeemoIcon name="accounting-hub" className="h-9 w-9" framed={false} />
                                 </div>
                                 <h3 className="font-bold text-lg">Stop paying the growth tax</h3>
                                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -465,8 +472,8 @@ export function Gateway() {
                                 </p>
                             </div>
                             <div className="space-y-2">
-                                <div className="mx-auto md:mx-0 h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                                    <Database className="h-5 w-5 text-primary" />
+                                <div className="mx-auto md:mx-0 h-12 w-12 rounded-xl border bg-white p-1.5 shadow-xs flex items-center justify-center">
+                                    <OgeemoIcon name="google-apps" className="h-9 w-9" framed={false} />
                                 </div>
                                 <h3 className="font-bold text-lg">Google Drive record mirroring</h3>
                                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -474,8 +481,8 @@ export function Gateway() {
                                 </p>
                             </div>
                             <div className="space-y-2">
-                                <div className="mx-auto md:mx-0 h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                                    <Crown className="h-5 w-5 text-primary" />
+                                <div className="mx-auto md:mx-0 h-12 w-12 rounded-xl border bg-white p-1.5 shadow-xs flex items-center justify-center">
+                                    <OgeemoIcon name="ogeemo-community" className="h-9 w-9" framed={false} />
                                 </div>
                                 <h3 className="font-bold text-lg">{FOUNDING_OFFER.headline}: {FOUNDING_OFFER.terms}</h3>
                                 <p className="text-sm text-muted-foreground leading-relaxed">

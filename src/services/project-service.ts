@@ -18,8 +18,9 @@ import {
 import { getFirebaseServices } from '@/firebase';
 import { type Project, type Event as TaskEvent, type ProjectTemplate, type TaskStatus, type ProjectStep, type ActionChipData, type ProjectStatus } from '@/types/calendar-types';
 export type { Project, ProjectStep, ProjectTemplate, TaskStatus, ActionChipData, ProjectStatus, Event } from '@/types/calendar-types';
-import { Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, Info, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, Link as LinkIcon, FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, BookOpen, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard } from 'lucide-react';
+import { Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, Link as LinkIcon, FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, BookOpen, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { OGEEMO_ICONS, getOgeemoIconNameForHref, resolveOgeemoIcon, type OgeemoMenuIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { accountingMenuItems } from '@/data/accounting-menu-items';
 import hrMenuItems from '@/data/hr-menu-items';
 import { allMenuItems } from '@/lib/menu-items';
@@ -43,22 +44,22 @@ const HR_QUICK_NAV_ITEMS_COLLECTION = 'hrQuickNavItems';
 const AVAILABLE_HR_NAV_ITEMS_COLLECTION = 'availableHrNavItems';
 
 const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
-    { label: 'Action Manager', icon: LayoutDashboard, href: '/action-manager' },
-    { label: 'Contacts Hub', icon: Contact, href: '/contacts' },
-    { label: 'Projects', icon: Briefcase, href: '/projects/all' },
-    { label: 'Activity Manager', icon: BrainCircuit, href: '/event-manager' },
+    { label: 'Action Manager', icon: OGEEMO_ICONS['my-menu'], href: '/action-manager' },
+    { label: 'Contacts Hub', icon: OGEEMO_ICONS['contacts-hub'], href: '/contacts' },
+    { label: 'Projects', icon: OGEEMO_ICONS['projects'], href: '/projects/all' },
+    { label: 'Activity Manager', icon: OGEEMO_ICONS['activity-manager'], href: '/event-manager' },
     // Core workflow order (OG-065): customer -> project -> work -> schedule -> time.
-    { label: 'Calendar', icon: Calendar, href: '/calendar' },
+    { label: 'Calendar', icon: OGEEMO_ICONS['calendar'], href: '/calendar' },
     // Beta feedback: Time Logs are a core business workflow (accumulated
     // work, billable amounts) - a default Workspace destination, not a
     // report you have to discover through the Activity Manager.
-    { label: 'Time Logs', icon: Clock, href: '/reports/time-log' },
-    { label: 'Workers', icon: Users, href: '/workers' },
-    { label: 'Learn Ogeemo', icon: BookOpen, href: '/learn' },
-    { label: 'Ogeemo Community', icon: Megaphone, href: '/feedback' },
+    { label: 'Time Logs', icon: OGEEMO_ICONS['employee-time-log-report'], href: '/reports/time-log' },
+    { label: 'Workers', icon: OGEEMO_ICONS['employees'], href: '/workers' },
+    { label: 'Learn Ogeemo', icon: OGEEMO_ICONS['learn-ogeemo'], href: '/learn' },
+    { label: 'Ogeemo Community', icon: OGEEMO_ICONS['ogeemo-community'], href: '/feedback' },
 ];
 
-const iconMap: { [key: string]: LucideIcon } = {
+const iconMap: { [key: string]: LucideIcon | OgeemoMenuIcon } = {
     Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, Info, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, LinkIcon,
     FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, BookOpen, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard
 };
@@ -195,10 +196,16 @@ const docToTemplate = (doc: any): ProjectTemplate => ({ id: doc.id, ...doc.data(
 const docToActionChip = (doc: any): ActionChipData => {
     const data = doc.data ? doc.data() : doc;
     const iconName = data.iconName || (data.icon ? (data.icon as any).displayName || (data.icon as any).name : 'Wand2');
+    const hrefIconName = getOgeemoIconNameForHref(data.href);
+    const resolvedIcon =
+        (hrefIconName ? OGEEMO_ICONS[hrefIconName] : null) ||
+        resolveOgeemoIcon(iconName) ||
+        iconMap[iconName] ||
+        Wand2;
     return {
         id: doc.id || data.id,
         ...data,
-        icon: iconMap[iconName] || Wand2,
+        icon: resolvedIcon,
     } as ActionChipData;
 };
 
@@ -707,7 +714,7 @@ export async function getActionChips(userId: string, type: string = 'dashboard')
             storedChips.unshift({
                 id: 'default-/action-manager',
                 label: 'Action Manager',
-                icon: LayoutDashboard,
+                icon: OGEEMO_ICONS['my-menu'],
                 href: '/action-manager',
                 userId,
             });
@@ -728,7 +735,7 @@ export async function getActionChips(userId: string, type: string = 'dashboard')
             storedChips.push({
                 id: 'default-/learn',
                 label: 'Learn Ogeemo',
-                icon: BookOpen,
+                icon: OGEEMO_ICONS['learn-ogeemo'],
                 href: '/learn',
                 userId,
             });
@@ -742,7 +749,7 @@ export async function getActionChips(userId: string, type: string = 'dashboard')
             storedChips.push({
                 id: 'default-/feedback',
                 label: 'Ogeemo Community',
-                icon: Megaphone,
+                icon: OGEEMO_ICONS['ogeemo-community'],
                 href: '/feedback',
                 userId,
             });

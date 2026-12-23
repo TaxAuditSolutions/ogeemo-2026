@@ -12,12 +12,10 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
-  Users,
-  Settings,
-  Info,
   LoaderCircle,
   X,
 } from 'lucide-react';
+import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { getActionChips, type ActionChipData } from '@/services/project-service';
 import { useToast } from '@/hooks/use-toast';
@@ -71,8 +69,8 @@ export default function HrHubPage() {
       <div className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
         <header className="print:hidden flex flex-wrap items-start justify-between gap-4 mb-6">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <Users className="h-8 w-8 text-primary" />
+            <div className="flex items-center gap-3 mb-2">
+              <OgeemoIcon name="hr-hub" className="h-10 w-10" />
               <h1 className="text-2xl font-bold font-headline text-primary">
                 Human Resources Hub
               </h1>
@@ -88,7 +86,7 @@ export default function HrHubPage() {
           <div className="flex items-center gap-2">
             <Button asChild variant="outline">
               <Link href="/hr-manager/manage-navigation">
-                <Settings className="mr-2 h-4 w-4"/>
+                <OgeemoIcon name="manage-my-menu" className="mr-2 h-4 w-4"/>
                 Manage Quick Navigation
               </Link>
             </Button>

@@ -23,7 +23,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Settings, Building2, HelpCircle, PlayCircle } from 'lucide-react';
+import { Building2, HelpCircle } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { SidebarViewProvider } from '@/context/sidebar-view-context';
 import { ThemeOrchestrator } from '@/components/layout/theme-orchestrator';
 import { HytexerciseProvider } from '@/context/hytexercise-context';
@@ -61,7 +62,7 @@ function ActivityManagerHeaderButton() {
           aria-label="Open the Activity Manager"
         >
           <Link href="/event-manager">
-            <PlayCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <OgeemoIcon name="activity-manager" className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Activity Manager</span>
           </Link>
         </Button>
@@ -187,7 +188,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <div className="flex gap-1">
                         <Button asChild variant="ghost" className="flex-1 justify-start gap-3 text-sm group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-2">
                           <Link href="/settings" aria-label="Settings">
-                            <Settings className="h-4 w-4 shrink-0" />
+                            <OgeemoIcon name="settings" className="h-5 w-5 shrink-0" />
                             <span className="group-data-[collapsible=icon]:hidden">Settings</span>
                           </Link>
                         </Button>

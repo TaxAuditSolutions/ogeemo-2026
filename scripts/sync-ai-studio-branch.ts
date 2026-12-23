@@ -36,6 +36,7 @@ const DEFAULT_WARN_HEADROOM = 20;
  * intentionally retained so the full `npm test` suite passes on `ai-studio`.
  */
 const EXCLUDED_PATHS = [
+    'tests',
     'scripts',
     'docs',
     'dev',

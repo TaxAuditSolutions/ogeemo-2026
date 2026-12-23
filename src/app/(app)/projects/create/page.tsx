@@ -40,7 +40,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, ChevronsUpDown, Check, Plus, MoreVertical, Trash2, LoaderCircle, X, FilePlus2, FileText, Save, Pencil } from 'lucide-react';
+import { ArrowLeft, ChevronsUpDown, Check, Plus, MoreVertical, Trash2, LoaderCircle, X, Info, FilePlus2, FileText, Save, Pencil } from 'lucide-react';
 import { addProject, getProjectTemplates, updateProjectTemplate, deleteProjectTemplate, type Project, getProjectById, updateProject } from '@/services/project-service';
 import { getContacts, type Contact } from '@/services/contact-service';
 import ContactFormDialog from '@/components/contacts/contact-form-dialog';

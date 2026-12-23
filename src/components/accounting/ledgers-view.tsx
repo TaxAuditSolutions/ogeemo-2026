@@ -51,35 +51,35 @@ import {
 import { AccountingPageHeader } from "@/components/accounting/page-header";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  MoreVertical,
-  Pencil,
-  Trash2,
-  LoaderCircle,
-  Calendar as CalendarIcon,
-  X,
-  TrendingUp,
-  ArrowUpDown,
-  ArrowDownAZ,
-  ArrowUpZA,
-  Printer,
-  FilterX,
-  Link as LinkIcon,
-  PlusCircle,
-  FileSpreadsheet,
-  ShieldCheck,
-  GitMerge,
-  CheckCircle2,
-  Eye,
-  ScanSearch,
-  AlertTriangle,
-  Zap,
-  Layers,
-  Scale,
-  Bot,
-  BookOpen,
+import { 
+    MoreVertical, 
+    Pencil, 
+    Trash2, 
+    LoaderCircle, 
+    Calendar as CalendarIcon, 
+    X, 
+    TrendingUp, 
+    ArrowUpDown,
+    ArrowDownAZ,
+    ArrowUpZA,
+    Printer,
+    FilterX,
+    Link as LinkIcon,
+    PlusCircle,
+    FileSpreadsheet,
+    ShieldCheck,
+    GitMerge,
+    CheckCircle2,
+    Eye,
+    ScanSearch,
+    AlertTriangle,
+    Info,
+    Zap,
+    Layers,
+    Scale,
+    Bot,
+    BookOpen
 } from "lucide-react";
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { cn, formatCurrency } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";

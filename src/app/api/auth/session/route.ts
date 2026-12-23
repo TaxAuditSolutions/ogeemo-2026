@@ -36,21 +36,14 @@ export async function POST(req: NextRequest) {
             sessionCookie = await adminAuth.createSessionCookie(idToken, { expiresIn });
         }
         
-        const isHttps =
-            req.nextUrl.protocol === 'https:' ||
-            req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https' ||
-            req.headers.get('origin')?.startsWith('https://') === true ||
-            req.headers.get('referer')?.startsWith('https://') === true;
-
         const options = {
             name: 'session',
             value: sessionCookie,
             maxAge: expiresIn / 1000,
             httpOnly: true,
-            secure: isHttps,
+            secure: req.nextUrl.protocol === 'https:',
             path: '/',
-            sameSite: (isHttps ? 'none' : 'lax') as 'none' | 'lax',
-            ...(isHttps ? { partitioned: true } : {}),
+            sameSite: 'lax' as const,
         };
 
         const response = NextResponse.json({ status: 'success' }, { status: 200 });
@@ -66,21 +59,11 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
     try {
-        const isHttps =
-            req.nextUrl.protocol === 'https:' ||
-            req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https' ||
-            req.headers.get('origin')?.startsWith('https://') === true ||
-            req.headers.get('referer')?.startsWith('https://') === true;
-
         const options = {
             name: 'session',
             value: '',
             maxAge: -1,
-            httpOnly: true,
-            secure: isHttps,
             path: '/',
-            sameSite: (isHttps ? 'none' : 'lax') as 'none' | 'lax',
-            ...(isHttps ? { partitioned: true } : {}),
         };
         const response = NextResponse.json({ status: 'success' }, { status: 200 });
         response.cookies.set(options);

@@ -12,7 +12,6 @@ import {
   CardFooter,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -208,15 +207,12 @@ export default function PointOfSalePage() {
                     </Link>
                 </Button>
             </div>
-            <div className="flex items-center justify-center gap-3 mb-1">
-                <OgeemoIcon name="inventory" className="h-9 w-9" />
-                <h1 className="text-3xl font-bold font-headline text-primary">Point of Sale</h1>
-            </div>
+            <h1 className="text-3xl font-bold font-headline text-primary">Point of Sale</h1>
             <p className="text-muted-foreground">Record a new sale transaction.</p>
              <div className="absolute top-0 right-0 flex items-center gap-2">
                 <Button asChild variant="outline">
                     <Link href="/accounting/ledgers">
-                        <OgeemoIcon name="my-ledger" className="mr-2 h-4 w-4" />
+                        <Landmark className="mr-2 h-4 w-4" />
                         General Ledger
                     </Link>
                 </Button>

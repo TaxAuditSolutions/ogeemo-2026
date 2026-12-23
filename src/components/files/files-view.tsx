@@ -31,13 +31,13 @@ import {
   ArrowUpZA,
   ArrowDownUp,
   Link as LinkIcon,
+  Info,
   Save,
   BookOpen,
   Undo2,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { type FileItem, type FolderItem } from '@/data/files';
@@ -583,21 +583,16 @@ export function FilesView() {
   return (
     <>
     <div className="p-4 sm:p-6 space-y-4 max-w-6xl mx-auto">
-        <header className="print:hidden flex items-center gap-3">
-            <div className="rounded-xl border bg-white p-1.5 shadow-xs">
-                <OgeemoIcon name="document-manager" className="h-9 w-9" framed={false} />
+        <header className="print:hidden">
+            <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-bold font-headline text-primary">Document Manager</h1>
+                <Button asChild variant="ghost" size="icon">
+                    <Link href="/learn/guides/document-manager">
+                        <Info className="h-5 w-5 text-muted-foreground" />
+                    </Link>
+                </Button>
             </div>
-            <div>
-                <div className="flex items-center gap-2">
-                    <h1 className="text-3xl font-bold font-headline text-primary">Document Manager</h1>
-                    <Button asChild variant="ghost" size="icon">
-                        <Link href="/learn/guides/document-manager">
-                            <Info className="h-5 w-5 text-muted-foreground" />
-                        </Link>
-                    </Button>
-                </div>
-                <p className="text-muted-foreground max-w-2xl">An integration hub to manage Google Drive Files &amp; Folders</p>
-            </div>
+            <p className="text-muted-foreground max-w-2xl">An integration hub to manage Google Drive Files &amp; Folders</p>
         </header>
 
         <Card>
@@ -628,7 +623,7 @@ export function FilesView() {
                 className={cn("p-2 border-b cursor-pointer transition-colors", selectedFolderId === 'all' && 'bg-primary/20', (isOverRoot && canDropRoot) && 'bg-primary/30 ring-1 ring-primary')}
                 onClick={() => handleSelectFolder('all')}
               >
-                  <Button variant="ghost" className="w-full justify-start gap-2 h-7"><OgeemoIcon name="document-manager" className="h-4 w-4" />All Files</Button>
+                  <Button variant="ghost" className="w-full justify-start gap-2 h-7"><Files className="h-4 w-4" />All Files</Button>
               </div>
               <ScrollArea className="flex-1 rounded-md p-2">
                   {folders.filter(f => !f.parentId).sort((a, b) => folderSortDirection === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)).map(folder => (

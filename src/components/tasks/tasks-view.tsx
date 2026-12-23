@@ -5,7 +5,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { MoreVertical, Pencil, Trash2, Archive, LoaderCircle, Plus, Briefcase, Calendar as CalendarIcon, ListChecks, ArrowDownUp, Check, ChevronsUpDown, Folder, GitMerge, X } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -360,10 +359,7 @@ export function ToDoListView() {
         <header className="print:hidden w-full max-w-7xl mb-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="flex items-center gap-3 text-3xl font-bold font-headline text-primary">
-                <OgeemoIcon name="to-do-list" className="h-10 w-10" />
-                <span>To-Do List</span>
-              </h1>
+              <h1 className="text-3xl font-bold font-headline text-primary">To-Do List</h1>
               <p className="text-muted-foreground">Your central place for all tasks. Drag and drop to change status.</p>
             </div>
             <Button asChild variant="ghost" size="icon">

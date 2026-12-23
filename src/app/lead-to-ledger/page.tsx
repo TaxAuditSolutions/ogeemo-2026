@@ -33,48 +33,47 @@ import {
     DollarSign,
     Inbox,
 } from "lucide-react";
-import { OGEEMO_ICONS, OgeemoIcon } from "@/components/icons/ogeemo-icons";
 
 const pipelineStages = [
     {
         step: 1,
         title: "Capture the Lead",
-        icon: OGEEMO_ICONS['crm-hub'],
+        icon: UserPlus,
         description: "A new contact enters your orbit—via referral, web form, or cold outreach. Ogeemo's CRM instantly creates a relationship record with full communication tracking.",
         points: ["Unified Contact Hub", "Communication History", "Lead Source Tracking"],
     },
     {
         step: 2,
         title: "Generate the Quote",
-        icon: OGEEMO_ICONS['create-quote'],
+        icon: FileText,
         description: "Turn that conversation into a professional quote. Use reusable line-item templates and send branded proposals directly from the platform—no separate invoicing tool required.",
         points: ["Reusable Templates", "Branded Proposals", "One-Click Conversion"],
     },
     {
         step: 3,
         title: "Execute the Work",
-        icon: OGEEMO_ICONS['projects'],
+        icon: Briefcase,
         description: "Accepted quotes auto-generate Work Orders in your Project & Job Tracker. Kanban boards keep every task visible, assignable, and accountable from kickoff to delivery.",
         points: ["Auto-Generated Work Orders", "Kanban Task Boards", "Milestone Tracking"],
     },
     {
         step: 4,
         title: "Track Every Minute",
-        icon: OGEEMO_ICONS['calendar'],
+        icon: Clock,
         description: "The Calendar captures time in 5-minute increments. Start a live session tied to a specific work order—no invisible work, no assumptive liability, no lost billable hours.",
         points: ["5-Minute Granularity", "Live Session Timer", "Auto-Sync to Billing"],
     },
     {
         step: 5,
         title: "Invoice with Evidence",
-        icon: OGEEMO_ICONS['create-invoice'],
+        icon: Receipt,
         description: "Approved time entries flow directly into invoices. Every line item links back to the source work order and time log, creating a defensible, audit-ready billing record.",
         points: ["Time-Slip-to-Invoice Flow", "Linked Source Documents", "One-Click Send"],
     },
     {
         step: 6,
         title: "Post to the Ledger",
-        icon: OGEEMO_ICONS['my-ledger'],
+        icon: BookOpen,
         description: "Paid invoices post natively to the BKS Ledger—categorized by CRA line numbers with digital receipts attached. The full journey from first hello to final entry is complete, traceable, and bulletproof.",
         points: ["CRA-Native Categories", "Receipt-Linked Entries", "Audit-Ready Black Box"],
     },
@@ -138,8 +137,8 @@ export default function LeadToLedgerPage() {
                                 >
                                     <CardHeader>
                                         <div className="flex items-center justify-between mb-2">
-                                            <div className="w-12 h-12 bg-white border rounded-xl shadow-xs flex items-center justify-center p-1.5">
-                                                <Icon className="h-9 w-9" />
+                                            <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                                                <Icon className="h-6 w-6" />
                                             </div>
                                             <span className="text-5xl font-bold font-headline text-primary/10 group-hover:text-primary/20 transition-colors">
                                                 {stage.step}
@@ -188,8 +187,8 @@ export default function LeadToLedgerPage() {
                             <Badge className="bg-primary/10 text-primary hover:bg-primary/10 border-primary/20 px-4 py-1 rounded-full uppercase tracking-widest text-[10px] font-bold">
                                 Step 2 — Deep Dive
                             </Badge>
-                            <div className="inline-flex items-center gap-3 text-primary">
-                                <OgeemoIcon name="quote-manager" className="h-10 w-10" />
+                            <div className="inline-flex items-center gap-2 text-primary">
+                                <FileText className="h-8 w-8" />
                                 <h2 className="text-3xl md:text-5xl font-bold font-headline tracking-tight">The Quote System</h2>
                             </div>
                             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
@@ -249,19 +248,19 @@ export default function LeadToLedgerPage() {
                             <h3 className="text-2xl font-bold font-headline text-primary text-center mb-12">How It Works</h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {[
-                                    { icon: OGEEMO_ICONS['contacts-hub'], title: "Client-Linked Quotes", desc: "Searchable combobox pulls from your contact directory. Create new contacts on-the-fly without leaving the form." },
-                                    { icon: OGEEMO_ICONS['products-and-services'], title: "Service Item Library", desc: "Line items autocomplete from a central library. Edits sync both ways — draft quotes update from library changes and vice versa." },
-                                    { icon: OGEEMO_ICONS['work-activity-summary'], title: "Time Log Import", desc: "Billable calendar entries import directly as line items — hours, rates, and descriptions carried over automatically." },
-                                    { icon: OGEEMO_ICONS['sales-tax-calculator'], title: "Built-In Tax Calculation", desc: "Per-line tax type selection with automatic rate lookup. Subtotal, tax total, and grand total update in real time." },
-                                    { icon: OGEEMO_ICONS['quote-manager'], title: "Reusable Templates", desc: "Save common line item configurations as templates. Load them with one click to jump-start new quotes." },
-                                    { icon: OGEEMO_ICONS['create-quote'], title: "Print-Ready Proposals", desc: "Professional document with logo, itemized table, terms, and client authorization section (signature, PO, date)." },
+                                    { icon: UserPlus, title: "Client-Linked Quotes", desc: "Searchable combobox pulls from your contact directory. Create new contacts on-the-fly without leaving the form." },
+                                    { icon: Library, title: "Service Item Library", desc: "Line items autocomplete from a central library. Edits sync both ways — draft quotes update from library changes and vice versa." },
+                                    { icon: Timer, title: "Time Log Import", desc: "Billable calendar entries import directly as line items — hours, rates, and descriptions carried over automatically." },
+                                    { icon: Calculator, title: "Built-In Tax Calculation", desc: "Per-line tax type selection with automatic rate lookup. Subtotal, tax total, and grand total update in real time." },
+                                    { icon: LayoutTemplate, title: "Reusable Templates", desc: "Save common line item configurations as templates. Load them with one click to jump-start new quotes." },
+                                    { icon: FileText, title: "Print-Ready Proposals", desc: "Professional document with logo, itemized table, terms, and client authorization section (signature, PO, date)." },
                                 ].map((feature, i) => {
                                     const Icon = feature.icon;
                                     return (
                                         <Card key={i} className="border-primary/10 bg-card hover:shadow-lg transition-all">
                                             <CardHeader>
-                                                <div className="w-11 h-11 bg-white border rounded-xl shadow-xs flex items-center justify-center mb-2 p-1.5">
-                                                    <Icon className="h-8 w-8" />
+                                                <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary mb-2">
+                                                    <Icon className="h-5 w-5" />
                                                 </div>
                                                 <CardTitle className="text-lg">{feature.title}</CardTitle>
                                                 <CardDescription className="text-sm leading-relaxed pt-1">{feature.desc}</CardDescription>
@@ -281,16 +280,16 @@ export default function LeadToLedgerPage() {
                             </p>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
                                 {[
-                                    { icon: OGEEMO_ICONS['create-invoice'], title: "Convert to Invoice", desc: "Creates a new invoice in Accounts Receivable with all line items, totals, and client info carried over. Quote status becomes 'Invoiced'." },
-                                    { icon: OGEEMO_ICONS['work-orders'], title: "Convert to Work Order", desc: "Creates a work order in your Project & Job Tracker. The work order number is saved back to the quote. Status becomes 'Work in Progress'." },
-                                    { icon: OGEEMO_ICONS['accounts-receivable'], title: "Approve & Invoice", desc: "A one-step shortcut that marks the quote approved and immediately converts it to an invoice, then redirects to AR." },
+                                    { icon: Receipt, title: "Convert to Invoice", desc: "Creates a new invoice in Accounts Receivable with all line items, totals, and client info carried over. Quote status becomes 'Invoiced'." },
+                                    { icon: Briefcase, title: "Convert to Work Order", desc: "Creates a work order in your Project & Job Tracker. The work order number is saved back to the quote. Status becomes 'Work in Progress'." },
+                                    { icon: Zap, title: "Approve & Invoice", desc: "A one-step shortcut that marks the quote approved and immediately converts it to an invoice, then redirects to AR." },
                                 ].map((path, i) => {
                                     const Icon = path.icon;
                                     return (
                                         <Card key={i} className="border-primary/20 bg-primary/5 text-center">
                                             <CardHeader>
-                                                <div className="w-12 h-12 bg-white border rounded-xl shadow-xs flex items-center justify-center mx-auto mb-2 p-1.5">
-                                                    <Icon className="h-9 w-9" />
+                                                <div className="w-12 h-12 bg-primary/15 rounded-xl flex items-center justify-center text-primary mx-auto mb-2">
+                                                    <Icon className="h-6 w-6" />
                                                 </div>
                                                 <CardTitle className="text-lg">{path.title}</CardTitle>
                                                 <CardDescription className="text-sm leading-relaxed pt-1">{path.desc}</CardDescription>

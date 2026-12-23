@@ -16,7 +16,6 @@ import { useAuth } from '@/context/auth-context';
 import { canAccessUserManager } from '@/core/rbac';
 import { getUserProfile, type AccessLevel, type SidebarAccessConfig } from '@/core/user-profile-service';
 import { allMenuItems } from '@/lib/menu-items';
-import { OgeemoIcon, getOgeemoIconNameForHref } from '@/components/icons/ogeemo-icons';
 import { processCommand } from '@/lib/command-processor';
 import { canOpenScreen } from '@/lib/screen-access';
 import { cn } from '@/lib/utils';
@@ -208,29 +207,25 @@ export function GlobalSearch({ isOpen, onOpenChange }: GlobalSearchProps) {
                 No matches. Try a different word.
               </p>
             ) : (
-              results.map((result, index) => {
-                const iconName = getOgeemoIconNameForHref(result.target);
-                return (
-                  <button
-                    key={`${result.target}-${index}`}
-                    type="button"
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => navigate(result.target)}
-                    className={cn(
-                      'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm',
-                      index === activeIndex
-                        ? 'bg-primary/10 font-medium text-primary'
-                        : 'text-foreground hover:bg-muted',
-                    )}
-                  >
-                    {iconName && <OgeemoIcon name={iconName} className="h-5 w-5 shrink-0" />}
-                    <span className="truncate">{result.label}</span>
-                    <span className="ml-auto shrink-0 truncate text-xs text-muted-foreground max-w-[45%]">
-                      {result.hint}
-                    </span>
-                  </button>
-                );
-              })
+              results.map((result, index) => (
+                <button
+                  key={`${result.target}-${index}`}
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => navigate(result.target)}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm',
+                    index === activeIndex
+                      ? 'bg-primary/10 font-medium text-primary'
+                      : 'text-foreground hover:bg-muted',
+                  )}
+                >
+                  <span className="truncate">{result.label}</span>
+                  <span className="ml-auto shrink-0 truncate text-xs text-muted-foreground max-w-[45%]">
+                    {result.hint}
+                  </span>
+                </button>
+              ))
             )}
           </div>
           <div className="flex gap-4 border-t px-4 py-2 text-[11px] text-muted-foreground">

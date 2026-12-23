@@ -2,8 +2,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Mail, MessageSquare, Target, CheckCircle, Rocket } from "lucide-react";
-import { OgeemoIcon, OGEEMO_ICONS, type OgeemoMenuIcon } from "@/components/icons/ogeemo-icons";
+import { Megaphone, Users, Mail, MessageSquare, Target, CheckCircle, BarChart, Rocket } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 
@@ -17,14 +16,14 @@ const PlanSection = ({
   phase: string;
   title: string;
   objective: string;
-  icon: OgeemoMenuIcon;
+  icon: React.ElementType;
   children: React.ReactNode;
 }) => (
   <Card>
     <CardHeader>
       <div className="flex items-start gap-4">
-        <div className="p-1.5 bg-white border rounded-xl shadow-xs">
-          <Icon className="h-9 w-9" />
+        <div className="p-3 bg-primary/10 rounded-lg">
+          <Icon className="h-6 w-6 text-primary" />
         </div>
         <div>
           <CardTitle className="flex items-center gap-3">
@@ -71,7 +70,7 @@ export default function MarketingManagerPage() {
     <div className="p-4 sm:p-6 space-y-6">
       <header className="text-center">
         <h1 className="text-2xl font-bold font-headline text-primary flex items-center justify-center gap-3">
-          <OgeemoIcon name="marketing" className="h-10 w-10" />
+          <Megaphone className="h-8 w-8" />
           Marketing Manager
         </h1>
         <p className="text-muted-foreground max-w-2xl mx-auto mt-2">
@@ -84,7 +83,7 @@ export default function MarketingManagerPage() {
           phase="Phase 1: Pre-Beta"
           title="Build & Prepare"
           objective="Generate initial interest and build a waitlist of qualified beta testers."
-          icon={OGEEMO_ICONS['marketing']}
+          icon={Rocket}
         >
           <PlanDetail title="Target Audience" icon={Target}>
             <ul>
@@ -111,7 +110,7 @@ export default function MarketingManagerPage() {
           phase="Phase 2: Active Beta"
           title="Engage & Refine"
           objective="Onboard beta users, gather intensive feedback, and identify power users."
-          icon={OGEEMO_ICONS['ogeemo-community']}
+          icon={Users}
         >
           <PlanDetail title="Onboarding" icon={CheckCircle}>
             <ul>
@@ -138,7 +137,7 @@ export default function MarketingManagerPage() {
           phase="Phase 3: Post-Beta"
           title="Launch & Grow"
           objective="Leverage beta success to launch publicly and attract the first wave of paying customers."
-          icon={OGEEMO_ICONS['reports-hub']}
+          icon={BarChart}
         >
           <PlanDetail title="Launch Strategy" icon={Rocket}>
             <ul>

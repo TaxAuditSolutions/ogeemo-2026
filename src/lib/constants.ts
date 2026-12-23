@@ -1,6 +1,5 @@
 
-import { Users, Briefcase, Newspaper, MessageSquare, FileText, ShieldCheck } from "lucide-react";
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
+import { Users, Briefcase, Newspaper, MessageSquare, Info, FileText, ShieldCheck } from "lucide-react";
 
 /**
  * @fileOverview Global constants for the Ogeemo ecosystem.

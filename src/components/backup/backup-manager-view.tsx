@@ -12,13 +12,13 @@ import {
     Clock,
     ExternalLink,
     ShieldCheck,
+    HardDrive,
     RotateCcw,
     FileDown,
     Download,
     ChevronDown,
     ChevronRight,
 } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useToast } from '@/hooks/use-toast';
 import {
     startFirestoreBackup,
@@ -287,12 +287,9 @@ export function BackupManagerView() {
 
     return (
         <div className="p-4 sm:p-6 space-y-6 flex flex-col items-center max-w-6xl mx-auto">
-            <header className="print:hidden flex items-center gap-3.5">
-                <OgeemoIcon name="backups" className="h-12 w-12 shrink-0" />
-                <div>
-                    <h1 className="text-3xl font-bold font-headline text-primary uppercase tracking-tight">Backup &amp; Portability</h1>
-                    <p className="text-muted-foreground">Back up your data, restore from a backup, or export it for use anywhere.</p>
-                </div>
+            <header className="print:hidden">
+                <h1 className="text-3xl font-bold font-headline text-primary uppercase tracking-tight">Backup &amp; Portability</h1>
+                <p className="text-muted-foreground">Back up your data, restore from a backup, or export it for use anywhere.</p>
             </header>
 
             <div className="w-full max-w-2xl space-y-6">
@@ -309,7 +306,7 @@ export function BackupManagerView() {
                 <Card className="shadow-lg border-primary/10">
                     <CardHeader className="bg-primary/5 border-b">
                         <CardTitle className="text-base flex items-center gap-2">
-                            <OgeemoIcon name="backups" className="h-5 w-5" /> Backup
+                            <HardDrive className="h-5 w-5 text-primary" /> Backup
                         </CardTitle>
                         <CardDescription>
                             Create a point-in-time copy of your business database in Ogeemo's secure backups bucket
@@ -343,7 +340,7 @@ export function BackupManagerView() {
                             {isBackingUp ? (
                                 <LoaderCircle className="mr-2 h-5 w-5 animate-spin" />
                             ) : (
-                                <OgeemoIcon name="backups" className="mr-2 h-5 w-5" />
+                                <HardDrive className="mr-2 h-5 w-5" />
                             )}
                             {isBackingUp ? 'Backing up...' : `Back up ${selectedScopeConfig.title.toLowerCase()} now`}
                         </Button>

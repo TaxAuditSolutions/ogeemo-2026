@@ -9,9 +9,11 @@ import { CurrentWorkPanel } from '@/components/welcome/current-work-panel';
 import {
   ArrowRight, ArrowUpDown, Building2, Check,
   Bot,
+  Paintbrush, Compass, LayoutDashboard,
   Inbox,
+  Users,
+  Workflow as WorkflowIcon,
 } from 'lucide-react';
-import { OGEEMO_ICONS, OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
 import { listMyOrgMemberships, switchActiveOrg } from '@/app/actions/org-actions';
@@ -103,7 +105,7 @@ function ClientReportFrame({
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
             {stepNumber ?? ''}
           </span>
-          <OgeemoIcon name="contacts-hub" className="h-6 w-6" />
+          <Users className="h-5 w-5 text-muted-foreground" />
           <span className="min-w-0 truncate text-sm font-semibold">Client Report</span>
         </div>
         {clientSelect}
@@ -114,8 +116,8 @@ function ClientReportFrame({
   return (
     <div className="w-full max-w-3xl rounded-2xl border border-primary/20 bg-white p-4 shadow-lg">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-white shadow-sm">
-          <OgeemoIcon name="contacts-hub" className="h-8 w-8" />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+          <Users className="h-5 w-5 text-primary" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold">Client Report</p>
@@ -343,7 +345,7 @@ export default function WelcomePage() {
                   onClick={handleDismissDoors}
                   className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
                 >
-                  <OgeemoIcon name="workflows" className="h-4 w-4" />
+                  <WorkflowIcon className="h-4 w-4" />
                   Back to your workflow — {activeWorkflowName}
                 </button>
               )}
@@ -382,7 +384,7 @@ export default function WelcomePage() {
             {[
               {
                 href: '/learn',
-                icon: OGEEMO_ICONS['learn-ogeemo'],
+                icon: Compass,
                 title: 'Get Started',
                 description:
                   learnDone === 0
@@ -394,14 +396,14 @@ export default function WelcomePage() {
               },
               {
                 href: '/make-it-your-own',
-                icon: OGEEMO_ICONS['settings'],
+                icon: Paintbrush,
                 title: 'Make It Your Own',
                 description: 'Personalize your shortcuts, sidebar, header and look — make Ogeemo match how you work.',
                 workflowLine: false,
               },
               {
                 href: '/action-manager',
-                icon: OGEEMO_ICONS['your-day'],
+                icon: LayoutDashboard,
                 title: 'Start Your Day',
                 description: 'Your shortcuts — where the workday begins.',
                 workflowLine: true,
@@ -412,8 +414,8 @@ export default function WelcomePage() {
                 <Card key={door.href} className="group h-full transition-all hover:-translate-y-1 hover:shadow-xl">
                   <CardContent className="flex h-full flex-col items-center gap-2 p-6 text-center">
                     <Link href={door.href} className="flex flex-col items-center gap-2">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/15 bg-white shadow-sm">
-                        <DoorIcon className="h-10 w-10" />
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                        <DoorIcon className="h-6 w-6 text-primary" strokeWidth={2.25} />
                       </div>
                       <p className="text-lg font-bold">{door.title}</p>
                       <p className="text-sm text-muted-foreground">{door.description}</p>
@@ -426,7 +428,7 @@ export default function WelcomePage() {
                         href="/workflows"
                         className="mt-auto flex w-full items-center justify-center gap-1.5 border-t pt-3 text-sm font-semibold text-primary hover:underline"
                       >
-                        <OgeemoIcon name="workflows" className="h-4 w-4 shrink-0" />
+                        <WorkflowIcon className="h-4 w-4 shrink-0" />
                         <span className="min-w-0 truncate">{workflowLineLabel}</span>
                         <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                       </Link>
@@ -464,7 +466,7 @@ export default function WelcomePage() {
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
                         {idx + 1}
                       </span>
-                      <StepIcon className="h-6 w-6 shrink-0" />
+                      <StepIcon className="h-5 w-5 shrink-0 text-muted-foreground group-hover:text-primary" />
                       <span className="min-w-0 truncate text-sm font-semibold">{item.label}</span>
                       <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
                     </button>
@@ -488,7 +490,7 @@ export default function WelcomePage() {
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Button asChild className="max-w-full">
                 <Link href="/action-manager">
-                  <OgeemoIcon name="your-day" className="mr-2 h-4 w-4 shrink-0" />
+                  <LayoutDashboard className="mr-2 h-4 w-4 shrink-0" />
                   <span className="min-w-0 truncate">Start your day — {activeWorkflowName}</span>
                 </Link>
               </Button>
@@ -501,7 +503,7 @@ export default function WelcomePage() {
               )}
               <Button asChild variant="outline">
                 <Link href="/workflows">
-                  <OgeemoIcon name="workflows" className="mr-2 h-4 w-4" /> Change workflow
+                  <WorkflowIcon className="mr-2 h-4 w-4" /> Change workflow
                 </Link>
               </Button>
             </div>

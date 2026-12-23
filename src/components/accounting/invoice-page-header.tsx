@@ -1,11 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Search } from 'lucide-react';
-import { OgeemoIcon, getOgeemoIconNameForHref } from '@/components/icons/ogeemo-icons';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,14 +23,11 @@ interface AccountingPageHeaderProps {
 
 export function InvoicePageHeader({ pageTitle, hubPath = "/accounting/accounts-receivable", hubLabel = "Accounts Receivable" }: AccountingPageHeaderProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const pathname = usePathname();
-  const routeIcon = getOgeemoIconNameForHref(pathname) ?? 'create-invoice';
 
   return (
     <>
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-            <OgeemoIcon name={routeIcon} className="h-7 w-7" />
+        <div className="flex items-center gap-4">
             <Breadcrumb>
                 <BreadcrumbList>
                 <BreadcrumbItem>

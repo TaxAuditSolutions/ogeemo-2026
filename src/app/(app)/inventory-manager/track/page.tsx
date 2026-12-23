@@ -9,8 +9,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
-import { Plus, ShoppingCart, X, ArrowLeft } from 'lucide-react';
+import { Plus, Info, ShoppingCart, X, ArrowLeft, Landmark } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/context/auth-context';
 import { addInventoryItem, type Item as InventoryItem, type InventoryLog, deleteInventoryItem, getInventoryItems, getInventoryLogs } from '@/services/inventory-service';
@@ -151,24 +150,19 @@ export default function InventoryTrackPage() {
     <>
       <div className="p-4 sm:p-6 h-full flex flex-col items-center max-w-6xl mx-auto">
         <header className="print:hidden flex flex-wrap items-start justify-between gap-4 w-full max-w-6xl mb-6">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl border bg-white p-1.5 shadow-xs">
-              <OgeemoIcon name="inventory" className="h-9 w-9" framed={false} />
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-3xl font-bold font-headline text-primary">
+                Inventory Central
+              </h1>
+              <Button variant="ghost" size="icon" onClick={() => setIsInfoOpen(true)}>
+                  <Info className="h-5 w-5 text-muted-foreground" />
+                  <span className="sr-only">About Inventory Central</span>
+              </Button>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-bold font-headline text-primary">
-                  Inventory Central
-                </h1>
-                <Button variant="ghost" size="icon" onClick={() => setIsInfoOpen(true)}>
-                    <Info className="h-5 w-5 text-muted-foreground" />
-                    <span className="sr-only">About Inventory Central</span>
-                </Button>
-              </div>
-              <p className="text-muted-foreground">
-                Manage your items and view their complete transaction history.
-              </p>
-            </div>
+            <p className="text-muted-foreground">
+              Manage your items and view their complete transaction history.
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild>
@@ -179,7 +173,7 @@ export default function InventoryTrackPage() {
             </Button>
             <Button asChild>
                 <Link href="/accounting/ledgers">
-                    <OgeemoIcon name="my-ledger" className="mr-2 h-4 w-4" />
+                    <Landmark className="mr-2 h-4 w-4" />
                     General Ledger
                 </Link>
             </Button>

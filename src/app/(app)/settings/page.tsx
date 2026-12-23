@@ -5,8 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { Save, LoaderCircle, X, ArrowRight, Layers, Building2, LayoutDashboard } from "lucide-react";
-import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
+import { Save, LoaderCircle, X, Users2, ArrowRight, Layers, Building2, LayoutDashboard } from "lucide-react";
 import { useSidebarView, type SidebarViewType } from "@/context/sidebar-view-context";
 import { useUserPreferences } from "@/hooks/use-user-preferences";
 import { PlanningRitualsCard } from "@/components/settings/planning-rituals-card";
@@ -204,14 +203,9 @@ export default function SettingsPage() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
         <header className="print:hidden flex justify-between items-center w-full max-w-4xl mx-auto mb-6">
           <div className="flex-1">
-            <div className="flex items-center gap-3">
-              <OgeemoIcon name="settings" className="h-9 w-9" />
-              <div>
-                <h1 className="text-2xl font-bold font-headline text-primary">Settings</h1>
-                {/* Echoes the welcome door: Make It Your Own lands here. */}
-                <p className="text-muted-foreground">Make it your own.</p>
-              </div>
-            </div>
+            <h1 className="text-2xl font-bold font-headline text-primary">Settings</h1>
+            {/* Echoes the welcome door: Make It Your Own lands here. */}
+            <p className="text-muted-foreground">Make it your own.</p>
           </div>
           <div className="flex items-center gap-2">
             <Button type="submit" disabled={isSubmitting}>
@@ -232,7 +226,7 @@ export default function SettingsPage() {
             <Card className="border-primary/20 bg-primary/5 shadow-md">
               <CardHeader>
                 <div className="flex items-center gap-3">
-                  <OgeemoIcon name="user-manager" className="h-7 w-7" />
+                  <Users2 className="h-6 w-6 text-primary" />
                   <CardTitle>Team & Authority</CardTitle>
                 </div>
                 <CardDescription>
@@ -262,7 +256,7 @@ export default function SettingsPage() {
                 {([
                   ['grouped', 'Groups'],
                   ['fullMenu', 'Full Menu'],
-                  ['dashboard', 'My Menu'],
+                  ['dashboard', 'Shortcuts'],
                 ] as [SidebarViewType, string][]).map(([value, label]) => (
                   <Button
                     key={value}

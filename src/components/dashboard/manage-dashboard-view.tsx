@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/comp
 import { Button } from '@/components/ui/button';
 import { HelpTip } from '@/components/ui/help-tip';
 import { LoaderCircle, Plus, ArrowLeft, Trash2, ArrowDownAZ, ArrowUpZA, Save, BookOpen, Zap, Search, X, Wand2, LayoutGrid, List } from 'lucide-react';
-import { OgeemoIcon, type OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
+import type { LucideIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
@@ -90,7 +90,7 @@ const TrashDropZone = () => {
  * via a segmented toggle in the card header. Grouped remains the default; the
  * choice persists in the `actionChipView` user preference.
  */
-type ChipGroup = { name: string; icon: OgeemoMenuIcon; chips: ActionChipData[] };
+type ChipGroup = { name: string; icon: LucideIcon; chips: ActionChipData[] };
 
 /** Available Shortcuts view modes: grouped headings or one flat list. */
 type AvailableView = 'grouped' | 'all';
@@ -98,10 +98,10 @@ type AvailableView = 'grouped' | 'all';
 const CUSTOM_CHIPS_GROUP = 'Your Custom Shortcuts';
 const OTHER_CHIPS_GROUP = 'Other Shortcuts';
 
-const sidebarGroups: Array<{ name: string; icon: OgeemoMenuIcon; items: string[] }> =
+const sidebarGroups: Array<{ name: string; icon: LucideIcon; items: string[] }> =
   Object.entries(groupedMenuItems).map(([name, def]) => ({
     name,
-    icon: def.icon as OgeemoMenuIcon,
+    icon: def.icon as LucideIcon,
     items: def.items,
   }));
 
@@ -158,7 +158,7 @@ const groupAvailableChips = (chips: ActionChipData[]): ChipGroup[] => {
     else buckets.set(name, [chip]);
   }
 
-  const groupIcon = (name: string): OgeemoMenuIcon => {
+  const groupIcon = (name: string): LucideIcon => {
     if (name === CUSTOM_CHIPS_GROUP) return Wand2;
     if (name === OTHER_CHIPS_GROUP) return LayoutGrid;
     return sidebarGroups.find((g) => g.name === name)?.icon ?? LayoutGrid;
@@ -381,8 +381,7 @@ export function ManageDashboardView() {
       <div className="p-4 sm:p-6 space-y-6">
         <header className="flex items-center justify-between">
             <div className="text-center flex-1">
-                <div className="flex items-center justify-center gap-2">
-                    <OgeemoIcon name="manage-my-menu" className="h-8 w-8" />
+                <div className="flex items-center justify-center gap-1">
                     <h1 className="text-2xl font-bold font-headline text-primary">Manage my menu</h1>
                     <HelpTip
                         title="Manage my menu"
@@ -516,7 +515,7 @@ export function ManageDashboardView() {
                                 <div key={group.name} className="space-y-2">
                                     {/* Always-visible divider — groups never collapse or hide chips. */}
                                     <div className="flex items-center gap-1.5 border-b border-border/60 pb-1">
-                                        <GroupIcon className="h-4 w-4 shrink-0 text-primary" />
+                                        <GroupIcon className="h-3.5 w-3.5 shrink-0 text-primary" />
                                         <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{group.name}</span>
                                         <span className="text-[11px] text-muted-foreground/70">{group.chips.length}</span>
                                     </div>

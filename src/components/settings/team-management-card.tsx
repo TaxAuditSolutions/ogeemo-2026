@@ -49,7 +49,6 @@ import { AddUserDialog } from '@/components/data/add-user-dialog';
 import { InviteUserDialog } from '@/components/settings/invite-user-dialog';
 import { ChangePasswordDialog } from '@/components/data/change-password-dialog';
 import { cn } from '@/lib/utils';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 
 export function TeamManagementCard() {
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -158,14 +157,9 @@ export function TeamManagementCard() {
     <>
       <Card className="shadow-md">
         <CardHeader className="flex flex-row items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg border bg-white p-1 shadow-xs">
-              <OgeemoIcon name="user-manager" className="h-7 w-7" framed={false} />
-            </div>
-            <div className="space-y-1">
-              <CardTitle>Team & Authority</CardTitle>
-              <CardDescription>Manage user access levels across the Spider Web.</CardDescription>
-            </div>
+          <div className="space-y-1">
+            <CardTitle>Team & Authority</CardTitle>
+            <CardDescription>Manage user access levels across the Spider Web.</CardDescription>
           </div>
           {canInvite && (
             <Button size="sm" onClick={() => setIsInviteUserOpen(true)}>

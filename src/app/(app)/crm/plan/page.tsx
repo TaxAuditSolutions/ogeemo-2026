@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Plus, MoreVertical, Edit, Trash2, LoaderCircle, Route, X } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import Link from 'next/link';
 import { useDrag, useDrop } from 'react-dnd';
 import {
@@ -294,9 +293,8 @@ function CrmPlanContent() {
               </Button>
           </div>
           <div className="text-center flex-1">
-              <h1 className="flex items-center justify-center gap-2.5 text-2xl md:text-3xl font-bold font-headline text-primary">
-                  <OgeemoIcon name="crm-hub" className="h-9 w-9" />
-                  <span>CRM Leads Pipeline</span>
+              <h1 className="text-2xl md:text-3xl font-bold font-headline text-primary">
+                  CRM Leads Pipeline
               </h1>
               <p className="text-muted-foreground text-xs md:text-sm">Managing Prospects from the Contacts Hub</p>
           </div>

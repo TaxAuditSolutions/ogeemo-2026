@@ -4,7 +4,7 @@ import type { User, Auth } from 'firebase/auth';
 import { createContext, useState, useContext, ReactNode, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { GoogleAuthProvider, signInWithPopup, signOut, setPersistence, browserLocalPersistence } from 'firebase/auth';
-import { getFirebaseServices, isFirebaseConfigured } from '@/firebase';
+import { getFirebaseServices } from '@/firebase';
 import type { AccessLevel } from '@/core/user-profile-service';
 import { getUserProfile, updateUserProfile } from '@/core/user-profile-service';
 
@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [accessLevel, setAccessLevel] = useState<AccessLevel | null>(null);
   const [isMasterTenant, setIsMasterTenant] = useState(false);
-  const [isAuthLoading, setIsAuthLoading] = useState(() => isFirebaseConfigured());
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [firebaseAuth, setFirebaseAuth] = useState<Auth | null>(null);
   const [firebaseServices, setFirebaseServices] = useState<ReturnType<typeof getFirebaseServices> | null>(null);
 
@@ -58,15 +58,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isFirebaseConfigured()) {
-      setIsAuthLoading(false);
-      return;
-    }
     try {
       const services = getFirebaseServices();
       setFirebaseAuth(services.auth);
       setFirebaseServices(services);
-    } catch {
+    } catch (error) {
+      console.warn('Auth Context: Firebase services unavailable during prerender or build.', error);
       setIsAuthLoading(false);
     }
   }, []);
@@ -89,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const unsubscribe = firebaseAuth.onAuthStateChanged(async (currentUser: User | null) => {
       clearTimeout(authTimeout); // Auth responded — cancel the hard timeout
+      setUser(currentUser);
 
       if (currentUser) {
         const token = sessionStorage.getItem('google_access_token');
@@ -120,7 +118,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const timeout = setTimeout(() => controller.abort(), 5000);
           await fetch('/api/auth/session', {
             method: 'POST',
-            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ idToken }),
             signal: controller.signal,
@@ -129,10 +126,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (e) {
           console.warn("Auth: Session cookie sync failed or timed out.", e);
         }
-
-        // Expose authenticated user only after the server session cookie is synced
-        // so downstream useEffect Server Actions (e.g., listMyOrgMemberships) have a valid cookie.
-        setUser(currentUser);
 
         // --- High-Fidelity Profile Provisioning ---
         // Ensure that a Firestore profile exists for every authenticated user.
@@ -178,12 +171,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       } else {
         // Clear everything on sign out
-        setUser(null);
         setAccessToken(null);
         setAccessLevel(null);
         setIsMasterTenant(false);
         sessionStorage.removeItem('google_access_token');
-        fetch('/api/auth/session', { method: 'DELETE', credentials: 'include' }).catch(() => { });
+        fetch('/api/auth/session', { method: 'DELETE' }).catch(() => { });
       }
       setIsAuthLoading(false);
     });

@@ -21,20 +21,21 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  LoaderCircle,
-  Printer,
-  Calendar as CalendarIcon,
-  FilterX,
-  Clock,
-  Bot,
-  LayoutList,
-  Users,
-  User,
-  Briefcase,
-  HelpCircle,
-  ArrowRight,
-  CheckCircle2,
+import { 
+    LoaderCircle, 
+    Printer, 
+    Calendar as CalendarIcon, 
+    FilterX, 
+    Clock, 
+    Bot, 
+    LayoutList,
+    Users,
+    User,
+    Briefcase,
+    Info,
+    HelpCircle,
+    ArrowRight,
+    CheckCircle2
 } from 'lucide-react';
 import { format, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import { type DateRange } from 'react-day-picker';
@@ -51,7 +52,6 @@ import { cn, formatTime, formatCurrency } from '@/lib/utils';
 import { isScheduledPlaceholder } from '@/lib/duration-source';
 import { resolveEntryStart } from '@/lib/time-entry-date';
 import { ReportsPageHeader } from '@/components/reports/page-header';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { ContactSelector } from '@/components/contacts/contact-selector';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -181,14 +181,9 @@ export function WorkActivityView() {
         <div className="p-4 sm:p-6 space-y-6 text-black bg-muted/10 min-h-full max-w-6xl mx-auto">
             <ReportsPageHeader pageTitle="Work Activity Summary" showReportsHubButton={false} />
             
-            <header className="flex items-center gap-3 print:hidden">
-                <div className="rounded-xl border bg-white p-1.5 shadow-xs">
-                    <OgeemoIcon name="work-activity-summary" className="h-10 w-10" framed={false} />
-                </div>
-                <div className="space-y-1">
-                    <h1 className="text-4xl font-bold font-headline text-primary tracking-tight">Work Activity Summary</h1>
-                    <p className="text-muted-foreground text-lg">A consolidated record of work based on your time logs.</p>
-                </div>
+            <header className="space-y-2 print:hidden">
+                <h1 className="text-4xl font-bold font-headline text-primary tracking-tight">Work Activity Summary</h1>
+                <p className="text-muted-foreground text-lg">A consolidated record of work based on your time logs.</p>
             </header>
 
             <div className="max-w-6xl mx-auto space-y-6">
@@ -198,7 +193,7 @@ export function WorkActivityView() {
                     </CardHeader>
                     <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-8">
                         <div className="space-y-3">
-                            <Label className="font-bold flex items-center gap-2"><OgeemoIcon name="contacts-hub" className="h-4 w-4" /> Select Client/Contact</Label>
+                            <Label className="font-bold flex items-center gap-2"><Users className="h-4 w-4" /> Select Client/Contact</Label>
                             <ContactSelector 
                                 contacts={contacts} 
                                 selectedContactId={selectedContactId} 

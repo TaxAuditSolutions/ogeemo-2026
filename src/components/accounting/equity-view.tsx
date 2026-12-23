@@ -21,7 +21,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { PlusCircle, MoreVertical, Pencil, Trash2, LoaderCircle, TrendingUp, TrendingDown, DollarSign, Calendar as CalendarIcon } from "lucide-react";
 import { AccountingPageHeader } from "@/components/accounting/page-header";
-import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
 import { useToast } from "@/hooks/use-toast";
 import {
   DropdownMenu,
@@ -210,10 +209,7 @@ export function EquityView() {
       <div className="p-4 sm:p-6 space-y-6">
         <AccountingPageHeader pageTitle="Equity Account" />
         <header className="text-center">
-            <div className="flex items-center justify-center gap-3 mb-2">
-                <OgeemoIcon name="my-ledger" className="h-10 w-10" />
-                <h1 className="text-3xl font-bold font-headline text-primary">Equity Account</h1>
-            </div>
+            <h1 className="text-3xl font-bold font-headline text-primary">Equity Account</h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">Manage owner's contributions, draws, and retained earnings.</p>
         </header>
 
@@ -223,15 +219,15 @@ export function EquityView() {
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
                 <Card className="p-4">
-                    <CardTitle className="text-lg flex items-center justify-center gap-2"><OgeemoIcon name="manage-income" className="h-5 w-5" /> Total Contributions</CardTitle>
+                    <CardTitle className="text-lg flex items-center justify-center gap-2"><TrendingUp className="h-5 w-5 text-green-500" /> Total Contributions</CardTitle>
                     <p className="text-2xl font-bold text-green-500 mt-2">{formatCurrency(totalContributions)}</p>
                 </Card>
                 <Card className="p-4">
-                    <CardTitle className="text-lg flex items-center justify-center gap-2"><OgeemoIcon name="manage-expenses" className="h-5 w-5" /> Total Draws</CardTitle>
+                    <CardTitle className="text-lg flex items-center justify-center gap-2"><TrendingDown className="h-5 w-5 text-red-500" /> Total Draws</CardTitle>
                     <p className="text-2xl font-bold text-red-500 mt-2">{formatCurrency(totalDraws)}</p>
                 </Card>
                  <Card className="p-4 bg-primary/10">
-                    <CardTitle className="text-lg flex items-center justify-center gap-2"><OgeemoIcon name="financial-snapshot" className="h-5 w-5" /> Net Owner's Equity</CardTitle>
+                    <CardTitle className="text-lg flex items-center justify-center gap-2"><DollarSign className="h-5 w-5 text-primary" /> Net Owner's Equity</CardTitle>
                     <p className="text-2xl font-bold text-primary mt-2">{formatCurrency(netEquity)}</p>
                 </Card>
             </CardContent>

@@ -6,23 +6,23 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AccountingPageHeader } from "@/components/accounting/page-header";
-import {
-  ShieldCheck,
-  AlertTriangle,
-  FileCheck,
-  History,
-  Search,
-  Scale,
-  Ban,
-  Clock,
-  CheckCircle2,
-  ArrowRight,
-  BookOpen,
+import { 
+    ShieldCheck, 
+    AlertTriangle, 
+    FileCheck, 
+    History, 
+    Search, 
+    Scale, 
+    Ban, 
+    Clock, 
+    CheckCircle2,
+    Info,
+    ArrowRight,
+    BookOpen
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
-import { OgeemoIcon, OgeemoInfoIcon as Info } from "@/components/icons/ogeemo-icons";
 
 export default function AuditReadinessPage() {
   return (
@@ -52,8 +52,8 @@ export default function AuditReadinessPage() {
       </section>
       
       <header className="text-center space-y-6 pt-12 border-t">
-        <div className="mx-auto bg-white border border-primary/15 p-3 rounded-2xl shadow-sm w-fit">
-            <OgeemoIcon name="audit-readiness" className="h-14 w-14" />
+        <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
+            <ShieldCheck className="h-12 w-12 text-primary" />
         </div>
         <h2 className="text-4xl font-bold font-headline text-primary tracking-tight uppercase">Audit Readiness</h2>
         <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
@@ -72,12 +72,12 @@ export default function AuditReadinessPage() {
       <div className="flex flex-col sm:flex-row justify-center gap-3">
           <Button asChild size="lg" className="h-14 px-10 text-lg font-bold shadow-xl border-b-4 border-black/20 active:mt-1 active:border-b-0">
               <Link href="/accounting/ai-audit">
-                  <OgeemoIcon name="accounting-audit" className="mr-2 h-5 w-5" /> Check Audit Readiness
+                  <Search className="mr-2 h-5 w-5" /> Check Audit Readiness
               </Link>
           </Button>
           <Button asChild size="lg" className="h-14 px-10 text-lg font-bold shadow-xl border-b-4 border-black/20 active:mt-1 active:border-b-0">
               <Link href="/philosophy/record-keeping">
-                  <OgeemoIcon name="learn-ogeemo" className="mr-2 h-5 w-5" /> Read the Philosophy of Good Record Keeping
+                  <BookOpen className="mr-2 h-5 w-5" /> Read the Philosophy of Good Record Keeping
               </Link>
           </Button>
       </div>
@@ -119,8 +119,8 @@ export default function AuditReadinessPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="flex flex-col">
               <CardHeader>
-                  <div className="h-11 w-11 bg-white border rounded-xl shadow-xs flex items-center justify-center mb-2 p-1.5">
-                    <OgeemoIcon name="bank-and-credit-card-accounts" className="h-8 w-8" framed={false} />
+                  <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center mb-2">
+                    <History className="h-5 w-5 text-primary" />
                   </div>
                   <CardTitle className="text-lg">Reconciled Accounts</CardTitle>
               </CardHeader>
@@ -132,8 +132,8 @@ export default function AuditReadinessPage() {
           </Card>
           <Card className="flex flex-col">
               <CardHeader>
-                  <div className="h-11 w-11 bg-white border rounded-xl shadow-xs flex items-center justify-center mb-2 p-1.5">
-                    <OgeemoIcon name="receipt-archive" className="h-8 w-8" framed={false} />
+                  <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center mb-2">
+                    <FileCheck className="h-5 w-5 text-primary" />
                   </div>
                   <CardTitle className="text-lg">Complete Evidence</CardTitle>
               </CardHeader>
@@ -145,8 +145,8 @@ export default function AuditReadinessPage() {
           </Card>
           <Card className="flex flex-col">
               <CardHeader>
-                  <div className="h-11 w-11 bg-white border rounded-xl shadow-xs flex items-center justify-center mb-2 p-1.5">
-                    <OgeemoIcon name="financial-snapshot" className="h-8 w-8" framed={false} />
+                  <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center mb-2">
+                    <Clock className="h-5 w-5 text-primary" />
                   </div>
                   <CardTitle className="text-lg">Current Financials</CardTitle>
               </CardHeader>

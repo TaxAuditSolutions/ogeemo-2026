@@ -4,9 +4,8 @@ import { useEffect, useState } from 'react';
 import { UserListView } from '@/components/data/data-view';
 import { useAuth } from '@/context/auth-context';
 import { getUserProfile, type UserProfile } from '@/core/user-profile-service';
-import { LoaderCircle, ShieldAlert, ChevronLeft, Users, Building2, SwitchCamera, ShieldCheck, FolderLock, ArrowRight } from 'lucide-react';
+import { LoaderCircle, ShieldAlert, ChevronLeft, Info, Users, Building2, SwitchCamera, ShieldCheck, FolderLock, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import Link from 'next/link';
 import {
     Dialog,
@@ -88,7 +87,7 @@ export default function UserManagerPage() {
                 <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-primary">
-                            <OgeemoIcon name="user-manager" className="h-6 w-6" />
+                            <Users className="h-5 w-5" />
                             How the User Manager handles multi-tenancy
                         </DialogTitle>
                         <DialogDescription>
@@ -110,7 +109,7 @@ export default function UserManagerPage() {
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="rounded-xl border bg-muted/30 p-4">
                                 <div className="mb-2 flex items-center gap-2 font-semibold text-foreground">
-                                    <OgeemoIcon name="user-manager" className="h-4 w-4" />
+                                    <Users className="h-4 w-4 text-primary" />
                                     A user can belong to multiple tenants
                                 </div>
                                 <p>
@@ -151,7 +150,7 @@ export default function UserManagerPage() {
 
                         <div className="rounded-xl border bg-muted/30 p-4">
                             <div className="mb-2 flex items-center gap-2 font-semibold text-foreground">
-                                <OgeemoIcon name="user-manager" className="h-4 w-4" />
+                                <Users className="h-4 w-4 text-primary" />
                                 Inviting users is also tenant-specific
                             </div>
                             <p>

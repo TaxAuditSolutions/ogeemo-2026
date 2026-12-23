@@ -57,7 +57,7 @@ const DraggableMenuItem = ({ item, index, moveMenuItem }: DraggableItemProps) =>
             )}
         >
             <GripVertical className="h-5 w-5 cursor-move text-primary-foreground/70" />
-            <Icon className="h-5 w-5 shrink-0" />
+            <Icon className="h-4 w-4 text-primary-foreground/90" />
             <span className="text-sm">{item.label}</span>
         </div>
     );

@@ -6,18 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
-  LoaderCircle,
-  Plus,
-  MoreVertical,
-  Trash2,
-  Search,
-  Pencil,
-  Edit,
-  ArrowUp,
-  ArrowDown,
-  ChevronsUpDown,
+  LoaderCircle, Plus, MoreVertical, Trash2, StickyNote, Search, Pencil, Edit,
+  ArrowUp, ArrowDown, ChevronsUpDown, Info,
 } from 'lucide-react';
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -258,8 +249,8 @@ export default function UserNotesPage() {
     <>
       <div className="p-4 sm:p-6 h-full overflow-y-auto">
         <header className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border bg-white p-1 shadow-xs">
-                <OgeemoIcon name="user-notes" className="h-9 w-9" framed={false} />
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10">
+                <StickyNote className="h-5 w-5 text-primary" />
             </div>
             <div className="flex items-center justify-center gap-2">
                 <h1 className="text-2xl font-bold font-headline text-primary">User Notes</h1>
@@ -340,8 +331,8 @@ export default function UserNotesPage() {
         {notes.length === 0 ? (
           <Card className="mx-auto max-w-6xl">
             <CardContent className="flex min-h-[200px] flex-col items-center justify-center gap-3 p-10 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border bg-white p-1 shadow-xs">
-                <OgeemoIcon name="user-notes" className="h-9 w-9" framed={false} />
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                <StickyNote className="h-6 w-6 text-primary" />
               </div>
               <p className="text-muted-foreground">
                 No notes yet. Click New Note to start writing — your note saves when you click Save Note.
@@ -392,7 +383,7 @@ export default function UserNotesPage() {
                               className="flex items-center gap-2 text-left hover:underline"
                               title={note.title || 'Untitled Note'}
                             >
-                              <OgeemoIcon name="user-notes" className="h-4 w-4 shrink-0" />
+                              <StickyNote className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                               <span className="max-w-[420px] truncate font-medium">
                                 {note.title || 'Untitled Note'}
                               </span>

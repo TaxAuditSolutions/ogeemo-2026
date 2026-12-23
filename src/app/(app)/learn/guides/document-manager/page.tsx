@@ -2,8 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MoreVertical, Link as LinkIcon, CheckCircle2 } from "lucide-react";
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { FolderSync, MoreVertical, Link as LinkIcon, Plus, ShieldCheck, CheckCircle2, FileDigit } from "lucide-react";
 import Link from "next/link";
 import { SectionHeader } from '@/components/layout/section-header';
 import {
@@ -26,8 +25,8 @@ export default function DocumentManagerInstructionsPage() {
             <div className="max-w-4xl mx-auto space-y-6">
                 <Card className="border-primary/20 bg-primary/5">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2.5">
-                            <OgeemoIcon name="document-manager" className="h-7 w-7" />
+                        <CardTitle className="flex items-center gap-2">
+                            <FolderSync className="h-6 w-6 text-primary" />
                             The Core Objective: End File Chaos
                         </CardTitle>
                     </CardHeader>
@@ -140,7 +139,7 @@ export default function DocumentManagerInstructionsPage() {
                 <Card className="bg-muted/30 border-dashed border-primary/30">
                     <CardHeader>
                         <CardTitle className="text-sm uppercase tracking-widest font-bold flex items-center gap-2">
-                            <OgeemoIcon name="audit-readiness" className="h-5 w-5" />
+                            <FileDigit className="h-4 w-4 text-primary" />
                             Naming Convention
                         </CardTitle>
                     </CardHeader>

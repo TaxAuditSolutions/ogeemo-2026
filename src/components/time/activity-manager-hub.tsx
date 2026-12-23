@@ -6,12 +6,23 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { isValid, parseISO } from 'date-fns';
 import {
   ArrowLeft,
+  Calculator,
+  Calendar as CalendarIcon,
+  CalendarCheck,
   ChevronRight,
+  ClipboardCheck,
+  ClipboardList,
   Clock,
   ExternalLink,
+  FileText,
+  FolderPlus,
+  Lightbulb,
   LoaderCircle,
+  MapPin,
+  Briefcase,
+  Timer,
+  Users,
 } from 'lucide-react';
-import { OgeemoIcon, OGEEMO_ICONS, type OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -35,7 +46,7 @@ interface HubCardItem {
   id: string;
   title: string;
   description: string;
-  icon: OgeemoMenuIcon;
+  icon: React.ComponentType<{ className?: string }>;
   onSelect: () => void;
 }
 
@@ -264,28 +275,28 @@ export function ActivityManagerHub() {
           id: 'create-task',
           title: 'Create a Task',
           description: 'Something that needs to get done, with a start date, due date and priority.',
-          icon: OGEEMO_ICONS['to-do-list'],
+          icon: ClipboardList,
           onSelect: () => navigateMode('create-task'),
         },
         {
           id: 'schedule-appointment',
           title: 'Schedule an Appointment',
           description: 'A meeting, call or site visit at a set date and time.',
-          icon: OGEEMO_ICONS['calendar'],
+          icon: CalendarCheck,
           onSelect: () => navigateMode('schedule-appointment'),
         },
         {
           id: 'start-project',
           title: 'Start a Project',
           description: 'A larger body of work made up of several tasks.',
-          icon: OGEEMO_ICONS['projects'],
+          icon: FolderPlus,
           onSelect: () => router.push('/projects/create'),
         },
         {
           id: 'meeting-agenda',
           title: 'Plan a Meeting Agenda',
           description: 'Prepare topics, attendees, durations and action items for an upcoming meeting.',
-          icon: OGEEMO_ICONS['meetings'],
+          icon: Users,
           onSelect: () => navigateMode('meeting-agenda'),
         },
       ],
@@ -297,14 +308,14 @@ export function ActivityManagerHub() {
           id: 'start-timer',
           title: 'Start a Timer',
           description: 'Capture billable or non-billable time as you work.',
-          icon: OGEEMO_ICONS['activity-manager'],
+          icon: Timer,
           onSelect: () => navigateMode('timer'),
         },
         {
           id: 'record-completed',
           title: 'Record Completed Work',
           description: 'Document work already performed and record time spent.',
-          icon: OGEEMO_ICONS['work-activity-summary'],
+          icon: ClipboardCheck,
           onSelect: () => {
             setLogDialogDefaults({ contactId: null, subject: '', notes: '' });
             setIsLogCompletedOpen(true);
@@ -319,14 +330,14 @@ export function ActivityManagerHub() {
           id: 'create-work-order',
           title: 'Create a Work Order',
           description: 'Start a new client job with location, access notes, initial line items, and optional employee scheduling.',
-          icon: OGEEMO_ICONS['work-orders'],
+          icon: Briefcase,
           onSelect: () => setIsCreateWorkOrderOpen(true),
         },
         {
           id: 'field-operations',
           title: 'Field Operations Hub',
           description: 'Dispatch work orders, manage locations and employees, track field time, and follow jobs to completion.',
-          icon: OGEEMO_ICONS['field-app'],
+          icon: MapPin,
           onSelect: () => router.push('/field-operations'),
         },
       ],
@@ -339,7 +350,7 @@ export function ActivityManagerHub() {
           title: 'Add a File Note',
           description:
             'Keep information about a client on file for reference: preferences, instructions, conversations and important details.',
-          icon: OGEEMO_ICONS['user-notes'],
+          icon: FileText,
           onSelect: () => navigateMode('file-note'),
         },
         {
@@ -347,7 +358,7 @@ export function ActivityManagerHub() {
           title: 'Record an Idea',
           description:
             'Capture a business, service or project idea on your Idea Board before it becomes a task or project.',
-          icon: OGEEMO_ICONS['idea-board'],
+          icon: Lightbulb,
           onSelect: () => navigateMode('record-idea'),
         },
       ],
@@ -379,8 +390,8 @@ export function ActivityManagerHub() {
         <CardContent className="p-6 sm:p-8 space-y-8">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-5">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border bg-white p-1.5 shadow-sm">
-                <OgeemoIcon name="activity-manager" className="h-11 w-11" framed={false} />
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <CalendarCheck className="h-7 w-7" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold font-headline text-primary">Activity Manager</h1>
@@ -390,12 +401,12 @@ export function ActivityManagerHub() {
             <div className="flex flex-col items-stretch gap-2">
               <Button asChild variant="outline" size="sm" className="justify-start">
                 <Link href="/calendar">
-                  <OgeemoIcon name="calendar" className="mr-2 h-4 w-4" /> View Calendar
+                  <CalendarIcon className="mr-2 h-4 w-4" /> View Calendar
                 </Link>
               </Button>
               <Button asChild variant="outline" size="sm" className="justify-start">
                 <Link href="/accounting">
-                  <OgeemoIcon name="accounting-hub" className="mr-2 h-4 w-4" /> Accounting Hub
+                  <Calculator className="mr-2 h-4 w-4" /> Accounting Hub
                 </Link>
               </Button>
             </div>
@@ -417,8 +428,8 @@ export function ActivityManagerHub() {
                         onClick={item.onSelect}
                         className="group flex w-full items-center gap-4 rounded-2xl border bg-card p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                       >
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-white p-1.5 shadow-xs transition-transform group-hover:scale-105">
-                          <Icon className="h-9 w-9" />
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                          <Icon className="h-6 w-6" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">

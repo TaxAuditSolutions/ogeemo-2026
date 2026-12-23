@@ -10,24 +10,25 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import {
-  AlertTriangle,
-  ArrowLeft,
-  Cpu,
-  Zap,
-  Mic,
-  Square,
-  Search,
-  ArrowRight,
-  Send,
-  Bot,
-  User as UserIcon,
-  Loader2,
-  Mail,
-  Phone,
-  ExternalLink,
-  MessageSquare,
-  FolderOpen,
-  UserCircle,
+    AlertTriangle,
+    ArrowLeft,
+    Cpu,
+    Zap,
+    Mic,
+    Square,
+    Search,
+    Info,
+    ArrowRight,
+    Send,
+    Bot,
+    User as UserIcon,
+    Loader2,
+    Mail,
+    Phone,
+    ExternalLink,
+    MessageSquare,
+    FolderOpen,
+    UserCircle
 } from 'lucide-react';
 
 import { useToast } from '@/hooks/use-toast';

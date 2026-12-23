@@ -23,7 +23,6 @@ import {
   ArrowUp,
   ArrowDown,
 } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import {
@@ -294,7 +293,7 @@ export function ProjectListView() {
       <div className="p-4 sm:p-6 space-y-6">
         <header className="relative text-center mb-6">
           <div className="flex justify-center items-center gap-4 mb-2">
-            <OgeemoIcon name="projects" className="h-11 w-11" />
+            <Briefcase className="h-10 w-10 text-primary" />
             <h1 className="text-4xl font-bold font-headline text-primary">
               Project List
             </h1>

@@ -16,8 +16,8 @@ import {
   ShieldAlert,
   ShieldCheck,
   ThumbsUp,
+  Users,
 } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useUserPreferences } from '@/hooks/use-user-preferences';
 import { useToast } from '@/hooks/use-toast';
@@ -460,9 +460,8 @@ export function CommunityForumView() {
               {showRulesCard ? 'Hide Community Rules' : 'Respectful Conduct Rules'}
             </Button>
           </div>
-          <h1 className="flex items-center gap-3 text-3xl font-bold font-headline text-primary tracking-tight">
-            <OgeemoIcon name="ogeemo-community" className="h-10 w-10" />
-            <span>Ogeemo Community &amp; Founders Forum</span>
+          <h1 className="text-3xl font-bold font-headline text-primary tracking-tight">
+            Ogeemo Community &amp; Founders Forum
           </h1>
           <p className="text-sm text-muted-foreground">
             One unified hub for <strong>Member to Member</strong> peer discussions and <strong>Member to Founders</strong> feedback, questions, and roadmap ideas. Every user on an active Ogeemo client account has full forum access.
@@ -591,7 +590,7 @@ export function CommunityForumView() {
                     }`}
                   >
                     <div className="flex items-center gap-2 font-bold text-sm text-foreground">
-                      <OgeemoIcon name="ogeemo-community" className="h-5 w-5" />
+                      <Users className="h-4 w-4 text-primary shrink-0" />
                       Member to Member (Peer Community)
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
@@ -777,7 +776,7 @@ export function CommunityForumView() {
               value="member_to_member"
               className="rounded-full font-bold text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
-              <OgeemoIcon name="ogeemo-community" className="h-4 w-4 mr-1.5" /> Member to Member
+              <Users className="h-4 w-4 mr-1.5" /> Member to Member
             </TabsTrigger>
             <TabsTrigger
               value="member_to_founders"
@@ -859,7 +858,7 @@ export function CommunityForumView() {
           </Card>
         ) : filteredThreads.length === 0 ? (
           <Card className="p-10 text-center space-y-3">
-            <OgeemoIcon name="ogeemo-community" className="h-12 w-12 mx-auto" />
+            <MessageSquare className="h-8 w-8 text-primary mx-auto opacity-80" />
             <h3 className="text-lg font-bold font-headline">
               {activeChannel === 'member_to_founders'
                 ? 'No Member-to-Founders threads here yet'

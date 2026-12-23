@@ -27,7 +27,6 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { AccountingPageHeader } from '@/components/accounting/page-header';
-import { OGEEMO_ICONS, OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -64,7 +63,7 @@ const VitalsCard = ({ title, value, icon: Icon, description, colorClass }: { tit
     <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{title}</CardTitle>
-            <Icon className="h-6 w-6" />
+            <Icon className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
             <div className={`text-2xl font-bold ${colorClass || ''}`}>{value}</div>
@@ -200,20 +199,14 @@ export function FinancialSnapshotView() {
         <AccountingPageHeader pageTitle="Financial Snapshot" />
         <div className="flex flex-col items-center">
           <header className="text-center mb-6 max-w-4xl">
-            <div className="flex items-center justify-center gap-3 mb-2">
-              <OgeemoIcon name="financial-snapshot" className="h-11 w-11" />
-              <h1 className="text-3xl font-bold font-headline text-primary">
-                Financial Snapshot
-              </h1>
-            </div>
+            <h1 className="text-3xl font-bold font-headline text-primary">
+              Financial Snapshot
+            </h1>
             <p className="text-muted-foreground">
               Your key financial numbers, at a glance.
             </p>
             <Button asChild variant="outline" className="mt-4">
-              <Link href="/accounting/reports/income-statement">
-                <OgeemoIcon name="income-statement" className="mr-2 h-4 w-4" />
-                View Income Statement
-              </Link>
+              <Link href="/accounting/reports/income-statement">View Income Statement</Link>
             </Button>
           </header>
           <div className="w-full max-w-5xl space-y-8">
@@ -227,21 +220,21 @@ export function FinancialSnapshotView() {
                           title="Total Income"
                           value={formatCurrency(financialMetrics.totalIncome)}
                           description="All revenue generated."
-                          icon={OGEEMO_ICONS['manage-income']}
+                          icon={TrendingUp}
                           colorClass="text-green-600"
                       />
                        <VitalsCard 
                           title="Total Expenses"
                           value={formatCurrency(financialMetrics.totalExpenses)}
                           description="All costs incurred."
-                          icon={OGEEMO_ICONS['manage-expenses']}
+                          icon={TrendingDown}
                           colorClass="text-red-600"
                       />
                       <VitalsCard 
                           title="Net Income"
                           value={formatCurrency(financialMetrics.netIncome)}
                           description="Income minus expenses."
-                          icon={OGEEMO_ICONS['financial-snapshot']}
+                          icon={DollarSign}
                           colorClass={financialMetrics.netIncome >= 0 ? "text-primary" : "text-destructive"}
                       />
                   </CardContent>
@@ -253,7 +246,7 @@ export function FinancialSnapshotView() {
                 </CardHeader>
                 <CardContent className="grid gap-x-8 gap-y-6 md:grid-cols-2">
                     <div className="space-y-2">
-                        <h3 className="font-semibold flex items-center gap-2"><OgeemoIcon name="bank-and-credit-card-accounts" className="h-5 w-5"/> Assets</h3>
+                        <h3 className="font-semibold flex items-center gap-2"><Wallet className="h-5 w-5 text-primary"/> Assets</h3>
                         <Separator />
                         <BalanceSheetRow label="Cash in Bank Accounts" value={formatCurrency(financialMetrics.cash)} />
                         <BalanceSheetRow label="Petty Cash Box" value={formatCurrency(financialMetrics.pettyCash)} />
@@ -265,7 +258,7 @@ export function FinancialSnapshotView() {
                         <BalanceSheetRow label="Total Assets" value={formatCurrency(financialMetrics.totalAssets)} colorClass="font-bold" />
                     </div>
                      <div className="space-y-2">
-                        <h3 className="font-semibold flex items-center gap-2"><OgeemoIcon name="my-ledger" className="h-5 w-5"/> Liabilities & Equity</h3>
+                        <h3 className="font-semibold flex items-center gap-2"><Coins className="h-5 w-5 text-primary"/> Liabilities & Equity</h3>
                         <Separator />
                         <BalanceSheetRow label="Accounts Payable" value={formatCurrency(financialMetrics.accountsPayable)} />
                         <BalanceSheetRow label="Loans Payable" value={formatCurrency(financialMetrics.loansPayable)} />

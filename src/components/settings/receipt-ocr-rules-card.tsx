@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { LoaderCircle, RotateCcw, Save, ShieldCheck } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { LoaderCircle, RotateCcw, Save, ScanText, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -45,9 +44,7 @@ export function ReceiptOcrRulesCard() {
     <Card>
       <CardHeader className="border-b bg-primary/5">
         <div className="flex items-center gap-3">
-          <div className="rounded-lg border bg-white p-1 shadow-xs">
-            <OgeemoIcon name="receipt-intake" className="h-6 w-6" framed={false} />
-          </div>
+          <ScanText className="h-6 w-6 text-primary" />
           <CardTitle className="text-base">Receipt OCR Rules</CardTitle>
         </div>
         <CardDescription>

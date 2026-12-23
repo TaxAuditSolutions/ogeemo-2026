@@ -3,8 +3,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, CheckCircle } from "lucide-react";
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { BrainCircuit, Calendar, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { SectionHeader } from '@/components/layout/section-header';
 import {
@@ -26,7 +25,7 @@ export default function RitualsInstructionsPage() {
             <Card className="max-w-3xl mx-auto">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-3">
-                        <OgeemoIcon name="planning-rituals" className="h-5 w-5" />
+                        <BrainCircuit className="h-6 w-6 text-primary" />
                         The Power of Routine
                     </CardTitle>
                 </CardHeader>

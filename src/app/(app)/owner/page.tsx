@@ -47,24 +47,24 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-  Building2,
-  Users,
-  ShieldCheck,
-  AlertTriangle,
-  LoaderCircle,
-  Crown,
-  UserPlus,
-  Activity,
-  Power,
-  PowerOff,
-  RefreshCw,
-  CheckCircle2,
-  ArrowRight,
-  X,
-  MoreVertical,
-  Trash2,
+    Building2,
+    Users,
+    ShieldCheck,
+    AlertTriangle,
+    LoaderCircle,
+    Crown,
+    UserPlus,
+    Activity,
+    Power,
+    PowerOff,
+    RefreshCw,
+    Info,
+    CheckCircle2,
+    ArrowRight,
+    X,
+    MoreVertical,
+    Trash2,
 } from 'lucide-react';
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 
 export default function OwnerConsolePage() {
     const { isLoading: isAuthLoading, accessLevel, isMasterTenant } = useAuth();

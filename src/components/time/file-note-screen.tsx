@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Trash2 } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { ArrowLeft, FileText, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -114,8 +113,8 @@ export function FileNoteScreen({ data, eventToEdit = null, initialContactId = nu
         <CardContent className="p-6 sm:p-8">
           <form onSubmit={handleSave} className="space-y-6">
             <div className="flex items-start gap-4 border-b pb-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-white p-1.5 shadow-xs">
-                <OgeemoIcon name="user-notes" className="h-9 w-9" framed={false} />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <FileText className="h-6 w-6" />
               </div>
               <div>
                 <h1 className="text-2xl font-bold font-headline text-primary">Add a File Note</h1>

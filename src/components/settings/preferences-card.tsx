@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
+import { Percent } from "lucide-react";
 
 export function PreferencesCard() {
   const { preferences, updatePreferences, isLoading } = useUserPreferences();
@@ -82,7 +82,7 @@ export function PreferencesCard() {
 
         <div className="space-y-4">
             <div className="flex items-center gap-2 text-primary">
-                <OgeemoIcon name="sales-tax-calculator" className="h-5 w-5" />
+                <Percent className="h-5 w-5" />
                 <h3 className="font-semibold">Tax Settings</h3>
             </div>
             <div className="space-y-1">

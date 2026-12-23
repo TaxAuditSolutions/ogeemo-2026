@@ -9,7 +9,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
+import { ArrowLeft, BookOpen, HandCoins, Receipt, TrendingUp, TrendingDown } from "lucide-react";
 import Link from "next/link";
 import {
   Accordion,
@@ -36,7 +36,7 @@ export default function BksInstructionsPage() {
             <div className="text-center">
                 <Button asChild size="lg">
                     <Link href="/accounting/ledgers">
-                        Go to BKS Ledgers <OgeemoIcon name="my-ledger" className="ml-2 h-5 w-5" />
+                        Go to BKS Ledgers <BookOpen className="ml-2 h-5 w-5" />
                     </Link>
                 </Button>
             </div>
@@ -44,7 +44,7 @@ export default function BksInstructionsPage() {
             <Card className="max-w-4xl mx-auto">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-3">
-                        <OgeemoIcon name="accounting-hub" className="h-7 w-7" />
+                        <BookOpen className="h-6 w-6 text-primary" />
                         The Core Concept: Promises vs. Cash Flow
                     </CardTitle>
                 </CardHeader>
@@ -66,7 +66,7 @@ export default function BksInstructionsPage() {
                         <AccordionItem value="item-1">
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
-                                    <OgeemoIcon name="accounts-receivable" className="h-6 w-6" />
+                                    <TrendingUp className="h-5 w-5 text-green-600"/>
                                     <span className="font-semibold">Accounts Receivable: Getting Paid by Your Clients</span>
                                 </div>
                             </AccordionTrigger>
@@ -97,7 +97,7 @@ export default function BksInstructionsPage() {
                         <AccordionItem value="item-2" className="border-b-0">
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
-                                    <OgeemoIcon name="accounts-payable" className="h-6 w-6" />
+                                    <TrendingDown className="h-5 w-5 text-red-600"/>
                                     <span className="font-semibold">Accounts Payable: Paying Your Bills</span>
                                 </div>
                             </AccordionTrigger>

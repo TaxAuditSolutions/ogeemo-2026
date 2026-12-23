@@ -4,8 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
-import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
+import { Wrench, ArrowRight, Package } from "lucide-react";
 
 export default function InventoryManagerPage() {
   return (
@@ -13,7 +12,7 @@ export default function InventoryManagerPage() {
       <header className="print:hidden flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold font-headline text-primary flex items-center gap-3">
-            <OgeemoIcon name="inventory" className="h-10 w-10" />
+            <Package className="h-8 w-8" />
             Inventory Manager
           </h1>
           <p className="text-muted-foreground max-w-3xl mt-2">

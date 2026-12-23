@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Info,
   CreditCard,
   CheckCircle2,
   Clock,
@@ -14,7 +15,6 @@ import {
   Sparkles,
   ExternalLink,
 } from 'lucide-react';
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';

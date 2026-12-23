@@ -2,23 +2,7 @@
 const { PHASE_PRODUCTION_BUILD } = require("next/constants");
 
 const createNextConfig = (phase) => ({
-  output: "standalone",
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  allowedDevOrigins: [
-    "**.run.app",
-    "**.googleusercontent.com",
-    "**.google.com",
-    "localhost",
-  ],
-  experimental: {
-    serverActions: {
-      allowedOrigins: [
-        "**.run.app",
-        "**.googleusercontent.com",
-        "localhost:3000",
-      ],
-    },
-  },
   typescript: {
     ignoreBuildErrors: true,
     tsconfigPath: phase === PHASE_PRODUCTION_BUILD ? "tsconfig.build.json" : "tsconfig.json",

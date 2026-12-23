@@ -62,7 +62,7 @@ export function ActionChipMenu({ chips, isLoading }: ActionChipMenuProps) {
                         )}
                     >
                         <Link href={chip.href} aria-label={label}>
-                            <Icon className="h-5 w-5 shrink-0" />
+                            <Icon className="h-4 w-4 shrink-0" />
                             <span className="group-data-[collapsible=icon]:hidden">{label}</span>
                         </Link>
                     </Button>

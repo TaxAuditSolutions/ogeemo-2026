@@ -5,8 +5,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useDrag, useDrop } from 'react-dnd';
-import { MoreVertical, Briefcase, Pencil, Trash2, Archive, LoaderCircle, Lightbulb, ArrowLeft, Plus, Calendar, X } from 'lucide-react';
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
+import { MoreVertical, Briefcase, Pencil, Trash2, Archive, LoaderCircle, Info, Lightbulb, ArrowLeft, Plus, Calendar, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -377,7 +376,7 @@ export function OrganizeIdeasView() {
             <div className="p-4 sm:p-6 flex flex-col h-full items-center">
                 <header className="relative text-center mb-6 w-full max-w-6xl">
                     <div className="flex items-center justify-center gap-2">
-                        <OgeemoIcon name="idea-board" className="h-9 w-9" />
+                        <Lightbulb className="h-8 w-8 text-primary" />
                         <h1 className="text-3xl font-bold font-headline text-primary">
                             Organize Ideas
                         </h1>

@@ -24,21 +24,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  PlusCircle,
-  Check,
-  Settings,
-  Search,
-  Calculator,
-  Percent,
-  Save,
-  FileSignature,
-  Briefcase,
-  X,
+import { 
+  PlusCircle, 
+  Check, 
+  Settings, 
+  Search, 
+  Calculator, 
+  Percent, 
+  Save, 
+  FileSignature, 
+  Briefcase, 
+  X, 
+  Info,
   Plus,
-  MessageSquare,
+  MessageSquare
 } from 'lucide-react';
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { ManageTaxTypesDialog } from './manage-tax-types-dialog';

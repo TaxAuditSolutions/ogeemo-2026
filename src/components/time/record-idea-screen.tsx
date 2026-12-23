@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { ArrowLeft, ExternalLink, Lightbulb } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -85,8 +84,8 @@ export function RecordIdeaScreen({ onBack, onSaved }: RecordIdeaScreenProps) {
         <CardContent className="p-6 sm:p-8">
           <form onSubmit={handleSave} className="space-y-6">
             <div className="flex items-start gap-4 border-b pb-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-white p-1.5 shadow-xs">
-                <OgeemoIcon name="idea-board" className="h-9 w-9" framed={false} />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Lightbulb className="h-6 w-6" />
               </div>
               <div>
                 <h1 className="text-2xl font-bold font-headline text-primary">Record an Idea</h1>

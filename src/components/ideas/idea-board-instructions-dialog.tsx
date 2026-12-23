@@ -15,8 +15,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { MousePointerClick } from "lucide-react";
-import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
+import { Lightbulb, MousePointerClick, Archive, Briefcase, Calendar } from "lucide-react";
 
 interface IdeaBoardInstructionsDialogProps {
   isOpen: boolean;
@@ -29,7 +28,7 @@ export default function IdeaBoardInstructionsDialog({ isOpen, onOpenChange }: Id
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <OgeemoIcon name="idea-board" className="h-7 w-7" />
+            <Lightbulb className="h-6 w-6 text-primary" />
             About the Idea Board
           </DialogTitle>
           <DialogDescription>
@@ -70,9 +69,9 @@ export default function IdeaBoardInstructionsDialog({ isOpen, onOpenChange }: Id
                     Once you've triaged your ideas, you can act on them directly from the card's menu:
                   </p>
                    <ul>
-                    <li><p><strong><OgeemoIcon name="projects" className="inline-block h-4 w-4 mr-1" /> Create New Project:</strong> Converts the idea into a new project in your Project Manager.</p></li>
-                    <li><p><strong><OgeemoIcon name="calendar" className="inline-block h-4 w-4 mr-1" /> Schedule Item:</strong> Sends the idea to the Event Time Manager to be scheduled on your calendar.</p></li>
-                    <li><p><strong><OgeemoIcon name="document-manager" className="inline-block h-4 w-4 mr-1" /> Archive as Reference:</strong> Saves the idea as a note in a dedicated folder in your File Manager for future reference.</p></li>
+                    <li><p><strong><Briefcase className="inline-block h-4 w-4 mr-1" /> Create New Project:</strong> Converts the idea into a new project in your Project Manager.</p></li>
+                    <li><p><strong><Calendar className="inline-block h-4 w-4 mr-1" /> Schedule Item:</strong> Sends the idea to the Event Time Manager to be scheduled on your calendar.</p></li>
+                    <li><p><strong><Archive className="inline-block h-4 w-4 mr-1" /> Archive as Reference:</strong> Saves the idea as a note in a dedicated folder in your File Manager for future reference.</p></li>
                   </ul>
                 </div>
               </AccordionContent>

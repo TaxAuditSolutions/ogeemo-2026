@@ -6,11 +6,17 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
+    BookOpen, 
+    ShieldCheck, 
+    Clock, 
+    FileDigit, 
+    Scale, 
     ArrowLeft, 
     CheckCircle2, 
     AlertTriangle,
+    Network,
+    FolderSync
 } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Separator } from "@/components/ui/separator";
 
 /**
@@ -21,8 +27,8 @@ export default function RecordKeepingPhilosophyPage() {
   return (
     <div className="p-4 sm:p-6 space-y-8 flex flex-col items-center bg-muted/5 min-h-full">
       <header className="text-center space-y-4 max-w-3xl">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border bg-white p-2 shadow-sm">
-            <OgeemoIcon name="audit-readiness" className="h-12 w-12" framed={false} />
+        <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit">
+            <Scale className="h-12 w-12 text-primary" />
         </div>
         <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary tracking-tight uppercase">The Philosophy of Good Record Keeping</h1>
         <p className="text-xl text-muted-foreground leading-relaxed italic">
@@ -49,8 +55,8 @@ export default function RecordKeepingPhilosophyPage() {
                 <div className="grid gap-10 pt-8">
                     {/* Pillar 1 */}
                     <div className="flex flex-col md:flex-row gap-6 items-start">
-                        <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center shrink-0 border border-primary/20 p-1.5 shadow-xs">
-                            <OgeemoIcon name="accounting-audit" className="h-9 w-9" framed={false} />
+                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0 border border-primary/20">
+                            <ShieldCheck className="h-6 w-6" />
                         </div>
                         <div className="space-y-2">
                             <h3 className="text-2xl font-bold text-primary">1. The Auditor's Axiom</h3>
@@ -62,8 +68,8 @@ export default function RecordKeepingPhilosophyPage() {
 
                     {/* Pillar 2 */}
                     <div className="flex flex-col md:flex-row gap-6 items-start">
-                        <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center shrink-0 border border-primary/20 p-1.5 shadow-xs">
-                            <OgeemoIcon name="calendar" className="h-9 w-9" framed={false} />
+                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0 border border-primary/20">
+                            <Clock className="h-6 w-6" />
                         </div>
                         <div className="space-y-2">
                             <h3 className="text-2xl font-bold text-primary">2. The Chronological Spine</h3>
@@ -75,8 +81,8 @@ export default function RecordKeepingPhilosophyPage() {
 
                     {/* Pillar 3 */}
                     <div className="flex flex-col md:flex-row gap-6 items-start">
-                        <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center shrink-0 border border-primary/20 p-1.5 shadow-xs">
-                            <OgeemoIcon name="document-manager" className="h-9 w-9" framed={false} />
+                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0 border border-primary/20">
+                            <FolderSync className="h-6 w-6" />
                         </div>
                         <div className="space-y-2">
                             <h3 className="text-2xl font-bold text-primary">3. The Dual-Mirror Integrity</h3>
@@ -88,8 +94,8 @@ export default function RecordKeepingPhilosophyPage() {
 
                     {/* Pillar 4 */}
                     <div className="flex flex-col md:flex-row gap-6 items-start">
-                        <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center shrink-0 border border-primary/20 p-1.5 shadow-xs">
-                            <OgeemoIcon name="workflows" className="h-9 w-9" framed={false} />
+                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0 border border-primary/20">
+                            <Network className="h-6 w-6" />
                         </div>
                         <div className="space-y-2">
                             <h3 className="text-2xl font-bold text-primary">4. Radical Connectivity</h3>

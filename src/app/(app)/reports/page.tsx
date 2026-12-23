@@ -11,8 +11,21 @@ import {
     CardFooter 
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, X } from 'lucide-react';
-import { OGEEMO_ICONS, OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { 
+    ClipboardList, 
+    FileText, 
+    Clock, 
+    Search, 
+    TrendingUp, 
+    Scale,
+    ArrowRight,
+    Briefcase,
+    Activity,
+    Users,
+    X,
+    Database,
+    ShieldCheck
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ReportCardProps {
@@ -27,8 +40,8 @@ const ReportCard = ({ title, description, icon: Icon, href, category }: ReportCa
     <Card className="flex flex-col hover:shadow-lg transition-all group border-primary/10">
         <CardHeader>
             <div className="flex justify-between items-start">
-                <div className="p-2 bg-white border border-primary/15 rounded-xl shadow-sm group-hover:scale-105 transition-transform">
-                    <Icon className="h-9 w-9" />
+                <div className="p-3 bg-primary/10 rounded-xl text-primary group-hover:scale-110 transition-transform">
+                    <Icon className="h-6 w-6" />
                 </div>
                 <Badge variant="outline" className="text-[10px] uppercase tracking-widest font-bold">
                     {category}
@@ -63,8 +76,8 @@ export default function ReportsHubPage() {
         <div className="p-4 sm:p-6 space-y-8 flex flex-col items-center bg-muted/10 min-h-full max-w-6xl mx-auto">
             <header className="print:hidden flex flex-wrap items-start justify-between gap-4 w-full">
                 <div>
-                    <div className="bg-white border border-primary/15 p-3 rounded-2xl shadow-sm w-fit mb-4">
-                        <OgeemoIcon name="reports-hub" className="h-12 w-12" />
+                    <div className="bg-primary/10 p-4 rounded-full w-fit mb-4">
+                        <ClipboardList className="h-10 w-10 text-primary" />
                     </div>
                     <h1 className="text-4xl font-bold font-headline text-primary tracking-tight">Reports Hub</h1>
                     <p className="text-xl text-muted-foreground max-w-2xl leading-relaxed">
@@ -80,28 +93,28 @@ export default function ReportsHubPage() {
                 {/* Operations Section */}
                 <section className="space-y-6">
                     <div className="flex items-center gap-2 border-b pb-2 border-primary/20">
-                        <OgeemoIcon name="projects" className="h-6 w-6" />
+                        <Briefcase className="h-5 w-5 text-primary" />
                         <h2 className="text-xl font-bold uppercase tracking-widest text-primary/80">Operational Evidence</h2>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         <ReportCard 
                             title="Work Activity Summary"
                             description="A complete timeline of all sessions and tasks for a specific client."
-                            icon={OGEEMO_ICONS['work-activity-summary']}
+                            icon={ClipboardList}
                             href="/reports/work-activity"
                             category="Operations"
                         />
                         <ReportCard 
                             title="Employee Time Logs"
                             description="Comprehensive registry of work sessions attributed to specific staff members."
-                            icon={OGEEMO_ICONS['employee-time-log-report']}
+                            icon={Clock}
                             href="/reports/time-log"
                             category="Operations"
                         />
                         <ReportCard 
                             title="Client Time Log"
                             description="Unbilled and billed hours scoped strictly to client engagements."
-                            icon={OGEEMO_ICONS['client-time-log-report']}
+                            icon={Users}
                             href="/reports/client-time-log"
                             category="Operations"
                         />
@@ -111,28 +124,28 @@ export default function ReportsHubPage() {
                 {/* Finance Section */}
                 <section className="space-y-6">
                     <div className="flex items-center gap-2 border-b pb-2 border-primary/20">
-                        <OgeemoIcon name="financial-snapshot" className="h-6 w-6" />
+                        <TrendingUp className="h-5 w-5 text-primary" />
                         <h2 className="text-xl font-bold uppercase tracking-widest text-primary/80">Financial Intelligence</h2>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         <ReportCard 
                             title="Client Statement"
                             description="Full ledger history showing invoices vs payments for any account node."
-                            icon={OGEEMO_ICONS['client-statement']}
+                            icon={FileText}
                             href="/reports/client-statement"
                             category="Finance"
                         />
                         <ReportCard 
                             title="Income Statement (T2125)"
                             description="Year-to-date business performance categorized by CRA tax lines."
-                            icon={OGEEMO_ICONS['income-statement']}
+                            icon={Activity}
                             href="/accounting/reports/income-statement"
                             category="Finance"
                         />
                         <ReportCard 
                             title="Accrual Adjustments"
                             description="Bridge the gap between your cash-basis BKS and accrual requirements."
-                            icon={OGEEMO_ICONS['accrual-adjustments']}
+                            icon={Scale}
                             href="/accounting/reports/accrual-adjustments"
                             category="Finance"
                         />
@@ -142,14 +155,14 @@ export default function ReportsHubPage() {
                 {/* Discovery Section */}
                 <section className="space-y-6">
                     <div className="flex items-center gap-2 border-b pb-2 border-primary/20">
-                        <OgeemoIcon name="advanced-search" className="h-6 w-6" />
+                        <Search className="h-5 w-5 text-primary" />
                         <h2 className="text-xl font-bold uppercase tracking-widest text-primary/80">Global Discovery</h2>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         <ReportCard 
                             title="Advanced AI Search"
                             description="Natural language search across contacts, files, and project nodes."
-                            icon={OGEEMO_ICONS['advanced-search']}
+                            icon={Search}
                             href="/reports/search"
                             category="Intelligence"
                         />
@@ -159,14 +172,14 @@ export default function ReportsHubPage() {
                 {/* Data Portability Mandate Section */}
                 <section className="space-y-6">
                     <div className="flex items-center gap-2 border-b pb-2 border-primary/20">
-                        <OgeemoIcon name="backups" className="h-6 w-6" />
+                        <ShieldCheck className="h-5 w-5 text-primary" />
                         <h2 className="text-xl font-bold uppercase tracking-widest text-primary/80">Data Portability (Anti-Greed)</h2>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         <ReportCard 
                             title="Export My Data"
                             description="Absolute ownership of your evidence. Download your full BKS ledger and vault at any time."
-                            icon={OGEEMO_ICONS['backups']}
+                            icon={Database}
                             href="/backup"
                             category="Freedom"
                         />

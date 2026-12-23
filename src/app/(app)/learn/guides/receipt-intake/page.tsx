@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Bot } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { ArrowLeft, Bot, FileText, ReceiptText, ScanSearch, ShieldCheck } from 'lucide-react';
 import { AccountingPageHeader } from '@/components/accounting/page-header';
 
 export default function ReceiptProcessorInstructionsPage() {
@@ -16,7 +15,7 @@ export default function ReceiptProcessorInstructionsPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-3">
-              <OgeemoIcon name="receipt-intake" className="h-8 w-8" />
+              <ReceiptText className="h-6 w-6 text-primary" />
               <div>
                 <CardTitle>Receipt intake workflow</CardTitle>
                 <CardDescription>Add receipts, run OCR on the ones you choose, review the fields, and post to the ledger.</CardDescription>
@@ -27,7 +26,7 @@ export default function ReceiptProcessorInstructionsPage() {
             <div className="grid gap-4 md:grid-cols-3">
               <div className="rounded-lg border bg-muted/20 p-4">
                 <div className="mb-2 flex items-center gap-2 font-semibold text-foreground">
-                  <OgeemoIcon name="receipt-intake" className="h-5 w-5" />
+                  <ScanSearch className="h-4 w-4 text-primary" />
                   1. Open a receipt file
                 </div>
                 <p>Click Open File and choose a PDF, PNG, JPEG, or WebP receipt. It enters the receipts queue before any OCR is run.</p>
@@ -41,7 +40,7 @@ export default function ReceiptProcessorInstructionsPage() {
               </div>
               <div className="rounded-lg border bg-muted/20 p-4">
                 <div className="mb-2 flex items-center gap-2 font-semibold text-foreground">
-                  <OgeemoIcon name="audit-readiness" className="h-5 w-5" />
+                  <ShieldCheck className="h-4 w-4 text-primary" />
                   3. Review and post
                 </div>
                 <p>Choose the category and ledger type, enter the business reason, save the review, and post. The receipt is then removed from the queue and recorded in the ledger.</p>
@@ -60,7 +59,7 @@ export default function ReceiptProcessorInstructionsPage() {
 
             <div className="rounded-lg border bg-primary/5 p-4">
               <div className="flex items-center gap-2 font-semibold text-foreground">
-                <OgeemoIcon name="receipt-archive" className="h-5 w-5" />
+                <FileText className="h-4 w-4 text-primary" />
                 Keep your records
               </div>
               <p className="mt-2">Ogeemo keeps a stored copy of each scanned receipt, but you remain responsible for your records. Destroying original paper receipts requires a records-retention procedure approved by your accountant or legal adviser, and the stored copy should be backed up and kept for the required retention period.</p>

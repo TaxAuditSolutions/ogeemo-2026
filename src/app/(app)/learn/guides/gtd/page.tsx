@@ -2,8 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Inbox, BookOpen, Folder, Calendar, CheckCircle, Rocket, MoreVertical, Zap } from "lucide-react";
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
+import { Inbox, BrainCircuit, BookOpen, Folder, Calendar, CheckCircle, Rocket, Info, MoreVertical, Zap } from "lucide-react";
 import Link from "next/link";
 import { SectionHeader } from '@/components/layout/section-header';
 import {
@@ -36,7 +35,7 @@ export default function GtdInstructionsPage() {
             <Card className="max-w-4xl mx-auto">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-3">
-                        <OgeemoIcon name="ogeemo-method" className="h-5 w-5" />
+                        <BrainCircuit className="h-6 w-6 text-primary" />
                         The Core Philosophy: Connected Business Information
                     </CardTitle>
                 </CardHeader>

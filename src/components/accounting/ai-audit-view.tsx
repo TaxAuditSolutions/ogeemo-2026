@@ -7,13 +7,13 @@ import {
   CheckCircle2,
   ExternalLink,
   FileSearch,
+  Info,
   LoaderCircle,
   Play,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { AccountingPageHeader } from '@/components/accounting/page-header';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -202,7 +202,7 @@ export function AiAuditView() {
 
       <Card className="border-primary/15">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><OgeemoIcon name="accounting-audit" className="h-6 w-6" /> Run an accounting review</CardTitle>
+          <CardTitle className="flex items-center gap-2"><FileSearch className="h-5 w-5 text-primary" /> Run an accounting review</CardTitle>
           <CardDescription>
             Choose the records and period. Only transaction totals are analyzed — invoice, cheque, and other assigned document numbers are never used as amounts.
           </CardDescription>

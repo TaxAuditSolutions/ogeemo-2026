@@ -31,12 +31,12 @@ import {
   MoreVertical,
   Pencil,
   Trash2,
+  Info,
   GitMerge,
   FileSignature,
   ShieldAlert,
   Archive,
 } from 'lucide-react';
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import type { IncomeCategory, ExpenseCategory } from '@/core/accounting-service';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { t2125ExpenseCategories, t2125IncomeCategories } from '@/data/standard-expense-categories';

@@ -2,8 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { LoaderCircle, Search as SearchIcon, Mic, Square } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { LoaderCircle, Search as SearchIcon, Briefcase, User, Book, Mic, Square } from 'lucide-react';
 
 import { ReportsPageHeader } from "@/components/reports/page-header";
 import { Button } from '@/components/ui/button';
@@ -25,15 +24,12 @@ type SearchResult =
     | ({ resultType: 'Contact' } & Contact)
     | ({ resultType: 'Project' } & Project);
 
-const ResultIcon = ({ item }: { item: SearchResult }) => {
-    switch (item.resultType) {
-        case 'Menu Item': {
-            const MenuItemIcon = item.icon;
-            return MenuItemIcon ? <MenuItemIcon className="h-5 w-5" /> : <OgeemoIcon name="my-menu" className="h-5 w-5" />;
-        }
-        case 'Contact': return <OgeemoIcon name="contacts-hub" className="h-5 w-5" />;
-        case 'Project': return <OgeemoIcon name="projects" className="h-5 w-5" />;
-        default: return <OgeemoIcon name="advanced-search" className="h-5 w-5" />;
+const ResultIcon = ({ type }: { type: SearchResult['resultType'] }) => {
+    switch (type) {
+        case 'Menu Item': return <Book className="h-5 w-5 text-muted-foreground" />;
+        case 'Contact': return <User className="h-5 w-5 text-muted-foreground" />;
+        case 'Project': return <Briefcase className="h-5 w-5 text-muted-foreground" />;
+        default: return <SearchIcon className="h-5 w-5 text-muted-foreground" />;
     }
 };
 
@@ -166,9 +162,8 @@ export default function AdvancedSearchPage() {
       <ReportsPageHeader pageTitle="Advanced Search" />
 
       <header className="text-center">
-        <h1 className="flex items-center justify-center gap-3 text-3xl font-bold font-headline text-primary">
-          <OgeemoIcon name="advanced-search" className="h-10 w-10" />
-          <span>Global Search</span>
+        <h1 className="text-3xl font-bold font-headline text-primary">
+          Global Search
         </h1>
         <p className="text-muted-foreground">
           Find anything across Ogeemo using text or voice.
@@ -261,7 +256,7 @@ export default function AdvancedSearchPage() {
                             return (
                             <TableRow key={`${item.resultType}-${index}`} onClick={() => handleResultClick(item)} className="cursor-pointer hover:bg-muted/50">
                                 <TableCell>
-                                    <ResultIcon item={item} />
+                                    <ResultIcon type={item.resultType} />
                                 </TableCell>
                                 <TableCell className="font-medium">{name}</TableCell>
                                 <TableCell className="text-muted-foreground truncate max-w-sm">{details}</TableCell>

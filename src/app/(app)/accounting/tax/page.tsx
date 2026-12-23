@@ -12,8 +12,16 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
-import { OGEEMO_ICONS, OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import {
+  ArrowRight,
+  FileText,
+  Percent,
+  Users,
+  ShieldCheck,
+  FileSignature,
+  WalletCards,
+  BadgePercent,
+} from 'lucide-react';
 import { AccountingPageHeader } from '@/components/accounting/page-header';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
@@ -34,8 +42,8 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon: Icon, title, descriptio
   <Card className="flex flex-col">
     <CardHeader>
       <div className="flex items-start gap-4">
-        <div className="p-2 bg-white border border-primary/15 rounded-xl shadow-sm shrink-0">
-          <Icon className="h-9 w-9" />
+        <div className="p-3 bg-primary/10 rounded-lg">
+          <Icon className="h-6 w-6 text-primary" />
         </div>
         <div>
           <CardTitle>{title}</CardTitle>
@@ -80,7 +88,7 @@ export default function TaxCenterPage() {
 
   const features = [
     { 
-      icon: OGEEMO_ICONS['income-statement'], 
+      icon: FileText, 
       title: "Income Statement", 
       description: "Generate a statement of your business income and expenses for tax purposes.", 
       href: "/accounting/reports/income-statement", 
@@ -88,7 +96,7 @@ export default function TaxCenterPage() {
       disabled: false,
     },
     {
-      icon: OGEEMO_ICONS['tax-categories'],
+      icon: FileSignature,
       title: "Manage Tax Categories",
       description: "Customize the income and expense categories used to classify line items and align with tax forms.",
       href: "/accounting/tax/categories",
@@ -96,7 +104,7 @@ export default function TaxCenterPage() {
       disabled: false,
     },
     {
-      icon: OGEEMO_ICONS['tax-center'],
+      icon: BadgePercent,
       title: "Manage Tax Rates",
       description: "Create and maintain the tax rates offered on invoice and quote line items.",
       href: "#",
@@ -104,7 +112,7 @@ export default function TaxCenterPage() {
       onClick: handleOpenTaxRates,
     },
     { 
-      icon: OGEEMO_ICONS['capital-assets'], 
+      icon: WalletCards, 
       title: "Capital Assets (CCA)", 
       description: "Manage capital assets and depreciation to calculate your Capital Cost Allowance.", 
       href: "/accounting/asset-management", 
@@ -112,7 +120,7 @@ export default function TaxCenterPage() {
       disabled: false,
     },
     { 
-      icon: OGEEMO_ICONS['sales-tax-calculator'], 
+      icon: Percent, 
       title: "Sales Tax Calculator", 
       description: "Review sales tax collected and paid, and prepare your remittance information.", 
       href: "/accounting/tax/sales-tax", 
@@ -120,7 +128,7 @@ export default function TaxCenterPage() {
       disabled: false,
     },
     { 
-      icon: OGEEMO_ICONS['payroll-history'], 
+      icon: Users, 
       title: "Payroll Remittances", 
       description: "View and manage your payroll tax and source deduction remittances.", 
       href: "/accounting/tax/payroll-remittances", 
@@ -134,7 +142,7 @@ export default function TaxCenterPage() {
       <AccountingPageHeader pageTitle="Tax Center" />
       <header className="text-center mb-6">
         <div className="flex justify-center items-center gap-4 mb-2">
-            <OgeemoIcon name="tax-center" className="h-12 w-12" />
+            <ShieldCheck className="h-10 w-10 text-primary" />
             <h1 className="text-4xl font-bold font-headline text-primary">
             Tax Center
             </h1>

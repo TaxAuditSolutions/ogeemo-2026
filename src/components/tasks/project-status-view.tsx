@@ -4,8 +4,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDrop } from 'react-dnd';
-import { LoaderCircle, Edit, Trash2, Plus } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { LoaderCircle, ListChecks, Edit, Trash2, Plus } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
@@ -203,8 +202,8 @@ export function ProjectStatusView() {
         <>
             <div className="p-4 sm:p-6 flex flex-col h-full items-center text-black">
                 <header className="text-center mb-6">
-                    <h1 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-3">
-                        <OgeemoIcon name="project-status" className="h-10 w-10" />
+                    <h1 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-2">
+                        <ListChecks className="h-8 w-8"/>
                         Project Board
                     </h1>
                     <p className="text-muted-foreground max-w-2xl mx-auto">

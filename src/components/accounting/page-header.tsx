@@ -1,11 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Search } from 'lucide-react';
-import { OgeemoIcon, getOgeemoIconNameForHref } from '@/components/icons/ogeemo-icons';
+import { ArrowLeft, Landmark, Search } from 'lucide-react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,8 +23,6 @@ interface AccountingPageHeaderProps {
 
 export function AccountingPageHeader({ pageTitle, hubPath = '/accounting', hubLabel: hubLabelProp, showLoanManagerButton = false }: AccountingPageHeaderProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const pathname = usePathname();
-  const pageIcon = getOgeemoIconNameForHref(pathname || undefined);
   
   const defaultHubLabels: Record<string, string> = {
     '/accounting': 'Accounting Hub',
@@ -40,8 +36,7 @@ export function AccountingPageHeader({ pageTitle, hubPath = '/accounting', hubLa
   return (
     <>
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-            {pageIcon && <OgeemoIcon name={pageIcon} className="h-7 w-7 shrink-0" />}
+        <div className="flex items-center gap-4">
             <Breadcrumb>
                 <BreadcrumbList>
                 <BreadcrumbItem>
@@ -70,13 +65,13 @@ export function AccountingPageHeader({ pageTitle, hubPath = '/accounting', hubLa
             {showLoanManagerButton && (
                 <Button asChild variant="outline">
                     <Link href="/accounting/loan-manager">
-                    <OgeemoIcon name="loan-manager" className="mr-2 h-4 w-4" /> Back to Loan Manager
+                    <Landmark className="mr-2 h-4 w-4" /> Back to Loan Manager
                     </Link>
                 </Button>
             )}
             <Button asChild>
                 <Link href="/accounting?view=quick-nav">
-                    <OgeemoIcon name="my-menu" className="mr-2 h-4 w-4" />
+                    <Landmark className="mr-2 h-4 w-4" />
                     Quick Navigation
                 </Link>
             </Button>

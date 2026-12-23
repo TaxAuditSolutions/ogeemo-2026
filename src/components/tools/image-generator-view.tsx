@@ -5,8 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { LoaderCircle, Sparkles, Download, X, Image as ImageIcon } from 'lucide-react';
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
+import { LoaderCircle, Sparkles, Download, Wand2, X, Image as ImageIcon, Info } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 import { generateImage } from '@/ai/flows/image-generation-flow';
@@ -70,8 +69,8 @@ export function ImageGeneratorView() {
   return (
     <div className="p-4 sm:p-6 flex flex-col items-center h-full">
       <header className="text-center mb-6 w-full max-w-4xl relative">
-        <div className="flex items-center justify-center gap-3">
-          <OgeemoIcon name="image-generator" className="h-10 w-10" />
+        <div className="flex items-center justify-center gap-2">
+          <Wand2 className="h-8 w-8 text-primary" />
           <h1 className="text-3xl font-bold font-headline text-primary">AI Image Generator</h1>
         </div>
         <p className="text-muted-foreground mt-2">

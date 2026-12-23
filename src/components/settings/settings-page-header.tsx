@@ -1,11 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
-import { OgeemoIcon, getOgeemoIconNameForHref } from '@/components/icons/ogeemo-icons';
+import { ArrowLeft, Globe } from 'lucide-react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -20,31 +18,25 @@ interface SettingsPageHeaderProps {
 }
 
 export function SettingsPageHeader({ pageTitle }: SettingsPageHeaderProps) {
-  const pathname = usePathname();
-  const routeIcon = getOgeemoIconNameForHref(pathname) ?? 'settings';
-
   return (
     <div className="flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <OgeemoIcon name={routeIcon} className="h-7 w-7" />
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href="/settings">Settings</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{pageTitle}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/settings">Settings</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{pageTitle}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
       <div className="flex items-center gap-2">
         <Button asChild variant="outline">
           <Link href="/about">
-            <OgeemoIcon name="ogeemo-web" className="mr-2 h-4 w-4" />
+            <Globe className="mr-2 h-4 w-4" />
             Back to About Ogeemo
           </Link>
         </Button>

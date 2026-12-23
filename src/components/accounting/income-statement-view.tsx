@@ -12,8 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { Calendar as CalendarIcon, FilterX, LoaderCircle, Printer, FileText } from 'lucide-react';
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
+import { Calendar as CalendarIcon, FilterX, LoaderCircle, Printer, Info, FileText } from 'lucide-react';
 import { useReactToPrint } from '@/hooks/use-react-to-print';
 import { format, startOfYear, endOfYear, startOfMonth, endOfMonth } from 'date-fns';
 import { cn } from '@/lib/utils';

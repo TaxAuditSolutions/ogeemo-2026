@@ -34,18 +34,18 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import {
-  LoaderCircle,
-  ShieldAlert,
-  Building2,
-  Eye,
-  EyeOff,
-  MoreVertical,
-  Pencil,
-  Trash2,
-  Power,
-  PowerOff,
+    LoaderCircle,
+    ShieldAlert,
+    Building2,
+    Eye,
+    EyeOff,
+    Info,
+    MoreVertical,
+    Pencil,
+    Trash2,
+    Power,
+    PowerOff,
 } from 'lucide-react';
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 
 interface Company {
     id: string;

@@ -1,7 +1,7 @@
 
 
+import type { LucideIcon } from 'lucide-react';
 import type { DurationSource } from '@/lib/duration-source';
-import type { OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
 
 export type TaskStatus = 'todo' | 'inProgress' | 'done';
 
@@ -116,7 +116,7 @@ export interface ProjectFolder {
 export interface ActionChipData {
   id: string;
   label: string;
-  icon: OgeemoMenuIcon;
+  icon: LucideIcon;
   href: string | { pathname: string; query?: { [key: string]: string } };
   userId: string;
 }

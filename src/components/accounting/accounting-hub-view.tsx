@@ -4,23 +4,61 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
+  Activity,
   ArrowLeft,
+  BookOpen,
+  Calculator,
+  CalendarCheck,
   ChevronRight,
+  FileDigit,
+  FileInput,
+  FileOutput,
+  FileSignature,
+  FileText,
+  Landmark,
+  LayoutGrid,
   LoaderCircle,
+  PlayCircle,
+  Settings,
+  ShieldCheck,
+  TrendingDown,
+  TrendingUp,
+  Users,
+  WalletCards,
+  type LucideIcon,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ActionChip } from '@/components/dashboard/ActionChip';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import {
   ACCOUNTING_HUB_GROUPS,
   resolveAccountingHubMode,
+  type AccountingHubCardDefinition,
   type AccountingHubMode,
 } from '@/lib/accounting-hub-options';
 import { getActionChips, type ActionChipData } from '@/services/project-service';
+
+const ICON_MAP: Record<AccountingHubCardDefinition['iconName'], LucideIcon> = {
+  FileDigit,
+  FileSignature,
+  FileOutput,
+  TrendingUp,
+  FileText,
+  TrendingDown,
+  FileInput,
+  WalletCards,
+  PlayCircle,
+  Users,
+  Landmark,
+  BookOpen,
+  Activity,
+  ShieldCheck,
+  LayoutGrid,
+  Settings,
+};
 
 export function AccountingHubView() {
   const searchParams = useSearchParams();
@@ -88,7 +126,7 @@ export function AccountingHubView() {
           </button>
           <Button asChild variant="outline" size="sm">
             <Link href="/accounting/manage-navigation">
-              <OgeemoIcon name="manage-my-menu" className="mr-2 h-4 w-4" />
+              <Settings className="mr-2 h-4 w-4" />
               Manage Quick Navigation
             </Link>
           </Button>
@@ -97,8 +135,8 @@ export function AccountingHubView() {
         <Card className="shadow-md border-black/10">
           <CardHeader className="border-b bg-muted/20">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-white shadow-sm">
-                <OgeemoIcon name="my-menu" className="h-9 w-9" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <LayoutGrid className="h-5 w-5" />
               </div>
               <div>
                 <CardTitle className="text-2xl font-headline text-primary">Quick Navigation Shortcuts</CardTitle>
@@ -136,8 +174,8 @@ export function AccountingHubView() {
         <CardContent className="p-6 sm:p-8 space-y-8">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-5">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-primary/15 bg-white shadow-sm">
-                <OgeemoIcon name="accounting-hub" className="h-11 w-11" />
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Calculator className="h-7 w-7" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold font-headline text-primary">Accounting Hub</h1>
@@ -146,11 +184,11 @@ export function AccountingHubView() {
             </div>
             <div className="flex flex-col items-stretch gap-2">
               <Button variant="outline" size="sm" className="justify-start" onClick={() => navigateMode('quick-nav')}>
-                <OgeemoIcon name="my-menu" className="mr-2 h-4 w-4" /> Quick Navigation
+                <LayoutGrid className="mr-2 h-4 w-4" /> Quick Navigation
               </Button>
               <Button asChild variant="outline" size="sm" className="justify-start">
                 <Link href="/event-manager">
-                  <OgeemoIcon name="activity-manager" className="mr-2 h-4 w-4" /> Activity Manager
+                  <CalendarCheck className="mr-2 h-4 w-4" /> Activity Manager
                 </Link>
               </Button>
             </div>
@@ -162,7 +200,7 @@ export function AccountingHubView() {
             <div className="relative flex flex-col gap-5 p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
               <div className="max-w-xl">
                 <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-foreground/80">
-                  <OgeemoIcon name="accounting-audit" className="h-5 w-5" />
+                  <ShieldCheck className="h-4 w-4" />
                   Accounting flagship
                 </div>
                 <h2 className="text-2xl font-bold font-headline">Know what deserves a closer look</h2>
@@ -193,6 +231,7 @@ export function AccountingHubView() {
                 </h2>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {group.items.map((item) => {
+                    const Icon = ICON_MAP[item.iconName];
                     return (
                       <button
                         key={item.id}
@@ -206,8 +245,8 @@ export function AccountingHubView() {
                         }}
                         className="group flex w-full items-center gap-4 rounded-2xl border bg-card p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                       >
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-white shadow-sm transition-transform group-hover:scale-105">
-                          <OgeemoIcon name={item.ogeemoIcon} className="h-9 w-9" />
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                          <Icon className="h-6 w-6" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">

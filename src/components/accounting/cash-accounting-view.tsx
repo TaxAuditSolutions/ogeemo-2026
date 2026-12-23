@@ -18,24 +18,24 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  PlusCircle,
-  X,
-  HandCoins,
-  Landmark,
-  CheckCircle,
-  Trash2,
-  LoaderCircle,
-  Calendar as CalendarIcon,
-  ChevronsUpDown,
-  Check,
-  UserPlus,
-  Plus,
-  MoreVertical,
-  Eye,
-  Pencil,
+import { 
+    PlusCircle, 
+    X, 
+    HandCoins, 
+    Landmark, 
+    CheckCircle, 
+    Trash2, 
+    LoaderCircle,
+    Info,
+    Calendar as CalendarIcon,
+    ChevronsUpDown,
+    Check,
+    UserPlus,
+    Plus,
+    MoreVertical,
+    Eye,
+    Pencil
 } from "lucide-react";
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { AccountingPageHeader } from './page-header';
 import Link from 'next/link';
 import { useAuth } from '@/context/auth-context';

@@ -24,9 +24,8 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { LoaderCircle, TrendingUp, TrendingDown, Printer, Scale, FileDigit, FileInput, ArrowUpDown } from 'lucide-react';
+import { LoaderCircle, TrendingUp, TrendingDown, Printer, Scale, Info, FileDigit, FileInput, ArrowUpDown } from 'lucide-react';
 import { AccountingPageHeader } from '@/components/accounting/page-header';
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/context/auth-context';
 import {
@@ -204,8 +203,8 @@ export function AccrualAdjustmentsView() {
             <CardHeader className="bg-primary/5 border-b">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="rounded-xl border bg-white p-1.5 shadow-xs">
-                            <OgeemoIcon name="accrual-adjustments" className="h-8 w-8" framed={false} />
+                        <div className="p-2 bg-primary/10 rounded-lg">
+                            <Scale className="h-6 w-6 text-primary" />
                         </div>
                         <div>
                             <CardTitle>Net Accrual Delta</CardTitle>
@@ -224,7 +223,7 @@ export function AccrualAdjustmentsView() {
                     <div className="space-y-4">
                         <div className="flex justify-between items-center text-sm">
                             <span className="text-muted-foreground flex items-center gap-2">
-                                <OgeemoIcon name="accounts-receivable" className="h-4 w-4" />
+                                <FileDigit className="h-4 w-4 text-green-600" />
                                 Accounts Receivable (Unpaid)
                             </span>
                             <span className="font-mono font-bold text-green-600">+{formatCurrency(totalReceivables)}</span>

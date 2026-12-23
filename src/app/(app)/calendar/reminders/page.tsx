@@ -9,8 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { LoaderCircle, ArrowLeft, Calendar as CalendarIcon, Save } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { LoaderCircle, ArrowLeft, Calendar as CalendarIcon, Save, BellRing } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { addTask } from '@/services/project-service';
@@ -108,7 +107,7 @@ function NewReminderForm() {
             <Card className="w-full max-w-2xl">
                 <CardHeader className="text-center">
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mb-2">
-                        <OgeemoIcon name="create-reminder" className="h-6 w-6" />
+                        <BellRing className="h-8 w-8 text-primary" />
                     </div>
                     <CardTitle className="text-2xl">Create a New Reminder</CardTitle>
                     <CardDescription>

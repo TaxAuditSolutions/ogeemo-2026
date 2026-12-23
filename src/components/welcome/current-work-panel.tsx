@@ -5,10 +5,14 @@ import Link from 'next/link';
 import { format, isSameDay } from 'date-fns';
 import {
   ArrowRight,
+  CalendarDays,
+  CircleDollarSign,
+  ClipboardList,
+  Info,
   PauseCircle,
   PlayCircle,
+  Receipt,
 } from 'lucide-react';
-import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/context/auth-context';
 import { getTaskById, getTasksForUser, type Event as TaskEvent } from '@/services/project-service';
@@ -259,7 +263,7 @@ export function CurrentWorkPanel() {
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                    <OgeemoIcon name="your-day" className="h-5 w-5" />
+                    <CalendarDays className="h-4 w-4 text-primary" />
                     Today
                   </CardTitle>
                 </CardHeader>
@@ -286,7 +290,7 @@ export function CurrentWorkPanel() {
                       href="/action-manager"
                       className="group flex items-center gap-2 rounded-md px-1 py-1 pt-2 hover:bg-muted/60"
                     >
-                      <OgeemoIcon name="to-do-list" className="h-5 w-5" />
+                      <ClipboardList className="h-4 w-4 shrink-0 text-primary" />
                       <span>
                         {openTaskCount} open task{openTaskCount === 1 ? '' : 's'}
                       </span>
@@ -301,7 +305,7 @@ export function CurrentWorkPanel() {
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                    <OgeemoIcon name="accounting-hub" className="h-5 w-5" />
+                    <CircleDollarSign className="h-4 w-4 text-primary" />
                     Needs attention
                   </CardTitle>
                 </CardHeader>
@@ -311,7 +315,7 @@ export function CurrentWorkPanel() {
                       href="/accounting/accounts-receivable"
                       className="group flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted/60"
                     >
-                      <OgeemoIcon name="accounts-receivable" className="h-5 w-5" />
+                      <Receipt className="h-4 w-4 shrink-0 text-primary" />
                       <span>
                         {invoiceCount} unpaid invoice{invoiceCount === 1 ? '' : 's'}
                       </span>
@@ -326,7 +330,7 @@ export function CurrentWorkPanel() {
                       href="/accounting/accounts-payable"
                       className="group flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted/60"
                     >
-                      <OgeemoIcon name="accounts-payable" className="h-5 w-5" />
+                      <Receipt className="h-4 w-4 shrink-0 text-primary" />
                       <span>
                         {billCount} unpaid bill{billCount === 1 ? '' : 's'}
                       </span>

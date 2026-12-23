@@ -24,7 +24,6 @@ import {
   Mail,
   RefreshCw,
 } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useToast } from '@/hooks/use-toast';
 import { getInquiries, setInquiryStatus, type InquiryRecord } from '@/services/inquiry-service';
 import { format } from 'date-fns';
@@ -140,7 +139,7 @@ export default function InquiriesPage() {
           </Button>
         </div>
         <div className="flex items-center justify-center gap-3">
-          <OgeemoIcon name="inquiries" className="h-10 w-10" />
+          <Inbox className="h-8 w-8 text-primary" />
           <h1 className="text-3xl font-bold font-headline text-primary">Inquiries</h1>
         </div>
         <p className="text-muted-foreground mt-2">
@@ -176,9 +175,7 @@ export default function InquiriesPage() {
             </div>
           ) : inquiries.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border bg-white p-1.5 shadow-xs">
-                <OgeemoIcon name="inquiries" className="h-11 w-11" framed={false} />
-              </div>
+              <Inbox className="h-10 w-10 mx-auto mb-3 opacity-40" />
               <p>No inquiries yet. Submissions from the public Contact and Partners forms will appear here.</p>
             </div>
           ) : (

@@ -43,7 +43,6 @@ export const ActionChip = React.forwardRef<HTMLDivElement, ActionChipProps>(
     const { href, label } = chip;
     const hrefValue = typeof href === 'string' ? href : href?.pathname || '';
     const canonicalItem = allMenuItems.find((item) => item.href === hrefValue);
-    const ChipIcon = canonicalItem?.icon || chip.icon;
     const displayLabel =
       hrefValue === '/action-manager'
         ? 'Action Manager'
@@ -116,7 +115,7 @@ export const ActionChip = React.forwardRef<HTMLDivElement, ActionChipProps>(
         <Button
           onClick={handleClick}
           className={cn(
-            "w-full h-8 px-2.5 gap-2 text-xs justify-start border-b-4 border-black/30 shadow-lg text-black",
+            "w-full h-6 text-xs justify-center border-b-4 border-black/30 shadow-lg text-black",
             "bg-gradient-to-r from-glass-start to-glass-end",
             "hover:from-glass-start/90 hover:to-glass-end/90",
             "active:mt-1 active:border-b-2",
@@ -124,7 +123,6 @@ export const ActionChip = React.forwardRef<HTMLDivElement, ActionChipProps>(
             (onDelete || onEdit || onMoveUp || onMoveDown) && "pr-8" // Add padding if menu is present
           )}
         >
-          {ChipIcon && <ChipIcon className="h-4 w-4 shrink-0" />}
           <span className="truncate">{displayLabel}</span>
         </Button>
         {(onDelete || onEdit || onMoveUp || onMoveDown) && (

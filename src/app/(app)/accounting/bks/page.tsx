@@ -2,17 +2,14 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { AccountingPageHeader } from "@/components/accounting/page-header";
-import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
 
 export default function BksWelcomePage() {
   return (
     <div className="p-4 sm:p-6 space-y-8 flex flex-col items-center">
       <AccountingPageHeader pageTitle="BKS Welcome" hubPath="/accounting" hubLabel="Accounting Hub" />
       <header className="text-center max-w-3xl">
-        <div className="mx-auto mb-3 rounded-2xl border bg-white p-2 shadow-sm w-fit">
-          <OgeemoIcon name="accounting-hub" className="h-12 w-12" framed={false} />
-        </div>
         <h1 className="text-2xl font-bold font-headline text-primary">
           Welcome to Bookkeeping Kept Simple (BKS)
         </h1>
@@ -38,7 +35,7 @@ export default function BksWelcomePage() {
       <div className="text-center mt-4">
           <Button asChild size="lg">
               <Link href="/accounting/ledgers">
-                Go to BKS Ledgers <OgeemoIcon name="my-ledger" className="ml-2 h-5 w-5" />
+                Go to BKS Ledgers <BookOpen className="ml-2 h-5 w-5" />
               </Link>
           </Button>
       </div>

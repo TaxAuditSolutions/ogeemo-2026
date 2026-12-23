@@ -2,8 +2,6 @@
  * Pure configuration and routing helpers for the Accounting Hub (/accounting).
  */
 
-import type { OgeemoIconName } from '@/components/icons/ogeemo-icons';
-
 export type AccountingHubMode = 'cards' | 'quick-nav';
 
 export interface AccountingHubCardDefinition {
@@ -12,7 +10,6 @@ export interface AccountingHubCardDefinition {
   description: string;
   href?: string;
   mode?: AccountingHubMode;
-  ogeemoIcon: OgeemoIconName;
   iconName:
     | 'FileDigit'
     | 'FileSignature'
@@ -46,7 +43,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Create an Invoice',
         description: 'Bill a client for completed work, logged time, or products and services.',
         href: '/accounting/invoices/create',
-        ogeemoIcon: 'create-invoice',
         iconName: 'FileDigit',
       },
       {
@@ -54,7 +50,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Manage Quotes & Work Orders',
         description: 'Create quotes, track client approvals, convert to work orders or invoices, and follow jobs to completion.',
         href: '/accounting/quotes',
-        ogeemoIcon: 'quote-manager',
         iconName: 'FileSignature',
       },
       {
@@ -62,7 +57,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Accounts Receivable',
         description: 'Track sent invoices, record client payments, and follow up on overdue balances.',
         href: '/accounting/accounts-receivable',
-        ogeemoIcon: 'accounts-receivable',
         iconName: 'FileOutput',
       },
       {
@@ -70,7 +64,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Record Income',
         description: 'Log direct sales, deposits, or other business revenue in the BKS Ledger.',
         href: '/accounting/ledgers?tab=income',
-        ogeemoIcon: 'manage-income',
         iconName: 'TrendingUp',
       },
     ],
@@ -83,7 +76,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Scan or Upload a Receipt',
         description: 'Extract vendor, date, tax, and total from receipts into your staging queue.',
         href: '/accounting/receipt-processor',
-        ogeemoIcon: 'receipt-intake',
         iconName: 'FileText',
       },
       {
@@ -91,7 +83,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Record an Expense',
         description: 'Enter a business expense in the BKS Ledger or manage expense categories.',
         href: '/accounting/ledgers?tab=expenses',
-        ogeemoIcon: 'manage-expenses',
         iconName: 'TrendingDown',
       },
       {
@@ -99,7 +90,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Accounts Payable (Bills to Pay)',
         description: 'Track supplier bills, due dates, and outgoing payments.',
         href: '/accounting/accounts-payable',
-        ogeemoIcon: 'accounts-payable',
         iconName: 'FileInput',
       },
       {
@@ -107,7 +97,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Bank & Credit Card Accounts',
         description: 'Manage business bank accounts, credit cards, book balances, and reconcile CSV statements against your books.',
         href: '/accounting/bank-statements',
-        ogeemoIcon: 'bank-and-credit-card-accounts',
         iconName: 'WalletCards',
       },
     ],
@@ -120,7 +109,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Run Payroll',
         description: 'Calculate gross pay, deductions, and net pay from employee hours and salaries.',
         href: '/accounting/payroll/run',
-        ogeemoIcon: 'run-payroll',
         iconName: 'PlayCircle',
       },
       {
@@ -128,7 +116,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Payroll History & Settings',
         description: 'Review past payroll runs, pay stubs, CRA remittances, and payroll settings.',
         href: '/accounting/payroll/history',
-        ogeemoIcon: 'payroll-history',
         iconName: 'Users',
       },
     ],
@@ -141,7 +128,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Loan Manager (Payable & Receivable)',
         description: 'Track money borrowed by the business (loans payable) and money lent out (loans receivable), interest, and repayments.',
         href: '/accounting/loan-manager',
-        ogeemoIcon: 'loan-manager',
         iconName: 'Landmark',
       },
       {
@@ -149,7 +135,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Capital Assets & Equipment',
         description: 'Track business vehicles, equipment, property purchases, and capital cost allowance (CCA).',
         href: '/accounting/asset-management',
-        ogeemoIcon: 'capital-assets',
         iconName: 'WalletCards',
       },
     ],
@@ -162,7 +147,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Accounting Audit',
         description: 'Review your ledgers, transaction patterns, exceptions, and supporting evidence.',
         href: '/accounting/ai-audit',
-        ogeemoIcon: 'accounting-audit',
         iconName: 'ShieldCheck',
       },
       {
@@ -170,7 +154,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'BKS General Ledger',
         description: 'View, filter, and manage all income and expense entries in your complete general ledger.',
         href: '/accounting/ledgers',
-        ogeemoIcon: 'my-ledger',
         iconName: 'BookOpen',
       },
       {
@@ -178,7 +161,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Financial Snapshot & Income Statement',
         description: 'See your financial health at a glance and open your detailed income statement.',
         href: '/accounting/financial-snapshot',
-        ogeemoIcon: 'financial-snapshot',
         iconName: 'Activity',
       },
       {
@@ -186,7 +168,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Tax Center (Sales Tax, Remittances & Categories)',
         description: 'Calculate GST/HST sales tax, review payroll remittances, and manage tax categories and rates.',
         href: '/accounting/tax',
-        ogeemoIcon: 'tax-center',
         iconName: 'ShieldCheck',
       },
       {
@@ -194,7 +175,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Audit Readiness & Record Keeping',
         description: 'Verify receipt documentation, review auditor checklists, and keep your books defensible.',
         href: '/accounting/audit-readiness',
-        ogeemoIcon: 'audit-readiness',
         iconName: 'FileText',
       },
       {
@@ -202,7 +182,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Accrual Adjustments',
         description: 'Record and review deferred revenue and prepaid expense adjustments.',
         href: '/accounting/reports/accrual-adjustments',
-        ogeemoIcon: 'accrual-adjustments',
         iconName: 'BookOpen',
       },
     ],
@@ -215,7 +194,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Quick Navigation Shortcuts',
         description: 'Open your customizable grid of favorite accounting shortcuts (Petty Cash, Loans, Assets, Products & Services, and more).',
         mode: 'quick-nav',
-        ogeemoIcon: 'my-menu',
         iconName: 'LayoutGrid',
       },
       {
@@ -223,7 +201,6 @@ export const ACCOUNTING_HUB_GROUPS: readonly AccountingHubGroup[] = [
         title: 'Manage Quick Navigation',
         description: 'Choose and reorder which accounting shortcuts appear on your Quick Navigation view.',
         href: '/accounting/manage-navigation',
-        ogeemoIcon: 'manage-my-menu',
         iconName: 'Settings',
       },
     ],

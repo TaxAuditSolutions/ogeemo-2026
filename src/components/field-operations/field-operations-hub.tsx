@@ -5,10 +5,16 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
+  Calendar,
+  BarChart3,
+  ClipboardList,
   ChevronRight,
+  MapPin,
   Plus,
+  Smartphone,
+  Users,
+  type LucideIcon,
 } from 'lucide-react';
-import { OgeemoIcon, OGEEMO_ICONS, type OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
 
 import { useAuth } from '@/context/auth-context';
 import { getWorkOrders, type WorkOrder } from '@/core/accounting-service';
@@ -21,13 +27,13 @@ import {
   type FieldOperationsCardDefinition,
 } from '@/lib/field-operations-options';
 
-const ICON_MAP: Record<FieldOperationsCardDefinition['iconName'], OgeemoMenuIcon> = {
-  ClipboardList: OGEEMO_ICONS['work-orders'],
-  Smartphone: OGEEMO_ICONS['field-app'],
-  MapPin: OGEEMO_ICONS['field-app'],
-  Calendar: OGEEMO_ICONS['calendar'],
-  BarChart3: OGEEMO_ICONS['work-activity-summary'],
-  Users: OGEEMO_ICONS['employees'],
+const ICON_MAP: Record<FieldOperationsCardDefinition['iconName'], LucideIcon> = {
+  ClipboardList,
+  Smartphone,
+  MapPin,
+  Calendar,
+  BarChart3,
+  Users,
 };
 
 const WORKFLOW_GROUPS: ReadonlyArray<{
@@ -76,8 +82,8 @@ export function FieldOperationsHub() {
       <Card className="shadow-md border-black/10">
         <CardHeader className="border-b bg-muted/20">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border bg-white p-1.5 shadow-sm">
-              <OgeemoIcon name="field-app" className="h-11 w-11" framed={false} />
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <MapPin className="h-7 w-7" />
             </div>
             <div>
               <CardTitle className="text-3xl font-headline text-primary">Field Operations Hub</CardTitle>
@@ -137,8 +143,8 @@ export function FieldOperationsHub() {
                         href={item.href}
                         className="group flex items-center gap-4 rounded-2xl border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                       >
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-white p-1.5 shadow-xs transition-transform group-hover:scale-105">
-                          <Icon className="h-9 w-9" />
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                          <Icon className="h-6 w-6" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <h3 className="text-base font-bold text-foreground group-hover:text-primary">{item.title}</h3>

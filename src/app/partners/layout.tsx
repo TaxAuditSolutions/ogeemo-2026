@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-    title: 'Partners',
+    title: 'Partners & Mentors',
     description:
-        'Partnership pathways, architecture, and integration programs for the Ogeemo ecosystem.',
+        'Partner with Ogeemo or become an Ogeemo Approved Mentor — market your services to Canadian small business owners, keep 100% of your fees, and earn $5 CAD/month recurring referral commissions.',
 };
 
 export default function PartnersLayout({ children }: { children: ReactNode }) {

@@ -37,6 +37,8 @@ export async function submitPartnershipApplication(data: {
 
     const { db } = getFirebaseServices();
 
+    const isMentorApplication = focus.toLowerCase().includes('mentor');
+
     const inquiryRef = await addDoc(collection(db, 'inquiries'), {
       type: 'partnership',
       name,
@@ -52,13 +54,15 @@ export async function submitPartnershipApplication(data: {
     });
 
     const result = await sendFormNotification({
-      formName: 'Partnership Application',
-      heading: `New Partnership Application — ${name} (${company})`,
+      formName: isMentorApplication ? 'Ogeemo Approved Mentor Application' : 'Partnership Application',
+      heading: isMentorApplication
+        ? `New Ogeemo Approved Mentor Application — ${name} (${company})`
+        : `New Partnership Application — ${name} (${company})`,
       fields: [
         { label: 'Name', value: name },
         { label: 'Organization', value: company },
         { label: 'Email', value: email },
-        { label: 'Partnership Focus', value: focus },
+        { label: 'Program Track', value: focus },
         { label: 'Website', value: website || 'Not provided' },
         { label: 'Message', value: message },
       ],

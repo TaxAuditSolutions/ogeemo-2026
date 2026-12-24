@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import {
   AlertTriangle,
+  BadgeCheck,
   Crown,
   FileText,
   Flag,
@@ -17,6 +18,7 @@ import {
   ShieldCheck,
   ThumbsUp,
 } from 'lucide-react';
+import { MentorDirectoryTab } from '@/components/community/mentor-directory-tab';
 import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useUserPreferences } from '@/hooks/use-user-preferences';
@@ -93,6 +95,7 @@ export function CommunityForumView() {
   const rolePreset = (preferences as any)?.rolePreset ?? 'default';
 
   const [activeChannel, setActiveChannel] = useState<ForumChannel>('member_to_member');
+  const [showMentorsTab, setShowMentorsTab] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [myPostsOnly, setMyPostsOnly] = useState(false);
@@ -465,7 +468,7 @@ export function CommunityForumView() {
             <span>Ogeemo Community &amp; Founders Forum</span>
           </h1>
           <p className="text-sm text-muted-foreground">
-            One unified hub for <strong>Member to Member</strong> peer discussions and <strong>Member to Founders</strong> feedback, questions, and roadmap ideas. Every user on an active Ogeemo client account has full forum access.
+            One unified hub for <strong>Member to Member</strong> peer discussions, <strong>Member to Founders</strong> feedback, and the <strong>Ogeemo Approved Mentors</strong> directory with verified member ratings. Every user on an active Ogeemo client account has full access.
           </p>
         </div>
 
@@ -480,7 +483,10 @@ export function CommunityForumView() {
           {standing !== 'suspended' && (
             <Button
               type="button"
-              onClick={() => handleOpenComposer(activeChannel)}
+              onClick={() => {
+                setShowMentorsTab(false);
+                handleOpenComposer(activeChannel);
+              }}
               className="font-bold"
             >
               <Plus className="mr-1.5 h-4 w-4" />
@@ -765,99 +771,119 @@ export function CommunityForumView() {
         </Card>
       )}
 
-      {/* Two Primary Channels: Member to Member vs. Member to Founders + Search & Filters */}
+      {/* Primary Community Tabs: Member to Member, Member to Founders, Approved Mentors */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <Tabs
-          value={activeChannel}
-          onValueChange={(val) => handleSwitchChannel(val as ForumChannel)}
+          value={showMentorsTab ? 'approved_mentors' : activeChannel}
+          onValueChange={(val) => {
+            if (val === 'approved_mentors') {
+              setShowMentorsTab(true);
+              setComposerOpen(false);
+            } else {
+              setShowMentorsTab(false);
+              handleSwitchChannel(val as ForumChannel);
+            }
+          }}
           className="w-full lg:w-auto"
         >
-          <TabsList className="grid w-full sm:w-[460px] grid-cols-2 h-12 bg-card border border-primary/15 p-1 rounded-full">
+          <TabsList className="grid w-full sm:w-[620px] grid-cols-3 h-12 bg-card border border-primary/15 p-1 rounded-full">
             <TabsTrigger
               value="member_to_member"
-              className="rounded-full font-bold text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              className="rounded-full font-bold text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
               <OgeemoIcon name="ogeemo-community" className="h-4 w-4 mr-1.5" /> Member to Member
             </TabsTrigger>
             <TabsTrigger
               value="member_to_founders"
-              className="rounded-full font-bold text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              className="rounded-full font-bold text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
               <Crown className="h-4 w-4 mr-1.5" /> Member to Founders
+            </TabsTrigger>
+            <TabsTrigger
+              value="approved_mentors"
+              className="rounded-full font-bold text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            >
+              <BadgeCheck className="h-4 w-4 mr-1.5" /> Approved Mentors
             </TabsTrigger>
           </TabsList>
         </Tabs>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            type="search"
-            placeholder="Search discussions..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-9 w-full sm:w-[200px] text-xs"
-          />
+        {!showMentorsTab && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="search"
+              placeholder="Search discussions..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-9 w-full sm:w-[200px] text-xs"
+            />
 
-          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-[190px] h-9 text-xs">
-              <SelectValue placeholder="Filter by topic" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Topics</SelectItem>
-              <SelectItem value="general">General Discussion</SelectItem>
-              <SelectItem value="operations">Operations &amp; Workflows</SelectItem>
-              <SelectItem value="bookkeeping_tax">Bookkeeping &amp; Tax Prep</SelectItem>
-              <SelectItem value="partnerships">Partnerships &amp; Referrals</SelectItem>
-              <SelectItem value="roadmap">Feature Ideas &amp; Roadmap</SelectItem>
-              <SelectItem value="bug_report">Bug Reports</SelectItem>
-              <SelectItem value="founder_qa">Questions for Founders</SelectItem>
-            </SelectContent>
-          </Select>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-[190px] h-9 text-xs">
+                <SelectValue placeholder="Filter by topic" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Topics</SelectItem>
+                <SelectItem value="general">General Discussion</SelectItem>
+                <SelectItem value="operations">Operations &amp; Workflows</SelectItem>
+                <SelectItem value="bookkeeping_tax">Bookkeeping &amp; Tax Prep</SelectItem>
+                <SelectItem value="partnerships">Partnerships &amp; Referrals</SelectItem>
+                <SelectItem value="roadmap">Feature Ideas &amp; Roadmap</SelectItem>
+                <SelectItem value="bug_report">Bug Reports</SelectItem>
+                <SelectItem value="founder_qa">Questions for Founders</SelectItem>
+              </SelectContent>
+            </Select>
 
-          <Button
-            type="button"
-            variant={myPostsOnly ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setMyPostsOnly((v) => !v)}
-            className="h-9 text-xs font-semibold"
-          >
-            My Posts
-          </Button>
-
-          {isFounder && (
             <Button
               type="button"
-              variant={founderInboxOnly ? 'default' : 'outline'}
+              variant={myPostsOnly ? 'default' : 'outline'}
               size="sm"
-              onClick={() => setFounderInboxOnly((v) => !v)}
+              onClick={() => setMyPostsOnly((v) => !v)}
               className="h-9 text-xs font-semibold"
             >
-              <Crown className="h-3.5 w-3.5 mr-1" />
-              {founderInboxOnly ? 'Unanswered Only' : 'Founder Inbox'}
+              My Posts
             </Button>
-          )}
-        </div>
-      </div>
 
-      {/* Channel Explanation Banner */}
-      <div className="rounded-xl border bg-muted/20 p-4 text-xs text-muted-foreground flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        {activeChannel === 'member_to_member' ? (
-          <p>
-            <strong className="text-foreground">Member to Member (The Commons):</strong> Peer discussions, workflow tips, partnerships, and roadmap voting across all active Ogeemo client accounts.
-          </p>
-        ) : (
-          <p>
-            <strong className="text-foreground">Member to Founders (Direct Line):</strong> Share feedback, bug reports, feature requests, or questions directly with the Ogeemo Founders — choose <strong>🔒 Private to Founders</strong> or <strong>🌐 Open Community Q&amp;A</strong> when you post.
-          </p>
+            {isFounder && (
+              <Button
+                type="button"
+                variant={founderInboxOnly ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setFounderInboxOnly((v) => !v)}
+                className="h-9 text-xs font-semibold"
+              >
+                <Crown className="h-3.5 w-3.5 mr-1" />
+                {founderInboxOnly ? 'Unanswered Only' : 'Founder Inbox'}
+              </Button>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Thread List */}
-      <div className="space-y-4">
-        {isLoadingThreads ? (
-          <Card className="p-8 text-center text-sm text-muted-foreground">
-            Loading forum discussions...
-          </Card>
-        ) : filteredThreads.length === 0 ? (
+      {showMentorsTab ? (
+        <MentorDirectoryTab isFounder={isFounder} isSuspended={standing === 'suspended'} />
+      ) : (
+        <>
+          {/* Channel Explanation Banner */}
+          <div className="rounded-xl border bg-muted/20 p-4 text-xs text-muted-foreground flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            {activeChannel === 'member_to_member' ? (
+              <p>
+                <strong className="text-foreground">Member to Member (The Commons):</strong> Peer discussions, workflow tips, partnerships, and roadmap voting across all active Ogeemo client accounts.
+              </p>
+            ) : (
+              <p>
+                <strong className="text-foreground">Member to Founders (Direct Line):</strong> Share feedback, bug reports, feature requests, or questions directly with the Ogeemo Founders — choose <strong>🔒 Private to Founders</strong> or <strong>🌐 Open Community Q&amp;A</strong> when you post.
+              </p>
+            )}
+          </div>
+
+          {/* Thread List */}
+          <div className="space-y-4">
+            {isLoadingThreads ? (
+              <Card className="p-8 text-center text-sm text-muted-foreground">
+                Loading forum discussions...
+              </Card>
+            ) : filteredThreads.length === 0 ? (
           <Card className="p-10 text-center space-y-3">
             <OgeemoIcon name="ogeemo-community" className="h-12 w-12 mx-auto" />
             <h3 className="text-lg font-bold font-headline">
@@ -1198,7 +1224,9 @@ export function CommunityForumView() {
             );
           })
         )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

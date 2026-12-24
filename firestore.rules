@@ -284,5 +284,37 @@ service cloud.firestore {
         allow update, delete: if isMasterTenant() && isSuperAdmin();
       }
     }
+
+    // ---------------------------------------------------------
+    // Ogeemo Approved Mentors Directory & Verified Member Ratings
+    // ---------------------------------------------------------
+    match /approvedMentors/{mentorId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isMasterTenant() && isSuperAdmin();
+      allow update: if (isMasterTenant() && isSuperAdmin())
+        || (isSignedIn() && resource.data.get('userId', '') == request.auth.uid);
+    }
+
+    match /mentorRatings/{ratingId} {
+      // Published ratings are visible to all signed-in Ogeemo members; ratings held in
+      // pending_mediation are visible only to the reviewer, the rated mentor, or Founders.
+      allow read: if isSignedIn() && (
+        resource.data.get('status', 'published') == 'published' ||
+        resource.data.get('reviewerUid', '') == request.auth.uid ||
+        resource.data.get('mentorUserId', '') == request.auth.uid ||
+        (isMasterTenant() && isSuperAdmin())
+      );
+      allow create: if isSignedIn()
+        && !isForumSuspended()
+        && request.resource.data.reviewerUid == request.auth.uid
+        && request.resource.data.get('mentorUserId', '') != request.auth.uid
+        && request.resource.data.verifiedEngagementConfirmed == true
+        && request.resource.data.stars >= 1
+        && request.resource.data.stars <= 5;
+      // Mentors may add a right-of-reply to ratings on their profile; Founders manage mediation status.
+      allow update: if (isMasterTenant() && isSuperAdmin())
+        || (isSignedIn() && resource.data.get('mentorUserId', '') == request.auth.uid);
+      allow delete: if isMasterTenant() && isSuperAdmin();
+    }
   }
 }

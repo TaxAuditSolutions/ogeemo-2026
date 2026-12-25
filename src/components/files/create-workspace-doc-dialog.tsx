@@ -10,6 +10,7 @@ import {
   ExternalLink,
   AlertCircle,
   Folder as FolderIcon,
+  Wand2,
 } from 'lucide-react';
 import {
   Dialog,
@@ -29,13 +30,20 @@ import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { addFileRecord } from '@/core/file-service';
 import { addFolder } from '@/core/file-manager-folders';
-import type { FileItem, FolderItem } from '@/data/files';
+import type { Contact } from '@/data/contacts';
+import type { DocumentCategory, FileItem, FolderItem } from '@/data/files';
+import type { Project } from '@/types/calendar-types';
 import {
   createDriveWorkspaceItem,
   extractDriveFolderIdFromUrl,
   GoogleWorkspaceAuthError,
   type WorkspaceCreateKind,
 } from '@/lib/google-drive-api';
+import {
+  DOCUMENT_CATEGORIES,
+  formatStandardDocumentName,
+  getUserInitials,
+} from '@/lib/document-naming';
 import { cn } from '@/lib/utils';
 
 interface CreateWorkspaceDocDialogProps {
@@ -44,6 +52,9 @@ interface CreateWorkspaceDocDialogProps {
   folders: FolderItem[];
   defaultFolderId: string;
   initialKind?: WorkspaceCreateKind;
+  contacts?: Contact[];
+  projects?: Project[];
+  defaultContactId?: string;
   onFileCreated: (file: FileItem) => void;
   onFolderCreated?: (folder: FolderItem) => void;
 }
@@ -55,6 +66,7 @@ const CREATE_OPTIONS: Array<{
   icon: React.ComponentType<{ className?: string }>;
   accentClass: string;
   placeholder: string;
+  defaultCategory: DocumentCategory;
 }> = [
   {
     kind: 'doc',
@@ -63,6 +75,7 @@ const CREATE_OPTIONS: Array<{
     icon: FileText,
     accentClass: 'text-blue-600 bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:border-blue-800',
     placeholder: 'e.g., Client Engagement Letter',
+    defaultCategory: 'Document',
   },
   {
     kind: 'sheet',
@@ -71,6 +84,7 @@ const CREATE_OPTIONS: Array<{
     icon: Sheet,
     accentClass: 'text-emerald-600 bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800',
     placeholder: 'e.g., Q2 Project Budget',
+    defaultCategory: 'Spreadsheet',
   },
   {
     kind: 'slide',
@@ -79,6 +93,7 @@ const CREATE_OPTIONS: Array<{
     icon: Presentation,
     accentClass: 'text-amber-600 bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800',
     placeholder: 'e.g., Quarterly Review Deck',
+    defaultCategory: 'Presentation',
   },
   {
     kind: 'folder',
@@ -87,6 +102,7 @@ const CREATE_OPTIONS: Array<{
     icon: FolderPlus,
     accentClass: 'text-slate-700 bg-slate-100 border-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:border-slate-700',
     placeholder: 'e.g., 2026 Tax Documents',
+    defaultCategory: 'Other',
   },
 ];
 
@@ -96,6 +112,9 @@ export function CreateWorkspaceDocDialog({
   folders,
   defaultFolderId,
   initialKind = 'doc',
+  contacts = [],
+  projects = [],
+  defaultContactId,
   onFileCreated,
   onFolderCreated,
 }: CreateWorkspaceDocDialogProps) {
@@ -105,22 +124,40 @@ export function CreateWorkspaceDocDialog({
   const [kind, setKind] = useState<WorkspaceCreateKind>(initialKind);
   const [itemName, setItemName] = useState('');
   const [targetFolderId, setTargetFolderId] = useState<string>(defaultFolderId);
+  const [category, setCategory] = useState<DocumentCategory>('Document');
+  const [relatedContactId, setRelatedContactId] = useState<string>(defaultContactId || 'none');
+  const [relatedProjectId, setRelatedProjectId] = useState<string>('none');
+  const [useStandardizedNaming, setUseStandardizedNaming] = useState(true);
   const [placeInLinkedDriveFolder, setPlaceInLinkedDriveFolder] = useState(true);
   const [openImmediately, setOpenImmediately] = useState(true);
   const [isConnecting, setIsConnecting] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
+  const userInitials = useMemo(
+    () => getUserInitials(user?.displayName, user?.email),
+    [user?.displayName, user?.email]
+  );
+
   useEffect(() => {
     if (open) {
       setKind(initialKind);
+      const opt = CREATE_OPTIONS.find((o) => o.kind === initialKind) ?? CREATE_OPTIONS[0];
+      setCategory(opt.defaultCategory);
       setItemName('');
       setTargetFolderId(defaultFolderId || 'all');
+      const inferredContact =
+        defaultContactId ||
+        contacts.find((c) => c.documentFolderId && c.documentFolderId === defaultFolderId)?.id ||
+        'none';
+      setRelatedContactId(inferredContact);
+      setRelatedProjectId('none');
+      setUseStandardizedNaming(true);
       setPlaceInLinkedDriveFolder(true);
       setOpenImmediately(true);
       setAuthNotice(null);
     }
-  }, [open, initialKind, defaultFolderId]);
+  }, [open, initialKind, defaultFolderId, defaultContactId, contacts]);
 
   const resolvedOgeemoFolder = useMemo(() => {
     if (targetFolderId && targetFolderId !== 'all') {
@@ -137,7 +174,34 @@ export function CreateWorkspaceDocDialog({
     );
   }, [resolvedOgeemoFolder]);
 
+  const selectedContact = useMemo(
+    () => (relatedContactId !== 'none' ? contacts.find((c) => c.id === relatedContactId) : undefined),
+    [contacts, relatedContactId]
+  );
+
+  const selectedProject = useMemo(
+    () => (relatedProjectId !== 'none' ? projects.find((p) => p.id === relatedProjectId) : undefined),
+    [projects, relatedProjectId]
+  );
+
   const activeOption = CREATE_OPTIONS.find((opt) => opt.kind === kind) ?? CREATE_OPTIONS[0];
+
+  const standardizedPreview = useMemo(() => {
+    const title = itemName.trim() || 'Untitled';
+    return formatStandardDocumentName({
+      date: new Date(),
+      relatedName: selectedContact?.name || (resolvedOgeemoFolder?.name !== 'Miscellaneous' ? resolvedOgeemoFolder?.name : 'Business records'),
+      title,
+      initials: userInitials,
+      version: 'v01',
+    });
+  }, [itemName, selectedContact, resolvedOgeemoFolder, userInitials]);
+
+  const handleKindChange = (newKind: WorkspaceCreateKind) => {
+    setKind(newKind);
+    const opt = CREATE_OPTIONS.find((o) => o.kind === newKind);
+    if (opt) setCategory(opt.defaultCategory);
+  };
 
   const handleConnect = async () => {
     if (isConnecting) return;
@@ -169,8 +233,8 @@ export function CreateWorkspaceDocDialog({
     e.preventDefault();
     if (!user || !accessToken) return;
 
-    const cleanName = itemName.trim();
-    if (!cleanName) {
+    const cleanShortTitle = itemName.trim();
+    if (!cleanShortTitle) {
       toast({ variant: 'destructive', title: 'Name required', description: 'Please enter a name before creating.' });
       return;
     }
@@ -182,8 +246,11 @@ export function CreateWorkspaceDocDialog({
       const parentDriveFolderId =
         placeInLinkedDriveFolder && linkedDriveFolderId ? linkedDriveFolderId : undefined;
 
+      const finalDriveName =
+        kind !== 'folder' && useStandardizedNaming ? standardizedPreview : cleanShortTitle;
+
       const created = await createDriveWorkspaceItem(accessToken, {
-        name: cleanName,
+        name: finalDriveName,
         kind,
         parentDriveFolderId,
       });
@@ -211,6 +278,7 @@ export function CreateWorkspaceDocDialog({
 
         const savedFile = await addFileRecord({
           name: created.name,
+          displayTitle: cleanShortTitle,
           userId: user.uid,
           folderId: folderIdForFile,
           type: created.mimeType,
@@ -220,11 +288,18 @@ export function CreateWorkspaceDocDialog({
           modifiedAt: created.modifiedTime ? new Date(created.modifiedTime) : new Date(),
           storagePath: '',
           driveLink: created.webViewLink,
+          category,
+          source: 'google_drive',
+          relatedContactId: selectedContact?.id,
+          relatedContactName: selectedContact?.name,
+          relatedProjectId: selectedProject?.id,
+          relatedProjectName: selectedProject?.name,
+          version: 'v01',
         });
         onFileCreated(savedFile);
         toast({
           title: `${activeOption.label} Created`,
-          description: `"${created.name}" is saved in Google Drive and filed in "${resolvedOgeemoFolder.name}".`,
+          description: `"${cleanShortTitle}" is saved in Google Drive and filed in "${resolvedOgeemoFolder.name}".`,
         });
       }
 
@@ -251,7 +326,7 @@ export function CreateWorkspaceDocDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg border-slate-200 dark:border-slate-800">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto border-slate-200 dark:border-slate-800">
         <DialogHeader>
           <DialogTitle>Create in Google Workspace</DialogTitle>
           <DialogDescription>
@@ -299,11 +374,11 @@ export function CreateWorkspaceDocDialog({
                     <button
                       key={opt.kind}
                       type="button"
-                      onClick={() => setKind(opt.kind)}
+                      onClick={() => handleKindChange(opt.kind)}
                       className={cn(
                         'flex items-start gap-2.5 rounded-lg border p-3 text-left transition-all',
                         selected
-                          ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                          ? 'border-teal-700 bg-teal-50/50 ring-1 ring-teal-700 dark:bg-teal-950/30'
                           : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900'
                       )}
                     >
@@ -324,7 +399,7 @@ export function CreateWorkspaceDocDialog({
 
             <div className="space-y-2">
               <Label htmlFor="workspace-item-name">
-                {kind === 'folder' ? 'Folder Name' : 'Document Name'}
+                {kind === 'folder' ? 'Folder Name' : 'Document Title'}
               </Label>
               <Input
                 id="workspace-item-name"
@@ -335,6 +410,96 @@ export function CreateWorkspaceDocDialog({
                 disabled={isCreating}
               />
             </div>
+
+            {kind !== 'folder' && (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Category</Label>
+                    <Select value={category} onValueChange={(v) => setCategory(v as DocumentCategory)} disabled={isCreating}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DOCUMENT_CATEGORIES.map((cat) => (
+                          <SelectItem key={cat} value={cat}>
+                            {cat}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {contacts.length > 0 && (
+                    <div className="space-y-1.5">
+                      <Label>Related Contact</Label>
+                      <Select
+                        value={relatedContactId}
+                        onValueChange={(val) => {
+                          setRelatedContactId(val);
+                          const matched = contacts.find((c) => c.id === val);
+                          if (matched?.documentFolderId) {
+                            setTargetFolderId(matched.documentFolderId);
+                          }
+                        }}
+                        disabled={isCreating}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Business records" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Business records</SelectItem>
+                          {contacts.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+
+                {projects.length > 0 && (
+                  <div className="space-y-1.5">
+                    <Label>Related Project (Optional)</Label>
+                    <Select value={relatedProjectId} onValueChange={setRelatedProjectId} disabled={isCreating}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="None" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        {projects.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50 space-y-2">
+                  <div className="flex items-start gap-2">
+                    <Checkbox
+                      id="use-standard-naming"
+                      checked={useStandardizedNaming}
+                      onCheckedChange={(checked) => setUseStandardizedNaming(Boolean(checked))}
+                      className="mt-0.5"
+                    />
+                    <label htmlFor="use-standard-naming" className="text-xs cursor-pointer leading-snug">
+                      <span className="font-medium text-foreground inline-flex items-center gap-1">
+                        <Wand2 className="h-3 w-3 text-teal-700" />
+                        Use standardized Ogeemo file naming
+                      </span>
+                      <span className="block text-muted-foreground mt-0.5 break-all">
+                        Drive filename: {useStandardizedNaming ? standardizedPreview : itemName.trim() || 'Untitled'}
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </>
+            )}
 
             <div className="space-y-2">
               <Label>{kind === 'folder' ? 'Parent Ogeemo Folder' : 'Save in Ogeemo Folder'}</Label>
@@ -391,7 +556,7 @@ export function CreateWorkspaceDocDialog({
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={isCreating}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isCreating || !itemName.trim()}>
+              <Button type="submit" disabled={isCreating || !itemName.trim()} className="bg-teal-700 hover:bg-teal-800 text-white">
                 {isCreating ? (
                   <>
                     <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />

@@ -49,10 +49,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Upload } from 'lucide-react';
 import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { GoogleSignInButton } from '@/components/google/google-sign-in-button';
 import { CreateWorkspaceDocDialog } from '@/components/files/create-workspace-doc-dialog';
 import { DriveTypeIcon, GoogleWorkspaceBrowserDialog } from '@/components/files/google-workspace-browser-dialog';
+import { UploadDocumentDialog } from '@/components/files/upload-document-dialog';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import type { Contact } from '@/data/contacts';
@@ -113,6 +115,7 @@ export function ContactDocumentsPanel({
   // Dialog states
   const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false);
   const [createWorkspaceKind, setCreateWorkspaceKind] = useState<WorkspaceCreateKind>('doc');
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [isDriveBrowserOpen, setIsDriveBrowserOpen] = useState(false);
   const [isDriveFolderPickerOpen, setIsDriveFolderPickerOpen] = useState(false);
   const [isLinkFolderDialogOpen, setIsLinkFolderDialogOpen] = useState(false);
@@ -503,6 +506,16 @@ export function ContactDocumentsPanel({
 
       {/* Action Buttons */}
       <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          className="bg-teal-700 hover:bg-teal-800 text-white"
+          onClick={() => setIsUploadDialogOpen(true)}
+          disabled={!docFolderId}
+        >
+          <Upload className="mr-1.5 h-4 w-4" />
+          Upload
+        </Button>
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white" disabled={!docFolderId}>
@@ -593,12 +606,21 @@ export function ContactDocumentsPanel({
             Create a Google Doc, Sheet, or Slides deck right here, or attach existing files from your Google Drive. Everything stays synced with your Document Manager folder.
           </p>
           <div className="flex flex-wrap justify-center gap-2 pt-1">
-            <Button size="sm" onClick={() => handleOpenCreateWorkspace('doc')} disabled={!docFolderId}>
-              <FileText className="mr-1.5 h-3.5 w-3.5" />
+            <Button
+              size="sm"
+              className="bg-teal-700 hover:bg-teal-800 text-white"
+              onClick={() => setIsUploadDialogOpen(true)}
+              disabled={!docFolderId}
+            >
+              <Upload className="mr-1.5 h-3.5 w-3.5" />
+              Upload Document
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => handleOpenCreateWorkspace('doc')} disabled={!docFolderId}>
+              <FileText className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
               Create Google Doc
             </Button>
             <Button size="sm" variant="outline" onClick={() => setIsDriveBrowserOpen(true)} disabled={!docFolderId}>
-              <HardDrive className="mr-1.5 h-3.5 w-3.5" />
+              <HardDrive className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
               Attach from Google Drive
             </Button>
           </div>
@@ -920,6 +942,17 @@ export function ContactDocumentsPanel({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <UploadDocumentDialog
+        open={isUploadDialogOpen}
+        onOpenChange={setIsUploadDialogOpen}
+        folders={folders}
+        defaultFolderId={docFolderId || 'all'}
+        contacts={[contact]}
+        defaultContactId={contact.id}
+        onFileUploaded={(uploaded) => {
+          setFiles((prev) => [uploaded, ...prev]);
+        }}
+      />
     </>
   );
 }

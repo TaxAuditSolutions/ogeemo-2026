@@ -161,22 +161,67 @@ export async function addFileRecord(fileData: Omit<FileItem, 'id'>): Promise<Fil
     const link = checkOptionalDriveLink(fileData.driveLink);
     if (!link.ok) throw new Error(link.error);
     const name = cleanName(fileData.name);
-    const { driveLink: _ignored, googleFileId, mimeType, ...rest } = fileData;
-    const cleanGoogleFileId = typeof googleFileId === 'string' && googleFileId.trim() ? googleFileId.trim() : undefined;
-    const cleanMimeType = typeof mimeType === 'string' && mimeType.trim() ? mimeType.trim() : undefined;
+    const {
+        driveLink: _ignored,
+        googleFileId,
+        mimeType,
+        displayTitle,
+        category,
+        source,
+        relatedContactId,
+        relatedContactName,
+        relatedProjectId,
+        relatedProjectName,
+        relatedSubtext,
+        version,
+        isFavorite,
+        notes,
+        ...rest
+    } = fileData;
+    const cleanStr = (val: unknown): string | undefined =>
+        typeof val === 'string' && val.trim() ? val.trim() : undefined;
+
+    const cleanGoogleFileId = cleanStr(googleFileId);
+    const cleanMimeType = cleanStr(mimeType);
+    const cleanDisplayTitle = cleanStr(displayTitle);
+    const cleanCategory = cleanStr(category) as FileItem['category'];
+    const cleanSource = cleanStr(source) as FileItem['source'];
+    const cleanRelatedContactId = cleanStr(relatedContactId);
+    const cleanRelatedContactName = cleanStr(relatedContactName);
+    const cleanRelatedProjectId = cleanStr(relatedProjectId);
+    const cleanRelatedProjectName = cleanStr(relatedProjectName);
+    const cleanRelatedSubtext = cleanStr(relatedSubtext);
+    const cleanVersion = cleanStr(version);
+    const cleanNotes = cleanStr(notes);
+
+    const keywordSource = [name, cleanDisplayTitle, cleanRelatedContactName, cleanRelatedProjectName, cleanCategory]
+        .filter(Boolean)
+        .join(' ');
+
     const dataWithKeywords = {
         ...rest,
         name,
         ...(link.href ? { driveLink: link.href } : {}),
         ...(cleanGoogleFileId ? { googleFileId: cleanGoogleFileId } : {}),
         ...(cleanMimeType ? { mimeType: cleanMimeType } : {}),
+        ...(cleanDisplayTitle ? { displayTitle: cleanDisplayTitle } : {}),
+        ...(cleanCategory ? { category: cleanCategory } : {}),
+        ...(cleanSource ? { source: cleanSource } : {}),
+        ...(cleanRelatedContactId ? { relatedContactId: cleanRelatedContactId } : {}),
+        ...(cleanRelatedContactName ? { relatedContactName: cleanRelatedContactName } : {}),
+        ...(cleanRelatedProjectId ? { relatedProjectId: cleanRelatedProjectId } : {}),
+        ...(cleanRelatedProjectName ? { relatedProjectName: cleanRelatedProjectName } : {}),
+        ...(cleanRelatedSubtext ? { relatedSubtext: cleanRelatedSubtext } : {}),
+        ...(cleanVersion ? { version: cleanVersion } : {}),
+        ...(typeof isFavorite === 'boolean' ? { isFavorite } : {}),
+        ...(cleanNotes ? { notes: cleanNotes } : {}),
         orgId,
         createdBy: currentUser.uid,
         updatedBy: currentUser.uid,
         createdAt: fileData.createdAt ?? now,
         updatedAt: now,
         modifiedAt: fileData.modifiedAt ?? now,
-        keywords: generateKeywords(name),
+        keywords: generateKeywords(keywordSource),
     };
     const docRef = await addDoc(collection(db, FILES_COLLECTION), dataWithKeywords);
     return { id: docRef.id, ...dataWithKeywords };
@@ -225,7 +270,37 @@ export async function updateFile(fileId: string, data: Partial<Omit<FileItem, 'i
         metadataToUpdate.mimeType = cleanMime || deleteField();
     }
 
-    metadataToUpdate.modifiedAt = new Date();
+    const optionalStringFields = [
+        'displayTitle',
+        'category',
+        'source',
+        'relatedContactId',
+        'relatedContactName',
+        'relatedProjectId',
+        'relatedProjectName',
+        'relatedSubtext',
+        'version',
+        'notes',
+    ] as const;
+
+    for (const field of optionalStringFields) {
+        if (field in data) {
+            const raw = (data as Record<string, unknown>)[field];
+            const cleaned = typeof raw === 'string' ? raw.trim() : '';
+            metadataToUpdate[field] = cleaned || deleteField();
+        }
+    }
+
+    if ('isFavorite' in data) {
+        metadataToUpdate.isFavorite = Boolean(data.isFavorite);
+    }
+
+    // Only bump modifiedAt if something more substantive than starring changed
+    const changedKeys = Object.keys(data);
+    const isFavoriteOnly = changedKeys.length === 1 && changedKeys[0] === 'isFavorite';
+    if (!isFavoriteOnly) {
+        metadataToUpdate.modifiedAt = new Date();
+    }
     delete metadataToUpdate.content;
 
     await updateDoc(fileRef, metadataToUpdate);
@@ -245,6 +320,63 @@ export async function addTextFileClient(userId: string, folderId: string, fileNa
         content: content, // Initially we might keep it client-side
     };
     return addFileRecord(newFileRecord);
+}
+
+const MAX_DIRECT_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
+
+export async function uploadDocumentToOgeemoStorage(params: {
+    file: File;
+    folderId: string;
+    archiveName: string;
+    displayTitle?: string;
+    category?: FileItem['category'];
+    relatedContactId?: string;
+    relatedContactName?: string;
+    relatedProjectId?: string;
+    relatedProjectName?: string;
+    version?: string;
+    notes?: string;
+}): Promise<FileItem> {
+    const currentUser = getCurrentAuthContext();
+    const { storage } = getFirebaseServices();
+
+    if (params.file.size > MAX_DIRECT_UPLOAD_BYTES) {
+        throw new Error('File exceeds the 25 MB direct upload limit. Upload larger files to Google Drive instead.');
+    }
+
+    const sanitizedSegment = (params.archiveName || params.file.name)
+        .replace(/[^\w.\-–\s]/g, '_')
+        .replace(/\s+/g, '_')
+        .slice(0, 140);
+    const storagePath = `userFiles/${currentUser.uid}/${params.folderId}/${Date.now()}-${sanitizedSegment}`;
+    const storageRef = ref(storage, storagePath);
+
+    await uploadBytes(storageRef, params.file, {
+        contentType: params.file.type || 'application/octet-stream',
+    });
+    const downloadURL = await getDownloadURL(storageRef);
+
+    return addFileRecord({
+        name: params.archiveName.trim() || params.file.name,
+        displayTitle: params.displayTitle?.trim() || params.file.name.replace(/\.[^.]+$/, ''),
+        userId: currentUser.uid,
+        folderId: params.folderId,
+        type: params.file.type || 'application/octet-stream',
+        mimeType: params.file.type || 'application/octet-stream',
+        size: params.file.size,
+        modifiedAt: params.file.lastModified ? new Date(params.file.lastModified) : new Date(),
+        storagePath,
+        url: downloadURL,
+        driveLink: downloadURL,
+        category: params.category,
+        source: 'uploaded',
+        relatedContactId: params.relatedContactId,
+        relatedContactName: params.relatedContactName,
+        relatedProjectId: params.relatedProjectId,
+        relatedProjectName: params.relatedProjectName,
+        version: params.version || 'v01',
+        notes: params.notes,
+    });
 }
 
 export async function deleteFiles(fileIds: string[]): Promise<void> {

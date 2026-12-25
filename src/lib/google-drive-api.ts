@@ -230,6 +230,68 @@ export async function createDriveWorkspaceItem(
   return normalizeDriveItem(data);
 }
 
+const DRIVE_UPLOAD_API_BASE = 'https://www.googleapis.com/upload/drive/v3/files';
+
+/**
+ * Uploads a real local file (PDF, XLSX, JPG, EML, DOCX, etc.) directly to the user's Google Drive
+ * using multipart/related upload with the drive.file scope.
+ */
+export async function uploadDriveFile(
+  accessToken: string,
+  params: {
+    file: File;
+    name: string;
+    parentDriveFolderId?: string;
+  }
+): Promise<GoogleDriveItem> {
+  const cleanName = params.name.trim() || params.file.name;
+  const mimeType = params.file.type || 'application/octet-stream';
+
+  const metadata: Record<string, unknown> = {
+    name: cleanName,
+    mimeType,
+  };
+
+  if (params.parentDriveFolderId && params.parentDriveFolderId.trim()) {
+    metadata.parents = [params.parentDriveFolderId.trim()];
+  }
+
+  const boundary = `ogeemo_drive_boundary_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  const metadataPart =
+    `--${boundary}\r\n` +
+    `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+    `${JSON.stringify(metadata)}\r\n` +
+    `--${boundary}\r\n` +
+    `Content-Type: ${mimeType}\r\n\r\n`;
+  const closingPart = `\r\n--${boundary}--`;
+
+  const body = new Blob([metadataPart, params.file, closingPart], {
+    type: `multipart/related; boundary=${boundary}`,
+  });
+
+  const queryParams = new URLSearchParams({
+    uploadType: 'multipart',
+    fields: 'id,name,mimeType,webViewLink,iconLink,modifiedTime,size,parents',
+    supportsAllDrives: 'true',
+  });
+
+  const res = await fetch(`${DRIVE_UPLOAD_API_BASE}?${queryParams.toString()}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': `multipart/related; boundary=${boundary}`,
+    },
+    body,
+  });
+
+  if (!res.ok) {
+    throw await parseDriveError(res);
+  }
+
+  const data = await res.json();
+  return normalizeDriveItem(data);
+}
+
 /**
  * Fetches live metadata for a specific Google Drive file or folder.
  */

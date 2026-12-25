@@ -87,12 +87,17 @@ async function main() {
     process.exit(1);
   }
 
-  // 2. Ensure working tree has no unrelated uncommitted changes (allow first-time bootstrap of this script)
+  // 2. Ensure working tree has no unrelated uncommitted changes (ignore auto-generated Next.js files & first-time bootstrap)
+  const IGNORED_LOCAL_DIRTY = [
+    'scripts/ship-from-ai-studio.mjs',
+    'next-env.d.ts',
+    'tsconfig.tsbuildinfo',
+  ];
   const dirtyLines = git(['status', '--porcelain'])
     .split(/\r?\n/)
     .map((line) => line.trimEnd())
     .filter(Boolean)
-    .filter((line) => !line.endsWith('scripts/ship-from-ai-studio.mjs'));
+    .filter((line) => !IGNORED_LOCAL_DIRTY.some((f) => line.endsWith(f)));
   if (dirtyLines.length > 0) {
     console.error('Stopped: You have uncommitted local changes on main:');
     console.error(dirtyLines.join('\n'));

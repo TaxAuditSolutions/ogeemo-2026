@@ -40,6 +40,7 @@ import { filterContacts } from '@/lib/contact-search';
 import { ContactInUseDialog, blockedContactsFrom } from '@/components/contacts/contact-in-use-dialog';
 import type { BlockedContact } from '@/lib/contact-links';
 import MergeContactsDialog from '@/components/contacts/MergeContactsDialog';
+import { ContactDocumentsPanel } from '@/components/contacts/contact-documents-panel';
 import { getFolders, addFolder, updateFolder, deleteFolders, ensureSystemFolders, type FolderData } from '@/services/contact-folder-service';
 import { getCompanies, type Company } from '@/core/accounting-service';
 import { getIndustries, type Industry } from '@/services/industry-service';
@@ -292,6 +293,7 @@ export function ContactsView() {
   const [isLogTimeDialogOpen, setIsLogTimeDialogOpen] = useState(false);
   const [preselectedContactId, setPreselectedContactId] = useState<string | null>(null);
   const [workersForDialog, setWorkersForSelection] = useState<Worker[]>([]);
+  const [documentsDialogContact, setDocumentsDialogContact] = useState<Contact | null>(null);
 
   const { toast } = useToast();
   const { user } = useAuth();
@@ -678,8 +680,7 @@ export function ContactsView() {
                                 <DropdownMenuItem onClick={() => router.push(`/projects/create?contactId=${contact.id}`)}><Briefcase className="mr-2 h-4 w-4" /> Start Project</DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  onSelect={() => router.push(`/document-manager?highlight=${contact.documentFolderId}`)}
-                                  disabled={!contact.documentFolderId}
+                                  onSelect={() => setDocumentsDialogContact(contact)}
                                 >
                                   <Files className="mr-2 h-4 w-4" /> View Documents
                                 </DropdownMenuItem>
@@ -810,6 +811,41 @@ export function ContactsView() {
         />
       )}
       {isLogTimeDialogOpen && <LogTimeDialog isOpen={isLogTimeDialogOpen} onOpenChange={setIsLogTimeDialogOpen} workers={workersForDialog} onTimeLogged={loadData} preselectedContactId={preselectedContactId} />}
+      <Dialog
+        open={!!documentsDialogContact}
+        onOpenChange={(open) => {
+          if (!open) setDocumentsDialogContact(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-3xl max-h-[85vh] flex flex-col border-slate-200 dark:border-slate-800">
+          <DialogHeader>
+            <DialogTitle>{documentsDialogContact?.name} — Documents</DialogTitle>
+            <DialogDescription>
+              View, create, or attach Google Workspace files synced automatically with Document Manager.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 min-h-0 overflow-y-auto pr-1">
+            {documentsDialogContact && (
+              <ContactDocumentsPanel
+                contact={documentsDialogContact}
+                embedded
+                onDocumentFolderReady={(folderId) => {
+                  setDocumentsDialogContact((prev) =>
+                    prev ? { ...prev, documentFolderId: folderId } : prev
+                  );
+                  setContacts((prev) =>
+                    prev.map((c) =>
+                      c.id === documentsDialogContact.id
+                        ? { ...c, documentFolderId: folderId }
+                        : c
+                    )
+                  );
+                }}
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

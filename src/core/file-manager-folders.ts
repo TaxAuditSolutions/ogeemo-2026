@@ -39,6 +39,7 @@ export interface FolderItem {
     updatedAt?: Date;
     isSystem?: boolean;
     driveLink?: string;
+    googleFolderId?: string;
 }
 
 const FOLDERS_COLLECTION = 'fileManagerFolders';
@@ -128,7 +129,7 @@ async function loadOrgFiles(orgId: string): Promise<{ id: string; folderId: stri
 }
 
 async function createFolderRecord(
-    data: { name: string; userId: string; parentId: string | null; driveLink?: string },
+    data: { name: string; userId: string; parentId: string | null; driveLink?: string; googleFolderId?: string },
     orgId: string,
     uid: string
 ): Promise<FolderItem> {
@@ -143,6 +144,7 @@ async function createFolderRecord(
         updatedBy: uid,
     };
     if (data.driveLink) record.driveLink = data.driveLink;
+    if (data.googleFolderId) record.googleFolderId = data.googleFolderId;
     const docRef = await addDoc(collection(getDb(), FOLDERS_COLLECTION), record);
     return { id: docRef.id, type: 'folder', ...record } as FolderItem;
 }
@@ -158,7 +160,17 @@ export async function addFolder(folderData: Omit<FolderItem, 'id' | 'createdAt' 
     if (nameProblem) throw new Error(nameProblem);
     const link = checkOptionalDriveLink(folderData.driveLink);
     if (!link.ok) throw new Error(link.error);
-    return createFolderRecord({ name, userId: folderData.userId, parentId, driveLink: link.href ?? undefined }, orgId, currentUser.uid);
+    return createFolderRecord(
+        {
+            name,
+            userId: folderData.userId,
+            parentId,
+            driveLink: link.href ?? undefined,
+            googleFolderId: folderData.googleFolderId?.trim() || undefined,
+        },
+        orgId,
+        currentUser.uid
+    );
 }
 
 export async function updateFolder(folderId: string, folderData: Partial<Omit<FolderItem, 'id' | 'userId' | 'type'>>): Promise<void> {
@@ -192,6 +204,10 @@ export async function updateFolder(folderId: string, folderData: Partial<Omit<Fo
         if (!link.ok) throw new Error(link.error);
         // Firestore refuses undefined, so removing a link deletes the field.
         update.driveLink = link.href ?? deleteField();
+    }
+    if ('googleFolderId' in folderData) {
+        const cleanGoogleId = typeof folderData.googleFolderId === 'string' ? folderData.googleFolderId.trim() : '';
+        update.googleFolderId = cleanGoogleId || deleteField();
     }
     if (Object.keys(update).length === 0) return;
     await updateDoc(folderRef, { ...update, updatedBy: currentUser.uid, updatedAt: new Date() });
@@ -324,11 +340,101 @@ export async function findOrCreateFileFolder(userId: string, folderName: string)
 }
 
 /**
- * Provisions (or keeps) an employee's folder in the Document Manager: Employees -> [Name].
- * A contact that already has a folder keeps it, renamed or moved to the new role, so its files stay with it.
- * Returns the folder id, or null when the role does not get a folder.
+ * Maps a Contact Hub folder (including custom subfolders) to its corresponding
+ * Document Manager parent folder so every contact role stays cleanly organized.
  */
-export async function provisionWorkerDocumentNode(
+async function resolveDocumentParentFolder(
+    userId: string,
+    contactFolderId: string,
+    docFolders: FolderItem[],
+    orgId: string,
+    uid: string
+): Promise<FolderItem | null> {
+    const contactFolders = await getContactFolders(userId);
+    const byId = new Map(contactFolders.map((f) => [f.id, f]));
+    const target = byId.get(contactFolderId);
+    if (!target) return null;
+
+    // Walk from the selected contact folder up to the root so custom subfolders
+    // (e.g., Clients -> VIP Clients) resolve to their parent category.
+    const chainNames: string[] = [];
+    const seen = new Set<string>();
+    let cursor: { id: string; name: string; parentId?: string | null } | undefined = target;
+    while (cursor && !seen.has(cursor.id)) {
+        seen.add(cursor.id);
+        chainNames.push(cursor.name.trim().toLowerCase());
+        cursor = cursor.parentId ? byId.get(cursor.parentId) : undefined;
+    }
+
+    const findDocSystem = (name: string, parentId?: string | null) =>
+        docFolders.find(
+            (f) =>
+                f.name.trim().toLowerCase() === name.toLowerCase() &&
+                (parentId === undefined ? true : (f.parentId || null) === parentId)
+        );
+
+    for (const roleKey of chainNames) {
+        if (roleKey === 'clients') {
+            const folder = findDocSystem('Clients', null);
+            if (folder) return folder;
+        }
+        if (roleKey === 'suppliers') {
+            const folder = findDocSystem('Suppliers', null);
+            if (folder) return folder;
+        }
+        if (roleKey === 'prospects') {
+            const folder = findDocSystem('Prospects', null);
+            if (folder) return folder;
+        }
+        if (roleKey === 'contractors' || roleKey === 'contract workers') {
+            const employeesRoot = findDocSystem('Employees', null);
+            if (employeesRoot) {
+                const contractorsSub = findDocSystem('Contractors', employeesRoot.id);
+                if (contractorsSub) return contractorsSub;
+                const createdContractors = await createFolderRecord(
+                    { name: 'Contractors', userId, parentId: employeesRoot.id },
+                    orgId,
+                    uid
+                );
+                docFolders.push(createdContractors);
+                return createdContractors;
+            }
+        }
+        if (roleKey === 'employees' || roleKey === 'employee workers') {
+            const employeesRoot = findDocSystem('Employees', null);
+            if (employeesRoot) {
+                // Preserve existing "Employees -> Employees" nesting if this org already uses it; otherwise place under Employees directly.
+                const employeesSub = findDocSystem('Employees', employeesRoot.id);
+                return employeesSub ?? employeesRoot;
+            }
+        }
+        if (roleKey === 'friends') {
+            const personal = findDocSystem('Personal', null);
+            const friends = personal ? findDocSystem('Friends', personal.id) : findDocSystem('Friends');
+            if (friends) return friends;
+        }
+        if (roleKey === 'family') {
+            const personal = findDocSystem('Personal', null);
+            const family = personal ? findDocSystem('Family', personal.id) : findDocSystem('Family');
+            if (family) return family;
+        }
+        if (roleKey === 'personal') {
+            const personal = findDocSystem('Personal', null);
+            if (personal) return personal;
+        }
+    }
+
+    // Fall back to Miscellaneous for "Other" or custom top-level contact folders.
+    return findDocSystem('Miscellaneous', null) ?? docFolders[0] ?? null;
+}
+
+/**
+ * Provisions (or keeps/moves/renames) a contact's folder in the Document Manager under the
+ * matching category (Clients, Suppliers, Prospects, Employees, Contractors, Friends, Family,
+ * or Miscellaneous). A contact that already has a folder keeps it when renamed or moved to
+ * another role (e.g., Prospect -> Client) so all of its files travel with it.
+ */
+export async function provisionContactDocumentFolder(
     userId: string,
     contactName: string,
     contactFolderId: string,
@@ -340,23 +446,26 @@ export async function provisionWorkerDocumentNode(
     const name = cleanName(contactName ?? '').slice(0, 120);
     if (!name) return null;
 
-    const contactFolders = await getContactFolders(userId);
-    const targetContactFolder = contactFolders.find(f => f.id === contactFolderId);
-    if (!targetContactFolder) return null;
-    const roleName = targetContactFolder.name;
-    if (roleName !== 'Employees' && roleName !== 'Contractors') return null;
-
     const docFolders = await ensureDocumentSystemFolders(userId);
-    const workersRoot = docFolders.find(f => f.name === 'Employees' && f.isSystem);
-    if (!workersRoot) return null;
-    const typeFolder = docFolders.find(f => f.name === roleName && f.parentId === workersRoot.id);
-    if (!typeFolder) return null;
+    const parentFolder = await resolveDocumentParentFolder(
+        userId,
+        contactFolderId,
+        docFolders,
+        orgId,
+        currentUser.uid
+    );
+    if (!parentFolder) return null;
 
-    const siblings = docFolders.filter(f => f.parentId === typeFolder.id).map(f => ({ id: f.id, name: f.name }));
-    const existing = existingFolderId ? docFolders.find(f => f.id === existingFolderId) : undefined;
+    const siblings = docFolders
+        .filter((f) => f.parentId === parentFolder.id)
+        .map((f) => ({ id: f.id, name: f.name }));
+    const existing = existingFolderId
+        ? docFolders.find((f) => f.id === existingFolderId && !f.isSystem)
+        : undefined;
+
     const action = planWorkerFolder({
         name,
-        roleParentId: typeFolder.id,
+        roleParentId: parentFolder.id,
         existingFolder: existing ? { id: existing.id, name: existing.name, parentId: existing.parentId } : null,
         siblings,
     });
@@ -369,6 +478,22 @@ export async function provisionWorkerDocumentNode(
         await updateDoc(doc(db, FOLDERS_COLLECTION, action.folderId), update);
         return action.folderId;
     }
-    const created = await createFolderRecord({ name: action.name, userId, parentId: action.parentId }, orgId, currentUser.uid);
+    const created = await createFolderRecord(
+        { name: action.name, userId, parentId: action.parentId },
+        orgId,
+        currentUser.uid
+    );
     return created.id;
+}
+
+/**
+ * Backward-compatible export for callers expecting provisionWorkerDocumentNode.
+ */
+export async function provisionWorkerDocumentNode(
+    userId: string,
+    contactName: string,
+    contactFolderId: string,
+    existingFolderId?: string | null
+): Promise<string | null> {
+    return provisionContactDocumentFolder(userId, contactName, contactFolderId, existingFolderId);
 }

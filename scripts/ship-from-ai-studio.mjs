@@ -87,11 +87,15 @@ async function main() {
     process.exit(1);
   }
 
-  // 2. Ensure working tree has no uncommitted changes
-  const dirtyStatus = git(['status', '--porcelain']).trim();
-  if (dirtyStatus) {
+  // 2. Ensure working tree has no unrelated uncommitted changes (allow first-time bootstrap of this script)
+  const dirtyLines = git(['status', '--porcelain'])
+    .split(/\r?\n/)
+    .map((line) => line.trimEnd())
+    .filter(Boolean)
+    .filter((line) => !line.endsWith('scripts/ship-from-ai-studio.mjs'));
+  if (dirtyLines.length > 0) {
     console.error('Stopped: You have uncommitted local changes on main:');
-    console.error(dirtyStatus);
+    console.error(dirtyLines.join('\n'));
     console.error('\nPlease commit or stash them before running this script.');
     process.exit(1);
   }

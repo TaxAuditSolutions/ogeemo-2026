@@ -8,6 +8,26 @@ import { getFirebaseServices } from '@/firebase';
 import type { AccessLevel } from '@/core/user-profile-service';
 import { getUserProfile, updateUserProfile } from '@/core/user-profile-service';
 
+export const GOOGLE_WORKSPACE_SCOPES = [
+  'https://www.googleapis.com/auth/drive.file',
+  'https://www.googleapis.com/auth/drive.readonly',
+  'https://www.googleapis.com/auth/contacts.readonly',
+] as const;
+
+// Strictly in-memory Google Workspace OAuth access token cache (never localStorage or sessionStorage).
+let cachedGoogleAccessToken: string | null = null;
+let isWorkspaceSigningIn = false;
+// Track an active popup sign-in promise so concurrent clicks reuse it instead of triggering auth/cancelled-popup-request.
+let pendingWorkspaceSignInPromise: Promise<string | null> | null = null;
+
+export function getInMemoryGoogleAccessToken(): string | null {
+  return cachedGoogleAccessToken;
+}
+
+export function clearInMemoryGoogleAccessToken(): void {
+  cachedGoogleAccessToken = null;
+}
+
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
@@ -21,6 +41,8 @@ interface AuthContextType {
   firebaseServices: ReturnType<typeof getFirebaseServices> | null;
   logout: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  connectGoogleWorkspace: () => Promise<string | null>;
+  clearGoogleAccessToken: () => void;
   getGoogleAccessToken: () => Promise<string | null>;
 }
 
@@ -88,8 +110,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearTimeout(authTimeout); // Auth responded — cancel the hard timeout
 
       if (currentUser) {
-        const token = sessionStorage.getItem('google_access_token');
-        setAccessToken(token);
+        if (cachedGoogleAccessToken) {
+          setAccessToken(cachedGoogleAccessToken);
+        } else if (!isWorkspaceSigningIn) {
+          cachedGoogleAccessToken = null;
+          setAccessToken(null);
+        }
         // Force refresh to reduce stale custom-claims reads during auth migration.
         const idToken = await currentUser.getIdToken(true);
         let tokenResult;
@@ -175,11 +201,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       } else {
         // Clear everything on sign out
+        cachedGoogleAccessToken = null;
         setUser(null);
         setAccessToken(null);
         setAccessLevel(null);
         setIsMasterTenant(false);
-        sessionStorage.removeItem('google_access_token');
         fetch('/api/auth/session', { method: 'DELETE', credentials: 'include' }).catch(() => { });
       }
       setIsAuthLoading(false);
@@ -207,49 +233,80 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [user, isAuthLoading, pathname, router]);
 
-  const signInWithGoogle = useCallback(async () => {
+  const clearGoogleAccessToken = useCallback(() => {
+    cachedGoogleAccessToken = null;
+    setAccessToken(null);
+  }, []);
+
+  const connectGoogleWorkspace = useCallback(async (): Promise<string | null> => {
     if (!firebaseAuth) {
       throw new Error('Firebase auth has not been initialized yet.');
     }
 
-    const provider = new GoogleAuthProvider();
-    provider.addScope('https://www.googleapis.com/auth/drive.file');
-    provider.addScope('https://www.googleapis.com/auth/contacts.readonly');
-
-    const result = await signInWithPopup(firebaseAuth, provider);
-    const credential = GoogleAuthProvider.credentialFromResult(result);
-    if (credential?.accessToken) {
-      sessionStorage.setItem('google_access_token', credential.accessToken);
-      setAccessToken(credential.accessToken);
+    if (pendingWorkspaceSignInPromise) {
+      return pendingWorkspaceSignInPromise;
     }
+
+    const provider = new GoogleAuthProvider();
+    for (const scope of GOOGLE_WORKSPACE_SCOPES) {
+      provider.addScope(scope);
+    }
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    isWorkspaceSigningIn = true;
+    const runSignIn = (async () => {
+      try {
+        const result = await signInWithPopup(firebaseAuth, provider);
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        const token = credential?.accessToken ?? null;
+        if (!token) {
+          throw new Error('Google sign-in succeeded, but no Google Workspace access token was returned.');
+        }
+        cachedGoogleAccessToken = token;
+        setAccessToken(token);
+        return token;
+      } catch (error: any) {
+        const code = error?.code;
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          return null;
+        }
+        throw error;
+      } finally {
+        isWorkspaceSigningIn = false;
+        pendingWorkspaceSignInPromise = null;
+      }
+    })();
+
+    pendingWorkspaceSignInPromise = runSignIn;
+    return runSignIn;
   }, [firebaseAuth]);
 
+  const signInWithGoogle = useCallback(async () => {
+    await connectGoogleWorkspace();
+  }, [connectGoogleWorkspace]);
+
   const getGoogleAccessToken = useCallback(async (): Promise<string | null> => {
-    const storedToken = sessionStorage.getItem('google_access_token');
-    if (storedToken) {
-      return storedToken;
+    if (cachedGoogleAccessToken) {
+      return cachedGoogleAccessToken;
     }
     try {
-      await signInWithGoogle();
-      const newStoredToken = sessionStorage.getItem('google_access_token');
-      return newStoredToken;
+      return await connectGoogleWorkspace();
     } catch (error) {
-      console.error("Failed to sign in to get Google Access Token", error);
+      console.error('Failed to sign in to get Google Access Token', error);
       return null;
     }
-  }, [signInWithGoogle]);
-
+  }, [connectGoogleWorkspace]);
 
   const logout = useCallback(async () => {
     await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => { });
     if (firebaseAuth) {
       await signOut(firebaseAuth);
     }
+    cachedGoogleAccessToken = null;
     setUser(null);
     setAccessToken(null);
     setAccessLevel(null);
     setIsMasterTenant(false);
-    sessionStorage.removeItem('google_access_token');
     router.push('/login');
   }, [router, firebaseAuth]);
 
@@ -270,6 +327,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     firebaseServices,
     logout,
     signInWithGoogle,
+    connectGoogleWorkspace,
+    clearGoogleAccessToken,
     getGoogleAccessToken,
   };
 

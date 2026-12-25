@@ -18,7 +18,7 @@ import { getFirebaseServices } from '@/firebase';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 import type { Contact } from '@/data/contacts';
-import { provisionWorkerDocumentNode } from '@/core/file-manager-folders';
+import { provisionContactDocumentFolder } from '@/core/file-manager-folders';
 import { isBlankRequiredContactField } from '@/lib/contact-update';
 import { cleanContactInput } from '@/lib/contact-clean';
 import { generateContactKeywords } from '@/lib/contact-keywords';
@@ -234,11 +234,19 @@ export async function addContact(contactData: Omit<Contact, 'id'>): Promise<Cont
 
     dataToSave.keywords = generateKeywords(dataToSave);
 
-    // Automate folder provisioning in Document Manager
-    if (dataToSave.folderId && dataToSave.userId) {
-        const docFolderId = await provisionWorkerDocumentNode(dataToSave.userId, dataToSave.name, dataToSave.folderId);
-        if (docFolderId) {
-            dataToSave.documentFolderId = docFolderId;
+    // Automate folder provisioning in Document Manager for all contact types
+    if (dataToSave.folderId) {
+        try {
+            const docFolderId = await provisionContactDocumentFolder(
+                dataToSave.userId || currentUser.uid,
+                dataToSave.name,
+                dataToSave.folderId
+            );
+            if (docFolderId) {
+                dataToSave.documentFolderId = docFolderId;
+            }
+        } catch (folderError) {
+            console.warn('[contact-service] Non-fatal document folder provisioning error on addContact:', folderError);
         }
     }
 
@@ -295,15 +303,24 @@ export async function updateContact(contactId: string, contactData: Partial<Omit
 
         cleanedData.keywords = generateKeywords({ ...currentData, ...cleanedData });
 
-        // Automate folder provisioning synchronization
+        // Automate folder provisioning synchronization (renames/moves contact folder when name or role changes)
         const finalName = cleanedData.name || currentData.name;
         const finalFolderId = cleanedData.folderId || currentData.folderId;
-        const userId = currentData.userId;
+        const ownerUserId = currentData.userId || currentUser.uid;
 
-        if (finalFolderId && userId) {
-            const docFolderId = await provisionWorkerDocumentNode(userId, finalName, finalFolderId, currentData.documentFolderId);
-            if (docFolderId) {
-                cleanedData.documentFolderId = docFolderId;
+        if (finalFolderId && ownerUserId) {
+            try {
+                const docFolderId = await provisionContactDocumentFolder(
+                    ownerUserId,
+                    finalName,
+                    finalFolderId,
+                    currentData.documentFolderId
+                );
+                if (docFolderId) {
+                    cleanedData.documentFolderId = docFolderId;
+                }
+            } catch (folderError) {
+                console.warn('[contact-service] Non-fatal document folder sync error on updateContact:', folderError);
             }
         }
 
@@ -320,6 +337,48 @@ export async function updateContact(contactId: string, contactData: Partial<Omit
             throw error;
         });
     }
+}
+
+/**
+ * Ensures an existing contact has a live Document Manager folder and persists its
+ * documentFolderId on the contact record if it was missing or previously deleted.
+ */
+export async function ensureContactDocumentFolder(contactId: string): Promise<string | null> {
+    const db = getDb();
+    const currentUser = getCurrentAuthContext();
+    const orgId = await getCurrentOrgId();
+    const contactRef = doc(db, CONTACTS_COLLECTION, contactId);
+    const snap = await getDoc(contactRef);
+    if (!snap.exists() || snap.data()?.orgId !== orgId) {
+        throw new Error('Contact not found in the active organization.');
+    }
+
+    const data = snap.data();
+    const folderId = typeof data.folderId === 'string' ? data.folderId : '';
+    const name = typeof data.name === 'string' ? data.name : '';
+    if (!folderId || !name) return null;
+
+    const existingDocFolderId =
+        typeof data.documentFolderId === 'string' && data.documentFolderId.trim()
+            ? data.documentFolderId.trim()
+            : null;
+
+    const provisionedId = await provisionContactDocumentFolder(
+        data.userId || currentUser.uid,
+        name,
+        folderId,
+        existingDocFolderId
+    );
+
+    if (provisionedId && provisionedId !== existingDocFolderId) {
+        await updateDoc(contactRef, {
+            documentFolderId: provisionedId,
+            updatedBy: currentUser.uid,
+            updatedAt: new Date(),
+        });
+    }
+
+    return provisionedId;
 }
 
 /**

@@ -43,6 +43,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import ContactFormDialog from '@/components/contacts/contact-form-dialog';
+import { ContactDocumentsPanel } from '@/components/contacts/contact-documents-panel';
 import { getContactById, type Contact } from '@/services/contact-service';
 import { getFolders as getContactFolders, type FolderData } from '@/services/contact-folder-service';
 import {
@@ -402,10 +403,7 @@ export function ClientRecordView() {
                 <OgeemoIcon name="projects" className="mr-2 h-4 w-4" /> Start Project
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                disabled={!contact.documentFolderId}
-                onSelect={() => router.push(`/document-manager?highlight=${contact.documentFolderId}`)}
-              >
+              <DropdownMenuItem onSelect={() => setSection('documents')}>
                 <OgeemoIcon name="document-manager" className="mr-2 h-4 w-4" /> View Documents
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -915,35 +913,12 @@ export function ClientRecordView() {
       )}
 
       {section === 'documents' && (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-            <CardTitle className="text-lg">Documents</CardTitle>
-            <Button asChild size="sm" variant="outline">
-              <Link
-                href={
-                  contact.documentFolderId
-                    ? `/document-manager?highlight=${contact.documentFolderId}`
-                    : '/document-manager'
-                }
-              >
-                <OgeemoIcon name="document-manager" className="mr-1.5 h-4 w-4" /> Open Document Manager
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            {contact.documentFolderId ? (
-              <p className="text-sm text-muted-foreground">
-                This client has a linked folder in the Document Manager. Use the button above to view, add and manage
-                files for {contact.name}.
-              </p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No documents folder is linked to this client yet. A folder is created automatically the first time
-                documents are attached to this contact.
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        <ContactDocumentsPanel
+          contact={contact}
+          onDocumentFolderReady={(folderId) =>
+            setContact((prev) => (prev ? { ...prev, documentFolderId: folderId } : prev))
+          }
+        />
       )}
 
       <ContactFormDialog

@@ -161,8 +161,23 @@ export async function addFileRecord(fileData: Omit<FileItem, 'id'>): Promise<Fil
     const link = checkOptionalDriveLink(fileData.driveLink);
     if (!link.ok) throw new Error(link.error);
     const name = cleanName(fileData.name);
-    const { driveLink: _ignored, ...rest } = fileData;
-    const dataWithKeywords = { ...rest, name, ...(link.href ? { driveLink: link.href } : {}), orgId, createdBy: currentUser.uid, updatedBy: currentUser.uid, createdAt: fileData.createdAt ?? now, updatedAt: now, modifiedAt: fileData.modifiedAt ?? now, keywords: generateKeywords(name) };
+    const { driveLink: _ignored, googleFileId, mimeType, ...rest } = fileData;
+    const cleanGoogleFileId = typeof googleFileId === 'string' && googleFileId.trim() ? googleFileId.trim() : undefined;
+    const cleanMimeType = typeof mimeType === 'string' && mimeType.trim() ? mimeType.trim() : undefined;
+    const dataWithKeywords = {
+        ...rest,
+        name,
+        ...(link.href ? { driveLink: link.href } : {}),
+        ...(cleanGoogleFileId ? { googleFileId: cleanGoogleFileId } : {}),
+        ...(cleanMimeType ? { mimeType: cleanMimeType } : {}),
+        orgId,
+        createdBy: currentUser.uid,
+        updatedBy: currentUser.uid,
+        createdAt: fileData.createdAt ?? now,
+        updatedAt: now,
+        modifiedAt: fileData.modifiedAt ?? now,
+        keywords: generateKeywords(name),
+    };
     const docRef = await addDoc(collection(db, FILES_COLLECTION), dataWithKeywords);
     return { id: docRef.id, ...dataWithKeywords };
 }
@@ -195,11 +210,19 @@ export async function updateFile(fileId: string, data: Partial<Omit<FileItem, 'i
         if (problem) throw new Error(problem);
     }
 
-    // Firestore refuses undefined, so removing a link deletes the field.
+    // Firestore refuses undefined, so removing a link or Google metadata deletes the field.
     if ('driveLink' in data) {
         const link = checkOptionalDriveLink(data.driveLink);
         if (!link.ok) throw new Error(link.error);
         metadataToUpdate.driveLink = link.href ?? deleteField();
+    }
+    if ('googleFileId' in data) {
+        const cleanGoogleId = typeof data.googleFileId === 'string' ? data.googleFileId.trim() : '';
+        metadataToUpdate.googleFileId = cleanGoogleId || deleteField();
+    }
+    if ('mimeType' in data) {
+        const cleanMime = typeof data.mimeType === 'string' ? data.mimeType.trim() : '';
+        metadataToUpdate.mimeType = cleanMime || deleteField();
     }
 
     metadataToUpdate.modifiedAt = new Date();

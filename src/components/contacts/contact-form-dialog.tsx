@@ -389,7 +389,7 @@ export default function ContactFormDialog({
     const evidenceButton = contactToEdit?.documentFolderId && (
         <div className="absolute top-6 left-6">
             <Button variant="outline" size="sm" className="h-8" onClick={() => router.push(`/document-manager?highlight=${contactToEdit.documentFolderId}`)}>
-                <Files className="mr-2 h-4 w-4" /> View Evidence
+                <Files className="mr-2 h-4 w-4" /> View Documents
             </Button>
         </div>
     );

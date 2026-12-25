@@ -12,6 +12,7 @@ export interface FolderItem {
   userId?: string;
   isSystem?: boolean;
   driveLink?: string;
+  googleFolderId?: string;
 }
 
 export interface FileItem {
@@ -30,6 +31,8 @@ export interface FileItem {
   storagePath?: string;
   url?: string;
   driveLink?: string;
+  googleFileId?: string;
+  mimeType?: string;
   content?: string;
   keywords?: string[];
 }

@@ -22,6 +22,16 @@ export const metadata: Metadata = {
   },
   description:
     'Ogeemo is one system for your books, clients, quoting, and time — instead of disconnected apps. An anti-greed, success-scaled business operating system.',
+  manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/favicon.ico?v=5', sizes: 'any' },
+      { url: '/images/icons/icon-192x192.png?v=5', type: 'image/png', sizes: '192x192' },
+      { url: '/images/icons/icon-512x512.png?v=5', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/favicon.ico?v=5',
+    apple: [{ url: '/images/icons/icon-192x192.png?v=5', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
     siteName: 'Ogeemo',
     type: 'website',

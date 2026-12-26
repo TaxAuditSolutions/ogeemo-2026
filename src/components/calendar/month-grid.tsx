@@ -133,7 +133,7 @@ function MonthDayCell({
         )}
       </div>
 
-      <div className="flex flex-col gap-1 flex-1 min-w-0">
+      <div className="flex flex-col gap-1 flex-1 min-w-0 overflow-hidden">
         {visibleEvents.map((event) => (
           <CalendarEvent
             key={event.id}

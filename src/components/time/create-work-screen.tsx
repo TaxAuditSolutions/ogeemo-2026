@@ -321,7 +321,10 @@ export function CreateWorkScreen({
               <RadioGroup
                 value={workType}
                 onValueChange={handleWorkTypeChange}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+                className={cn(
+                  'grid grid-cols-1 gap-3',
+                  eventToEdit ? 'sm:grid-cols-2' : 'sm:grid-cols-3',
+                )}
               >
                 <Label
                   htmlFor="work-type-task"
@@ -357,19 +360,21 @@ export function CreateWorkScreen({
                   </div>
                 </Label>
 
-                <Label
-                  htmlFor="work-type-project"
-                  className="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 font-normal transition-colors hover:bg-muted/40"
-                >
-                  <RadioGroupItem value="project" id="work-type-project" className="mt-1" />
-                  <Folder className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                  <div>
-                    <span className="block text-sm font-bold">Project</span>
-                    <span className="block text-xs text-muted-foreground">
-                      A larger body of work with multiple tasks.
-                    </span>
-                  </div>
-                </Label>
+                {!eventToEdit && (
+                  <Label
+                    htmlFor="work-type-project"
+                    className="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 font-normal transition-colors hover:border-primary/40 hover:bg-muted/40"
+                  >
+                    <RadioGroupItem value="project" id="work-type-project" className="mt-1" />
+                    <Folder className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                    <div>
+                      <span className="block text-sm font-bold">Project</span>
+                      <span className="block text-xs text-muted-foreground">
+                        Start a multi-task project in the project builder.
+                      </span>
+                    </div>
+                  </Label>
+                )}
               </RadioGroup>
             </div>
             <div className="space-y-2">

@@ -14,6 +14,7 @@ export const OGEEMO_ICON_PATHS = {
   'accrual-accounting': '/assets/aistudio/accrual-accounting_ccf7f358.png',
   'accrual-adjustments': '/assets/aistudio/accrual-adjustments_c69c5765.png',
   'activity-manager': '/assets/aistudio/activity-manager_5521153e.png',
+  'activity-manager-mono': '/assets/aistudio/activity-manager-mono_v5.png',
   'advanced-search': '/assets/aistudio/advanced-search_012c9157.png',
   'audit-readiness': '/assets/aistudio/audit-readiness_9ae176b1.png',
   'backups': '/assets/aistudio/backups_e3e23c3e.png',
@@ -24,6 +25,7 @@ export const OGEEMO_ICON_PATHS = {
   'capital-assets': '/assets/aistudio/capital-assets_271f9535.png',
   'client-statement': '/assets/aistudio/client-statement_5e9bda2c.png',
   'client-time-log-report': '/assets/aistudio/client-time-log-report_30d285a7.png',
+  'co-pilot': '/assets/aistudio/co-pilot-refined_v5.png',
   'contacts-hub': '/assets/aistudio/contacts-hub_d4188f02.png',
   'create-invoice': '/assets/aistudio/create-invoice_14181f94.png',
   'create-quote': '/assets/aistudio/create-quote_ac24806b.png',
@@ -41,7 +43,7 @@ export const OGEEMO_ICON_PATHS = {
   'image-generator': '/assets/aistudio/image-generator_87e37678.png',
   'image-manager': '/assets/aistudio/image-manager_3c65d4f3.png',
   'income-statement': '/assets/aistudio/income-statement_f07974a3.png',
-  'info': '/assets/aistudio/info_2ab02fb8.png',
+  'info': '/assets/aistudio/info_v5_refined.png',
   'inquiries': '/assets/aistudio/inquiries_825222a3.png',
   'inventory': '/assets/aistudio/inventory_79a37c4e.png',
   'knowledge-base': '/assets/aistudio/knowledge-base_237cd696.png',
@@ -55,6 +57,7 @@ export const OGEEMO_ICON_PATHS = {
   'my-ledger': '/assets/aistudio/my-ledger_1af358b3.png',
   'my-menu': '/assets/aistudio/my-menu_20b873d5.png',
   'ogeemo-community': '/assets/aistudio/ogeemo-community_c69ec41e.png',
+  'ogeemo-favicon': '/assets/aistudio/ogeemo-favicon_v5.png',
   'ogeemo-method': '/assets/aistudio/ogeemo-method_78fa5e69.png',
   'ogeemo-web': '/assets/aistudio/ogeemo-web_8461930d.png',
   'payroll-history': '/assets/aistudio/payroll-history_cb836c98.png',
@@ -77,6 +80,12 @@ export const OGEEMO_ICON_PATHS = {
   'to-do-list': '/assets/aistudio/to-do-list_63e26f75.png',
   'user-manager': '/assets/aistudio/user-manager_1db752b6.png',
   'user-notes': '/assets/aistudio/user-notes_b6581416.png',
+  'utility-all': '/assets/aistudio/utility-all_v5.png',
+  'utility-groups': '/assets/aistudio/utility-groups_v5.png',
+  'utility-my-menu': '/assets/aistudio/utility-my-menu_v5.png',
+  'utility-pin': '/assets/aistudio/utility-pin_v5.png',
+  'utility-save': '/assets/aistudio/utility-save_v5.png',
+  'utility-search': '/assets/aistudio/utility-search_v5.png',
   'work-activity-summary': '/assets/aistudio/work-activity-summary_afde5e18.png',
   'work-orders': '/assets/aistudio/work-orders_a011ad63.png',
   'workflows': '/assets/aistudio/workflows_2472a3a2.png',
@@ -102,7 +111,14 @@ export interface OgeemoIconProps extends OgeemoIconComponentProps {
 }
 
 const UNFRAMED_OGEEMO_ICONS = new Set<OgeemoIconName>([
+  'co-pilot',
   'info',
+  'utility-all',
+  'utility-groups',
+  'utility-my-menu',
+  'utility-pin',
+  'utility-save',
+  'utility-search',
   'planning-rituals',
   'create-reminder',
   'calendar-guide',
@@ -187,6 +203,7 @@ export const OGEEMO_ICON_BY_HREF: Record<string, OgeemoIconName> = {
   '/help': 'learn-ogeemo',
   '/make-it-your-own': 'settings',
   '/event-manager': 'activity-manager',
+  '/co-pilot': 'co-pilot',
   '/workflows': 'workflows',
   '/hr-manager': 'hr-hub',
   '/hr-manager/manage-navigation': 'manage-my-menu',
@@ -299,3 +316,130 @@ export function resolveOgeemoIcon(nameOrKey?: string | null): OgeemoMenuIcon | n
   }
   return null;
 }
+
+export type OgeemoIconFamily =
+  | 'Workspace & Navigation'
+  | 'Work & Project Management'
+  | 'Relationships & People'
+  | 'Sales & Accounting'
+  | 'Payroll & Tax'
+  | 'Reports & Analysis'
+  | 'Resources & Administration'
+  | 'Precision Utility'
+  | 'Brand & Utility';
+
+export interface OgeemoIconCatalogEntry {
+  key: OgeemoIconName;
+  label: string;
+  family: OgeemoIconFamily;
+  revisedInV5?: boolean;
+  note?: string;
+}
+
+/**
+ * Master catalog of the OGEEMO Precision Icon Collection (Version 5)
+ * organized into the 7 official design families plus signature/utility marks.
+ */
+export const OGEEMO_PRECISION_ICON_CATALOG: readonly OgeemoIconCatalogEntry[] = [
+  // 1. Workspace & Navigation (7)
+  { key: 'my-menu', label: 'My Menu', family: 'Workspace & Navigation' },
+  { key: 'your-day', label: 'Your Day', family: 'Workspace & Navigation' },
+  { key: 'manage-my-menu', label: 'Manage My Menu', family: 'Workspace & Navigation' },
+  { key: 'activity-manager', label: 'Activity Manager', family: 'Workspace & Navigation', note: 'Vector Orbit (colour)' },
+  { key: 'workflows', label: 'Workflows', family: 'Workspace & Navigation' },
+  { key: 'advanced-search', label: 'Advanced Search', family: 'Workspace & Navigation' },
+  { key: 'calendar', label: 'Calendar', family: 'Workspace & Navigation' },
+
+  // 2. Work & Project Management (9)
+  { key: 'projects', label: 'Projects', family: 'Work & Project Management' },
+  { key: 'project-status', label: 'Project Status', family: 'Work & Project Management' },
+  { key: 'to-do-list', label: 'To-Do List', family: 'Work & Project Management' },
+  { key: 'work-orders', label: 'Work Orders', family: 'Work & Project Management' },
+  { key: 'user-notes', label: 'User Notes', family: 'Work & Project Management' },
+  { key: 'meetings', label: 'Meetings', family: 'Work & Project Management' },
+  { key: 'idea-board', label: 'Idea Board', family: 'Work & Project Management' },
+  { key: 'field-app', label: 'Field App', family: 'Work & Project Management' },
+  { key: 'inventory', label: 'Inventory', family: 'Work & Project Management', revisedInV5: true },
+
+  // 3. Relationships & People (6)
+  { key: 'contacts-hub', label: 'Contacts Hub', family: 'Relationships & People' },
+  { key: 'crm-hub', label: 'CRM Hub', family: 'Relationships & People' },
+  { key: 'hr-hub', label: 'HR Hub', family: 'Relationships & People' },
+  { key: 'inquiries', label: 'Inquiries', family: 'Relationships & People' },
+  { key: 'employees', label: 'Employees', family: 'Relationships & People', revisedInV5: true },
+  { key: 'time-off-leave', label: 'Time Off / Leave', family: 'Relationships & People', revisedInV5: true },
+
+  // 4. Sales & Accounting (18)
+  { key: 'accounting-hub', label: 'Accounting Hub', family: 'Sales & Accounting', revisedInV5: true },
+  { key: 'create-invoice', label: 'Create Invoice', family: 'Sales & Accounting' },
+  { key: 'create-quote', label: 'Create Quote', family: 'Sales & Accounting' },
+  { key: 'quote-manager', label: 'Quote Manager', family: 'Sales & Accounting' },
+  { key: 'accounts-receivable', label: 'Accounts Receivable', family: 'Sales & Accounting' },
+  { key: 'products-and-services', label: 'Products & Services', family: 'Sales & Accounting' },
+  { key: 'manage-income', label: 'Manage Income', family: 'Sales & Accounting' },
+  { key: 'manage-expenses', label: 'Manage Expenses', family: 'Sales & Accounting' },
+  { key: 'receipt-intake', label: 'Receipt Intake', family: 'Sales & Accounting' },
+  { key: 'receipt-archive', label: 'Receipt Archive', family: 'Sales & Accounting' },
+  { key: 'my-ledger', label: 'My Ledger', family: 'Sales & Accounting' },
+  { key: 'petty-cash', label: 'Petty Cash', family: 'Sales & Accounting' },
+  { key: 'accrual-accounting', label: 'Accrual Accounting', family: 'Sales & Accounting' },
+  { key: 'accounts-payable', label: 'Accounts Payable', family: 'Sales & Accounting' },
+  { key: 'loan-manager', label: 'Loan Manager', family: 'Sales & Accounting' },
+  { key: 'bank-and-credit-card-accounts', label: 'Bank & Credit Card Accounts', family: 'Sales & Accounting' },
+  { key: 'capital-assets', label: 'Capital Assets', family: 'Sales & Accounting' },
+  { key: 'accrual-adjustments', label: 'Accrual Adjustments', family: 'Sales & Accounting' },
+
+  // 5. Payroll & Tax (8)
+  { key: 'run-payroll', label: 'Run Payroll', family: 'Payroll & Tax' },
+  { key: 'payroll-settings', label: 'Payroll Settings', family: 'Payroll & Tax' },
+  { key: 'payroll-history', label: 'Payroll History', family: 'Payroll & Tax' },
+  { key: 'tax-center', label: 'Tax Center', family: 'Payroll & Tax' },
+  { key: 'tax-categories', label: 'Tax Categories', family: 'Payroll & Tax' },
+  { key: 'sales-tax-calculator', label: 'Sales Tax Calculator', family: 'Payroll & Tax' },
+  { key: 'accounting-audit', label: 'Accounting Audit', family: 'Payroll & Tax', revisedInV5: true },
+  { key: 'audit-readiness', label: 'Audit Readiness', family: 'Payroll & Tax' },
+
+  // 6. Reports & Analysis (7)
+  { key: 'reports-hub', label: 'Reports Hub', family: 'Reports & Analysis' },
+  { key: 'work-activity-summary', label: 'Work Activity Summary', family: 'Reports & Analysis' },
+  { key: 'client-statement', label: 'Client Statement', family: 'Reports & Analysis' },
+  { key: 'employee-time-log-report', label: 'Employee Time Log Report', family: 'Reports & Analysis' },
+  { key: 'client-time-log-report', label: 'Client Time Log Report', family: 'Reports & Analysis' },
+  { key: 'financial-snapshot', label: 'Financial Snapshot', family: 'Reports & Analysis' },
+  { key: 'income-statement', label: 'Income Statement', family: 'Reports & Analysis' },
+
+  // 7. Resources & Administration (13)
+  { key: 'knowledge-base', label: 'Knowledge Base', family: 'Resources & Administration' },
+  { key: 'learn-ogeemo', label: 'Learn OGEEMO', family: 'Resources & Administration' },
+  { key: 'ogeemo-web', label: 'OGEEMO Web', family: 'Resources & Administration' },
+  { key: 'marketing', label: 'Marketing', family: 'Resources & Administration' },
+  { key: 'google-apps', label: 'Google Apps', family: 'Resources & Administration' },
+  { key: 'hytexercise', label: 'Hytexercise', family: 'Resources & Administration' },
+  { key: 'image-generator', label: 'Image Generator', family: 'Resources & Administration' },
+  { key: 'settings', label: 'Settings', family: 'Resources & Administration' },
+  { key: 'image-manager', label: 'Image Manager', family: 'Resources & Administration' },
+  { key: 'backups', label: 'Backups', family: 'Resources & Administration' },
+  { key: 'user-manager', label: 'User Manager', family: 'Resources & Administration' },
+  { key: 'document-manager', label: 'Document Manager', family: 'Resources & Administration' },
+  { key: 'ogeemo-community', label: 'OGEEMO Community', family: 'Resources & Administration' },
+
+  // Precision Utility Family — Refined (8)
+  { key: 'info', label: 'Information', family: 'Precision Utility', revisedInV5: true, note: 'Approved reference' },
+  { key: 'co-pilot', label: 'Co-pilot', family: 'Precision Utility', revisedInV5: true, note: 'Refined aircraft' },
+  { key: 'utility-all', label: 'All', family: 'Precision Utility', revisedInV5: true, note: 'Full application list' },
+  { key: 'utility-groups', label: 'Groups', family: 'Precision Utility', revisedInV5: true, note: 'Grouped applications' },
+  { key: 'utility-my-menu', label: 'My Menu (Utility)', family: 'Precision Utility', revisedInV5: true, note: 'Personal shortcuts' },
+  { key: 'utility-save', label: 'Save', family: 'Precision Utility', revisedInV5: true, note: 'Save menu settings' },
+  { key: 'utility-pin', label: 'Pin', family: 'Precision Utility', revisedInV5: true, note: 'Pin menu' },
+  { key: 'utility-search', label: 'Search', family: 'Precision Utility', revisedInV5: true, note: 'Find records or apps' },
+
+  // Signature & Brand Marks (7)
+  { key: 'ogeemo-favicon', label: 'Ogeemo Standard Icon', family: 'Brand & Utility', revisedInV5: true, note: 'Site favicon & app icon' },
+  { key: 'activity-manager-mono', label: 'Activity Manager (Monochrome)', family: 'Brand & Utility', revisedInV5: true, note: 'Vector Orbit (monochrome)' },
+  { key: 'calendar-guide', label: 'Calendar Guide', family: 'Brand & Utility' },
+  { key: 'calendar-settings', label: 'Calendar Settings', family: 'Brand & Utility' },
+  { key: 'create-reminder', label: 'Create Reminder', family: 'Brand & Utility' },
+  { key: 'ogeemo-method', label: 'The Ogeemo Method', family: 'Brand & Utility' },
+  { key: 'planning-rituals', label: 'Planning Rituals', family: 'Brand & Utility' },
+] as const;
+

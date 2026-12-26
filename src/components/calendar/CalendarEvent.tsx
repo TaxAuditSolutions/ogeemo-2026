@@ -13,7 +13,6 @@ import {
   PlayCircle,
   Users,
   CalendarOff,
-  Check,
 } from 'lucide-react';
 import { type Event } from '@/types/calendar-types';
 import { cn } from '@/lib/utils';
@@ -34,7 +33,7 @@ export const ItemTypes = {
   EVENT: 'event',
 };
 
-/** Shortens a full name like "Jordan Lee" -> "J. Lee" for compact calendar cards. */
+/** Shortens a full name like "Jordan Lee" -> "J. Lee" for compact calendar tooltips and panels. */
 export function formatShortPersonName(name?: string | null): string | undefined {
   if (!name) return undefined;
   const trimmed = name.trim();
@@ -44,20 +43,19 @@ export function formatShortPersonName(name?: string | null): string | undefined 
   return `${parts[0][0]}. ${parts.slice(1).join(' ')}`;
 }
 
-/** Formats a concise time span like "8:00–10:00" or "1:00–2:45". */
+/** Formats a concise time span like "8:00–10:00" for hover tooltips. */
 function formatTimeSpan(start?: Date, end?: Date): string | null {
   if (!start) return null;
   const s = new Date(start);
   if (Number.isNaN(s.getTime())) return null;
-  const startStr = format(s, 'h:mm');
-  if (!end) return format(s, 'h:mm a');
+  const startStr = format(s, 'h:mm a');
+  if (!end) return startStr;
   const e = new Date(end);
-  if (Number.isNaN(e.getTime())) return format(s, 'h:mm a');
-  const endStr = format(e, 'h:mm');
-  return `${startStr}–${endStr}`;
+  if (Number.isNaN(e.getTime())) return startStr;
+  return `${format(s, 'h:mm')}–${format(e, 'h:mm a')}`;
 }
 
-/** Formats a multi-day all-day range like "Dec 24–25" when start & end span multiple days. */
+/** Formats a multi-day all-day range like "Dec 24–25" for hover tooltips. */
 function formatAllDaySpan(start?: Date, end?: Date): string | null {
   if (!start || !end) return null;
   const s = new Date(start);
@@ -89,7 +87,6 @@ export function CalendarEvent({
   onUnschedule,
   assigneeLabel,
   customerLabel,
-  compact = false,
 }: CalendarEventProps) {
   const isCompleted = event.status === 'done';
   const isAllDay = Boolean(
@@ -120,12 +117,15 @@ export function CalendarEvent({
   const timeRange = !isAllDay ? formatTimeSpan(event.start, event.end) : null;
   const allDaySpan = isAllDay ? formatAllDaySpan(event.start, event.end) : null;
 
-  const metaParts: string[] = [];
-  if (assigneeLabel) metaParts.push(assigneeLabel);
-  if (customerLabel && customerLabel !== assigneeLabel) {
-    metaParts.push(customerLabel);
-  }
-  const metaLine = metaParts.join(' · ');
+  // Build rich hover tooltip so full context stays one hover away while the card shows only the subject
+  const tooltipParts: string[] = [event.title];
+  if (timeRange) tooltipParts.push(timeRange);
+  if (allDaySpan) tooltipParts.push(allDaySpan);
+  if (assigneeLabel) tooltipParts.push(assigneeLabel);
+  if (customerLabel && customerLabel !== assigneeLabel) tooltipParts.push(customerLabel);
+  if (isCompleted) tooltipParts.push('Completed');
+  else if (overdue) tooltipParts.push('Overdue — drag to reschedule or click to open');
+  const hoverTooltip = tooltipParts.join(' · ');
 
   // Visual state classes: hairline border + calm semantic surface tint
   const surfaceClasses = isAllDay
@@ -133,22 +133,14 @@ export function CalendarEvent({
       ? 'bg-amber-50/95 border-amber-300 text-slate-900 dark:bg-amber-950/50 dark:border-amber-700 dark:text-amber-100'
       : isCompleted
         ? 'bg-slate-100/80 border-slate-200/90 text-slate-500 dark:bg-slate-800/60 dark:border-slate-700 dark:text-slate-400'
-        : 'bg-slate-100/95 border-slate-200/90 text-slate-700 dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-200'
+        : 'bg-slate-100/95 border-slate-200/90 text-slate-800 dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-200'
     : isCompleted
-      ? 'bg-slate-100/90 border-slate-200 text-slate-600 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-300'
+      ? 'bg-slate-100/90 border-slate-200 text-slate-500 dark:bg-slate-800/70 dark:border-slate-700 dark:text-slate-400'
       : overdue
         ? 'bg-amber-50/95 border-amber-300 text-slate-900 dark:bg-amber-950/50 dark:border-amber-700 dark:text-amber-100'
         : isAppointmentTone
-          ? 'bg-sky-50/80 border-sky-200/90 text-slate-900 dark:bg-sky-950/40 dark:border-sky-800/80 dark:text-slate-100'
-          : 'bg-emerald-50/85 border-emerald-200/90 text-slate-900 dark:bg-emerald-950/40 dark:border-emerald-800/80 dark:text-slate-100';
-
-  const timeTextClasses = isCompleted
-    ? 'text-slate-500 dark:text-slate-400'
-    : overdue
-      ? 'text-amber-800 dark:text-amber-300'
-      : isAppointmentTone
-        ? 'text-sky-700 dark:text-sky-300'
-        : 'text-emerald-700 dark:text-emerald-300';
+          ? 'bg-sky-50/85 border-sky-200/90 text-slate-900 dark:bg-sky-950/40 dark:border-sky-800/80 dark:text-slate-100'
+          : 'bg-emerald-50/90 border-emerald-200/90 text-slate-900 dark:bg-emerald-950/40 dark:border-emerald-800/80 dark:text-slate-100';
 
   const actionMenu = (
     <DropdownMenu>
@@ -157,12 +149,9 @@ export function CalendarEvent({
           variant="ghost"
           size="icon"
           onClick={(e) => e.stopPropagation()}
-          className={cn(
-            'h-5 w-5 shrink-0 text-slate-400 hover:text-slate-700 hover:bg-black/5 dark:hover:bg-white/10 transition-opacity',
-            compact ? 'opacity-0 group-hover:opacity-100 focus:opacity-100' : 'opacity-70 group-hover:opacity-100'
-          )}
+          className="h-4 w-4 shrink-0 text-slate-400 hover:text-slate-700 hover:bg-black/5 dark:hover:bg-white/10 opacity-0 group-hover/ev:opacity-100 focus:opacity-100 transition-opacity"
         >
-          <MoreVertical className="h-3.5 w-3.5" />
+          <MoreVertical className="h-3 w-3" />
           <span className="sr-only">Event options</span>
         </Button>
       </DropdownMenuTrigger>
@@ -212,129 +201,38 @@ export function CalendarEvent({
     </DropdownMenu>
   );
 
-  // Compact layout for All-Day strips and Month view cells
-  if (compact || isAllDay) {
-    return (
-      <div
-        ref={drag as unknown as React.Ref<HTMLDivElement>}
-        data-calendar-event
-        title={
-          overdue
-            ? 'Not completed — drag to a new time, or click to open'
-            : `${event.title}${timeRange ? ` (${timeRange})` : ''}`
-        }
-        onClick={(e) => {
-          e.stopPropagation();
-          onEdit(event);
-        }}
-        className={cn(
-          'relative rounded-md border px-2 py-1 group flex items-center gap-1.5 w-full text-left transition-colors',
-          surfaceClasses,
-          isDragging ? 'opacity-45 cursor-grabbing' : 'cursor-grab hover:brightness-[0.98]'
-        )}
-      >
-        <Checkbox
-          checked={isCompleted}
-          aria-label={isCompleted ? 'Mark as not completed' : 'Mark as completed'}
-          className="h-3.5 w-3.5 shrink-0 border-slate-400/70 data-[state=checked]:bg-emerald-700 data-[state=checked]:border-emerald-700"
-          onClick={(e) => e.stopPropagation()}
-          onCheckedChange={() => onToggleComplete(event)}
-        />
-        <div className="min-w-0 flex-1 flex items-center gap-1.5">
-          {timeRange && (
-            <span className={cn('text-[10px] font-medium tabular-nums shrink-0', timeTextClasses)}>
-              {timeRange.split('–')[0]}
-            </span>
-          )}
-          <span
-            className={cn(
-              'text-[11px] font-medium truncate',
-              isCompleted && 'line-through opacity-75'
-            )}
-          >
-            {event.title}
-          </span>
-          {allDaySpan && (
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">
-              · {allDaySpan}
-            </span>
-          )}
-        </div>
-        {actionMenu}
-      </div>
-    );
-  }
-
-  // Standard timed card layout (Day / Week / Custom grid)
+  // Single-line compact subject strip: never wraps or creeps over adjacent time slots
   return (
     <div
       ref={drag as unknown as React.Ref<HTMLDivElement>}
       data-calendar-event
-      title={
-        overdue
-          ? 'Not completed — drag it to a new time, or open it for more detail'
-          : undefined
-      }
+      title={hoverTooltip}
       onClick={(e) => {
         e.stopPropagation();
         onEdit(event);
       }}
       className={cn(
-        'relative rounded-lg border px-2.5 py-2 group flex flex-col gap-1 w-full text-left transition-colors shadow-[0_1px_2px_rgba(15,23,42,0.03)]',
+        'relative h-6 min-h-0 max-h-6 rounded border px-1.5 group/ev flex items-center gap-1.5 w-full min-w-0 max-w-full overflow-hidden text-left transition-colors',
         surfaceClasses,
         isDragging ? 'opacity-45 cursor-grabbing' : 'cursor-grab hover:brightness-[0.98]'
       )}
     >
-      {/* Top row: checkbox + time range + 3-dot menu */}
-      <div className="flex items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Checkbox
-            checked={isCompleted}
-            aria-label={isCompleted ? 'Mark as not completed' : 'Mark as completed'}
-            className="h-3.5 w-3.5 shrink-0 border-slate-400/70 data-[state=checked]:bg-emerald-700 data-[state=checked]:border-emerald-700"
-            onClick={(e) => e.stopPropagation()}
-            onCheckedChange={() => onToggleComplete(event)}
-          />
-          {timeRange && (
-            <span className={cn('text-[11px] font-medium tabular-nums truncate', timeTextClasses)}>
-              {timeRange}
-            </span>
-          )}
-        </div>
-        {actionMenu}
-      </div>
-
-      {/* Title */}
-      <p
+      <Checkbox
+        checked={isCompleted}
+        aria-label={isCompleted ? 'Mark as not completed' : 'Mark as completed'}
+        className="h-3 w-3 shrink-0 border-slate-400/70 data-[state=checked]:bg-emerald-700 data-[state=checked]:border-emerald-700"
+        onClick={(e) => e.stopPropagation()}
+        onCheckedChange={() => onToggleComplete(event)}
+      />
+      <span
         className={cn(
-          'text-xs font-semibold leading-snug break-words text-slate-900 dark:text-slate-100',
-          isCompleted && 'line-through text-slate-500 dark:text-slate-400'
+          'text-[11px] font-medium leading-none truncate whitespace-nowrap flex-1 min-w-0',
+          isCompleted && 'line-through opacity-75'
         )}
       >
         {event.title}
-      </p>
-
-      {/* Quiet metadata footer */}
-      {(isCompleted || metaLine || overdue) && (
-        <div className="flex items-center gap-1.5 pt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-          {isCompleted ? (
-            <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-              <Check className="h-3 w-3 shrink-0" />
-              Completed
-              {metaLine ? ` · ${metaLine}` : ''}
-            </span>
-          ) : (
-            <span className="truncate">
-              {overdue && (
-                <span className="font-medium text-amber-800 dark:text-amber-300">
-                  Overdue{metaLine ? ' · ' : ''}
-                </span>
-              )}
-              {metaLine}
-            </span>
-          )}
-        </div>
-      )}
+      </span>
+      {actionMenu}
     </div>
   );
 }

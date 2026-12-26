@@ -11,14 +11,12 @@ import {
     Check,
     ExternalLink,
     Loader2,
-    Pin,
-    PinOff,
     Plus,
-    Search,
     Send,
     SquarePen,
     Trash2,
 } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { CoPilotMark } from '@/components/co-pilot/co-pilot-mark';
 import { CopilotMicButton } from '@/components/co-pilot/copilot-mic-button';
 import { AssistantDispatchLink } from '@/components/co-pilot/assistant-dispatch-link';
@@ -127,8 +125,8 @@ function CopilotPanelContent({
     return (
         <div className="flex h-full min-h-0 flex-col bg-sidebar text-sidebar-foreground">
             <header className="flex h-14 shrink-0 items-center gap-2 border-b border-sidebar-border px-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary">
-                    <CoPilotMark className="h-5 w-5" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/90 bg-white p-0.5 shadow-xs">
+                    <CoPilotMark className="h-6 w-6" />
                 </div>
                 <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">Ogeemo Co-Pilot</h2>
                 <Button
@@ -145,7 +143,7 @@ function CopilotPanelContent({
                 {!mobile ? (
                     <Button
                         type="button"
-                        variant="ghost"
+                        variant={isPinned ? 'secondary' : 'ghost'}
                         size="icon"
                         className="h-7 w-7 shrink-0"
                         onClick={togglePinned}
@@ -153,14 +151,22 @@ function CopilotPanelContent({
                         aria-pressed={isPinned}
                         title={isPinned ? 'Unpin sidebar' : 'Pin sidebar'}
                     >
-                        {isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+                        <OgeemoIcon
+                            name="utility-pin"
+                            framed={false}
+                            className={cn('h-4 w-4 transition-opacity', isPinned ? 'opacity-100' : 'opacity-65')}
+                        />
                     </Button>
                 ) : null}
             </header>
 
             <section className="flex max-h-[38%] min-h-[180px] shrink-0 flex-col border-b border-sidebar-border p-2.5">
                 <div className="relative mb-2 shrink-0">
-                    <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <OgeemoIcon
+                        name="utility-search"
+                        framed={false}
+                        className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2"
+                    />
                     <Input
                         value={searchQuery}
                         onChange={(event) => setSearchQuery(event.target.value)}
@@ -274,8 +280,10 @@ function CopilotPanelContent({
 
                 <div ref={messageScrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
                     {!activeThread?.messages.length && !isThinking ? (
-                        <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-muted-foreground">
-                            <CoPilotMark className="h-9 w-9 text-primary/70" />
+                        <div className="flex h-full flex-col items-center justify-center gap-2.5 px-4 text-center text-muted-foreground">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200/90 bg-white p-1.5 shadow-xs">
+                                <CoPilotMark className="h-9 w-9" />
+                            </div>
                             <p className="text-xs">Ask Ogeemo Co-Pilot about your work.</p>
                         </div>
                     ) : activeThread?.messages.map((message, index) => {
@@ -673,8 +681,10 @@ export function OgeemoCopilotSidebar() {
                         }}
                     />
                     {state === 'collapsed' ? (
-                        <div className="flex h-full w-12 flex-col items-center pt-3 text-primary">
-                            <CoPilotMark className="h-6 w-6" />
+                        <div className="flex h-full w-12 flex-col items-center pt-3">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/90 bg-white p-0.5 shadow-xs">
+                                <CoPilotMark className="h-6 w-6" />
+                            </div>
                             <span className="sr-only">Hover or focus to open Ogeemo Co-Pilot</span>
                         </div>
                     ) : (

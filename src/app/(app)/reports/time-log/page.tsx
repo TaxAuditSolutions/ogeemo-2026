@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import {
   Card,
   CardContent,
@@ -362,9 +363,12 @@ function WorkerTimeLogReportContent() {
             <div className="p-4 sm:p-6 space-y-6 text-black max-w-6xl mx-auto">
                 <ReportsPageHeader pageTitle="Time Log Report" hubPath="/hr-manager" hubLabel="HR Hub" />
                 <header className="flex flex-col md:flex-row items-center justify-between gap-4 border-b pb-4">
-                    <div className="text-left flex-1">
-                        <h1 className="text-3xl font-bold font-headline text-primary">Time Log Report</h1>
-                        <p className="text-muted-foreground text-sm">Review and manage work sessions. Attribution shows who did the work and which client was served.</p>
+                    <div className="flex items-start gap-3 text-left flex-1">
+                        <OgeemoIcon name="employee-time-log-report" className="h-9 w-9 mt-0.5 shrink-0" framed={false} />
+                        <div>
+                            <h1 className="text-3xl font-bold font-headline text-primary">Time Log Report</h1>
+                            <p className="text-muted-foreground text-sm">Review and manage work sessions. Attribution shows who did the work and which client was served.</p>
+                        </div>
                     </div>
                     <div className="flex flex-col sm:flex-row items-center gap-3">
                         <div className="flex items-center gap-2">

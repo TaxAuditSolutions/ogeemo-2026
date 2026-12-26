@@ -245,6 +245,9 @@ const TimeSlot = ({
 
   // A quick entry fills the slot it is typed in (5 to 60 minutes, whatever the slot is set to).
   const quickEnd = addMinutes(slotStartTime, slotDuration);
+  const maxVisible = isEntering ? (slotsPerHour === 1 ? 1 : 0) : slotsPerHour === 1 ? 2 : 1;
+  const visibleEvents = slotEvents.slice(0, maxVisible);
+  const overflowCount = Math.max(0, slotEvents.length - visibleEvents.length);
 
   return (
     <div
@@ -256,24 +259,70 @@ const TimeSlot = ({
       }}
       title={isEntering ? undefined : `Click to add a note at ${format(slotStartTime, 'h:mm a')}`}
       className={cn(
-        'relative h-full flex items-start p-1 gap-1 group cursor-text hover:bg-slate-50/80 dark:hover:bg-slate-900/40 transition-colors',
+        'relative h-full overflow-hidden flex items-start px-1 py-0.5 gap-1 group cursor-text hover:bg-slate-50/80 dark:hover:bg-slate-900/40 transition-colors',
         isOver && canDrop && 'bg-emerald-100/55 dark:bg-emerald-900/35 ring-1 ring-inset ring-emerald-500/50',
         slot < slotsPerHour - 1 && 'border-b border-dashed border-slate-300 dark:border-slate-600'
       )}
     >
-      <div className="flex-1 flex flex-col gap-1 w-full h-full min-w-0">
-        {slotEvents.map((event) => (
-          <CalendarEvent
-            key={event.id}
-            event={event}
-            assigneeLabel={resolveAssignee(event)}
-            customerLabel={resolveCustomer(event)}
-            onEdit={onEdit}
-            onDelete={onDelete}
-            onToggleComplete={onToggleComplete}
-            onUnschedule={onUnschedule}
-          />
-        ))}
+      <div className="flex-1 flex flex-col justify-center gap-0.5 w-full h-full min-w-0 overflow-hidden">
+        {visibleEvents.map((event, idx) => {
+          const showInlineMore = overflowCount > 0 && idx === visibleEvents.length - 1;
+          return (
+            <div key={event.id} className="flex items-center gap-1 min-w-0 w-full">
+              <div className="min-w-0 flex-1">
+                <CalendarEvent
+                  event={event}
+                  compact
+                  assigneeLabel={resolveAssignee(event)}
+                  customerLabel={resolveCustomer(event)}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  onToggleComplete={onToggleComplete}
+                  onUnschedule={onUnschedule}
+                />
+              </div>
+              {showInlineMore && (
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      data-calendar-event
+                      onClick={(e) => e.stopPropagation()}
+                      className="shrink-0 h-6 px-1.5 rounded border border-emerald-200 bg-emerald-50 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 tabular-nums"
+                      title={`Show all ${slotEvents.length} events at ${format(slotStartTime, 'h:mm a')}`}
+                    >
+                      +{overflowCount}
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    className="w-72 p-3 border-slate-200 dark:border-slate-800"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-2">
+                      {format(slotStartTime, 'EEE, MMM d · h:mm a')}
+                    </p>
+                    <div className="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                      {slotEvents.map((ev) => (
+                        <CalendarEvent
+                          key={ev.id}
+                          event={ev}
+                          compact
+                          assigneeLabel={resolveAssignee(ev)}
+                          customerLabel={resolveCustomer(ev)}
+                          onEdit={onEdit}
+                          onDelete={onDelete}
+                          onToggleComplete={onToggleComplete}
+                          onUnschedule={onUnschedule}
+                        />
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              )}
+            </div>
+          );
+        })}
         {isEntering && (
           <QuickEntryInput
             onSave={(title) => onQuickAdd(title, slotStartTime, quickEnd)}
@@ -1657,7 +1706,9 @@ export function CalendarView() {
                                   todayCol && 'bg-emerald-50/25 dark:bg-emerald-950/10'
                                 )}
                                 style={{
-                                  gridTemplateRows: `repeat(${slotsPerHour}, minmax(3.25rem, auto))`,
+                                  gridTemplateRows: `repeat(${slotsPerHour}, ${
+                                    slotsPerHour === 1 ? '3.5rem' : slotsPerHour === 2 ? '2.25rem' : '2rem'
+                                  })`,
                                 }}
                               >
                                 {showNowLine && (

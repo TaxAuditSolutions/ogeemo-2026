@@ -88,7 +88,7 @@ function CopilotHeaderButton() {
           aria-label={isOpen ? 'Close Ogeemo Co-Pilot' : 'Open Ogeemo Co-Pilot'}
           aria-expanded={isOpen}
         >
-          <CoPilotMark className="h-4 w-4 shrink-0" />
+          <CoPilotMark className="h-5 w-5 shrink-0" />
           <span>Co-Pilot</span>
         </Button>
       </TooltipTrigger>

@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -265,8 +266,9 @@ function ProjectCreateForm() {
       <div className="p-6 h-full flex flex-col items-center max-w-6xl mx-auto">
         <header className="print:hidden w-full max-w-lg mb-4">
           <div className="flex items-start justify-between gap-4">
-            <h1 className="text-3xl font-bold font-headline text-primary">
-              {creationStep === 'choice' ? 'Create Your Project' : 'Project Details'}
+            <h1 className="flex items-center gap-3 text-3xl font-bold font-headline text-primary">
+              <OgeemoIcon name="projects" className="h-9 w-9 shrink-0" framed={false} />
+              <span>{creationStep === 'choice' ? 'Create Your Project' : 'Project Details'}</span>
             </h1>
             <Button variant="ghost" size="icon" onClick={() => router.back()}>
               <X className="h-5 w-5" />

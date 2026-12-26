@@ -33,6 +33,7 @@ import { getWorkOrders, convertWorkOrderToInvoice, updateWorkOrderStatus, type W
 import { canMoveWorkOrder, isInvoiced } from '@/lib/work-orders';
 import { AccountingPageHeader } from './page-header';
 import { CreateWorkOrderDialog } from './create-work-order-dialog';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
@@ -118,15 +119,18 @@ export function WorkOrdersPageView() {
             <AccountingPageHeader pageTitle="Work Orders" />
             <header className="print:hidden">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-3xl font-bold font-headline text-primary">Work Orders</h1>
-                        <p className="text-muted-foreground max-w-2xl">
-                            Set up jobs, assign employees, schedule visits, track completion, and prepare invoices.
-                        </p>
+                    <div className="flex items-start gap-3">
+                        <OgeemoIcon name="work-orders" className="h-9 w-9 mt-0.5 shrink-0" framed={false} />
+                        <div>
+                            <h1 className="text-3xl font-bold font-headline text-primary">Work Orders</h1>
+                            <p className="text-muted-foreground max-w-2xl">
+                                Set up jobs, assign employees, schedule visits, track completion, and prepare invoices.
+                            </p>
+                        </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                         <Button variant="outline" onClick={() => router.push('/field-operations')}>
-                            Field Operations Hub
+                            <OgeemoIcon name="field-app" className="mr-2 h-4 w-4" framed={false} /> Field Operations Hub
                         </Button>
                         <Button variant="outline" onClick={() => router.push('/field-operations/dispatch')}>
                             Dispatch Board

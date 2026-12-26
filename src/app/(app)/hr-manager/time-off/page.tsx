@@ -70,6 +70,7 @@ import { getWorkers, type Worker } from '@/services/payroll-service';
 import { getLeaveRequests, addLeaveRequest, updateLeaveRequest, type LeaveRequest } from '@/services/leave-service';
 import { addTask } from '@/services/project-service';
 import { HrPageHeader } from '@/components/hr/page-header';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 
@@ -258,7 +259,10 @@ export default function TimeOffPage() {
         <div className="p-4 sm:p-6 space-y-6">
             <HrPageHeader pageTitle="Time Off & Leave" />
             <header className="text-center">
-                <h1 className="text-3xl font-bold font-headline text-primary">Time Off &amp; Leave Management</h1>
+                <h1 className="flex items-center justify-center gap-3 text-3xl font-bold font-headline text-primary">
+                    <OgeemoIcon name="time-off-leave" className="h-9 w-9" framed={false} />
+                    <span>Time Off &amp; Leave Management</span>
+                </h1>
                 <p className="text-muted-foreground">Review, approve, and manage all worker time off requests.</p>
                  <div className="mt-4">
                     <Button variant="outline" onClick={() => handleOpenForm()}>

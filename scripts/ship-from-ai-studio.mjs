@@ -153,7 +153,7 @@ async function main() {
       console.log(`\nPushing ${aheadCount} unpushed local commit(s) to ${REMOTE}/${TARGET_BRANCH}...`);
       git(['push', REMOTE, TARGET_BRANCH], { inherit: true });
     }
-    console.log('\nReminder: If your live web app deploys via Firebase Hosting (not App Hosting auto-deploy), run: npm run deploy:app\n');
+    console.log('\nYour live site (app.ogeemo.com) updates automatically from GitHub main via Firebase App Hosting (3–5 minutes).\n');
     return;
   }
 
@@ -197,8 +197,7 @@ async function main() {
   git(['push', REMOTE, TARGET_BRANCH], { inherit: true });
 
   console.log('\nDone! Your changes are now pushed to GitHub main.');
-  console.log('Note: If your live site uses Firebase App Hosting, allow 3–5 minutes for rollout.');
-  console.log('      If your live site uses Firebase Hosting instead, run: npm run deploy:app\n');
+  console.log('Firebase App Hosting (ogeemo-2026) will automatically rebuild and update https://app.ogeemo.com in ~3–5 minutes.\n');
 }
 
 main().catch((err) => {

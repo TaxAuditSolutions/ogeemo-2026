@@ -17,7 +17,7 @@ export const CATEGORY_LABELS: Record<ContactCategory, string> = {
   employee: 'Employee',
   prospect: 'Prospect',
   personal: 'Personal',
-  other: 'Other',
+  other: 'Miscellaneous',
 };
 
 /** The system contact folder each category files into. */
@@ -27,7 +27,7 @@ export const CATEGORY_FOLDER_NAMES: Record<ContactCategory, string> = {
   employee: 'Employees',
   prospect: 'Prospects',
   personal: 'Personal',
-  other: 'Other',
+  other: 'Miscellaneous',
 };
 
 export const BUSINESS_CATEGORIES: readonly ContactCategory[] = ['client', 'supplier', 'prospect', 'other'];
@@ -55,6 +55,7 @@ const norm = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
 export function categoryForFolderName(folderName: string | undefined | null): ContactCategory | undefined {
   if (!folderName) return undefined;
   const key = norm(folderName);
+  if (key === 'other' || key === 'miscellaneous') return 'other';
   return (Object.keys(CATEGORY_FOLDER_NAMES) as ContactCategory[]).find((category) => norm(CATEGORY_FOLDER_NAMES[category]) === key);
 }
 

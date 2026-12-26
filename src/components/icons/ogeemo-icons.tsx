@@ -26,7 +26,11 @@ export const OGEEMO_ICON_PATHS = {
   'client-statement': '/assets/aistudio/client-statement_5e9bda2c.png',
   'client-time-log-report': '/assets/aistudio/client-time-log-report_30d285a7.png',
   'co-pilot': '/assets/aistudio/co-pilot-refined_v5.png',
+  'contacts-clients': '/assets/aistudio/contacts-clients_v5.png',
   'contacts-hub': '/assets/aistudio/contacts-hub_d4188f02.png',
+  'contacts-miscellaneous': '/assets/aistudio/contacts-miscellaneous_v5.png',
+  'contacts-prospects': '/assets/aistudio/contacts-prospects_v5.png',
+  'contacts-suppliers': '/assets/aistudio/contacts-suppliers_v5.png',
   'create-invoice': '/assets/aistudio/create-invoice_14181f94.png',
   'create-quote': '/assets/aistudio/create-quote_ac24806b.png',
   'create-reminder': '/assets/aistudio/create-reminder_3f3da0ab.png',
@@ -112,6 +116,10 @@ export interface OgeemoIconProps extends OgeemoIconComponentProps {
 
 const UNFRAMED_OGEEMO_ICONS = new Set<OgeemoIconName>([
   'co-pilot',
+  'contacts-clients',
+  'contacts-miscellaneous',
+  'contacts-prospects',
+  'contacts-suppliers',
   'info',
   'utility-all',
   'utility-groups',
@@ -361,8 +369,12 @@ export const OGEEMO_PRECISION_ICON_CATALOG: readonly OgeemoIconCatalogEntry[] = 
   { key: 'field-app', label: 'Field App', family: 'Work & Project Management' },
   { key: 'inventory', label: 'Inventory', family: 'Work & Project Management', revisedInV5: true },
 
-  // 3. Relationships & People (6)
+  // 3. Relationships & People (10)
   { key: 'contacts-hub', label: 'Contacts Hub', family: 'Relationships & People' },
+  { key: 'contacts-clients', label: 'Clients', family: 'Relationships & People', revisedInV5: true, note: 'Contacts V2 addition' },
+  { key: 'contacts-suppliers', label: 'Suppliers', family: 'Relationships & People', revisedInV5: true, note: 'Contacts V2 refined' },
+  { key: 'contacts-prospects', label: 'Prospects', family: 'Relationships & People', revisedInV5: true, note: 'Contacts V2 addition' },
+  { key: 'contacts-miscellaneous', label: 'Miscellaneous', family: 'Relationships & People', revisedInV5: true, note: 'Contacts V2 addition' },
   { key: 'crm-hub', label: 'CRM Hub', family: 'Relationships & People' },
   { key: 'hr-hub', label: 'HR Hub', family: 'Relationships & People' },
   { key: 'inquiries', label: 'Inquiries', family: 'Relationships & People' },

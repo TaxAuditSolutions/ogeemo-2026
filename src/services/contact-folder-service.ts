@@ -14,7 +14,14 @@ import {
     Timestamp
 } from 'firebase/firestore';
 import { getFirebaseServices } from '@/firebase';
-import { SYSTEM_FOLDERS, checkFolderName, planFolderDelete, sortContactFolders, wouldCreateCycle } from '@/lib/contact-folder-rules';
+import {
+    SYSTEM_FOLDERS,
+    checkFolderName,
+    isProtectedSystemFolder,
+    planFolderDelete,
+    sortContactFolders,
+    wouldCreateCycle,
+} from '@/lib/contact-folder-rules';
 
 export interface FolderData {
     id: string;
@@ -102,8 +109,8 @@ export async function updateFolder(folderId: string, folderData: Partial<Omit<Fo
     if (!current) throw new Error('That folder no longer exists.');
 
     const changes: Record<string, unknown> = { ...folderData };
-    if (current.isSystem && (folderData.name !== undefined || folderData.parentId !== undefined)) {
-        throw new Error(`"${current.name}" is a system folder and cannot be renamed or moved.`);
+    if (isProtectedSystemFolder(current) && (folderData.name !== undefined || folderData.parentId !== undefined)) {
+        throw new Error(`"${current.name}" is a core category and cannot be renamed or moved.`);
     }
     if (folderData.name !== undefined) {
         const problem = checkFolderName(folderData.name, current.parentId, all, folderId);
@@ -131,7 +138,9 @@ export async function deleteFolders(folderIds: string[]): Promise<void> {
     const all = await getFolders();
     const batch = writeBatch(db);
     const deleting = new Set(folderIds);
-    const otherId = all.find((folder) => folder.isSystem && folder.name.toLowerCase() === 'other')?.id;
+    const fallbackId =
+        all.find((folder) => folder.isSystem && folder.name.toLowerCase() === 'miscellaneous')?.id ??
+        all.find((folder) => folder.isSystem && folder.name.toLowerCase() === 'other')?.id;
 
     for (const id of folderIds) {
         const plan = planFolderDelete(all, id);
@@ -139,7 +148,7 @@ export async function deleteFolders(folderIds: string[]): Promise<void> {
         // Where things go must not be a folder that is being deleted in the same call.
         let contactsTo: string | undefined = plan.contactsTo;
         while (contactsTo && deleting.has(contactsTo)) {
-            contactsTo = all.find((folder) => folder.id === contactsTo)?.parentId || otherId;
+            contactsTo = all.find((folder) => folder.id === contactsTo)?.parentId || fallbackId;
         }
         let childrenTo: string | null = plan.childrenTo;
         while (childrenTo && deleting.has(childrenTo)) {
@@ -176,23 +185,43 @@ export async function ensureSystemFolders(userId: string): Promise<FolderData[]>
     let hasChanges = false;
     const currentFolders = [...existing];
 
-    // One-time contact taxonomy migrations for existing tenants.
-    const oldMiscellaneous = currentFolders.find(f => f.name.toLowerCase() === 'miscellaneous');
-    if (oldMiscellaneous) {
-        const existingOther = currentFolders.find(f => f.id !== oldMiscellaneous.id && f.name.toLowerCase() === 'other');
-        if (existingOther) {
-            const contacts = await getDocs(query(collection(db, CONTACTS_COLLECTION), where('orgId', '==', orgId), where('folderId', '==', oldMiscellaneous.id)));
-            contacts.forEach(contactDoc => batch.update(contactDoc.ref, { folderId: existingOther.id }));
-            batch.delete(doc(db, FOLDERS_COLLECTION, oldMiscellaneous.id));
-            const index = currentFolders.findIndex(f => f.id === oldMiscellaneous.id);
+    // One-time contact taxonomy migrations for existing tenants:
+    // 1. Rename/merge legacy "Other" system folder into "Miscellaneous".
+    const oldOther = currentFolders.find(f => f.name.toLowerCase() === 'other');
+    if (oldOther) {
+        const existingMisc = currentFolders.find(f => f.id !== oldOther.id && f.name.toLowerCase() === 'miscellaneous');
+        if (existingMisc) {
+            const contacts = await getDocs(query(collection(db, CONTACTS_COLLECTION), where('orgId', '==', orgId), where('folderId', '==', oldOther.id)));
+            contacts.forEach(contactDoc => batch.update(contactDoc.ref, { folderId: existingMisc.id }));
+            currentFolders.filter(f => f.parentId === oldOther.id).forEach(child => {
+                batch.update(doc(db, FOLDERS_COLLECTION, child.id), { parentId: existingMisc.id });
+                child.parentId = existingMisc.id;
+            });
+            batch.delete(doc(db, FOLDERS_COLLECTION, oldOther.id));
+            const index = currentFolders.findIndex(f => f.id === oldOther.id);
             if (index >= 0) currentFolders.splice(index, 1);
         } else {
-            batch.update(doc(db, FOLDERS_COLLECTION, oldMiscellaneous.id), { name: 'Other', parentId: null, isSystem: true });
-            oldMiscellaneous.name = 'Other';
-            oldMiscellaneous.parentId = null;
-            oldMiscellaneous.isSystem = true;
+            batch.update(doc(db, FOLDERS_COLLECTION, oldOther.id), { name: 'Miscellaneous', parentId: null, isSystem: true });
+            oldOther.name = 'Miscellaneous';
+            oldOther.parentId = null;
+            oldOther.isSystem = true;
         }
         hasChanges = true;
+    }
+
+    // 2. Clear stale isSystem flags from any folder that is not one of the 5 top-level core categories
+    // (skipping legacy Admin/Workers which are merged below).
+    const deferredLegacyMigrations = new Set(['admin', 'workers']);
+    for (const folder of currentFolders) {
+        if (
+            folder.isSystem &&
+            !isProtectedSystemFolder(folder) &&
+            !deferredLegacyMigrations.has(folder.name.trim().toLowerCase())
+        ) {
+            batch.update(doc(db, FOLDERS_COLLECTION, folder.id), { isSystem: false });
+            folder.isSystem = false;
+            hasChanges = true;
+        }
     }
 
     for (const config of systemFoldersConfig) {

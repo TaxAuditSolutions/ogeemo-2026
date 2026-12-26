@@ -7,7 +7,7 @@
  * avoided because folder sorting should not determine the contact default.
  */
 
-export const DEFAULT_CONTACT_FOLDER_NAME = 'Other';
+export const DEFAULT_CONTACT_FOLDER_NAME = 'Miscellaneous';
 
 export interface ContactFolderOption {
     id: string;
@@ -29,9 +29,12 @@ export function resolveDefaultContactFolderId(
 
     const wanted = DEFAULT_CONTACT_FOLDER_NAME.toLowerCase();
     const isNamedDefault = (folder: ContactFolderOption) => folder.name.trim().toLowerCase() === wanted;
-    const systemMatch = folders.find((folder) => folder.isSystem === true && isNamedDefault(folder));
+    const isNamedLegacy = (folder: ContactFolderOption) => folder.name.trim().toLowerCase() === 'other';
+    const systemMatch =
+        folders.find((folder) => folder.isSystem === true && isNamedDefault(folder)) ??
+        folders.find((folder) => folder.isSystem === true && isNamedLegacy(folder));
 
-    return (systemMatch ?? folders.find(isNamedDefault) ?? folders[0]).id;
+    return (systemMatch ?? folders.find(isNamedDefault) ?? folders.find(isNamedLegacy) ?? folders[0]).id;
 }
 
 /**
@@ -59,6 +62,12 @@ export function findMatchingContactFolder(
     if (lastSegment) {
         const bySegment = folders.find((f) => f.name.trim().toLowerCase() === lastSegment);
         if (bySegment) return bySegment;
+    }
+
+    // 4. Backward-compatible alias: "Other" -> "Miscellaneous"
+    if (normalized === 'other' || lastSegment === 'other') {
+        const byMisc = folders.find((f) => f.name.trim().toLowerCase() === 'miscellaneous');
+        if (byMisc) return byMisc;
     }
 
     return undefined;

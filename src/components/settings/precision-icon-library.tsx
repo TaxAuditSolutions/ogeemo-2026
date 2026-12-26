@@ -79,7 +79,7 @@ export function PrecisionIconLibrary() {
               OGEEMO Precision Icon Collection — Version 5
             </h2>
             <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
-              68 core icons across 7 design families, 8 refined Precision Utility icons, and signature brand marks.
+              {OGEEMO_PRECISION_ICON_CATALOG.length} icons across 7 core design families, 8 refined Precision Utility icons, and signature brand marks.
             </p>
           </div>
           <div className="flex items-center gap-2">

@@ -12,12 +12,9 @@
 export const SYSTEM_FOLDERS: readonly { name: string; parent: string | null }[] = [
   { name: 'Clients', parent: null },
   { name: 'Suppliers', parent: null },
-  { name: 'Prospects', parent: null },
   { name: 'Employees', parent: null },
-  { name: 'Personal', parent: null },
-  { name: 'Friends', parent: 'Personal' },
-  { name: 'Family', parent: 'Personal' },
-  { name: 'Other', parent: null },
+  { name: 'Prospects', parent: null },
+  { name: 'Miscellaneous', parent: null },
 ];
 
 export interface FolderLike {
@@ -102,18 +99,28 @@ export type FolderDeletePlan =
       childIds: string[];
     };
 
+export function isProtectedSystemFolder(folder: FolderLike): boolean {
+  if (folder.parentId) return false;
+  const key = norm(folder.name);
+  return SYSTEM_FOLDERS.some((system) => norm(system.name) === key);
+}
+
 /**
  * How to delete a folder without losing anything inside it: its contacts move up to the parent
- * folder (or to Other at the top level) and its subfolders move up one level.
+ * folder (or to Miscellaneous at the top level) and its subfolders move up one level.
  */
 export function planFolderDelete(folders: readonly FolderLike[], folderId: string): FolderDeletePlan {
   const folder = folders.find((f) => f.id === folderId);
   if (!folder) return { error: 'That folder no longer exists.' };
-  if (folder.isSystem) return { error: `"${folder.name}" is a system folder and cannot be deleted.` };
+  if (isProtectedSystemFolder(folder)) {
+    return { error: `"${folder.name}" is a core category and cannot be deleted.` };
+  }
 
   const parent = folder.parentId ? folders.find((f) => f.id === folder.parentId) : undefined;
-  const other = folders.find((f) => f.isSystem && norm(f.name) === 'other');
-  const contactsTo = parent?.id ?? other?.id;
+  const fallback =
+    folders.find((f) => isProtectedSystemFolder(f) && norm(f.name) === 'miscellaneous') ??
+    folders.find((f) => f.isSystem && norm(f.name) === 'other');
+  const contactsTo = parent?.id ?? fallback?.id;
   if (!contactsTo) return { error: 'There is no folder to move its contacts into. Reload and try again.' };
 
   return {

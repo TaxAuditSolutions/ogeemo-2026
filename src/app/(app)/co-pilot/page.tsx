@@ -685,9 +685,9 @@ export default function AiDispatchPage() {
                         <Button asChild variant="ghost" size="sm">
                             <Link href="/action-manager"><ArrowLeft className="h-4 w-4" /></Link>
                         </Button>
-                        <div className="flex items-center gap-2">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 shadow-sm">
-                                <CoPilotMark className="h-4 w-4 text-primary" />
+                        <div className="flex items-center gap-2.5">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white p-1 shadow-xs">
+                                <CoPilotMark className="h-7 w-7" />
                             </div>
                             <h1 className="text-xl font-bold font-headline text-primary tracking-tight">Ogeemo Co-Pilot</h1>
                         </div>
@@ -754,12 +754,12 @@ export default function AiDispatchPage() {
                     >
                         {messages.length === 0 && !isThinking ? (
                             <div className="h-full flex flex-col items-center justify-center text-center space-y-4">
-                                <div className="space-y-4 opacity-50">
-                                    <div className="p-6 bg-primary/10 rounded-full border border-primary/20 shadow-inner">
-                                        <CoPilotMark className="h-12 w-12 text-primary" />
+                                <div className="space-y-4">
+                                    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-2 shadow-sm">
+                                        <CoPilotMark className="h-16 w-16" />
                                     </div>
-                                    <div className="space-y-2">
-                                        <h2 className="text-2xl font-headline uppercase tracking-tighter">Ogeemo Co-Pilot</h2>
+                                    <div className="space-y-1.5">
+                                        <h2 className="text-2xl font-headline font-bold tracking-tight text-slate-900 dark:text-slate-100">Ogeemo Co-Pilot</h2>
                                         <p className="text-sm max-w-sm text-muted-foreground">Your AI partner for work, search, and operational guidance.</p>
                                     </div>
                                 </div>

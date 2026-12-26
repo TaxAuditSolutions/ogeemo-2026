@@ -19,6 +19,7 @@ import { getInvoices, type Invoice, getIncomeTransactions, type IncomeTransactio
 import { cn } from '@/lib/utils';
 import { parseLedgerDate } from '@/lib/ledger-date';
 import { ReportsPageHeader } from '@/components/reports/page-header';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import type { DateRange } from 'react-day-picker';
 import { ContactSelector } from '@/components/contacts/contact-selector';
 
@@ -136,7 +137,10 @@ export default function ClientStatementPage() {
         <div className="p-4 sm:p-6 space-y-6 text-black">
             <ReportsPageHeader pageTitle="Client Statement" />
             <header className="text-center">
-                <h1 className="text-3xl font-bold font-headline text-primary">Client Statement</h1>
+                <h1 className="flex items-center justify-center gap-3 text-3xl font-bold font-headline text-primary">
+                    <OgeemoIcon name="client-statement" className="h-9 w-9" framed={false} />
+                    <span>Client Statement</span>
+                </h1>
                 <p className="text-muted-foreground">Generate a statement of account for a specific client.</p>
             </header>
 

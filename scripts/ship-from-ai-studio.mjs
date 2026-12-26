@@ -10,7 +10,6 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import readline from 'node:readline';
 
 const REMOTE = 'origin';
 const SOURCE_BRANCH = 'ai-studio';
@@ -55,19 +54,6 @@ function isAllowedAppFile(filePath) {
   if (ALLOWED_EXACT.has(normalized)) return true;
   if (ALLOWED_PREFIXES.some((prefix) => normalized.startsWith(prefix))) return true;
   return false;
-}
-
-function ask(question) {
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-  return new Promise((resolve) => {
-    rl.question(question, (answer) => {
-      rl.close();
-      resolve(answer.trim());
-    });
-  });
 }
 
 async function main() {
@@ -148,23 +134,7 @@ async function main() {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const defaultMessage = `Update app from AI Studio (${today})`;
-
-  let commitMessage = messageArg || '';
-  if (!commitMessage) {
-    if (autoYes) {
-      commitMessage = defaultMessage;
-    } else {
-      const entered = await ask(
-        `\nCommit message (press Enter for "${defaultMessage}", or type "cancel" to abort): `
-      );
-      if (entered.toLowerCase() === 'cancel' || entered.toLowerCase() === 'n') {
-        console.log('Cancelled. No changes were made.');
-        return;
-      }
-      commitMessage = entered || defaultMessage;
-    }
-  }
+  const commitMessage = messageArg || `Update app from AI Studio (${today})`;
 
   // 5. Checkout ONLY the safe app files from origin/ai-studio
   console.log('\nPulling files into main...');

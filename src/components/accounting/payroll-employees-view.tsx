@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PlusCircle, MoreVertical, Pencil, Trash2, LoaderCircle, GitMerge, PlayCircle, UserPlus } from "lucide-react";
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
+import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getWorkers, addWorker, updateWorker, deleteWorker, type Worker, deleteWorkers, mergeWorkers } from '@/services/payroll-service';
@@ -197,19 +197,22 @@ export function PayrollEmployeesView() {
     return (
         <>
             <header className="print:hidden flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <div className="flex items-center gap-2">
-                        <h1 className="text-3xl font-bold font-headline text-primary">Manage Employees</h1>
-                        <Button variant="ghost" size="icon" onClick={() => setIsInfoDialogOpen(true)}>
-                            <Info className="h-5 w-5 text-muted-foreground" />
-                        </Button>
+                <div className="flex items-start gap-3">
+                    <OgeemoIcon name="employees" className="h-9 w-9 mt-0.5 shrink-0" framed={false} />
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <h1 className="text-3xl font-bold font-headline text-primary">Manage Employees</h1>
+                            <Button variant="ghost" size="icon" onClick={() => setIsInfoDialogOpen(true)}>
+                                <Info className="h-5 w-5 text-muted-foreground" />
+                            </Button>
+                        </div>
+                        <p className="text-muted-foreground">Add, edit, and manage your employee records.</p>
                     </div>
-                    <p className="text-muted-foreground">Add, edit, and manage your employee records.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <Button asChild variant="outline" size="sm">
                         <Link href="/accounting/payroll/run">
-                            <PlayCircle className="mr-2 h-4 w-4" /> Run Payroll
+                            <OgeemoIcon name="run-payroll" className="mr-2 h-4 w-4" framed={false} /> Run Payroll
                         </Link>
                     </Button>
                 </div>

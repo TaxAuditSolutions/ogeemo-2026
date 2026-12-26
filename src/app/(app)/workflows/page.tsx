@@ -16,7 +16,7 @@ import {
     Trash2,
     Workflow as WorkflowIcon,
 } from 'lucide-react';
-import type { OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
+import { OgeemoIcon, type OgeemoMenuIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { useUserPreferences } from '@/hooks/use-user-preferences';
@@ -432,8 +432,8 @@ export default function WorkflowsPage() {
         <div className="p-4 sm:p-6 space-y-6 text-black">
             <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4">
                 <div>
-                    <h1 className="text-3xl font-bold font-headline text-primary flex items-center gap-2">
-                        <WorkflowIcon className="h-7 w-7" /> Workflows
+                    <h1 className="text-3xl font-bold font-headline text-primary flex items-center gap-2.5">
+                        <OgeemoIcon name="workflows" className="h-9 w-9" framed={false} /> Workflows
                     </h1>
                     <p className="text-muted-foreground text-sm">
                         Named, ordered sets of destinations - e.g. Bookkeeping, Quotes. Set one as your standard

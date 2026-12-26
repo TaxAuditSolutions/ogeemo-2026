@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import {
   Card,
   CardContent,
@@ -310,9 +311,12 @@ function ClientTimeLogReportContent() {
         <div className="p-4 sm:p-6 space-y-6 text-black">
             <ReportsPageHeader pageTitle="Client Time Log Report" />
             <header className="flex flex-col md:flex-row items-center justify-between gap-4 border-b pb-4">
-                <div className="text-left flex-1">
-                    <h1 className="text-3xl font-bold font-headline text-primary">Client Time Log Report</h1>
-                    <p className="text-muted-foreground text-sm">Detailed record of work performed for clients. Use this to prepare your Accounts Receivable invoices.</p>
+                <div className="flex items-start gap-3 text-left flex-1">
+                    <OgeemoIcon name="client-time-log-report" className="h-9 w-9 mt-0.5 shrink-0" framed={false} />
+                    <div>
+                        <h1 className="text-3xl font-bold font-headline text-primary">Client Time Log Report</h1>
+                        <p className="text-muted-foreground text-sm">Detailed record of work performed for clients. Use this to prepare your Accounts Receivable invoices.</p>
+                    </div>
                 </div>
                 <div className="flex flex-col sm:flex-row items-center gap-3">
                     <ContactSelector

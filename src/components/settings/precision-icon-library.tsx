@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Check, Copy, Download, Search } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 import {
   OGEEMO_ICON_PATHS,
   OGEEMO_PRECISION_ICON_CATALOG,
@@ -22,6 +22,7 @@ const FAMILY_FILTERS: readonly ('All' | OgeemoIconFamily)[] = [
   'Payroll & Tax',
   'Reports & Analysis',
   'Resources & Administration',
+  'Precision Utility',
   'Brand & Utility',
 ];
 
@@ -78,7 +79,7 @@ export function PrecisionIconLibrary() {
               OGEEMO Precision Icon Collection — Version 5
             </h2>
             <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
-              68 core icons across 7 design families, plus Vector Orbit monochrome and 6 helper marks.
+              68 core icons across 7 design families, 8 refined Precision Utility icons, and signature brand marks.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -96,7 +97,7 @@ export function PrecisionIconLibrary() {
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <OgeemoIcon name="utility-search" framed={false} className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

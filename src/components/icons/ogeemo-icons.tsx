@@ -25,7 +25,7 @@ export const OGEEMO_ICON_PATHS = {
   'capital-assets': '/assets/aistudio/capital-assets_271f9535.png',
   'client-statement': '/assets/aistudio/client-statement_5e9bda2c.png',
   'client-time-log-report': '/assets/aistudio/client-time-log-report_30d285a7.png',
-  'co-pilot': '/assets/aistudio/co-pilot_v5.png',
+  'co-pilot': '/assets/aistudio/co-pilot-refined_v5.png',
   'contacts-hub': '/assets/aistudio/contacts-hub_d4188f02.png',
   'create-invoice': '/assets/aistudio/create-invoice_14181f94.png',
   'create-quote': '/assets/aistudio/create-quote_ac24806b.png',
@@ -43,7 +43,7 @@ export const OGEEMO_ICON_PATHS = {
   'image-generator': '/assets/aistudio/image-generator_87e37678.png',
   'image-manager': '/assets/aistudio/image-manager_3c65d4f3.png',
   'income-statement': '/assets/aistudio/income-statement_f07974a3.png',
-  'info': '/assets/aistudio/info_2ab02fb8.png',
+  'info': '/assets/aistudio/info_v5_refined.png',
   'inquiries': '/assets/aistudio/inquiries_825222a3.png',
   'inventory': '/assets/aistudio/inventory_79a37c4e.png',
   'knowledge-base': '/assets/aistudio/knowledge-base_237cd696.png',
@@ -80,6 +80,12 @@ export const OGEEMO_ICON_PATHS = {
   'to-do-list': '/assets/aistudio/to-do-list_63e26f75.png',
   'user-manager': '/assets/aistudio/user-manager_1db752b6.png',
   'user-notes': '/assets/aistudio/user-notes_b6581416.png',
+  'utility-all': '/assets/aistudio/utility-all_v5.png',
+  'utility-groups': '/assets/aistudio/utility-groups_v5.png',
+  'utility-my-menu': '/assets/aistudio/utility-my-menu_v5.png',
+  'utility-pin': '/assets/aistudio/utility-pin_v5.png',
+  'utility-save': '/assets/aistudio/utility-save_v5.png',
+  'utility-search': '/assets/aistudio/utility-search_v5.png',
   'work-activity-summary': '/assets/aistudio/work-activity-summary_afde5e18.png',
   'work-orders': '/assets/aistudio/work-orders_a011ad63.png',
   'workflows': '/assets/aistudio/workflows_2472a3a2.png',
@@ -105,7 +111,14 @@ export interface OgeemoIconProps extends OgeemoIconComponentProps {
 }
 
 const UNFRAMED_OGEEMO_ICONS = new Set<OgeemoIconName>([
+  'co-pilot',
   'info',
+  'utility-all',
+  'utility-groups',
+  'utility-my-menu',
+  'utility-pin',
+  'utility-save',
+  'utility-search',
   'planning-rituals',
   'create-reminder',
   'calendar-guide',
@@ -312,6 +325,7 @@ export type OgeemoIconFamily =
   | 'Payroll & Tax'
   | 'Reports & Analysis'
   | 'Resources & Administration'
+  | 'Precision Utility'
   | 'Brand & Utility';
 
 export interface OgeemoIconCatalogEntry {
@@ -332,7 +346,6 @@ export const OGEEMO_PRECISION_ICON_CATALOG: readonly OgeemoIconCatalogEntry[] = 
   { key: 'your-day', label: 'Your Day', family: 'Workspace & Navigation' },
   { key: 'manage-my-menu', label: 'Manage My Menu', family: 'Workspace & Navigation' },
   { key: 'activity-manager', label: 'Activity Manager', family: 'Workspace & Navigation', note: 'Vector Orbit (colour)' },
-  { key: 'co-pilot', label: 'Ogeemo Co-Pilot', family: 'Workspace & Navigation', revisedInV5: true, note: 'Precision V5 emblem' },
   { key: 'workflows', label: 'Workflows', family: 'Workspace & Navigation' },
   { key: 'advanced-search', label: 'Advanced Search', family: 'Workspace & Navigation' },
   { key: 'calendar', label: 'Calendar', family: 'Workspace & Navigation' },
@@ -410,13 +423,22 @@ export const OGEEMO_PRECISION_ICON_CATALOG: readonly OgeemoIconCatalogEntry[] = 
   { key: 'document-manager', label: 'Document Manager', family: 'Resources & Administration' },
   { key: 'ogeemo-community', label: 'OGEEMO Community', family: 'Resources & Administration' },
 
-  // Signature & Utility Marks (8)
+  // Precision Utility Family — Refined (8)
+  { key: 'info', label: 'Information', family: 'Precision Utility', revisedInV5: true, note: 'Approved reference' },
+  { key: 'co-pilot', label: 'Co-pilot', family: 'Precision Utility', revisedInV5: true, note: 'Refined aircraft' },
+  { key: 'utility-all', label: 'All', family: 'Precision Utility', revisedInV5: true, note: 'Full application list' },
+  { key: 'utility-groups', label: 'Groups', family: 'Precision Utility', revisedInV5: true, note: 'Grouped applications' },
+  { key: 'utility-my-menu', label: 'My Menu (Utility)', family: 'Precision Utility', revisedInV5: true, note: 'Personal shortcuts' },
+  { key: 'utility-save', label: 'Save', family: 'Precision Utility', revisedInV5: true, note: 'Save menu settings' },
+  { key: 'utility-pin', label: 'Pin', family: 'Precision Utility', revisedInV5: true, note: 'Pin menu' },
+  { key: 'utility-search', label: 'Search', family: 'Precision Utility', revisedInV5: true, note: 'Find records or apps' },
+
+  // Signature & Brand Marks (7)
   { key: 'ogeemo-favicon', label: 'Ogeemo Standard Icon', family: 'Brand & Utility', revisedInV5: true, note: 'Site favicon & app icon' },
   { key: 'activity-manager-mono', label: 'Activity Manager (Monochrome)', family: 'Brand & Utility', revisedInV5: true, note: 'Vector Orbit (monochrome)' },
   { key: 'calendar-guide', label: 'Calendar Guide', family: 'Brand & Utility' },
   { key: 'calendar-settings', label: 'Calendar Settings', family: 'Brand & Utility' },
   { key: 'create-reminder', label: 'Create Reminder', family: 'Brand & Utility' },
-  { key: 'info', label: 'Info Tip', family: 'Brand & Utility' },
   { key: 'ogeemo-method', label: 'The Ogeemo Method', family: 'Brand & Utility' },
   { key: 'planning-rituals', label: 'Planning Rituals', family: 'Brand & Utility' },
 ] as const;

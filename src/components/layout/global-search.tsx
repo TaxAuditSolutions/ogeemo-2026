@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -174,7 +173,7 @@ export function GlobalSearch({ isOpen, onOpenChange }: GlobalSearchProps) {
         aria-label="Search sections"
         className="hidden sm:flex h-8 items-center gap-2 rounded-full border border-black/10 bg-white/35 px-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-800 shadow-sm backdrop-blur-sm hover:bg-white/50 transition-colors"
       >
-        <Search className="h-3.5 w-3.5 shrink-0" />
+        <OgeemoIcon name="utility-search" framed={false} className="h-4 w-4 shrink-0" />
         <span className="hidden md:inline">Search</span>
         <kbd className="hidden md:inline-flex h-5 items-center rounded border border-black/10 bg-white/60 px-1.5 font-mono text-[9px] font-bold">
           ⌘K
@@ -188,7 +187,7 @@ export function GlobalSearch({ isOpen, onOpenChange }: GlobalSearchProps) {
             <DialogDescription>Search sections and quick actions across Ogeemo.</DialogDescription>
           </DialogHeader>
           <div className="flex items-center gap-2 border-b px-4">
-            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <OgeemoIcon name="utility-search" framed={false} className="h-4 w-4 shrink-0" />
             <Input
               autoFocus
               value={query}

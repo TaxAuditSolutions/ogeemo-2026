@@ -11,14 +11,12 @@ import {
     Check,
     ExternalLink,
     Loader2,
-    Pin,
-    PinOff,
     Plus,
-    Search,
     Send,
     SquarePen,
     Trash2,
 } from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { CoPilotMark } from '@/components/co-pilot/co-pilot-mark';
 import { CopilotMicButton } from '@/components/co-pilot/copilot-mic-button';
 import { AssistantDispatchLink } from '@/components/co-pilot/assistant-dispatch-link';
@@ -145,7 +143,7 @@ function CopilotPanelContent({
                 {!mobile ? (
                     <Button
                         type="button"
-                        variant="ghost"
+                        variant={isPinned ? 'secondary' : 'ghost'}
                         size="icon"
                         className="h-7 w-7 shrink-0"
                         onClick={togglePinned}
@@ -153,14 +151,22 @@ function CopilotPanelContent({
                         aria-pressed={isPinned}
                         title={isPinned ? 'Unpin sidebar' : 'Pin sidebar'}
                     >
-                        {isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+                        <OgeemoIcon
+                            name="utility-pin"
+                            framed={false}
+                            className={cn('h-4 w-4 transition-opacity', isPinned ? 'opacity-100' : 'opacity-65')}
+                        />
                     </Button>
                 ) : null}
             </header>
 
             <section className="flex max-h-[38%] min-h-[180px] shrink-0 flex-col border-b border-sidebar-border p-2.5">
                 <div className="relative mb-2 shrink-0">
-                    <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <OgeemoIcon
+                        name="utility-search"
+                        framed={false}
+                        className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2"
+                    />
                     <Input
                         value={searchQuery}
                         onChange={(event) => setSearchQuery(event.target.value)}

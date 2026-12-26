@@ -6,7 +6,7 @@ export function CoPilotMark({ className }: { className?: string }) {
     <OgeemoIcon
       name="co-pilot"
       framed={false}
-      className={cn('h-6 w-6 rounded-full', className)}
+      className={cn('h-5 w-5', className)}
     />
   );
 }

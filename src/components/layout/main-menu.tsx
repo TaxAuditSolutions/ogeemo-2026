@@ -12,7 +12,7 @@ import { useUserPreferences } from '@/hooks/use-user-preferences';
 import { DraggableMenuItem } from './DraggableMenuItem';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { Save, ExternalLink, Crown, Pin, PinOff, Search, X, ArrowDownAZ, ArrowUpZA, ChevronDown, Menu, Layers, Star } from 'lucide-react';
+import { ExternalLink, Crown, X, ArrowDownAZ, ArrowUpZA, ChevronDown } from 'lucide-react';
 import { OGEEMO_ICONS, OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
@@ -367,19 +367,19 @@ export function MainMenu() {
                         {
                             value: 'fullMenu',
                             label: 'All',
-                            Icon: Menu,
+                            Icon: OGEEMO_ICONS['utility-all'],
                             tooltip: 'Show every Ogeemo module in one searchable list',
                         },
                         {
                             value: 'grouped',
                             label: 'Groups',
-                            Icon: Layers,
+                            Icon: OGEEMO_ICONS['utility-groups'],
                             tooltip: 'Browse Ogeemo modules organized by category',
                         },
                         {
                             value: 'dashboard',
                             label: 'My Menu',
-                            Icon: Star,
+                            Icon: OGEEMO_ICONS['utility-my-menu'],
                             tooltip: 'Show only your personalized My Menu shortcuts',
                         },
                     ] as const).map(({ value, label, Icon, tooltip }) => (
@@ -393,7 +393,7 @@ export function MainMenu() {
                                     aria-pressed={view === value}
                                     aria-label={`Show ${label} sidebar view`}
                                 >
-                                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                                    <Icon className="h-4 w-4 shrink-0" />
                                     <span className="truncate">{label}</span>
                                 </Button>
                             </TooltipTrigger>
@@ -413,7 +413,11 @@ export function MainMenu() {
                                 aria-label={isViewSaved ? `${VIEW_LABELS[view]} is your default view` : `Save ${VIEW_LABELS[view]} as your default view`}
                                 aria-pressed={isViewSaved}
                             >
-                                <Save className={isViewSaved ? 'h-4 w-4 fill-current' : 'h-4 w-4'} />
+                                <OgeemoIcon
+                                    name="utility-save"
+                                    framed={false}
+                                    className={cn('h-4 w-4 transition-opacity', isViewSaved ? 'opacity-100' : 'opacity-75')}
+                                />
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent side="bottom">
@@ -423,14 +427,18 @@ export function MainMenu() {
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button
-                                variant="ghost"
+                                variant={isPinned ? 'secondary' : 'ghost'}
                                 size="icon"
                                 className="h-8 w-8 shrink-0 text-black"
                                 onClick={togglePinned}
                                 aria-label={isPinned ? 'Unpin sidebar' : 'Pin sidebar'}
                                 aria-pressed={isPinned}
                             >
-                                {isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+                                <OgeemoIcon
+                                    name="utility-pin"
+                                    framed={false}
+                                    className={cn('h-4 w-4 transition-opacity', isPinned ? 'opacity-100' : 'opacity-65')}
+                                />
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent side="bottom"><p>{isPinned ? 'Unpin Sidebar' : 'Pin Sidebar'}</p></TooltipContent>
@@ -441,7 +449,11 @@ export function MainMenu() {
             {view === 'fullMenu' && (
                 <div className="mb-2 flex items-center gap-1 group-data-[collapsible=icon]:hidden">
                     <div className="relative min-w-0 flex-1">
-                        <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <OgeemoIcon
+                            name="utility-search"
+                            framed={false}
+                            className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2"
+                        />
                         <Input
                             value={filterQuery}
                             onChange={(event) => setFilterQuery(event.target.value)}
@@ -558,7 +570,7 @@ export function MainMenu() {
             {view === 'fullMenu' && (
                 <div className="p-2 mt-2">
                     <Button onClick={handleSaveChanges} className="w-full">
-                        <Save className="mr-2 h-4 w-4" /> Save Changes
+                        <OgeemoIcon name="utility-save" framed={false} className="mr-2 h-4 w-4" /> Save Changes
                     </Button>
                 </div>
             )}

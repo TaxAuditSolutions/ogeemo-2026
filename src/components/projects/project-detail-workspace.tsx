@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,8 @@ import {
   type ProjectDetailTabId,
 } from '@/components/projects/project-detail-tabs';
 import { cn } from '@/lib/utils';
+import { getProjectPath } from '@/lib/project-url';
+import { registerPageTrailLabel, replaceTrailPath } from '@/components/layout/last-page-back';
 
 const PROJECT_TABS: ReadonlyArray<{ id: ProjectDetailTabId; label: string }> = [
   { id: 'overview', label: 'Overview' },
@@ -119,6 +121,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
   const { user, isLoading: isAuthLoading } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const initialTabFromUrl = searchParams?.get('tab') as ProjectDetailTabId | null;
@@ -153,9 +156,10 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
       setActiveTab(tab);
       const nextParams = new URLSearchParams(searchParams?.toString() || '');
       nextParams.set('tab', tab);
-      router.replace(`/projects/${projectId}?${nextParams.toString()}`, { scroll: false });
+      const basePath = project ? getProjectPath(project) : `/projects/${projectId}`;
+      router.replace(`${basePath}?${nextParams.toString()}`, { scroll: false });
     },
-    [projectId, router, searchParams],
+    [project, projectId, router, searchParams],
   );
 
   const loadWorkspaceData = useCallback(async () => {
@@ -165,8 +169,23 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
     }
     setIsLoading(true);
     try {
+      const fetchedProject = await getProjectById(projectId);
+
+      if (!fetchedProject) {
+        toast({ variant: 'destructive', title: 'Project not found' });
+        router.push('/projects');
+        return;
+      }
+
+      const canonicalPath = getProjectPath(fetchedProject);
+      registerPageTrailLabel(canonicalPath, fetchedProject.name);
+      if (pathname && pathname !== canonicalPath) {
+        replaceTrailPath(pathname, canonicalPath, fetchedProject.name);
+        const queryStr = searchParams?.toString();
+        router.replace(queryStr ? `${canonicalPath}?${queryStr}` : canonicalPath, { scroll: false });
+      }
+
       const [
-        fetchedProject,
         fetchedProjects,
         fetchedTasks,
         fetchedContacts,
@@ -178,9 +197,8 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
         fetchedWorkOrders,
         fetchedTimeLogs,
       ] = await Promise.all([
-        getProjectById(projectId),
         getProjects(user.uid).catch(() => []),
-        getTasksForProject(user.uid, projectId).catch(() => []),
+        getTasksForProject(user.uid, fetchedProject.id).catch(() => []),
         getContacts(user.uid).catch(() => []),
         getWorkers(user.uid).catch(() => []),
         ensureDocumentSystemFolders(user.uid).catch(() => []),
@@ -190,12 +208,6 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
         getWorkOrders(user.uid).catch(() => []),
         getTimeLogs(user.uid).catch(() => []),
       ]);
-
-      if (!fetchedProject) {
-        toast({ variant: 'destructive', title: 'Project not found' });
-        router.push('/projects/all');
-        return;
-      }
 
       setProject(fetchedProject);
       setAllProjects(fetchedProjects);
@@ -217,7 +229,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
     } finally {
       setIsLoading(false);
     }
-  }, [user, projectId, router, toast]);
+  }, [user, projectId, pathname, router, searchParams, toast]);
 
   useEffect(() => {
     if (!isAuthLoading) {
@@ -227,13 +239,14 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
 
   const refreshProjectTasks = useCallback(async () => {
     if (!user) return;
+    const resolvedId = project?.id || projectId;
     const [freshTasks, freshTimeLogs] = await Promise.all([
-      getTasksForProject(user.uid, projectId).catch(() => []),
+      getTasksForProject(user.uid, resolvedId).catch(() => []),
       getTimeLogs(user.uid).catch(() => []),
     ]);
     setProjectTasks(freshTasks.filter((t) => !t.ritualType));
     setTimeLogs(freshTimeLogs);
-  }, [user, projectId]);
+  }, [user, project?.id, projectId]);
 
   const refreshDocuments = useCallback(async () => {
     if (!user) return;
@@ -416,7 +429,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
     <div className="mx-auto flex min-h-full w-full max-w-[1320px] flex-col px-4 py-6 sm:px-6 lg:px-8">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-xs font-medium">
-        <Link href="/projects/all" className="text-primary transition-opacity hover:opacity-80">
+        <Link href="/projects" className="text-primary transition-opacity hover:opacity-80">
           Projects
         </Link>
         <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
@@ -544,7 +557,12 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
           />
         )}
 
-        {activeTab === 'tasks' && <ProjectTasksAssignmentsTab projectId={project.id} />}
+        {activeTab === 'tasks' && (
+          <ProjectTasksAssignmentsTab
+            projectId={project.id}
+            projectPath={getProjectPath(project)}
+          />
+        )}
 
         {activeTab === 'schedule' && (
           <ProjectScheduleTab

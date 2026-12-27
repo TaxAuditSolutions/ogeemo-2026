@@ -8,6 +8,7 @@ import React, { Suspense, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { type Project, getProjectById } from '@/services/project-service';
+import { getProjectPath } from '@/lib/project-url';
 
 
 const ProjectStepsView = dynamic(
@@ -47,10 +48,10 @@ function ProjectPlanPageContent() {
          <div className="text-center">
             <h2 className="text-xl font-semibold">No Project Selected</h2>
             <p className="text-muted-foreground">Please return to the project list and select a project to plan.</p>
-             <Button asChild variant="outline" className="mt-4">
-                <Link href="/projects/all">
+              <Button asChild variant="outline" className="mt-4">
+                <Link href="/projects">
                     <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Project List
+                    Back to Projects
                 </Link>
             </Button>
          </div>
@@ -62,9 +63,9 @@ function ProjectPlanPageContent() {
     <div className="w-full h-full px-12 mx-auto py-6 flex flex-col items-center">
       <header className="w-full max-w-7xl flex justify-between items-center mb-6 relative">
         <Button asChild variant="outline">
-            <Link href="/projects/all">
+            <Link href="/projects">
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Project List
+                Back to Projects
             </Link>
         </Button>
         <div className="text-center">
@@ -80,13 +81,13 @@ function ProjectPlanPageContent() {
         <div className="w-48 flex justify-end items-center gap-2">
           {projectId && (
             <Button asChild variant="outline">
-                <Link href={`/projects/${projectId}/tasks`}>
+                <Link href={project ? getProjectPath(project, 'tasks') : `/projects/${projectId}/tasks`}>
                      <ArrowLeft className="mr-2 h-4 w-4" /> Back to Task Board
                 </Link>
             </Button>
           )}
            <Button asChild variant="ghost" size="icon">
-                <Link href="/projects/all" aria-label="Close Planner">
+                <Link href="/projects" aria-label="Close Planner">
                     <X className="h-5 w-5" />
                 </Link>
             </Button>

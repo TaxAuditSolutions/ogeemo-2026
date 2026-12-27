@@ -36,7 +36,7 @@ const combinedMenuItems: MenuItem[] = [
   { href: "/tenant-manager", label: "Tenant Manager", icon: Building2, masterTenantOnly: true },
   { href: "/inquiries", label: "Inquiries", icon: OGEEMO_ICONS['inquiries'], adminOnly: true },
   { href: "/contacts", label: "Contacts Hub", icon: OGEEMO_ICONS['contacts-hub'] },
-  { href: "/projects/all", label: "Projects", icon: OGEEMO_ICONS['projects'] },
+  { href: "/projects", label: "Projects", icon: OGEEMO_ICONS['projects'] },
   { href: "/project-status", label: "Project Status", icon: OGEEMO_ICONS['project-status'] },
   { href: "/to-do", label: "Tasks", icon: OGEEMO_ICONS['to-do-list'], keywords: ["to-do", "todo", "to do", "to-do list"] },
   { href: "/calendar", label: "Calendar", icon: OGEEMO_ICONS['calendar'] },
@@ -73,7 +73,7 @@ export const allMenuItems: MenuItem[] = combinedMenuItems.filter(
  */
 export const CORE_WORKFLOW_DESTINATIONS = [
     '/contacts',
-    '/projects/all',
+    '/projects',
     '/event-manager',
     '/calendar',
     '/reports/time-log',

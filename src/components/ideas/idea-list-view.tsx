@@ -228,8 +228,8 @@ export function IdeaListView() {
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/projects/all">
-                <ArrowLeft className="mr-2 h-4 w-4" /> Back to Project List
+              <Link href="/projects">
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back to Projects
               </Link>
             </Button>
             <Button asChild variant="ghost" size="icon">

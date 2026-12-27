@@ -30,6 +30,11 @@ import { chunkItems } from '@/lib/contact-merge';
 import { taskDeleteProblem, workedSecondsOf, type TaskLinks } from '@/lib/task-links';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
+import {
+    assignDeterministicProjectSlugs,
+    buildUniqueProjectSlug,
+    slugifyProjectName,
+} from '@/lib/project-url';
 
 const PROJECTS_COLLECTION = 'projects';
 const TASKS_COLLECTION = 'tasks';
@@ -46,7 +51,7 @@ const AVAILABLE_HR_NAV_ITEMS_COLLECTION = 'availableHrNavItems';
 const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
     { label: 'Action Manager', icon: OGEEMO_ICONS['my-menu'], href: '/action-manager' },
     { label: 'Contacts Hub', icon: OGEEMO_ICONS['contacts-hub'], href: '/contacts' },
-    { label: 'Projects', icon: OGEEMO_ICONS['projects'], href: '/projects/all' },
+    { label: 'Projects', icon: OGEEMO_ICONS['projects'], href: '/projects' },
     { label: 'Activity Manager', icon: OGEEMO_ICONS['activity-manager'], href: '/event-manager' },
     // Core workflow order (OG-065): customer -> project -> work -> schedule -> time.
     { label: 'Calendar', icon: OGEEMO_ICONS['calendar'], href: '/calendar' },
@@ -122,6 +127,7 @@ const docToProject = (doc: any): Project => {
     if (!data) throw new Error("Document data is missing.");
     return {
         id: doc.id,
+        slug: typeof data.slug === 'string' && data.slug.trim() ? data.slug.trim() : undefined,
         orgId: data.orgId,
         createdBy: data.createdBy,
         updatedBy: data.updatedBy,
@@ -143,6 +149,7 @@ const docToProject = (doc: any): Project => {
         startDate: toClientDate(data.startDate) || null,
         endDate: toClientDate(data.endDate) || null,
         projectValue: data.projectValue || null,
+        location: data.location || '',
     };
 };
 
@@ -195,8 +202,9 @@ const docToTemplate = (doc: any): ProjectTemplate => ({ id: doc.id, ...doc.data(
 
 const docToActionChip = (doc: any): ActionChipData => {
     const data = doc.data ? doc.data() : doc;
+    const normalizedHref = data.href === '/projects/all' ? '/projects' : data.href;
     const iconName = data.iconName || (data.icon ? (data.icon as any).displayName || (data.icon as any).name : 'Wand2');
-    const hrefIconName = getOgeemoIconNameForHref(data.href);
+    const hrefIconName = getOgeemoIconNameForHref(normalizedHref);
     const resolvedIcon =
         (hrefIconName ? OGEEMO_ICONS[hrefIconName] : null) ||
         resolveOgeemoIcon(iconName) ||
@@ -205,6 +213,7 @@ const docToActionChip = (doc: any): ActionChipData => {
     return {
         id: doc.id || data.id,
         ...data,
+        href: normalizedHref,
         icon: resolvedIcon,
     } as ActionChipData;
 };
@@ -240,34 +249,66 @@ export async function getChipsFromCollection(userId: string, collectionName: str
     return [];
 }
 
-export async function getProjects(userId: string): Promise<Project[]> {
+async function getOrgProjectsWithSlugs(orgId: string): Promise<Project[]> {
     const db = getDb();
-    const orgId = await getCurrentOrgId();
     const q = query(collection(db, PROJECTS_COLLECTION), where("orgId", "==", orgId));
     const snapshot = await getDocs(q);
-    return snapshot.docs
+    const projects = snapshot.docs
         .map(docToProject)
         .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+    return assignDeterministicProjectSlugs(projects);
 }
 
-export async function getProjectById(projectId: string): Promise<Project | null> {
-    if (!projectId || projectId === 'inbox') return null;
-    const db = getDb();
-    const projectRef = doc(db, PROJECTS_COLLECTION, projectId);
-    const projectSnap = await getDoc(projectRef);
-    if (projectSnap.exists()) {
-        const project = docToProject(projectSnap);
-        return project.orgId === await getCurrentOrgId() ? project : null;
+export async function getProjects(_userId: string): Promise<Project[]> {
+    const orgId = await getCurrentOrgId();
+    return getOrgProjectsWithSlugs(orgId);
+}
+
+export async function getProjectById(projectIdOrSlug: string): Promise<Project | null> {
+    if (!projectIdOrSlug || projectIdOrSlug === 'inbox') return null;
+    let decoded = projectIdOrSlug;
+    try {
+        decoded = decodeURIComponent(projectIdOrSlug);
+    } catch {
+        decoded = projectIdOrSlug;
     }
-    return null;
+    decoded = decoded.trim();
+    if (!decoded || decoded === 'inbox') return null;
+
+    const orgId = await getCurrentOrgId();
+    // Use the tenant-scoped org query rather than getDoc(decoded): calling getDoc
+    // on a slug like "audit-prep" hits a non-existent document ID, which fails
+    // Firestore's `resource.data.orgId` read rule with permission-denied.
+    const allProjects = await getOrgProjectsWithSlugs(orgId);
+
+    // 1. Exact Firestore document ID match (backward-compatible with legacy links).
+    const idMatch = allProjects.find((p) => p.id === decoded);
+    if (idMatch) return idMatch;
+
+    // 2. Exact readable slug match (e.g., /projects/audit-prep).
+    const lower = decoded.toLowerCase();
+    const exactSlugMatch = allProjects.find((p) => p.slug?.toLowerCase() === lower);
+    if (exactSlugMatch) return exactSlugMatch;
+
+    // 3. Normalized name/slug match (e.g., /projects/Audit%20Prep).
+    const normalized = slugifyProjectName(decoded);
+    const normalizedMatch = allProjects.find(
+        (p) => p.slug?.toLowerCase() === normalized || slugifyProjectName(p.name) === normalized,
+    );
+    return normalizedMatch || null;
 }
 
 export async function addProject(projectData: Omit<Project, 'id'>): Promise<Project> {
     const db = getDb();
     const currentUser = getCurrentAuthContext();
     const orgId = await getCurrentOrgId();
+    const existingProjects = await getOrgProjectsWithSlugs(orgId).catch(() => []);
+    const existingSlugs = existingProjects.map((p) => p.slug || slugifyProjectName(p.name));
+    const slug = buildUniqueProjectSlug(projectData.slug || projectData.name || 'project', existingSlugs);
+
     const dataToSave = {
         ...projectData,
+        slug,
         orgId,
         createdBy: currentUser.uid,
         updatedBy: currentUser.uid,
@@ -282,6 +323,7 @@ export async function addProject(projectData: Omit<Project, 'id'>): Promise<Proj
         importance: projectData.importance || 'B',
         projectManagerId: projectData.projectManagerId || null,
         projectValue: projectData.projectValue || null,
+        location: projectData.location?.trim() || '',
         steps: projectData.steps || [],
     };
     const docRef = await addDoc(collection(db, PROJECTS_COLLECTION), dataToSave);
@@ -295,7 +337,8 @@ export async function updateProject(projectId: string, projectData: Partial<Omit
     const projectRef = doc(db, PROJECTS_COLLECTION, projectId);
     const currentSnap = await getDoc(projectRef);
     if (!currentSnap.exists()) return;
-    if (currentSnap.data().orgId !== orgId) return;
+    const currentData = currentSnap.data();
+    if (currentData.orgId !== orgId) return;
 
     const updatedData: any = {
         ...projectData,
@@ -308,6 +351,16 @@ export async function updateProject(projectId: string, projectData: Partial<Omit
     }
     if ('endDate' in updatedData) {
         updatedData.endDate = toFirestoreDateValue(updatedData.endDate);
+    }
+
+    const nextName = typeof projectData.name === 'string' ? projectData.name.trim() : currentData.name;
+    const nameChanged = typeof projectData.name === 'string' && projectData.name.trim() !== (currentData.name || '').trim();
+    if (nameChanged || !currentData.slug) {
+        const existingProjects = await getOrgProjectsWithSlugs(orgId).catch(() => []);
+        const otherSlugs = existingProjects
+            .filter((p) => p.id !== projectId)
+            .map((p) => p.slug || slugifyProjectName(p.name));
+        updatedData.slug = buildUniqueProjectSlug(projectData.slug || nextName || 'project', otherSlugs);
     }
 
     await updateDoc(projectRef, updatedData);

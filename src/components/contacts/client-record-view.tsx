@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { format, startOfDay, endOfDay, isFuture, isToday, isYesterday } from 'date-fns';
 import { displayStatus, invoiceBalance, isInvoiceOverdue } from '@/lib/invoice-status';
 import { roundCents } from '@/lib/document-totals';
+import { getProjectPath } from '@/lib/project-url';
 import {
   ArrowLeft,
   Calendar as CalendarIcon,
@@ -794,7 +795,7 @@ export function ClientRecordView() {
             {projects.map((project) => (
               <Link
                 key={project.id}
-                href={`/projects/${project.id}`}
+                href={getProjectPath(project)}
                 className="group flex items-center gap-3 rounded-md border p-3 transition-colors hover:border-primary hover:bg-muted/60"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white p-1">

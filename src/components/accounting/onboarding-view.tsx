@@ -4,6 +4,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getProjectPath } from "@/lib/project-url";
 import {
   Card,
   CardContent,
@@ -136,7 +137,7 @@ export function OnboardingView() {
         try {
             const newProject = await addProject({ ...projectData, status: 'planning', userId: user.uid, createdAt: new Date() });
             toast({ title: "Project Created", description: `"${newProject.name}" has been successfully created.` });
-            router.push(`/projects/${newProject.id}`);
+            router.push(getProjectPath(newProject));
         } catch (error: any) {
             toast({ variant: "destructive", title: "Failed to create project", description: error.message });
         }

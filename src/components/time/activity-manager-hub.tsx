@@ -412,9 +412,19 @@ export function ActivityManagerHub() {
           <OgeemoIcon name="activity-manager" className="h-10 w-10" framed={false} />
         </div>
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
-            Activity Manager
-          </h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
+              Activity Manager
+            </h1>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => toast({ title: 'Test button clicked' })}
+            >
+              test
+            </Button>
+          </div>
           <p className="mt-0.5 text-sm sm:text-base text-slate-500 dark:text-slate-400">
             What would you like to do?
           </p>

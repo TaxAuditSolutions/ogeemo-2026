@@ -11,6 +11,8 @@
     "start": "next start -p 3000",
     "deploy": "pwsh -NoProfile -File scripts/prepare-next-cache.ps1 -Paths .next,.firebase && npx firebase-tools deploy",
     "deploy:app": "pwsh -NoProfile -File scripts/prepare-next-cache.ps1 -Paths .next,.firebase && npx firebase-tools deploy --only hosting,firestore:rules,storage",
+    "ship": "node scripts/ship-from-ai-studio.mjs",
+    "publish": "node scripts/publish-local-changes.mjs",
     "test": "node --import tsx --test tests/*.test.ts",
     "kb:eval": "node --import tsx scripts/run-kb-eval.ts",
     "kb:tools": "node --import tsx scripts/run-tool-eval.ts",

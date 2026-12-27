@@ -2,6 +2,22 @@
 
 ## Current Project Status: **Operational - V1.2 (Community Edition)**
 
+## Publishing Local Changes
+
+From the repository root on the `main` branch:
+
+```powershell
+npm run publish -- "Describe the change"
+```
+
+This command runs the test suite and production build, commits all local changes, pushes `main` to GitHub, and lets Firebase App Hosting rebuild `app.ogeemo.com`.
+
+To bring approved changes from the AI Studio branch into the live main branch instead:
+
+```powershell
+npm run ship -- "Describe the change"
+```
+
 ### Recent Orchestrations:
 - **Membership Refinement**: Implemented the "Scale, Not Features" model. Everyone gets the Full Ogeemo; price scales with team size.
 - **Pricing Node**: Updated Solo Membership to $20/mo and Team Membership to $30/mo (up to Ten seats).

@@ -135,7 +135,7 @@ const QUICK_START_STEPS: Array<{
   {
     title: 'Organize one piece of work',
     description: 'Create a project for a larger outcome, or add a task for the next action that needs to be done.',
-    link: { label: 'Open Projects', href: '/projects/all' },
+    link: { label: 'Open Projects', href: '/projects' },
   },
   {
     title: 'Schedule or record the work',

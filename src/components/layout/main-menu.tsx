@@ -38,7 +38,7 @@ export const groupedMenuItems: Record<string, { icon: any; items: string[]; mast
     // People = your internal team (workers, HR, leave); Relationships stays
     // outward-facing (contacts, leads).
     People: { icon: OGEEMO_ICONS['hr-hub'], items: ['/workers', '/hr-manager', '/hr-manager/time-off'] },
-    Operations: { icon: OGEEMO_ICONS['projects'], items: ['/projects/all', '/project-status', '/accounting'] },
+    Operations: { icon: OGEEMO_ICONS['projects'], items: ['/projects', '/project-status', '/accounting'] },
     Accounting: { icon: OGEEMO_ICONS['accounting-hub'], items: ['/accounting', '/accounting/ai-audit', '/accounting/audit-readiness', '/accounting/invoices/create', '/accounting/quotes/create', '/accounting/quotes', '/accounting/accounts-receivable', '/accounting/service-items'] },
     Reports: { icon: OGEEMO_ICONS['reports-hub'], items: ['/reports', '/reports/work-activity', '/reports/client-statement', '/reports/time-log', '/reports/client-time-log', '/reports/search'] },
     Growth: { icon: OGEEMO_ICONS['marketing'], items: ['/feedback', '/', '/marketing-manager', '/idea-board'] },

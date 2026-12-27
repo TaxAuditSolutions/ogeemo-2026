@@ -13,6 +13,7 @@ import { getProjects, updateProject, deleteProject, getTasksForProject, addProje
 import { getContacts, type Contact } from '@/services/contact-service';
 import { DraggableProjectCard, ItemTypes } from './DraggableProjectCard';
 import { cn } from '@/lib/utils';
+import { getProjectPath } from '@/lib/project-url';
 import { ProjectManagementHeader } from '@/components/tasks/ProjectManagementHeader';
 import { NewTaskDialog } from '../tasks/NewTaskDialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
@@ -44,7 +45,7 @@ const ProjectColumn = ({ title, status, projects, clientMap, onDrop, onEdit, onD
         if (onEdit && status === 'planning') {
             onEdit(project);
         } else {
-            router.push(`/projects/${project.id}`);
+            router.push(getProjectPath(project));
         }
     };
 
@@ -186,7 +187,7 @@ export function ProjectStatusView() {
         try {
             const newProject = await addProject({ ...projectData, status: 'planning', userId: user.uid, createdAt: new Date() });
             toast({ title: "Project Created", description: `"${newProject.name}" has been successfully created.` });
-            router.push(`/projects/${newProject.id}`);
+            router.push(getProjectPath(newProject));
         } catch (error: any) {
             toast({ variant: "destructive", title: "Failed to create project", description: error.message });
         } finally {

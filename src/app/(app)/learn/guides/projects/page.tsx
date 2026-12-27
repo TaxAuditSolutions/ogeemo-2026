@@ -17,7 +17,7 @@ export default function ProjectInstructionsPage() {
     return (
         <div className="p-4 sm:p-6 space-y-6">
             <SectionHeader
-                parent={{ label: 'Project Manager', href: '/projects/all' }}
+                parent={{ label: 'Projects', href: '/projects' }}
                 title="How to Use Project Management"
                 description="A guide to organizing and tracking your work in Ogeemo."
             />

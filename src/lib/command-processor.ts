@@ -127,8 +127,8 @@ const commandMap: Record<string, { target: string; label: string; category: stri
     'leads': { target: '/crm/plan', label: 'Leads', category: 'Relationships' },
 
     // Projects & Tasks
-    'projects': { target: '/projects/all', label: 'Project List', category: 'Operations' },
-    'projectlist': { target: '/projects/all', label: 'Project List', category: 'Operations' },
+    'projects': { target: '/projects', label: 'Projects', category: 'Operations' },
+    'projectlist': { target: '/projects', label: 'Projects', category: 'Operations' },
     'board': { target: '/project-status', label: 'Project Board', category: 'Operations' },
     'todo': { target: '/to-do', label: 'Tasks', category: 'Workspace' },
     'todolist': { target: '/to-do', label: 'Tasks', category: 'Workspace' },

@@ -53,8 +53,9 @@ export default function EditProjectPage() {
   const { toast } = useToast();
   const { user, isLoading: isAuthLoading } = useAuth();
 
-  const projectId = params.projectId as string;
+  const projectParam = params.projectId as string;
 
+  const [resolvedProjectId, setResolvedProjectId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -83,8 +84,8 @@ export default function EditProjectPage() {
   }, [user]);
 
   const loadProjectAndContacts = useCallback(async () => {
-    if (isAuthLoading || !user || !projectId) {
-      if (!isAuthLoading && projectId) {
+    if (isAuthLoading || !user || !projectParam) {
+      if (!isAuthLoading && projectParam) {
         setIsLoading(false);
       }
       return;
@@ -93,26 +94,27 @@ export default function EditProjectPage() {
     setIsLoading(true);
     try {
       const [projectData, contactsData] = await Promise.all([
-        getProjectById(projectId),
+        getProjectById(projectParam),
         getContacts(user.uid),
       ]);
 
       setContacts(contactsData);
 
       if (projectData) {
+        setResolvedProjectId(projectData.id);
         setProjectName(projectData.name);
         setDescription(projectData.description || '');
         setSelectedContactId(projectData.contactId || null);
       } else {
         toast({ variant: 'destructive', title: 'Error', description: 'Could not find the project to edit.' });
-        router.push('/projects/all');
+        router.push('/projects');
       }
     } catch (error) {
       toast({ variant: 'destructive', title: 'Error', description: 'Failed to load project data.' });
     } finally {
       setIsLoading(false);
     }
-  }, [projectId, user, isAuthLoading, router, toast]);
+  }, [projectParam, user, isAuthLoading, router, toast]);
 
   useEffect(() => {
     loadProjectAndContacts();
@@ -124,16 +126,17 @@ export default function EditProjectPage() {
       toast({ variant: "destructive", title: "Validation Error", description: "Project Name is required." });
       return;
     }
+    if (!resolvedProjectId) return;
 
     setIsSaving(true);
     try {
-      await updateProject(projectId, {
+      await updateProject(resolvedProjectId, {
         name: projectName,
         description: description,
         contactId: selectedContactId,
       });
       toast({ title: 'Project Updated', description: `"${projectName}" has been updated.` });
-      router.push('/projects/all');
+      router.push('/projects');
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Save Failed', description: error.message });
     } finally {
@@ -170,7 +173,7 @@ export default function EditProjectPage() {
           <h1 className="text-2xl font-bold font-headline text-primary">Edit Project Details</h1>
           <div className="absolute top-0 right-0">
             <Button asChild variant="ghost" size="icon">
-              <Link href="/projects/all" aria-label="Close">
+              <Link href="/projects" aria-label="Close">
                 <X className="h-5 w-5" />
               </Link>
             </Button>
@@ -206,7 +209,7 @@ export default function EditProjectPage() {
             </div>
             <div className="pt-4 flex justify-between">
               <Button variant="outline" asChild>
-                <Link href="/projects/all">
+                <Link href="/projects">
                   <ArrowLeft className="mr-2 h-4 w-4" /> Cancel
                 </Link>
               </Button>

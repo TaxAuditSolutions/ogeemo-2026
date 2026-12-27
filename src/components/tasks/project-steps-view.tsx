@@ -86,17 +86,17 @@ export default function ProjectStepsView({ projectId }: { projectId: string }) {
         }
         setIsLoading(true);
         try {
-            const [projectData, tasksData, fetchedContacts] = await Promise.all([
-                getProjectById(projectId),
-                getTasksForProject(user.uid, projectId),
-                getContacts(user.uid),
-            ]);
+            const projectData = await getProjectById(projectId);
 
             if (!projectData) {
                 toast({ variant: 'destructive', title: 'Error', description: 'Project not found.' });
-                router.push('/projects/all');
+                router.push('/projects');
                 return;
             }
+            const [tasksData, fetchedContacts] = await Promise.all([
+                getTasksForProject(user.uid, projectData.id),
+                getContacts(user.uid),
+            ]);
             setProject(projectData);
             setSteps(projectData.steps || []);
             setTasks(tasksData);

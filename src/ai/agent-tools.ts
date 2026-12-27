@@ -9,6 +9,7 @@
 import { contactMatchesQuery } from '@/lib/contact-search';
 import { oneLine } from '@/lib/ai-input';
 import type { ToolContext } from '@/lib/ai-runtime';
+import { getProjectPath } from '@/lib/project-url';
 
 /** The little of Firestore the tools use, so a test can supply a fake. */
 export interface DbLike {
@@ -94,9 +95,15 @@ export async function searchGlobalHandler(
       );
       let added = 0;
       projects.docs.forEach((doc: any) => {
-        const name = doc.data()?.name;
+        const data = doc.data();
+        const name = data?.name;
         if (added < 10 && typeof name === 'string' && name.toLowerCase().includes(lower)) {
-          results.push({ type: 'Project', id: doc.id, label: name, href: `/projects/${doc.id}` });
+          results.push({
+            type: 'Project',
+            id: doc.id,
+            label: name,
+            href: getProjectPath({ id: doc.id, name, slug: data?.slug }),
+          });
           added += 1;
         }
       });

@@ -14,7 +14,7 @@ export function ProjectManagementHeader({ projectId }: ProjectManagementHeaderPr
     const pathname = usePathname();
     
     const navLinks: Array<{ href: string; label: string; icon: OgeemoMenuIcon }> = [
-        { href: "/projects/all", label: "Project List", icon: OGEEMO_ICONS['projects'] },
+        { href: "/projects", label: "Project List", icon: OGEEMO_ICONS['projects'] },
         { href: "/project-status", label: "Project Board", icon: OGEEMO_ICONS['project-status'] },
         { href: "/idea-board", label: "Idea Board", icon: OGEEMO_ICONS['idea-board'] },
     ];

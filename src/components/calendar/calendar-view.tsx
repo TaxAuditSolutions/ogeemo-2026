@@ -1126,9 +1126,9 @@ export function CalendarView() {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/projects/all" className="flex items-center gap-2 cursor-pointer">
+                  <Link href="/projects" className="flex items-center gap-2 cursor-pointer">
                     <OgeemoIcon name="projects" className="h-4 w-4" />
-                    <span>Project List</span>
+                    <span>Projects</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

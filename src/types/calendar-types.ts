@@ -67,6 +67,7 @@ export type ProjectUrgency = 'urgent' | 'important' | 'optional';
 
 export interface Project {
   id: string;
+  slug?: string;
   orgId?: string;
   createdBy?: string;
   updatedBy?: string;
@@ -85,6 +86,7 @@ export interface Project {
   startDate?: Date | null;
   endDate?: Date | null;
   projectValue?: number | null;
+  location?: string;
 }
 
 export interface ProjectStep {

@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { getContacts, type Contact } from '@/services/contact-service';
 import { getProjects, type Project } from '@/services/project-service';
 import { allMenuItems, type MenuItem } from '@/lib/menu-items';
+import { getProjectPath } from '@/lib/project-url';
 
 // Define a unified search result type
 type SearchResult = 
@@ -153,7 +154,7 @@ export default function AdvancedSearchPage() {
     } else if (item.resultType === 'Contact') {
         path = '/contacts';
     } else if (item.resultType === 'Project') {
-        path = `/projects/${item.id}`;
+        path = getProjectPath(item);
     }
     
     if (path) {

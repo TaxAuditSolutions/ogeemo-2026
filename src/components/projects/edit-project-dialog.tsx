@@ -72,6 +72,7 @@ export function EditProjectDialog({
   const [projectValue, setProjectValue] = useState(
     project.projectValue != null && !Number.isNaN(project.projectValue) ? String(project.projectValue) : '',
   );
+  const [location, setLocation] = useState(project.location || '');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -88,6 +89,7 @@ export function EditProjectDialog({
     setProjectValue(
       project.projectValue != null && !Number.isNaN(project.projectValue) ? String(project.projectValue) : '',
     );
+    setLocation(project.location || '');
   }, [open, project]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -132,6 +134,7 @@ export function EditProjectDialog({
         importance,
         urgency,
         projectValue: parsedValue,
+        location: location.trim(),
       };
       await updateProject(project.id, updates);
       onSaved({ ...project, ...updates });
@@ -291,6 +294,16 @@ export function EditProjectDialog({
                 placeholder="0.00"
               />
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="edit-project-location">Location</Label>
+            <Input
+              id="edit-project-location"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="Enter a project location"
+            />
           </div>
 
           <div className="space-y-1.5">

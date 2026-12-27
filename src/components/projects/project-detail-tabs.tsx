@@ -12,6 +12,7 @@ import {
   ExternalLink,
   ListChecks,
   LoaderCircle,
+  MapPin,
   Plus,
   Route,
   Upload,
@@ -201,6 +202,13 @@ export function ProjectOverviewTab({
               {project.description?.trim() || 'No project description added yet. Use Edit project to add scope, instructions, or deliverables.'}
             </p>
 
+            {project.location?.trim() && (
+              <div className="mt-3 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                <span>{project.location.trim()}</span>
+              </div>
+            )}
+
             {linkedContact && (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
                 <div>
@@ -383,7 +391,13 @@ export function ProjectOverviewTab({
 /* -------------------------------------------------------------------------- */
 /* 2. Tasks & Assignments Tab (Full Existing Board + Steps Planner Preserved) */
 /* -------------------------------------------------------------------------- */
-export function ProjectTasksAssignmentsTab({ projectId }: { projectId: string }) {
+export function ProjectTasksAssignmentsTab({
+  projectId,
+  projectPath,
+}: {
+  projectId: string;
+  projectPath?: string;
+}) {
   const [viewMode, setViewMode] = useState<'board' | 'planner'>('board');
 
   return (
@@ -420,7 +434,7 @@ export function ProjectTasksAssignmentsTab({ projectId }: { projectId: string })
 
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs whitespace-nowrap">
-            <Link href={viewMode === 'board' ? `/projects/${projectId}/tasks` : `/project-plan?projectId=${projectId}`}>
+            <Link href={viewMode === 'board' ? `${projectPath || `/projects/${projectId}`}/tasks` : `/project-plan?projectId=${projectId}`}>
               Open full screen
               <ExternalLink className="ml-1.5 h-3 w-3" />
             </Link>

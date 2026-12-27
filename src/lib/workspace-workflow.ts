@@ -25,8 +25,9 @@ export function resolveWorkspaceItemHrefs(
 
     const hrefs: string[] = [];
     for (const item of workflow.items) {
-        const href = typeof item.href === 'string' ? item.href : null;
-        if (!href) continue;
+        const rawHref = typeof item.href === 'string' ? item.href : null;
+        if (!rawHref) continue;
+        const href = rawHref === '/projects/all' ? '/projects' : rawHref;
         if (!allMenuItems.some((i) => i.href === href)) continue;
         if (!hrefs.includes(href)) hrefs.push(href);
     }

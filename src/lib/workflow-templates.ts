@@ -64,7 +64,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
             item('/contacts', 'Contacts Hub'),
             item('/accounting/quotes/create', 'Create Quote'),
             item('/reports/time-log', 'Employee Time Log Report'),
-            item('/projects/all', 'Projects'),
+            item('/projects', 'Projects'),
             item('/calendar', 'Calendar'),
             item('/event-manager', 'Activity Manager'),
             item('/document-manager', 'Document Manager'),
@@ -76,7 +76,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         blurb: 'Consulting: proposals, milestones, deliverables and retainers.',
         items: [
             item('/accounting/quotes/create', 'Create Quote'),
-            item('/projects/all', 'Projects'),
+            item('/projects', 'Projects'),
             item('/event-manager', 'Activity Manager'),
             item('/document-manager', 'Document Manager'),
             item('/reports/time-log', 'Employee Time Log Report'),
@@ -132,7 +132,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         blurb: 'Agency work: scopes, campaigns, assets, ad spend and retainers.',
         items: [
             item('/accounting/quotes/create', 'Create Quote'),
-            item('/projects/all', 'Projects'),
+            item('/projects', 'Projects'),
             item('/event-manager', 'Activity Manager'),
             item('/document-manager', 'Document Manager'),
             item('/accounting/receipt-processor', 'Receipt Intake'),

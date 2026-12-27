@@ -1,7 +1,19 @@
+'use client';
 
-import { redirect } from 'next/navigation';
+import React, { Suspense } from 'react';
+import { LoaderCircle } from 'lucide-react';
+import { ProjectListView } from '@/components/tasks/project-list-view';
 
 export default function ProjectsPage() {
-  // The main project page is now the "all projects" list view.
-  redirect('/projects/all');
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen w-full items-center justify-center">
+          <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <ProjectListView />
+    </Suspense>
+  );
 }

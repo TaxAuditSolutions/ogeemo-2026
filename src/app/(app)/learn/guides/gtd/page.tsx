@@ -51,7 +51,7 @@ export default function GtdInstructionsPage() {
                         <h3>Projects, Tasks and Activity Manager</h3>
                         <ul>
                             <li>
-                                <strong>Projects — What you're working toward:</strong> Use Projects to organize work that involves multiple activities or steps. Manage them in the <Link href="/projects/all" className="text-primary hover:underline">Project Manager</Link>.
+                                <strong>Projects — What you're working toward:</strong> Use Projects to organize work that involves multiple activities or steps. Manage them in the <Link href="/projects" className="text-primary hover:underline">Project Manager</Link>.
                             </li>
                              <li>
                                 <strong>Tasks — What needs to be done:</strong> Use Tasks to keep track of the individual actions needed to move work forward. Tasks live on visual boards within each project.
@@ -99,7 +99,7 @@ export default function GtdInstructionsPage() {
                                         Connect your work to the right client, project, person or schedule. Go to the <strong>"Action Items"</strong> board and ask: "Is this actionable?"
                                     </p>
                                     <ul>
-                                        <li><strong>If it's a goal:</strong> Create a new project in the <Link href="/projects/all" className="text-primary hover:underline">Project Manager</Link>.</li>
+                                        <li><strong>If it's a goal:</strong> Create a new project in the <Link href="/projects" className="text-primary hover:underline">Project Manager</Link>.</li>
                                         <li><strong>If it's a step:</strong> Drag it to the appropriate project's task board.</li>
                                         <li><strong>If it's timed:</strong> Assign a date/time so it appears in the <Link href="/calendar" className="text-primary hover:underline">Calendar</Link>.</li>
                                         <li><strong>If it's reference:</strong> Archive it to the <strong><Link href="/document-manager" className="text-primary hover:underline">Document Manager</Link></strong> using the naming convention.</li>

@@ -1,35 +1,36 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { format, isBefore, startOfDay } from 'date-fns';
 import {
-  MoreVertical,
-  Pencil,
-  Trash2,
-  Archive,
-  LoaderCircle,
-  Plus,
-  Briefcase,
-  ListChecks,
-  Route,
-  GitMerge,
-  ChevronsUpDown,
-  Check,
-  FilePlus2,
-  X,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
+  CheckSquare,
+  ChevronDown,
   ChevronRight,
-  Search,
+  ChevronUp,
+  FilePlus2,
   FileText,
+  ListChecks,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Route,
+  Search,
+  Trash2,
+  X,
 } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { OgeemoIcon, OgeemoInfoIcon } from '@/components/icons/ogeemo-icons';
+import { getProjectPath } from '@/lib/project-url';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -44,7 +45,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,54 +55,99 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Badge } from '@/components/ui/badge';
+} from '@/components/ui/alert-dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useAuth } from '@/context/auth-context';
 import { subscribeToCopilotWorkflowEvent } from '@/lib/copilot-workflow-events';
 import { useToast } from '@/hooks/use-toast';
-import { getProjects, deleteProject, getTasksForProject, addProject, updateProject, type Project, deleteProjects, addProjectTemplate, getTasksForUser } from '@/services/project-service';
+import {
+  getProjects,
+  deleteProject,
+  getTasksForProject,
+  type Project,
+  deleteProjects,
+  addProjectTemplate,
+  getTasksForUser,
+} from '@/services/project-service';
 import { getContacts, type Contact, mergeContacts } from '@/services/contact-service';
 import { getWorkers, type Worker } from '@/services/payroll-service';
-import { sortProjectList, type ProjectListSortKey } from '@/lib/project-picker';
 import { summarizeReassignments } from '@/lib/contact-merge';
-import { ProjectManagementHeader } from '@/components/tasks/ProjectManagementHeader';
-import { Checkbox } from '../ui/checkbox';
 import { cn } from '@/lib/utils';
 import ContactFormDialog from '../contacts/contact-form-dialog';
 import { getFolders as getContactFolders, type FolderData } from '@/services/contact-folder-service';
-import { getCompanies, type Company } from "@/core/accounting-service";
+import { getCompanies, type Company } from '@/core/accounting-service';
 import { getIndustries, type Industry } from '@/services/industry-service';
 import { type Event as TaskEvent, type ProjectStatus } from '@/types/calendar-types';
 import MergeContactsDialog from '../contacts/MergeContactsDialog';
 
-const statusDisplayMap: Record<ProjectStatus, string> = {
+type StatusFilterOption = 'open' | 'all' | ProjectStatus;
+type SortKey = 'name' | 'lead' | 'status' | 'progress' | 'targetDate';
+
+const STATUS_LABEL: Record<ProjectStatus, string> = {
   planning: 'Planning',
   active: 'Active',
-  'on-hold': 'On Hold',
+  'on-hold': 'On hold',
   completed: 'Completed',
 };
 
-const statusPillClassMap: Record<ProjectStatus, string> = {
-  planning: 'bg-sky-50 text-sky-700 border-sky-200/70 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800',
-  active: 'bg-emerald-50 text-primary border-emerald-200/70 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
-  'on-hold': 'bg-amber-50 text-amber-700 border-amber-200/70 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
-  completed: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+const STATUS_BADGE_CLASS: Record<ProjectStatus, string> = {
+  active: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
+  'on-hold': 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+  planning: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  completed: 'bg-slate-100 text-slate-500 dark:bg-slate-800/70 dark:text-slate-400',
 };
+
+const STATUS_ORDER: Record<ProjectStatus, number> = {
+  active: 0,
+  planning: 1,
+  'on-hold': 2,
+  completed: 3,
+};
+
+function formatShortLeadName(fullName?: string | null): string {
+  if (!fullName?.trim()) return 'Unassigned';
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0].toUpperCase()}. ${parts[parts.length - 1]}`;
+  }
+  return parts[0];
+}
+
+function getContactDisplayName(contact?: Contact | null): string {
+  if (!contact) return '';
+  return contact.businessName?.trim() || contact.name?.trim() || '';
+}
+
+function parseProjectDate(value?: Date | string | null): Date | null {
+  if (!value) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
 
 export function ProjectListView() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
-  const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
-  const [isBulkDeleteAlertOpen, setIsBulkDeleteAlertOpen] = useState(false);
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [events, setEvents] = useState<TaskEvent[]>([]);
-  // Sortable register headers (beta request): name / contact / status / worker.
-  const [sortConfig, setSortConfig] = useState<{ key: ProjectListSortKey; direction: 'asc' | 'desc' } | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | ProjectStatus>('all');
+  const [isLoading, setIsLoading] = useState(true);
 
+  // Filters & sorting (defaults match Julie's mockup: Open projects, sorted by Target date)
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilterOption>('open');
+  const [customerFilter, setCustomerFilter] = useState<string>('all');
+  const [leadFilter, setLeadFilter] = useState<string>('all');
+  const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({
+    key: 'targetDate',
+    direction: 'asc',
+  });
+
+  // Bulk selection mode (hidden by default to keep table uncluttered, toggleable via Select)
+  const [isSelectMode, setIsSelectMode] = useState(false);
+  const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
+  const [isBulkDeleteAlertOpen, setIsBulkDeleteAlertOpen] = useState(false);
+
+  // Supporting dialogs preserved from previous implementation
   const [isContactFormOpen, setIsContactFormOpen] = useState(false);
   const [contactFolders, setContactFolders] = useState<FolderData[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -127,9 +173,11 @@ export function ProjectListView() {
         getTasksForUser(user.uid).catch(() => []),
       ]);
 
-      const fetchedFolders = await getContactFolders(user.uid).catch(() => []);
-      const fetchedCompanies = await getCompanies(user.uid).catch(() => []);
-      const fetchedIndustries = await getIndustries(user.uid).catch(() => []);
+      const [fetchedFolders, fetchedCompanies, fetchedIndustries] = await Promise.all([
+        getContactFolders(user.uid).catch(() => []),
+        getCompanies(user.uid).catch(() => []),
+        getIndustries(user.uid).catch(() => []),
+      ]);
 
       setProjects(fetchedProjects);
       setContacts(fetchedContacts);
@@ -139,33 +187,223 @@ export function ProjectListView() {
       setCompanies(fetchedCompanies);
       setCustomIndustries(fetchedIndustries);
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Failed to load data', description: error.message });
+      toast({ variant: 'destructive', title: 'Failed to load projects', description: error.message });
     } finally {
       setIsLoading(false);
     }
   }, [user, toast]);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, [loadData]);
 
-  // The Co-Pilot just saved a project (or an event): reload so this list is not stale until the page is refreshed.
-  useEffect(() => subscribeToCopilotWorkflowEvent('copilot:data_changed', ({ areas }) => {
-    if (areas.includes('projects') || areas.includes('calendar')) void loadData();
-  }), [loadData]);
+  useEffect(
+    () =>
+      subscribeToCopilotWorkflowEvent('copilot:data_changed', ({ areas }) => {
+        if (areas.includes('projects') || areas.includes('calendar')) void loadData();
+      }),
+    [loadData],
+  );
 
-  const handleToggleSelect = (projectId: string) => {
-    setSelectedProjectIds(prev =>
-      prev.includes(projectId)
-        ? prev.filter(id => id !== projectId)
-        : [...prev, projectId]
+  // Lookups
+  const contactById = useMemo(() => new Map(contacts.map((c) => [c.id, c])), [contacts]);
+
+  const workerNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    workers.forEach((w) => {
+      if (w.id && w.name) map.set(w.id, w.name);
+    });
+    if (user?.uid && !map.has(user.uid)) {
+      map.set(user.uid, user.displayName || 'You');
+    }
+    return map;
+  }, [workers, user]);
+
+  // Task progress per project (real tasks only — excluding rituals and file notes)
+  const taskProgressByProject = useMemo(() => {
+    const stats = new Map<string, { completed: number; total: number; fallbackWorkerId: string | null }>();
+    for (const ev of events) {
+      if (!ev.projectId || ev.ritualType || ev.activityType === 'note') continue;
+      const current = stats.get(ev.projectId) ?? { completed: 0, total: 0, fallbackWorkerId: null };
+      current.total += 1;
+      if (ev.status === 'done') current.completed += 1;
+      if (!current.fallbackWorkerId && ev.workerId) current.fallbackWorkerId = ev.workerId;
+      stats.set(ev.projectId, current);
+    }
+    return stats;
+  }, [events]);
+
+  // Resolved row models
+  const enrichedProjects = useMemo(() => {
+    const todayStart = startOfDay(new Date());
+    return projects.map((project) => {
+      const contactId = project.contactId || project.clientId || null;
+      const contact = contactId ? contactById.get(contactId) ?? null : null;
+      const customerName = getContactDisplayName(contact);
+
+      const progress = taskProgressByProject.get(project.id) ?? {
+        completed: 0,
+        total: 0,
+        fallbackWorkerId: null,
+      };
+
+      const leadId = project.projectManagerId || progress.fallbackWorkerId || null;
+      const fullLeadName = leadId ? workerNameById.get(leadId) || '' : '';
+      const shortLeadName = fullLeadName ? formatShortLeadName(fullLeadName) : 'Unassigned';
+
+      const statusKey: ProjectStatus = project.status || 'planning';
+      const targetDate = parseProjectDate(project.endDate);
+      const isOverdue = Boolean(
+        targetDate && statusKey !== 'completed' && isBefore(startOfDay(targetDate), todayStart),
+      );
+
+      const completionRatio = progress.total > 0 ? progress.completed / progress.total : -1;
+
+      return {
+        project,
+        contactId,
+        customerName,
+        leadId,
+        fullLeadName,
+        shortLeadName,
+        statusKey,
+        completedTasks: progress.completed,
+        totalTasks: progress.total,
+        completionRatio,
+        targetDate,
+        isOverdue,
+      };
+    });
+  }, [projects, contactById, taskProgressByProject, workerNameById]);
+
+  // Filter dropdown options
+  const customerOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    let hasUnassigned = false;
+    for (const row of enrichedProjects) {
+      if (row.contactId && row.customerName) {
+        map.set(row.contactId, row.customerName);
+      } else {
+        hasUnassigned = true;
+      }
+    }
+    const sorted = Array.from(map.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return { items: sorted, hasUnassigned };
+  }, [enrichedProjects]);
+
+  const leadOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    let hasUnassigned = false;
+    for (const row of enrichedProjects) {
+      if (row.leadId && row.fullLeadName) {
+        map.set(row.leadId, row.shortLeadName);
+      } else {
+        hasUnassigned = true;
+      }
+    }
+    const sorted = Array.from(map.entries())
+      .map(([id, label]) => ({ id, label }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    return { items: sorted, hasUnassigned };
+  }, [enrichedProjects]);
+
+  // Filtered + sorted list
+  const visibleRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = enrichedProjects.filter((row) => {
+      if (statusFilter === 'open' && row.statusKey === 'completed') return false;
+      if (statusFilter !== 'open' && statusFilter !== 'all' && row.statusKey !== statusFilter) {
+        return false;
+      }
+      if (customerFilter === 'unassigned') {
+        if (row.contactId) return false;
+      } else if (customerFilter !== 'all' && row.contactId !== customerFilter) {
+        return false;
+      }
+      if (leadFilter === 'unassigned') {
+        if (row.leadId) return false;
+      } else if (leadFilter !== 'all' && row.leadId !== leadFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        row.project.name.toLowerCase().includes(q) ||
+        row.customerName.toLowerCase().includes(q) ||
+        row.fullLeadName.toLowerCase().includes(q) ||
+        row.shortLeadName.toLowerCase().includes(q) ||
+        (row.project.location || '').toLowerCase().includes(q)
+      );
+    });
+
+    const dir = sortConfig.direction === 'asc' ? 1 : -1;
+    return [...filtered].sort((a, b) => {
+      switch (sortConfig.key) {
+        case 'name':
+          return a.project.name.localeCompare(b.project.name) * dir;
+        case 'lead': {
+          const aEmpty = !a.leadId;
+          const bEmpty = !b.leadId;
+          if (aEmpty && !bEmpty) return 1;
+          if (!aEmpty && bEmpty) return -1;
+          return a.shortLeadName.localeCompare(b.shortLeadName) * dir || a.project.name.localeCompare(b.project.name);
+        }
+        case 'status':
+          return (STATUS_ORDER[a.statusKey] - STATUS_ORDER[b.statusKey]) * dir || a.project.name.localeCompare(b.project.name);
+        case 'progress': {
+          if (a.totalTasks === 0 && b.totalTasks > 0) return 1;
+          if (a.totalTasks > 0 && b.totalTasks === 0) return -1;
+          return (a.completionRatio - b.completionRatio) * dir || a.project.name.localeCompare(b.project.name);
+        }
+        case 'targetDate':
+        default: {
+          if (!a.targetDate && b.targetDate) return 1;
+          if (a.targetDate && !b.targetDate) return -1;
+          if (!a.targetDate && !b.targetDate) return a.project.name.localeCompare(b.project.name);
+          return ((a.targetDate!.getTime() - b.targetDate!.getTime()) * dir) || a.project.name.localeCompare(b.project.name);
+        }
+      }
+    });
+  }, [enrichedProjects, searchQuery, statusFilter, customerFilter, leadFilter, sortConfig]);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    statusFilter !== 'open' ||
+    customerFilter !== 'all' ||
+    leadFilter !== 'all';
+
+  const requestSort = (key: SortKey) => {
+    setSortConfig((prev) =>
+      prev.key === key
+        ? { key, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
+        : { key, direction: 'asc' },
     );
   };
 
-  const handleDeleteSelected = () => {
-    if (selectedProjectIds.length > 0) {
-      setIsBulkDeleteAlertOpen(true);
+  const renderSortChevron = (key: SortKey) => {
+    if (sortConfig.key !== key) return null;
+    return sortConfig.direction === 'asc' ? (
+      <ChevronDown className="ml-1 inline h-3.5 w-3.5 text-slate-500" />
+    ) : (
+      <ChevronUp className="ml-1 inline h-3.5 w-3.5 text-slate-500" />
+    );
+  };
+
+  // Handlers
+  const handleToggleSelectMode = () => {
+    if (isSelectMode) {
+      setIsSelectMode(false);
+      setSelectedProjectIds([]);
+    } else {
+      setIsSelectMode(true);
     }
+  };
+
+  const handleToggleSelect = (projectId: string) => {
+    setSelectedProjectIds((prev) =>
+      prev.includes(projectId) ? prev.filter((id) => id !== projectId) : [...prev, projectId],
+    );
   };
 
   const handleConfirmBulkDelete = async () => {
@@ -174,7 +412,8 @@ export function ProjectListView() {
       await deleteProjects(selectedProjectIds);
       toast({ title: `${selectedProjectIds.length} project(s) deleted.` });
       setSelectedProjectIds([]);
-      loadData();
+      setIsSelectMode(false);
+      void loadData();
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Bulk delete failed', description: error.message });
     } finally {
@@ -182,48 +421,21 @@ export function ProjectListView() {
     }
   };
 
-  const handleDelete = (project: Project) => {
-    setProjectToDelete(project);
-  };
-
   const handleConfirmDelete = async () => {
     if (!projectToDelete || !user) return;
     try {
       const tasksToDelete = await getTasksForProject(user.uid, projectToDelete.id);
-      await deleteProject(projectToDelete.id, tasksToDelete.map(t => t.id));
-      setProjects(prev => prev.filter(p => p.id !== projectToDelete.id));
-      toast({ title: 'Project Deleted' });
+      await deleteProject(
+        projectToDelete.id,
+        tasksToDelete.map((t) => t.id),
+      );
+      setProjects((prev) => prev.filter((p) => p.id !== projectToDelete.id));
+      setSelectedProjectIds((prev) => prev.filter((id) => id !== projectToDelete.id));
+      toast({ title: 'Project deleted' });
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Failed to delete project', description: error.message });
     } finally {
       setProjectToDelete(null);
-    }
-  };
-
-  const handleContactSave = (savedContact: Contact, isEditing: boolean) => {
-    if (isEditing) {
-      setContacts(prev => prev.map(c => c.id === savedContact.id ? savedContact : c));
-    } else {
-      setContacts(prev => [savedContact, ...prev]);
-    }
-    setIsContactFormOpen(false);
-  };
-
-  const handleMergeConfirm = async (sourceContactId: string, masterContactId: string) => {
-    try {
-      const result = await mergeContacts(sourceContactId, masterContactId);
-      setContacts(prev => prev.filter(c => c.id !== sourceContactId));
-      // Projects now point at the master; reload so the register reflects that.
-      loadData();
-      toast({
-        title: 'Merge Successful',
-        description: `The duplicate was removed. Moved to the master contact: ${summarizeReassignments(result.reassigned)}.`,
-      });
-    } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Merge Failed', description: error.message });
-    } finally {
-      setIsMergeDialogOpen(false);
-      setContactToMerge(null);
     }
   };
 
@@ -239,413 +451,600 @@ export function ProjectListView() {
       };
       await addProjectTemplate(templateData);
       toast({
-        title: 'Template Created',
-        description: `A new template based on "${project.name}" has been saved.`,
+        title: 'Template saved',
+        description: `Saved "${project.name} Template" for reuse when creating new projects.`,
       });
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Failed to create template', description: error.message });
+      toast({ variant: 'destructive', title: 'Failed to save template', description: error.message });
     }
   };
 
-
-  const contactNameById = useMemo(() => new Map(contacts.map((c) => [c.id, c.name])), [contacts]);
-
-  // Projects -> worker display names, derived from Activity Manager events
-  // (each event carries projectId + workerId). Multiple workers per project
-  // are listed alphabetically; the first name is the sort key.
-  const workerNamesByProject = useMemo(() => {
-    const nameById = new Map<string, string>();
-    workers.forEach((w) => nameById.set(w.id, w.name));
-    if (user) nameById.set(user.uid, user.displayName || 'You');
-    const byProject = new Map<string, string[]>();
-    for (const ev of events) {
-      if (!ev.projectId) continue;
-      const name = (ev.workerId ? nameById.get(ev.workerId) : undefined) || '';
-      if (!name) continue;
-      const list = byProject.get(ev.projectId) ?? [];
-      if (!list.includes(name)) list.push(name);
-      byProject.set(ev.projectId, list);
+  const handleContactSave = (savedContact: Contact, isEditing: boolean) => {
+    if (isEditing) {
+      setContacts((prev) => prev.map((c) => (c.id === savedContact.id ? savedContact : c)));
+    } else {
+      setContacts((prev) => [savedContact, ...prev]);
     }
-    byProject.forEach((list) => list.sort((a, b) => a.localeCompare(b)));
-    return byProject;
-  }, [workers, events, user]);
-
-  const sortedProjects = useMemo(
-    () =>
-      sortConfig
-        ? sortProjectList(projects, sortConfig.key, sortConfig.direction, { contactNameById, workerNamesByProject })
-        : projects,
-    [projects, sortConfig, contactNameById, workerNamesByProject],
-  );
-
-  const statusCounts = useMemo(() => {
-    const counts: Record<'all' | ProjectStatus, number> = {
-      all: projects.length,
-      active: 0,
-      planning: 0,
-      'on-hold': 0,
-      completed: 0,
-    };
-    for (const p of projects) {
-      const s: ProjectStatus = p.status || 'planning';
-      counts[s] = (counts[s] || 0) + 1;
-    }
-    return counts;
-  }, [projects]);
-
-  const visibleProjects = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return sortedProjects.filter((p) => {
-      const statusKey: ProjectStatus = p.status || 'planning';
-      if (statusFilter !== 'all' && statusKey !== statusFilter) return false;
-      if (!q) return true;
-      const contact = contacts.find((c) => c.id === p.contactId);
-      const contactLabel = (contact?.businessName?.trim() || contact?.name || '').toLowerCase();
-      const workersLabel = (workerNamesByProject.get(p.id) || []).join(' ').toLowerCase();
-      return (
-        p.name.toLowerCase().includes(q) ||
-        contactLabel.includes(q) ||
-        workersLabel.includes(q) ||
-        statusDisplayMap[statusKey].toLowerCase().includes(q)
-      );
-    });
-  }, [sortedProjects, statusFilter, searchQuery, contacts, workerNamesByProject]);
-
-  const requestSort = (key: ProjectListSortKey) => {
-    setSortConfig((prev) =>
-      prev?.key === key
-        ? { key, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { key, direction: 'asc' },
-    );
+    setIsContactFormOpen(false);
   };
-  const sortIcon = (key: ProjectListSortKey) =>
-    sortConfig?.key !== key ? (
-      <ArrowUpDown className="h-3.5 w-3.5 opacity-50" />
-    ) : sortConfig.direction === 'asc' ? (
-      <ArrowUp className="h-3.5 w-3.5" />
-    ) : (
-      <ArrowDown className="h-3.5 w-3.5" />
-    );
+
+  const handleMergeConfirm = async (sourceContactId: string, masterContactId: string) => {
+    try {
+      const result = await mergeContacts(sourceContactId, masterContactId);
+      setContacts((prev) => prev.filter((c) => c.id !== sourceContactId));
+      void loadData();
+      toast({
+        title: 'Merge successful',
+        description: `Moved to master contact: ${summarizeReassignments(result.reassigned)}.`,
+      });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Merge failed', description: error.message });
+    } finally {
+      setIsMergeDialogOpen(false);
+      setContactToMerge(null);
+    }
+  };
 
   if (isLoading) {
     return (
-      <div className="flex h-full w-full items-center justify-center p-4">
-        <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+      <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 animate-pulse">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3.5">
+            <div className="h-12 w-12 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
+            <div className="h-8 w-36 rounded bg-slate-200/80 dark:bg-slate-800" />
+          </div>
+          <div className="h-10 w-36 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+          <div className="h-10 rounded-xl bg-slate-200/70 dark:bg-slate-800 sm:col-span-2" />
+          <div className="h-10 rounded-xl bg-slate-200/70 dark:bg-slate-800" />
+          <div className="h-10 rounded-xl bg-slate-200/70 dark:bg-slate-800" />
+        </div>
+        <div className="h-96 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900" />
       </div>
     );
   }
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1320px] space-y-5 px-4 py-5 sm:px-6 lg:px-8">
-        {/* Clean workspace header aligned with Julie's Project Detail Workspace */}
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3.5 min-w-0">
+      <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+        {/* Clean Header matching Julie's Projects landing page */}
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-              <OgeemoIcon name="projects" className="h-8 w-8" />
+              <OgeemoIcon name="projects" className="h-8 w-8" framed={false} />
             </div>
-            <div className="min-w-0">
-              <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
-                Project List
-              </h1>
-              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-                Select any project to open its full workspace, tasks, schedule, time records, and notes &amp; documents.
-              </p>
-            </div>
+            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              Projects
+            </h1>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Button asChild className="h-10 rounded-xl px-4 text-sm font-medium whitespace-nowrap">
-              <Link href="/projects/create">
-                <Plus className="mr-1.5 h-4 w-4" /> Create New Project
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Compact view switcher preserving Project Board, Idea Board, and Help */}
+            <nav
+              aria-label="Project views"
+              className="inline-flex items-center rounded-xl border border-slate-200/85 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900 p-1"
+            >
+              <span className="rounded-lg bg-white dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.06)] whitespace-nowrap">
+                List
+              </span>
+              <Link
+                href="/project-status"
+                className="rounded-lg px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-400 transition-colors hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap"
+              >
+                Board
+              </Link>
+              <Link
+                href="/idea-board"
+                className="rounded-lg px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-400 transition-colors hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap"
+              >
+                Ideas
+              </Link>
+            </nav>
+
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 rounded-xl text-slate-500 hover:text-primary"
+            >
+              <Link href="/learn/guides/projects" aria-label="Project Management Guide">
+                <OgeemoInfoIcon className="h-4.5 w-4.5" />
               </Link>
             </Button>
-            <Button asChild variant="ghost" size="icon" className="h-10 w-10 rounded-xl">
-              <Link href="/action-manager" aria-label="Close">
-                <X className="h-5 w-5" />
+
+            <Button
+              asChild
+              className="h-10 rounded-xl px-4 text-sm font-medium whitespace-nowrap"
+            >
+              <Link href="/projects/create">
+                <Plus className="mr-1.5 h-4 w-4" /> New project
               </Link>
             </Button>
           </div>
         </header>
 
-        {/* Preserved view switcher (Project List / Project Board / Idea Board / Help) */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ProjectManagementHeader />
+        {/* Single-Row Filter Toolbar matching Julie's mockup */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 min-w-[220px]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary/75" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search projects or customers..."
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-sm"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <Select
+            value={statusFilter}
+            onValueChange={(v) => setStatusFilter(v as StatusFilterOption)}
+          >
+            <SelectTrigger className="h-10 w-[160px] rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="open">Open projects</SelectItem>
+              <SelectItem value="all">All projects</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="planning">Planning</SelectItem>
+              <SelectItem value="on-hold">On hold</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={customerFilter} onValueChange={setCustomerFilter}>
+            <SelectTrigger className="h-10 w-[170px] rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+              <SelectValue placeholder="All customers" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All customers</SelectItem>
+              {customerOptions.items.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
+              ))}
+              {customerOptions.hasUnassigned && (
+                <SelectItem value="unassigned">No customer</SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+
+          <Select value={leadFilter} onValueChange={setLeadFilter}>
+            <SelectTrigger className="h-10 w-[175px] rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+              <SelectValue placeholder="All project leads" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All project leads</SelectItem>
+              {leadOptions.items.map((l) => (
+                <SelectItem key={l.id} value={l.id}>
+                  {l.label}
+                </SelectItem>
+              ))}
+              {leadOptions.hasUnassigned && (
+                <SelectItem value="unassigned">Unassigned</SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+
+          <Button
+            type="button"
+            variant={isSelectMode ? 'secondary' : 'outline'}
+            onClick={handleToggleSelectMode}
+            className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 px-3 text-sm font-medium whitespace-nowrap"
+          >
+            <CheckSquare className="mr-1.5 h-4 w-4" />
+            {isSelectMode ? 'Done' : 'Select'}
+          </Button>
+
+          {isSelectMode && selectedProjectIds.length > 0 && (
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => setIsBulkDeleteAlertOpen(true)}
+              className="h-10 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap"
+            >
+              <Trash2 className="mr-1.5 h-4 w-4" />
+              Delete ({selectedProjectIds.length})
+            </Button>
+          )}
         </div>
 
-        {/* Status overview & quick filter strip */}
-        <section
-          aria-label="Project status summary"
-          className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-slate-200/70 dark:bg-slate-800 sm:grid-cols-5"
-        >
-          {(
-            [
-              { key: 'all', label: 'All Projects', count: statusCounts.all, accent: 'text-slate-900 dark:text-slate-100' },
-              { key: 'active', label: 'Active', count: statusCounts.active, accent: 'text-primary' },
-              { key: 'planning', label: 'Planning', count: statusCounts.planning, accent: 'text-sky-700 dark:text-sky-300' },
-              { key: 'on-hold', label: 'On Hold', count: statusCounts['on-hold'], accent: 'text-amber-700 dark:text-amber-300' },
-              { key: 'completed', label: 'Completed', count: statusCounts.completed, accent: 'text-slate-600 dark:text-slate-300' },
-            ] as const
-          ).map((stat) => {
-            const isSelected = statusFilter === stat.key;
-            return (
-              <button
-                key={stat.key}
-                type="button"
-                onClick={() => setStatusFilter(stat.key)}
-                className={cn(
-                  'flex flex-col items-start gap-1 bg-white dark:bg-slate-900 px-4 py-3 text-left transition-colors hover:bg-slate-50/90 dark:hover:bg-slate-800/70',
-                  isSelected && 'bg-emerald-50/50 dark:bg-emerald-950/25 ring-1 ring-inset ring-primary/30',
-                )}
-              >
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {stat.label}
-                </span>
-                <span className={cn('text-lg font-semibold tabular-nums', stat.accent)}>
-                  {stat.count}
-                </span>
-              </button>
-            );
-          })}
-        </section>
-
-        {/* Master Project Register card */}
-        <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <CardHeader className="flex flex-col gap-3 border-b border-slate-100 dark:border-slate-800/80 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2.5">
-              <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Master Project Register
-              </CardTitle>
-              <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
-                {visibleProjects.length}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search projects or clients..."
-                  className="h-9 rounded-lg border-slate-200/90 dark:border-slate-700 pl-9 text-sm"
-                />
-              </div>
-              {selectedProjectIds.length > 0 && (
-                <Button variant="destructive" size="sm" onClick={handleDeleteSelected} className="h-9 rounded-lg whitespace-nowrap">
-                  <Trash2 className="mr-1.5 h-4 w-4" /> Delete Selected ({selectedProjectIds.length})
-                </Button>
-              )}
-            </div>
-          </CardHeader>
-
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-[#f4f7f5] dark:bg-slate-800/60 hover:bg-[#f4f7f5] dark:hover:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800">
-                    <TableHead className="w-11 text-center pl-4">
+        {/* Projects Table Card */}
+        <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-[#f4f7f5] dark:bg-slate-800/60 hover:bg-[#f4f7f5] dark:hover:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800">
+                  {isSelectMode && (
+                    <TableHead className="w-11 pl-4 text-center">
                       <Checkbox
                         onCheckedChange={() => {
-                          if (selectedProjectIds.length === visibleProjects.length && visibleProjects.length > 0) {
+                          if (
+                            visibleRows.length > 0 &&
+                            selectedProjectIds.length === visibleRows.length
+                          ) {
                             setSelectedProjectIds([]);
                           } else {
-                            setSelectedProjectIds(visibleProjects.map(p => p.id));
+                            setSelectedProjectIds(visibleRows.map((r) => r.project.id));
                           }
                         }}
-                        checked={visibleProjects.length > 0 && selectedProjectIds.length === visibleProjects.length}
-                        aria-label="Select all projects"
+                        checked={
+                          visibleRows.length > 0 &&
+                          selectedProjectIds.length === visibleRows.length
+                        }
+                        aria-label="Select all visible projects"
                       />
                     </TableHead>
-                    <TableHead>
-                      <Button variant="ghost" size="sm" className="h-8 px-2 text-xs font-semibold text-slate-600 dark:text-slate-300" onClick={() => requestSort('name')}>
-                        Project Name {sortIcon('name')}
-                      </Button>
-                    </TableHead>
-                    <TableHead className="hidden md:table-cell">
-                      <Button variant="ghost" size="sm" className="h-8 px-2 text-xs font-semibold text-slate-600 dark:text-slate-300" onClick={() => requestSort('contact')}>
-                        Client / Contact {sortIcon('contact')}
-                      </Button>
-                    </TableHead>
-                    <TableHead>
-                      <Button variant="ghost" size="sm" className="h-8 px-2 text-xs font-semibold text-slate-600 dark:text-slate-300" onClick={() => requestSort('status')}>
-                        Status {sortIcon('status')}
-                      </Button>
-                    </TableHead>
-                    <TableHead className="hidden xl:table-cell">
-                      <Button variant="ghost" size="sm" className="h-8 px-2 text-xs font-semibold text-slate-600 dark:text-slate-300" onClick={() => requestSort('worker')}>
-                        Employee {sortIcon('worker')}
-                      </Button>
-                    </TableHead>
-                    <TableHead className="text-right pr-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      Workspace &amp; Actions
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {visibleProjects.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
-                        {projects.length === 0 ? (
-                          <span>No projects found. Use <strong>Create New Project</strong> above to start your first project.</span>
-                        ) : (
-                          <div className="space-y-2">
-                            <p>No projects match your current filter.</p>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setSearchQuery('');
-                                setStatusFilter('all');
-                              }}
-                            >
-                              Clear filters
-                            </Button>
-                          </div>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    visibleProjects.map(p => {
-                      const contact = contacts.find(c => c.id === p.contactId);
-                      const contactLabel = contact?.businessName?.trim() || contact?.name || 'Unassigned';
-                      const statusKey: ProjectStatus = p.status || 'planning';
-                      const employeeNames = (workerNamesByProject.get(p.id) || []).join(', ');
-                      return (
-                        <TableRow
-                          key={p.id}
-                          onClick={() => router.push(`/projects/${p.id}`)}
-                          className="group cursor-pointer border-b border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
-                        >
-                          <TableCell className="text-center pl-4" onClick={(e) => e.stopPropagation()}>
-                            <Checkbox
-                              onCheckedChange={() => handleToggleSelect(p.id)}
-                              checked={selectedProjectIds.includes(p.id)}
-                              aria-label={`Select project ${p.name}`}
-                            />
-                          </TableCell>
-                          <TableCell className="py-3.5">
-                            <Link
-                              href={`/projects/${p.id}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="block font-semibold text-slate-900 dark:text-slate-100 transition-colors group-hover:text-primary"
-                            >
-                              {p.name}
+                  )}
+
+                  <TableHead className={cn('py-3.5', !isSelectMode && 'pl-5')}>
+                    <button
+                      type="button"
+                      onClick={() => requestSort('name')}
+                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                    >
+                      Project / Customer
+                      {renderSortChevron('name')}
+                    </button>
+                  </TableHead>
+
+                  <TableHead className="hidden md:table-cell py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => requestSort('lead')}
+                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                    >
+                      Project lead
+                      {renderSortChevron('lead')}
+                    </button>
+                  </TableHead>
+
+                  <TableHead className="py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => requestSort('status')}
+                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                    >
+                      Status
+                      {renderSortChevron('status')}
+                    </button>
+                  </TableHead>
+
+                  <TableHead className="hidden lg:table-cell py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => requestSort('progress')}
+                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                    >
+                      Tasks completed
+                      {renderSortChevron('progress')}
+                    </button>
+                  </TableHead>
+
+                  <TableHead className="py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => requestSort('targetDate')}
+                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap"
+                    >
+                      Target date
+                      {renderSortChevron('targetDate')}
+                    </button>
+                  </TableHead>
+
+                  <TableHead className="w-[76px] pr-4 text-right">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+
+              <TableBody>
+                {visibleRows.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={isSelectMode ? 7 : 6}
+                      className="py-14 text-center"
+                    >
+                      {projects.length === 0 ? (
+                        <div className="space-y-3">
+                          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                            No projects yet
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Create your first project to track tasks, timelines, notes, and documents in one workspace.
+                          </p>
+                          <Button asChild size="sm" className="rounded-lg">
+                            <Link href="/projects/create">
+                              <Plus className="mr-1.5 h-4 w-4" /> New project
                             </Link>
-                            <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400 md:hidden">
-                              {contactLabel}
-                            </span>
-                          </TableCell>
-                          <TableCell className="hidden md:table-cell text-sm text-slate-600 dark:text-slate-300">
-                            {contactLabel}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className={cn('font-medium rounded-full px-2.5 py-0.5 text-xs', statusPillClassMap[statusKey])}>
-                              {statusDisplayMap[statusKey]}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="hidden xl:table-cell text-slate-500 dark:text-slate-400 text-sm">
-                            {employeeNames || '—'}
-                          </TableCell>
-                          <TableCell className="text-right pr-4" onClick={(e) => e.stopPropagation()}>
-                            <div className="inline-flex items-center justify-end gap-1">
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                            {statusFilter === 'open' && !hasActiveFilters
+                              ? 'No open projects right now.'
+                              : 'No projects match your current filters.'}
+                          </p>
+                          <div className="flex items-center justify-center gap-2">
+                            {statusFilter === 'open' && (
                               <Button
-                                asChild
+                                type="button"
                                 variant="outline"
                                 size="sm"
-                                className="h-8 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-xs font-medium text-primary hover:bg-emerald-50 dark:hover:bg-emerald-950/40 whitespace-nowrap"
+                                className="rounded-lg"
+                                onClick={() => setStatusFilter('all')}
                               >
-                                <Link href={`/projects/${p.id}?tab=notes-documents`}>
-                                  <FileText className="mr-1.5 h-3.5 w-3.5" />
-                                  Notes &amp; Docs
-                                </Link>
+                                Show all projects ({projects.length})
                               </Button>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg">
-                                    <MoreVertical className="h-4 w-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuItem asChild>
-                                    <Link href={`/projects/${p.id}`}>
-                                      <ListChecks className="mr-2 h-4 w-4" /> Open Project Workspace
-                                    </Link>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem asChild>
-                                    <Link href={`/projects/${p.id}?tab=notes-documents`}>
-                                      <FileText className="mr-2 h-4 w-4" /> Notes &amp; Documents
-                                    </Link>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem asChild>
-                                    <Link href={`/projects/${p.id}/tasks`}>
-                                      <ListChecks className="mr-2 h-4 w-4" /> Go to Project Board
-                                    </Link>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem asChild>
-                                    <Link href={`/project-plan?projectId=${p.id}`}>
-                                      <Route className="mr-2 h-4 w-4" /> Open Project Planner
-                                    </Link>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem asChild>
-                                    <Link href={`/projects/${p.id}/edit`}>
-                                      <Pencil className="mr-2 h-4 w-4" /> Edit Project Details
-                                    </Link>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onSelect={() => handleCreateTemplate(p)}>
-                                    <FilePlus2 className="mr-2 h-4 w-4" /> Save as Template
-                                  </DropdownMenuItem>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => handleDelete(p)} className="text-destructive">
-                                    <Trash2 className="mr-2 h-4 w-4" />Delete Project
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                              <Link
-                                href={`/projects/${p.id}`}
-                                aria-label={`Open ${p.name}`}
-                                className="flex h-8 w-8 items-center justify-center rounded-lg text-primary/80 transition-transform duration-150 group-hover:translate-x-0.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                            )}
+                            {hasActiveFilters && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="rounded-lg"
+                                onClick={() => {
+                                  setSearchQuery('');
+                                  setStatusFilter('all');
+                                  setCustomerFilter('all');
+                                  setLeadFilter('all');
+                                }}
                               >
-                                <ChevronRight className="h-4 w-4" />
-                              </Link>
-                            </div>
+                                Clear filters
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  visibleRows.map((row) => {
+                    const { project } = row;
+                    const progressPercent =
+                      row.totalTasks > 0
+                        ? Math.round((row.completedTasks / row.totalTasks) * 100)
+                        : 0;
+                    const projectHref = getProjectPath(project);
+
+                    return (
+                      <TableRow
+                        key={project.id}
+                        onClick={() => {
+                          if (isSelectMode) {
+                            handleToggleSelect(project.id);
+                          } else {
+                            router.push(projectHref);
+                          }
+                        }}
+                        className="group cursor-pointer border-b border-slate-100 dark:border-slate-800/80 last:border-b-0 transition-colors hover:bg-emerald-50/35 dark:hover:bg-emerald-950/20"
+                      >
+                        {isSelectMode && (
+                          <TableCell
+                            className="pl-4 text-center"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Checkbox
+                              checked={selectedProjectIds.includes(project.id)}
+                              onCheckedChange={() => handleToggleSelect(project.id)}
+                              aria-label={`Select project ${project.name}`}
+                            />
                           </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
+                        )}
+
+                        {/* Project / Customer */}
+                        <TableCell className={cn('py-4', !isSelectMode && 'pl-5')}>
+                          <Link
+                            href={projectHref}
+                            onClick={(e) => {
+                              if (isSelectMode) {
+                                e.preventDefault();
+                                handleToggleSelect(project.id);
+                              } else {
+                                e.stopPropagation();
+                              }
+                            }}
+                            className="block text-[15px] font-semibold leading-snug text-slate-900 dark:text-slate-100 transition-colors group-hover:text-primary"
+                          >
+                            {project.name}
+                          </Link>
+                          <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                            {row.customerName || 'No customer'}
+                          </span>
+                        </TableCell>
+
+                        {/* Project lead */}
+                        <TableCell className="hidden md:table-cell py-4 text-sm">
+                          <span
+                            className={cn(
+                              row.leadId
+                                ? 'text-slate-700 dark:text-slate-200'
+                                : 'text-slate-400 dark:text-slate-500',
+                            )}
+                          >
+                            {row.shortLeadName}
+                          </span>
+                        </TableCell>
+
+                        {/* Status */}
+                        <TableCell className="py-4">
+                          <span
+                            className={cn(
+                              'inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap',
+                              STATUS_BADGE_CLASS[row.statusKey],
+                            )}
+                          >
+                            {STATUS_LABEL[row.statusKey]}
+                          </span>
+                        </TableCell>
+
+                        {/* Tasks completed */}
+                        <TableCell className="hidden lg:table-cell py-4">
+                          {row.totalTasks > 0 ? (
+                            <div className="w-36 space-y-1.5">
+                              <div className="text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+                                {row.completedTasks} of {row.totalTasks}{' '}
+                                {row.totalTasks === 1 ? 'task' : 'tasks'}
+                              </div>
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+                                <div
+                                  className="h-full rounded-full bg-primary transition-all duration-200"
+                                  style={{ width: `${progressPercent}%` }}
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-slate-400 dark:text-slate-500">
+                              No tasks yet
+                            </span>
+                          )}
+                        </TableCell>
+
+                        {/* Target date */}
+                        <TableCell className="py-4">
+                          {row.targetDate ? (
+                            <div>
+                              <span className="block text-sm font-medium text-slate-700 dark:text-slate-200 tabular-nums whitespace-nowrap">
+                                {format(row.targetDate, 'MMM d, yyyy')}
+                              </span>
+                              {row.isOverdue && (
+                                <span className="mt-0.5 block text-xs font-semibold text-red-700 dark:text-red-400">
+                                  Overdue
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-sm text-slate-400 dark:text-slate-500">
+                              Not set
+                            </span>
+                          )}
+                        </TableCell>
+
+                        {/* Actions: subtle ••• menu + emerald > chevron */}
+                        <TableCell
+                          className="py-4 pr-4 text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="inline-flex items-center justify-end gap-0.5">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`More actions for ${project.name}`}
+                                  className="h-8 w-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-52">
+                                <DropdownMenuItem asChild>
+                                  <Link href={projectHref}>
+                                    <ListChecks className="mr-2 h-4 w-4" /> Open Project Workspace
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                  <Link href={`${projectHref}?tab=notes-documents`}>
+                                    <FileText className="mr-2 h-4 w-4" /> Notes &amp; Documents
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem asChild>
+                                  <Link href={`${projectHref}/tasks`}>
+                                    <ListChecks className="mr-2 h-4 w-4" /> Go to Project Board
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                  <Link href={`/project-plan?projectId=${project.id}`}>
+                                    <Route className="mr-2 h-4 w-4" /> Open Project Planner
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                  <Link href={`${projectHref}/edit`}>
+                                    <Pencil className="mr-2 h-4 w-4" /> Edit Project Details
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => void handleCreateTemplate(project)}>
+                                  <FilePlus2 className="mr-2 h-4 w-4" /> Save as Template
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onSelect={() => setProjectToDelete(project)}
+                                  className="text-destructive focus:text-destructive"
+                                >
+                                  <Trash2 className="mr-2 h-4 w-4" /> Delete Project
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+
+                            <Link
+                              href={projectHref}
+                              aria-label={`Open ${project.name}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-primary transition-transform duration-150 group-hover:translate-x-0.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                            >
+                              <ChevronRight className="h-4 w-4" />
+                            </Link>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
       </div>
 
-      <AlertDialog open={!!projectToDelete} onOpenChange={() => setProjectToDelete(null)}>
+      {/* Single Delete Confirmation */}
+      <AlertDialog open={!!projectToDelete} onOpenChange={(open) => { if (!open) setProjectToDelete(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>This will permanently delete the project "{projectToDelete?.name}" and all of its associated tasks and logs. This action cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>Delete project?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete &ldquo;{projectToDelete?.name}&rdquo; and all of its associated tasks and logs. This action cannot be undone.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90">Confirm Delete</AlertDialogAction>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-destructive hover:bg-destructive/90"
+            >
+              Confirm Delete
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* Bulk Delete Confirmation */}
       <AlertDialog open={isBulkDeleteAlertOpen} onOpenChange={setIsBulkDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Bulk Deletion</AlertDialogTitle>
             <AlertDialogDescription>
-              You are about to delete {selectedProjectIds.length} projects. All associated task boards and timelines will be destroyed. This is a permanent action.
+              You are about to delete {selectedProjectIds.length} project(s). All associated task boards and timelines will be permanently removed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmBulkDelete} className="bg-destructive hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={handleConfirmBulkDelete}
+              className="bg-destructive hover:bg-destructive/90"
+            >
               Delete All Selected
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -664,6 +1063,7 @@ export function ProjectListView() {
         customIndustries={customIndustries}
         onCustomIndustriesChange={setCustomIndustries}
       />
+
       {contactToMerge && (
         <MergeContactsDialog
           isOpen={isMergeDialogOpen}

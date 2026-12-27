@@ -12,6 +12,7 @@ import {
   type FileTypeBucket,
 } from '@/lib/document-naming';
 import { formatCurrency } from '@/lib/utils';
+import { getProjectPath } from '@/lib/project-url';
 
 export type DocumentSmartTab = 'all' | 'customers' | 'projects' | 'business' | 'favorites';
 
@@ -419,7 +420,7 @@ export function buildGeneratedDocumentRows(input: {
       folderId: contact?.documentFolderId,
       isFavorite: favoriteGeneratedIds.has(projId),
       scopes: contact ? ['projects', 'customers'] : ['projects', 'business'],
-      internalHref: `/projects/${project.id}`,
+      internalHref: getProjectPath(project),
       generatedDetails: [
         { label: 'Project', value: project.name },
         { label: 'Related To', value: relatedName },

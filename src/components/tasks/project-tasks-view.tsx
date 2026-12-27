@@ -113,16 +113,19 @@ export function ProjectTasksView({ projectId }: { projectId: string }) {
                 const allUserTasks = await getTasksForProject(user.uid, projectId);
                 tasksData = allUserTasks.filter(task => !task.ritualType);
             } else {
-                [projectData, tasksData] = await Promise.all([
-                    getProjectById(projectId),
-                    getTasksForProject(user.uid, projectId),
-                ]);
-                tasksData = tasksData.filter(task => !task.ritualType);
+                projectData = await getProjectById(projectId);
+                if (!projectData) {
+                    toast({ variant: 'destructive', title: 'Error', description: 'Project not found.' });
+                    router.push('/projects');
+                    return;
+                }
+                const fetchedTasks = await getTasksForProject(user.uid, projectData.id);
+                tasksData = fetchedTasks.filter(task => !task.ritualType);
             }
 
             if (!projectData) {
                 toast({ variant: 'destructive', title: 'Error', description: 'Project not found.' });
-                router.push('/projects/all');
+                router.push('/projects');
                 return;
             }
 
@@ -164,7 +167,7 @@ export function ProjectTasksView({ projectId }: { projectId: string }) {
                     description: item.description || '',
                     status: newStatus,
                     position: tasks.filter(t => t.status === newStatus).length,
-                    projectId: projectId === 'inbox' ? null : projectId,
+                    projectId: projectId === 'inbox' ? null : (project?.id || projectId),
                     stepId: item.id,
                     userId: user.uid,
                 };
@@ -501,7 +504,7 @@ export function ProjectTasksView({ projectId }: { projectId: string }) {
                 taskToEdit={taskToEdit}
                 projects={projects}
                 initialData={initialDialogData}
-                projectId={projectId}
+                projectId={project?.id || projectId}
             />
 
             <NewTaskDialog

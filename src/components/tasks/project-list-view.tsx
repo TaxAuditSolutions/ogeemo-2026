@@ -20,8 +20,10 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { OgeemoIcon, OgeemoInfoIcon } from '@/components/icons/ogeemo-icons';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { getProjectPath } from '@/lib/project-url';
+import { ProjectViewsHeader } from '@/components/projects/project-views-header';
+import { EditProjectDialog } from '@/components/projects/edit-project-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -144,6 +146,7 @@ export function ProjectListView() {
   // Bulk selection mode (hidden by default to keep table uncluttered, toggleable via Select)
   const [isSelectMode, setIsSelectMode] = useState(false);
   const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
+  const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
   const [isBulkDeleteAlertOpen, setIsBulkDeleteAlertOpen] = useState(false);
 
@@ -508,61 +511,7 @@ export function ProjectListView() {
   return (
     <>
       <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Clean Header matching Julie's Projects landing page */}
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-              <OgeemoIcon name="projects" className="h-8 w-8" framed={false} />
-            </div>
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Projects
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Compact view switcher preserving Project Board, Idea Board, and Help */}
-            <nav
-              aria-label="Project views"
-              className="inline-flex items-center rounded-xl border border-slate-200/85 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900 p-1"
-            >
-              <span className="rounded-lg bg-white dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.06)] whitespace-nowrap">
-                List
-              </span>
-              <Link
-                href="/project-status"
-                className="rounded-lg px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-400 transition-colors hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap"
-              >
-                Board
-              </Link>
-              <Link
-                href="/idea-board"
-                className="rounded-lg px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-400 transition-colors hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap"
-              >
-                Ideas
-              </Link>
-            </nav>
-
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 rounded-xl text-slate-500 hover:text-primary"
-            >
-              <Link href="/learn/guides/projects" aria-label="Project Management Guide">
-                <OgeemoInfoIcon className="h-4.5 w-4.5" />
-              </Link>
-            </Button>
-
-            <Button
-              asChild
-              className="h-10 rounded-xl px-4 text-sm font-medium whitespace-nowrap"
-            >
-              <Link href="/projects/create">
-                <Plus className="mr-1.5 h-4 w-4" /> New project
-              </Link>
-            </Button>
-          </div>
-        </header>
+        <ProjectViewsHeader activeView="list" />
 
         {/* Single-Row Filter Toolbar matching Julie's mockup */}
         <div className="flex flex-wrap items-center gap-2.5">
@@ -743,8 +692,10 @@ export function ProjectListView() {
                     </button>
                   </TableHead>
 
-                  <TableHead className="w-[76px] pr-4 text-right">
-                    <span className="sr-only">Actions</span>
+                  <TableHead className="w-[172px] py-3.5 pr-5 text-right">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                      Project Workspace
+                    </span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -950,32 +901,47 @@ export function ProjectListView() {
                                   <MoreHorizontal className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-52">
+                              <DropdownMenuContent align="end" className="w-56">
                                 <DropdownMenuItem asChild>
                                   <Link href={projectHref}>
-                                    <ListChecks className="mr-2 h-4 w-4" /> Open Project Workspace
-                                  </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                  <Link href={`${projectHref}?tab=notes-documents`}>
-                                    <FileText className="mr-2 h-4 w-4" /> Notes &amp; Documents
+                                    <OgeemoIcon name="projects" framed={false} className="mr-2 h-4 w-4 shrink-0" />
+                                    Open Project Workspace
                                   </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem asChild>
-                                  <Link href={`${projectHref}/tasks`}>
-                                    <ListChecks className="mr-2 h-4 w-4" /> Go to Project Board
+                                  <Link href={`${projectHref}?tab=tasks`}>
+                                    <OgeemoIcon name="to-do-list" framed={false} className="mr-2 h-4 w-4 shrink-0" />
+                                    Tasks &amp; assignments
                                   </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild>
-                                  <Link href={`/project-plan?projectId=${project.id}`}>
-                                    <Route className="mr-2 h-4 w-4" /> Open Project Planner
+                                  <Link href={`${projectHref}?tab=schedule`}>
+                                    <OgeemoIcon name="calendar" framed={false} className="mr-2 h-4 w-4 shrink-0" />
+                                    Schedule
                                   </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild>
-                                  <Link href={`${projectHref}/edit`}>
-                                    <Pencil className="mr-2 h-4 w-4" /> Edit Project Details
+                                  <Link href={`${projectHref}?tab=progress`}>
+                                    <OgeemoIcon name="project-status" framed={false} className="mr-2 h-4 w-4 shrink-0" />
+                                    Progress
                                   </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                  <Link href={`${projectHref}?tab=time`}>
+                                    <OgeemoIcon name="employee-time-log-report" framed={false} className="mr-2 h-4 w-4 shrink-0" />
+                                    Time &amp; work records
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                  <Link href={`${projectHref}?tab=notes-documents`}>
+                                    <OgeemoIcon name="user-notes" framed={false} className="mr-2 h-4 w-4 shrink-0" />
+                                    Notes &amp; documents
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onSelect={() => setProjectToEdit(project)}>
+                                  <Pencil className="mr-2 h-4 w-4" /> Edit Project Details
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onSelect={() => void handleCreateTemplate(project)}>
                                   <FilePlus2 className="mr-2 h-4 w-4" /> Save as Template
@@ -992,10 +958,11 @@ export function ProjectListView() {
 
                             <Link
                               href={projectHref}
-                              aria-label={`Open ${project.name}`}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg text-primary transition-transform duration-150 group-hover:translate-x-0.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                              aria-label={`Open ${project.name} Project Workspace`}
+                              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40 whitespace-nowrap shrink-0"
                             >
-                              <ChevronRight className="h-4 w-4" />
+                              <span className="hidden sm:inline">Open workspace</span>
+                              <ChevronRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                             </Link>
                           </div>
                         </TableCell>
@@ -1008,6 +975,23 @@ export function ProjectListView() {
           </div>
         </section>
       </div>
+
+      {/* Unified Edit Project Dialog */}
+      {projectToEdit && (
+        <EditProjectDialog
+          open={Boolean(projectToEdit)}
+          onOpenChange={(open) => {
+            if (!open) setProjectToEdit(null);
+          }}
+          project={projectToEdit}
+          contacts={contacts}
+          workers={workers}
+          onSaved={() => {
+            setProjectToEdit(null);
+            void loadData();
+          }}
+        />
+      )}
 
       {/* Single Delete Confirmation */}
       <AlertDialog open={!!projectToDelete} onOpenChange={(open) => { if (!open) setProjectToDelete(null); }}>

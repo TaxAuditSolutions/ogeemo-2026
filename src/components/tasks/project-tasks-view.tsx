@@ -59,7 +59,7 @@ import { addMinutes } from 'date-fns';
 
 export const ACTION_ITEMS_PROJECT_ID = 'inbox';
 
-export function ProjectTasksView({ projectId }: { projectId: string }) {
+export function ProjectTasksView({ projectId, embedded = false }: { projectId: string; embedded?: boolean }) {
     const [project, setProject] = useState<Project | null>(null);
     const [tasks, setTasks] = useState<TaskEvent[]>([]);
     const [projects, setProjects] = useState<Project[]>([]);
@@ -437,12 +437,19 @@ export function ProjectTasksView({ projectId }: { projectId: string }) {
 
     return (
         <>
-            <div className="w-full max-w-7xl text-center my-4 text-black">
-                <div className="inline-block bg-white p-2 border-2 border-black rounded-md">
-                    <h2 className="text-2xl font-bold">{project.name}</h2>
+            {!embedded && (
+                <div className="w-full max-w-7xl flex items-center justify-between gap-3 pt-1">
+                    <div className="min-w-0">
+                        <h2 className="truncate text-lg font-bold text-slate-900 dark:text-slate-100">
+                            {project.name}
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Drag tasks between columns or click + to add a task
+                        </p>
+                    </div>
                 </div>
-            </div>
-            <div className="w-full max-w-7xl flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 mt-4 text-black">
+            )}
+            <div className={cn("w-full flex-1 grid grid-cols-1 md:grid-cols-3 gap-4", embedded ? "mt-0" : "max-w-7xl mt-2")}>
                 <TaskColumn
                     status="todo"
                     tasks={tasksByStatus.todo}

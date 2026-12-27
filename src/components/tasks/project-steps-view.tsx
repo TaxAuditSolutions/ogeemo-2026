@@ -56,7 +56,7 @@ import { NewTaskDialog } from '@/components/tasks/NewTaskDialog';
 import { getContacts, type Contact } from '@/services/contact-service';
 import { archiveTask } from '@/services/archive-service';
 
-export default function ProjectStepsView({ projectId }: { projectId: string }) {
+export default function ProjectStepsView({ projectId, embedded = false }: { projectId: string; embedded?: boolean }) {
     const [project, setProject] = useState<Project | null>(null);
     const [steps, setSteps] = useState<Partial<ProjectStep>[]>([]);
     const [tasks, setTasks] = useState<TaskEvent[]>([]);
@@ -372,36 +372,51 @@ export default function ProjectStepsView({ projectId }: { projectId: string }) {
 
     return (
         <>
-            <div className="w-full max-w-4xl flex-1 flex flex-col">
-                <Card className="flex-1 flex flex-col">
-                     <CardHeader>
-                        <CardTitle>Project Plan</CardTitle>
-                        <CardDescription>Add steps to your plan. A task will be automatically created on your board for each step.</CardDescription>
+            <div className={cn("w-full flex-1 flex flex-col", embedded ? "max-w-none" : "max-w-4xl")}>
+                <Card className={cn(
+                    "flex-1 flex flex-col",
+                    embedded
+                        ? "border-0 shadow-none bg-transparent"
+                        : "rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-none"
+                )}>
+                     <CardHeader className={cn(embedded ? "px-1 pt-1 pb-4" : "pb-4")}>
+                        <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">Project Plan</CardTitle>
+                        <CardDescription className="text-xs text-slate-500 dark:text-slate-400">
+                            Add steps to your plan. A task will be automatically created on your board for each step.
+                        </CardDescription>
                          <div className="flex items-center gap-2 pt-2">
                             <Input
                                 placeholder="Add a new step to the plan..."
                                 value={newStepTitle}
                                 onChange={(e) => setNewStepTitle(e.target.value)}
                                 onKeyDown={(e) => { if (e.key === 'Enter') handleAddStep(); }}
+                                className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm"
                             />
-                            <Button onClick={handleAddStep}><Plus className="mr-2 h-4 w-4" /> Add</Button>
+                            <Button onClick={handleAddStep} className="h-10 rounded-xl px-4 whitespace-nowrap">
+                                <Plus className="mr-1.5 h-4 w-4" /> Add step
+                            </Button>
                         </div>
                     </CardHeader>
                     <ScrollArea className="flex-1">
-                        <CardContent className="space-y-2">
+                        <CardContent className={cn("space-y-2", embedded ? "px-1" : "")}>
                             {steps.length > 0 ? (
                                 steps.map((step, index) => (
                                     <DraggableStep key={step.id || index} step={step} index={index} moveStep={moveStep}>
-                                        <div className="flex items-center gap-2 p-2 rounded-md border bg-card group">
-                                            <GripVertical className="h-5 w-5 text-muted-foreground cursor-move" />
+                                        <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200/85 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 transition-colors hover:border-primary/40 hover:bg-white dark:hover:bg-slate-800/80 group">
+                                            <GripVertical className="h-4 w-4 text-slate-400 dark:text-slate-500 cursor-move shrink-0" />
+                                            <span className="text-xs font-semibold tabular-nums text-slate-400 dark:text-slate-500 w-5 shrink-0">
+                                                {index + 1}.
+                                            </span>
                                             {editingStepId === step.id ? (
-                                                <Input autoFocus value={editingStepText} onChange={e => setEditingStepText(e.target.value)} onBlur={handleUpdateStepTitle} onKeyDown={e => e.key === 'Enter' && handleUpdateStepTitle()} className="h-7" />
+                                                <Input autoFocus value={editingStepText} onChange={e => setEditingStepText(e.target.value)} onBlur={handleUpdateStepTitle} onKeyDown={e => e.key === 'Enter' && handleUpdateStepTitle()} className="h-8 text-sm" />
                                             ) : (
-                                                <button onClick={() => handleOpenStepDetails(step)} className="text-sm flex-1 text-left truncate hover:underline">{step.title}</button>
+                                                <button onClick={() => handleOpenStepDetails(step)} className="text-sm font-medium text-slate-900 dark:text-slate-100 flex-1 text-left truncate hover:text-primary transition-colors">
+                                                    {step.title}
+                                                </button>
                                             )}
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon" className="h-7 w-7">
+                                                    <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">
                                                         <MoreVertical className="h-4 w-4" />
                                                     </Button>
                                                 </DropdownMenuTrigger>
@@ -420,15 +435,15 @@ export default function ProjectStepsView({ projectId }: { projectId: string }) {
                                     </DraggableStep>
                                 ))
                             ) : (
-                                <div className="text-center text-muted-foreground p-8 border-2 border-dashed rounded-lg">
-                                    <p>No steps defined yet. Add one to start planning.</p>
+                                <div className="text-center text-sm text-slate-500 dark:text-slate-400 p-8 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+                                    <p>No steps defined yet. Add one above to start planning.</p>
                                 </div>
                             )}
                         </CardContent>
                     </ScrollArea>
-                    <CardFooter className="pt-4 justify-end">
-                        <Button onClick={handleSaveToTemplates}>
-                            <Save className="mr-2 h-4 w-4" /> Save to Templates
+                    <CardFooter className={cn("pt-4 justify-end border-t border-slate-100 dark:border-slate-800/80 mt-4", embedded ? "px-1 pb-0" : "")}>
+                        <Button variant="outline" onClick={handleSaveToTemplates} className="rounded-xl text-xs font-semibold">
+                            <Save className="mr-1.5 h-3.5 w-3.5" /> Save to Templates
                         </Button>
                     </CardFooter>
                 </Card>

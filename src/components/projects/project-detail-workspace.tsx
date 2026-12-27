@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { OgeemoIcon, type OgeemoIconName } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -40,13 +40,17 @@ import { cn } from '@/lib/utils';
 import { getProjectPath } from '@/lib/project-url';
 import { registerPageTrailLabel, replaceTrailPath } from '@/components/layout/last-page-back';
 
-const PROJECT_TABS: ReadonlyArray<{ id: ProjectDetailTabId; label: string }> = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'tasks', label: 'Tasks & Assignments' },
-  { id: 'schedule', label: 'Schedule' },
-  { id: 'progress', label: 'Progress' },
-  { id: 'time', label: 'Time & Work Records' },
-  { id: 'notes-documents', label: 'Notes & Documents' },
+const PROJECT_TABS: ReadonlyArray<{
+  id: ProjectDetailTabId;
+  label: string;
+  icon: OgeemoIconName;
+}> = [
+  { id: 'overview', label: 'Project overview', icon: 'projects' },
+  { id: 'tasks', label: 'Tasks & assignments', icon: 'to-do-list' },
+  { id: 'schedule', label: 'Schedule', icon: 'calendar' },
+  { id: 'progress', label: 'Progress', icon: 'project-status' },
+  { id: 'time', label: 'Time & work records', icon: 'employee-time-log-report' },
+  { id: 'notes-documents', label: 'Notes & documents', icon: 'user-notes' },
 ];
 
 const VALID_TAB_IDS = new Set<ProjectDetailTabId>(PROJECT_TABS.map((t) => t.id));
@@ -433,7 +437,9 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
           Projects
         </Link>
         <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-        <span className="truncate text-slate-500 dark:text-slate-400">{project.name}</span>
+        <span className="truncate text-slate-600 dark:text-slate-300">{project.name}</span>
+        <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+        <span className="whitespace-nowrap text-slate-400 dark:text-slate-500">Project Workspace</span>
       </nav>
 
       {/* Project Title Header */}
@@ -510,9 +516,13 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
         </div>
       </section>
 
-      {/* 6-Tab Underline Navigation */}
+      {/* 6-Tab Horizontal Icon Navigation */}
       <div className="mb-6 overflow-x-auto border-b border-slate-200/85 dark:border-slate-800">
-        <nav aria-label="Project sections" className="flex min-w-max items-center justify-between gap-6 sm:gap-8">
+        <nav
+          aria-label="Project workspace sections"
+          role="tablist"
+          className="flex min-w-max items-center justify-between gap-2 sm:gap-3"
+        >
           {PROJECT_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -523,13 +533,21 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
                 aria-selected={isActive}
                 onClick={() => handleSelectTab(tab.id)}
                 className={cn(
-                  'relative pb-3 text-sm transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none',
+                  'group relative inline-flex items-center gap-2 rounded-t-xl px-3 py-2.5 text-sm transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
                   isActive
-                    ? 'font-semibold text-primary'
-                    : 'font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100',
+                    ? 'bg-emerald-50/60 dark:bg-emerald-950/30 font-semibold text-primary'
+                    : 'font-medium text-slate-600 hover:bg-slate-50/90 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/40 dark:hover:text-slate-100',
                 )}
               >
-                {tab.label}
+                <OgeemoIcon
+                  name={tab.icon}
+                  framed={false}
+                  className={cn(
+                    'h-5 w-5 shrink-0 transition-transform duration-150',
+                    isActive ? 'scale-[1.04]' : 'opacity-90 group-hover:opacity-100',
+                  )}
+                />
+                <span>{tab.label}</span>
                 {isActive && (
                   <span
                     aria-hidden="true"
@@ -570,6 +588,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
             workTasks={workTasks}
             workers={workers}
             onNavigateTab={handleSelectTab}
+            onOpenEditProject={() => setIsEditDialogOpen(true)}
           />
         )}
 

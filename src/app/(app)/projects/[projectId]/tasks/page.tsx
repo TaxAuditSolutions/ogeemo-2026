@@ -25,13 +25,22 @@ export default function ProjectTaskBoardPage() {
 
     return (
         <div className="p-4 sm:p-6 space-y-4 flex flex-col items-center h-full">
-            <header className="w-full max-w-7xl flex justify-between items-center">
-                <Button asChild variant="outline">
-                    <Link href="/projects/all">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to Project List
-                    </Link>
-                </Button>
+            <header className="w-full max-w-7xl flex justify-between items-center gap-2">
+                <div className="flex items-center gap-2">
+                    <Button asChild variant="outline">
+                        <Link href="/projects/all">
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            Back to Project List
+                        </Link>
+                    </Button>
+                    {projectId !== 'inbox' && (
+                        <Button asChild variant="outline">
+                            <Link href={`/projects/${projectId}`}>
+                                Project Workspace
+                            </Link>
+                        </Button>
+                    )}
+                </div>
                 <div className="text-center">
                     <h1 className="text-4xl font-bold font-headline text-primary">Project Board</h1>
                 </div>

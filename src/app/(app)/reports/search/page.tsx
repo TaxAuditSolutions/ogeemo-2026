@@ -153,7 +153,7 @@ export default function AdvancedSearchPage() {
     } else if (item.resultType === 'Contact') {
         path = '/contacts';
     } else if (item.resultType === 'Project') {
-        path = `/projects/${item.id}/tasks`;
+        path = `/projects/${item.id}`;
     }
     
     if (path) {

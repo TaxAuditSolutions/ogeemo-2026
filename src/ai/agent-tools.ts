@@ -96,7 +96,7 @@ export async function searchGlobalHandler(
       projects.docs.forEach((doc: any) => {
         const name = doc.data()?.name;
         if (added < 10 && typeof name === 'string' && name.toLowerCase().includes(lower)) {
-          results.push({ type: 'Project', id: doc.id, label: name, href: `/projects/${doc.id}/tasks` });
+          results.push({ type: 'Project', id: doc.id, label: name, href: `/projects/${doc.id}` });
           added += 1;
         }
       });

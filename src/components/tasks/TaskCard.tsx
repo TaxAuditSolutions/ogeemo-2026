@@ -104,7 +104,7 @@ export function TaskCard({
                         <CalendarIcon className="mr-2 h-4 w-4" /> Schedule to Calendar
                     </DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => onAddToTodoList(task)}>
-                        <ListTodo className="mr-2 h-4 w-4" /> Add to To-Do List
+                        <ListTodo className="mr-2 h-4 w-4" /> Add to Tasks
                     </DropdownMenuItem>
                     {task.status !== 'done' && (
                         <DropdownMenuItem onSelect={() => onToggleComplete(task.id)}>

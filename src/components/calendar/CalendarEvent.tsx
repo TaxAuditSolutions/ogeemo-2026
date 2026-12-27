@@ -185,7 +185,7 @@ export function CalendarEvent({
         )}
         {event.projectId && (
           <DropdownMenuItem asChild>
-            <Link href={`/projects/${event.projectId}/tasks`}>
+            <Link href={`/projects/${event.projectId}`}>
               <Briefcase className="mr-2 h-4 w-4" /> Go to Project Workspace
             </Link>
           </DropdownMenuItem>

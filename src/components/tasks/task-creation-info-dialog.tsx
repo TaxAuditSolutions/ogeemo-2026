@@ -47,8 +47,8 @@ export function TaskCreationInfoDialog({ isOpen, onOpenChange }: TaskCreationInf
             <InfoItem icon={Briefcase} title="Project Task Boards">
                 When viewing a specific project's task board, clicking "Add Task" creates a new task that is automatically linked to that project.
             </InfoItem>
-             <InfoItem icon={ListTodo} title="To-Do List">
-                Items from your simple <Link href="/to-do" className="text-primary hover:underline">To-Do List</Link> can be converted into full-fledged tasks by selecting "Schedule to calendar" from their menu. This sends them to the Task & Activity Manager.
+             <InfoItem icon={ListTodo} title="Tasks">
+                Items from your <Link href="/to-do" className="text-primary hover:underline">Tasks</Link> board can be scheduled onto your calendar by selecting "Schedule to calendar" from their menu. This sends them to the Task &amp; Activity Manager.
             </InfoItem>
             <InfoItem icon={Lightbulb} title="Idea Board">
                 Similarly, ideas from your <Link href="/idea-board" className="text-primary hover:underline">Idea Board</Link> can be scheduled to your calendar, which also uses the Task & Activity Manager to create a formal task.

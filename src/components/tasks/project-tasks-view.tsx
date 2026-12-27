@@ -394,9 +394,9 @@ export function ProjectTasksView({ projectId }: { projectId: string }) {
                 projectId: null,
             };
             await addTask(newTaskData);
-            toast({ title: "Added to To-Do List", description: `A new entry for "${task.title}" has been created.` });
+            toast({ title: "Added to Tasks", description: `A new entry for "${task.title}" has been created.` });
         } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Failed to add to To-Do List', description: error.message });
+            toast({ variant: 'destructive', title: 'Failed to add to Tasks', description: error.message });
         }
     };
 

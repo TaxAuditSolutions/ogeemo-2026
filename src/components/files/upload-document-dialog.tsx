@@ -58,6 +58,7 @@ interface UploadDocumentDialogProps {
   contacts?: Contact[];
   projects?: Project[];
   defaultContactId?: string;
+  defaultProjectId?: string;
   onFileUploaded: (file: FileItem) => void;
 }
 
@@ -96,6 +97,7 @@ export function UploadDocumentDialog({
   contacts = [],
   projects = [],
   defaultContactId,
+  defaultProjectId,
   onFileUploaded,
 }: UploadDocumentDialogProps) {
   const { user, accessToken, connectGoogleWorkspace, clearGoogleAccessToken } = useAuth();
@@ -109,7 +111,7 @@ export function UploadDocumentDialog({
   const [category, setCategory] = useState<DocumentCategory>('Document');
   const [targetFolderId, setTargetFolderId] = useState<string>(defaultFolderId || 'all');
   const [relatedContactId, setRelatedContactId] = useState<string>(defaultContactId || 'none');
-  const [relatedProjectId, setRelatedProjectId] = useState<string>('none');
+  const [relatedProjectId, setRelatedProjectId] = useState<string>(defaultProjectId || 'none');
   const [version, setVersion] = useState('v01');
   const [useStandardizedNaming, setUseStandardizedNaming] = useState(true);
   const [placeInLinkedDriveFolder, setPlaceInLinkedDriveFolder] = useState(true);
@@ -135,13 +137,13 @@ export function UploadDocumentDialog({
         contacts.find((c) => c.documentFolderId && c.documentFolderId === defaultFolderId)?.id ||
         'none';
       setRelatedContactId(inferredContact);
-      setRelatedProjectId('none');
+      setRelatedProjectId(defaultProjectId || 'none');
       setVersion('v01');
       setUseStandardizedNaming(true);
       setPlaceInLinkedDriveFolder(true);
       setNotice(null);
     }
-  }, [open, accessToken, defaultFolderId, defaultContactId, contacts]);
+  }, [open, accessToken, defaultFolderId, defaultContactId, defaultProjectId, contacts]);
 
   const resolvedOgeemoFolder = useMemo(() => {
     if (targetFolderId && targetFolderId !== 'all') {

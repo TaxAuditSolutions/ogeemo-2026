@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { ProjectViewsHeader } from '@/components/projects/project-views-header';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
@@ -205,50 +206,27 @@ export function IdeaListView() {
 
   return (
     <>
-      <div className="p-4 sm:p-6 flex flex-col h-full items-center max-w-6xl mx-auto">
-        <header className="print:hidden flex flex-wrap items-start justify-between gap-4 mb-6 w-full max-w-2xl">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl border bg-white p-1.5 shadow-xs">
-              <OgeemoIcon name="idea-board" className="h-9 w-9" framed={false} />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold font-headline text-primary">Idea Board</h1>
-              <p className="text-muted-foreground">A simple place to quickly capture your ideas.</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild>
-              <Link href="/idea-board/organize">
-                Organize Ideas
-              </Link>
+      <div className="mx-auto flex min-h-full w-full max-w-[1320px] flex-col space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+        <ProjectViewsHeader
+          activeView="ideas"
+          extraAction={
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-sm font-medium whitespace-nowrap"
+            >
+              <Link href="/idea-board/organize">Organize Ideas</Link>
             </Button>
-            <Button asChild variant="outline">
-              <Link href="/to-do">
-                <ArrowLeft className="mr-2 h-4 w-4" /> Back to Tasks
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/projects">
-                <ArrowLeft className="mr-2 h-4 w-4" /> Back to Projects
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="icon">
-              <Link href="/action-manager" aria-label="Close Idea Board">
-                <X className="h-5 w-5" />
-              </Link>
-            </Button>
-          </div>
-        </header>
+          }
+        />
 
-        <Card className="w-full max-w-2xl">
-            <CardHeader className="bg-primary/5 border-b">
-                <CardTitle className="text-base">My Ideas</CardTitle>
+        <Card className="mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 bg-[#f4f7f5] dark:bg-slate-800/60 px-5 py-4">
+                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">My Ideas</CardTitle>
                 {!showNewIdeaCard && (
-                    <div className="pt-2">
-                        <Button onClick={() => setShowNewIdeaCard(true)}>
-                            <Plus className="mr-2 h-4 w-4" /> Record New Idea
-                        </Button>
-                    </div>
+                    <Button size="sm" className="h-9 rounded-xl" onClick={() => setShowNewIdeaCard(true)}>
+                        <Plus className="mr-1.5 h-4 w-4" /> Record New Idea
+                    </Button>
                 )}
             </CardHeader>
             <CardContent>

@@ -1,267 +1,300 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDrop } from 'react-dnd';
-import { LoaderCircle, Edit, Trash2, Plus } from 'lucide-react';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { LoaderCircle } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
-import { getProjects, updateProject, deleteProject, getTasksForProject, addProject, type Project, type ProjectStatus } from '@/services/project-service';
+import {
+  getProjects,
+  updateProject,
+  deleteProject,
+  getTasksForProject,
+  type Project,
+  type ProjectStatus,
+} from '@/services/project-service';
 import { getContacts, type Contact } from '@/services/contact-service';
+import { getWorkers, type Worker } from '@/services/payroll-service';
 import { DraggableProjectCard, ItemTypes } from '@/components/dashboard/DraggableProjectCard';
-import { cn } from '@/lib/utils';
+import { ProjectViewsHeader } from '@/components/projects/project-views-header';
+import { EditProjectDialog } from '@/components/projects/edit-project-dialog';
 import { getProjectPath } from '@/lib/project-url';
-import { ProjectManagementHeader } from '@/components/tasks/ProjectManagementHeader';
-import { NewTaskDialog } from '../tasks/NewTaskDialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
-import { type Event as TaskEvent } from '@/types/calendar';
-import { Button } from '../ui/button';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '../ui/alert-dialog';
 
 const statusColumns: ProjectStatus[] = ['planning', 'active', 'on-hold', 'completed'];
 
 const statusTitles: Record<ProjectStatus, string> = {
-    planning: 'In Planning',
-    active: 'Active',
-    'on-hold': 'On Hold',
-    completed: 'Completed',
+  planning: 'Planning',
+  active: 'Active',
+  'on-hold': 'On hold',
+  completed: 'Completed',
 };
 
-const ProjectColumn = ({ title, status, projects, clientMap, onDrop, onEdit, onDelete }: { title: string; status: ProjectStatus; projects: Project[]; clientMap: Map<string, string>; onDrop: (item: Project, targetStatus: ProjectStatus) => void; onEdit?: (project: Project) => void; onDelete?: (project: Project) => void; }) => {
-    const [{ isOver, canDrop }, drop] = useDrop(() => ({
-        accept: ItemTypes.PROJECT_CARD,
-        drop: (item: Project) => onDrop(item, status),
-        collect: (monitor) => ({
-            isOver: monitor.isOver(),
-            canDrop: monitor.canDrop(),
-        }),
-    }));
+const statusHeaderAccent: Record<ProjectStatus, string> = {
+  planning: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  active: 'bg-emerald-50 text-primary dark:bg-emerald-950/60 dark:text-emerald-300',
+  'on-hold': 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300',
+  completed: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+};
 
-    const router = useRouter();
+const ProjectColumn = ({
+  title,
+  status,
+  projects,
+  clientMap,
+  onDrop,
+  onEdit,
+  onDelete,
+}: {
+  title: string;
+  status: ProjectStatus;
+  projects: Project[];
+  clientMap: Map<string, string>;
+  onDrop: (item: Project, targetStatus: ProjectStatus) => void;
+  onEdit: (project: Project) => void;
+  onDelete: (project: Project) => void;
+}) => {
+  const [{ isOver, canDrop }, drop] = useDrop(() => ({
+    accept: ItemTypes.PROJECT_CARD,
+    drop: (item: Project) => onDrop(item, status),
+    collect: (monitor) => ({
+      isOver: monitor.isOver(),
+      canDrop: monitor.canDrop(),
+    }),
+  }));
 
-    const handleCardClick = (project: Project) => {
-        router.push(getProjectPath(project));
-    };
+  const router = useRouter();
 
-    return (
-        <Card ref={(node) => { drop(node); }} className={cn("flex flex-col", isOver && canDrop && "bg-primary/10")}>
-            <CardHeader className="text-center">
-                <CardTitle>{title} ({projects.length})</CardTitle>
-            </CardHeader>
-            <CardContent className="flex-1 space-y-2 p-2">
-                {projects.map((project, index) => (
-                    <DraggableProjectCard
-                        key={project.id}
-                        project={project}
-                        clientName={clientMap.get(project.contactId || '') || 'No Client'}
-                        index={index}
-                        status={status}
-                        moveCard={() => {}} // Simple drag and drop between columns, no reordering within
-                        onClick={() => handleCardClick(project)}
-                        onEdit={onEdit && status === 'planning' ? () => onEdit(project) : undefined}
-                        onDelete={onDelete && status === 'planning' ? () => onDelete(project) : undefined}
-                    />
-                ))}
-            </CardContent>
-        </Card>
-    );
+  const handleCardClick = (project: Project) => {
+    router.push(getProjectPath(project));
+  };
+
+  return (
+    <section
+      ref={(node) => {
+        drop(node);
+      }}
+      className={cn(
+        'flex min-h-[340px] flex-col rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-3 transition-colors',
+        isOver && canDrop && 'border-primary/50 bg-emerald-50/50 dark:bg-emerald-950/25',
+      )}
+    >
+      <div className="mb-3 flex items-center justify-between gap-2 px-1">
+        <span
+          className={cn(
+            'inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold',
+            statusHeaderAccent[status],
+          )}
+        >
+          {title}
+        </span>
+        <span className="text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+          {projects.length}
+        </span>
+      </div>
+
+      <div className="flex-1 space-y-2.5">
+        {projects.length === 0 ? (
+          <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-3 text-center text-xs text-slate-400 dark:text-slate-500">
+            Drop a project here
+          </div>
+        ) : (
+          projects.map((project, index) => (
+            <DraggableProjectCard
+              key={project.id}
+              project={project}
+              clientName={clientMap.get(project.contactId || project.clientId || '') || 'No customer'}
+              index={index}
+              status={status}
+              moveCard={() => {}}
+              onClick={() => handleCardClick(project)}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          ))
+        )}
+      </div>
+    </section>
+  );
 };
 
 export function ProjectStatusView() {
-    const [projects, setProjects] = useState<Project[]>([]);
-    const [contacts, setContacts] = useState<Contact[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
-    const [isFormOpen, setIsFormOpen] = useState(false);
-    const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [workers, setWorkers] = useState<Worker[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
-    const { user } = useAuth();
-    const { toast } = useToast();
-    const router = useRouter();
+  const { user } = useAuth();
+  const { toast } = useToast();
 
-    const loadData = useCallback(async () => {
-        if (!user) {
-            setIsLoading(false);
-            return;
-        }
-        setIsLoading(true);
-        try {
-            const [fetchedProjects, fetchedContacts] = await Promise.all([
-                getProjects(user.uid),
-                getContacts(), // Synchronized Directory
-            ]);
-            setProjects(fetchedProjects);
-            setContacts(fetchedContacts);
-        } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Failed to load data', description: error.message });
-        } finally {
-            setIsLoading(false);
-        }
-    }, [user, toast]);
-
-    useEffect(() => {
-        loadData();
-    }, [loadData]);
-
-    const clientMap = useMemo(() => {
-        return new Map(contacts.map(c => [c.id, c.name]));
-    }, [contacts]);
-
-    const projectsByStatus = useMemo(() => {
-        const grouped: Record<ProjectStatus, Project[]> = {
-            planning: [],
-            active: [],
-            'on-hold': [],
-            completed: [],
-        };
-        projects.forEach(p => {
-            const status = p.status || 'planning';
-            if (grouped[status]) {
-                grouped[status].push(p);
-            }
-        });
-        return grouped;
-    }, [projects]);
-    
-    const handleDropProject = useCallback(async (project: Project, newStatus: ProjectStatus) => {
-        if (project.status === newStatus) return;
-
-        const originalProjects = projects;
-        const updatedProjects = projects.map(p => 
-            p.id === project.id ? { ...p, status: newStatus } : p
-        );
-        setProjects(updatedProjects);
-
-        try {
-            await updateProject(project.id, { status: newStatus });
-            toast({
-                title: 'Project Status Updated',
-                description: `"${project.name}" moved to ${statusTitles[newStatus]}.`
-            });
-        } catch (error: any) {
-            setProjects(originalProjects); // Revert on failure
-            toast({ variant: 'destructive', title: 'Update Failed', description: error.message });
-        }
-    }, [projects, toast]);
-
-    const handleEditProject = (project: Project) => {
-        setProjectToEdit(project);
-        setIsFormOpen(true);
-    };
-
-    const handleConfirmDelete = async () => {
-        if (!projectToDelete || !user) return;
-        try {
-            const tasksToDelete = await getTasksForProject(user.uid, projectToDelete.id);
-            await deleteProject(projectToDelete.id, tasksToDelete.map(t => t.id));
-            setProjects(prev => prev.filter(p => p.id !== projectToDelete.id));
-            toast({ title: 'Project Deleted' });
-        } catch (error: any) {
-             toast({ variant: 'destructive', title: 'Failed to delete project', description: error.message });
-        } finally {
-            setProjectToDelete(null);
-        }
-    };
-
-    const handleProjectUpdated = async (updatedProject: Project) => {
-        setIsFormOpen(false);
-        setProjectToEdit(null);
-        try {
-            const { id, userId, createdAt, ...dataToUpdate } = updatedProject;
-            await updateProject(id, dataToUpdate);
-            toast({ title: 'Project Updated' });
-            loadData();
-        } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Update Failed', description: error.message });
-        }
-    };
-
-    const handleProjectCreated = async (projectData: Omit<Project, 'id' | 'createdAt' | 'userId'>, tasks: []) => {
-        if (!user) return;
-        try {
-            const newProject = await addProject({ ...projectData, status: 'planning', userId: user.uid, createdAt: new Date() });
-            toast({ title: "Project Created", description: `"${newProject.name}" has been successfully created.` });
-            router.push(getProjectPath(newProject));
-        } catch (error: any) {
-            toast({ variant: "destructive", title: "Failed to create project", description: error.message });
-        } finally {
-            setIsFormOpen(false);
-        }
-    };
-    
-    if (isLoading) {
-        return (
-            <div className="flex h-full w-full items-center justify-center p-4">
-                <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
-            </div>
-        );
+  const loadData = useCallback(async () => {
+    if (!user) {
+      setIsLoading(false);
+      return;
     }
-    
-    return (
-        <>
-            <div className="p-4 sm:p-6 flex flex-col h-full items-center text-black">
-                <header className="text-center mb-6">
-                    <h1 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-3">
-                        <OgeemoIcon name="project-status" className="h-10 w-10" />
-                        Project Board
-                    </h1>
-                    <p className="text-muted-foreground max-w-2xl mx-auto">
-                        Drag and drop projects to update their status.
-                    </p>
-                </header>
-                
-                <div className="flex items-center gap-4">
-                    <ProjectManagementHeader />
-                    <Button onClick={() => { setProjectToEdit(null); setIsFormOpen(true); }}>
-                        <Plus className="mr-2 h-4 w-4" /> New Project
-                    </Button>
-                </div>
+    setIsLoading(true);
+    try {
+      const [fetchedProjects, fetchedContacts, fetchedWorkers] = await Promise.all([
+        getProjects(user.uid),
+        getContacts(user.uid),
+        getWorkers(user.uid).catch(() => []),
+      ]);
+      setProjects(fetchedProjects);
+      setContacts(fetchedContacts);
+      setWorkers(fetchedWorkers);
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Failed to load projects', description: error.message });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [user, toast]);
 
-                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-7xl mt-4">
-                    {statusColumns.map(status => (
-                        <ProjectColumn
-                            key={status}
-                            title={statusTitles[status]}
-                            status={status}
-                            projects={projectsByStatus[status]}
-                            clientMap={clientMap}
-                            onDrop={handleDropProject}
-                            onEdit={handleEditProject}
-                            onDelete={setProjectToDelete}
-                        />
-                    ))}
-                </div>
-            </div>
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
-            <NewTaskDialog
-                isOpen={isFormOpen}
-                onOpenChange={(open) => {
-                    setIsFormOpen(open);
-                    if (!open) {
-                        setProjectToEdit(null);
-                    }
-                }}
-                onProjectCreate={handleProjectCreated}
-                onProjectUpdate={handleProjectUpdated}
-                contacts={contacts}
-                projectToEdit={projectToEdit}
-            />
-
-            <AlertDialog open={!!projectToDelete} onOpenChange={() => setProjectToDelete(null)}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                        <AlertDialogDescription>This will permanently delete the project "{projectToDelete?.name}" and all associated tasks. This cannot be undone.</AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
-        </>
+  const clientMap = useMemo(() => {
+    return new Map(
+      contacts.map((c) => [c.id, c.businessName?.trim() || c.name || 'Unnamed contact']),
     );
+  }, [contacts]);
+
+  const projectsByStatus = useMemo(() => {
+    const grouped: Record<ProjectStatus, Project[]> = {
+      planning: [],
+      active: [],
+      'on-hold': [],
+      completed: [],
+    };
+    projects.forEach((p) => {
+      const status = p.status || 'planning';
+      if (grouped[status]) {
+        grouped[status].push(p);
+      }
+    });
+    return grouped;
+  }, [projects]);
+
+  const handleDropProject = useCallback(
+    async (project: Project, newStatus: ProjectStatus) => {
+      if (project.status === newStatus) return;
+
+      const originalProjects = [...projects];
+      setProjects((prev) =>
+        prev.map((p) => (p.id === project.id ? { ...p, status: newStatus } : p)),
+      );
+
+      try {
+        await updateProject(project.id, { status: newStatus });
+        toast({
+          title: 'Project Status Updated',
+          description: `"${project.name}" moved to ${statusTitles[newStatus]}.`,
+        });
+      } catch (error: any) {
+        setProjects(originalProjects);
+        toast({ variant: 'destructive', title: 'Update Failed', description: error.message });
+      }
+    },
+    [projects, toast],
+  );
+
+  const handleConfirmDelete = async () => {
+    if (!projectToDelete) return;
+    try {
+      const tasksToDelete = await getTasksForProject(user?.uid, projectToDelete.id);
+      await deleteProject(
+        projectToDelete.id,
+        tasksToDelete.map((t) => t.id),
+      );
+      setProjects((prev) => prev.filter((p) => p.id !== projectToDelete.id));
+      toast({ title: 'Project Deleted' });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Failed to delete project', description: error.message });
+    } finally {
+      setProjectToDelete(null);
+    }
+  };
+
+  return (
+    <>
+      <div className="mx-auto flex min-h-full w-full max-w-[1320px] flex-col space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+        <ProjectViewsHeader activeView="board" />
+
+        {isLoading ? (
+          <div className="flex flex-1 items-center justify-center py-20">
+            <LoaderCircle className="h-9 w-9 animate-spin text-primary" />
+          </div>
+        ) : (
+          <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {statusColumns.map((status) => (
+              <ProjectColumn
+                key={status}
+                title={statusTitles[status]}
+                status={status}
+                projects={projectsByStatus[status]}
+                clientMap={clientMap}
+                onDrop={handleDropProject}
+                onEdit={(p) => setProjectToEdit(p)}
+                onDelete={(p) => setProjectToDelete(p)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {projectToEdit && (
+        <EditProjectDialog
+          open={Boolean(projectToEdit)}
+          onOpenChange={(open) => {
+            if (!open) setProjectToEdit(null);
+          }}
+          project={projectToEdit}
+          contacts={contacts}
+          workers={workers}
+          onSaved={() => {
+            setProjectToEdit(null);
+            void loadData();
+          }}
+        />
+      )}
+
+      <AlertDialog
+        open={!!projectToDelete}
+        onOpenChange={(open) => {
+          if (!open) setProjectToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete project?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete &ldquo;{projectToDelete?.name}&rdquo; and all associated tasks. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-destructive hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
 }

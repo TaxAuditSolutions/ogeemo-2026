@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { format, isBefore, startOfDay } from 'date-fns';
 import {
@@ -117,9 +118,13 @@ export function ProjectOverviewTab({
   const completedSteps = steps.filter((s) => s.isCompleted).length;
 
   const progressPercent = useMemo(() => {
-    const total = workTasks.length + steps.length;
-    if (total === 0) return 0;
-    return Math.round(((completedTasks + completedSteps) / total) * 100);
+    if (workTasks.length > 0) {
+      return Math.round((completedTasks / workTasks.length) * 100);
+    }
+    if (steps.length > 0) {
+      return Math.round((completedSteps / steps.length) * 100);
+    }
+    return 0;
   }, [workTasks.length, steps.length, completedTasks, completedSteps]);
 
   const recentNotes = notes.slice(0, 3);
@@ -153,7 +158,9 @@ export function ProjectOverviewTab({
             {progressPercent}%
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {completedSteps} of {steps.length} planned steps
+            {workTasks.length > 0
+              ? `${completedTasks} of ${workTasks.length} ${workTasks.length === 1 ? 'task' : 'tasks'}${steps.length > 0 ? ` · ${completedSteps}/${steps.length} steps` : ''}`
+              : `${completedSteps} of ${steps.length} planned ${steps.length === 1 ? 'step' : 'steps'}`}
           </p>
         </button>
 
@@ -258,9 +265,13 @@ export function ProjectOverviewTab({
                 {openTasks.slice(0, 5).map((task) => {
                   const due = toValidDate(task.dueDate || task.start);
                   return (
-                    <div key={task.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <Link
+                      key={task.id}
+                      href={`/event-manager?eventId=${task.id}`}
+                      className="group -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                    >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
                           {task.title}
                         </p>
                         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -268,16 +279,8 @@ export function ProjectOverviewTab({
                           {due ? ` · ${format(due, 'MMM d, yyyy')}` : ''}
                         </p>
                       </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onNavigateTab('tasks')}
-                        className="h-8 px-2 text-primary"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                    </Link>
                   );
                 })}
               </div>
@@ -444,9 +447,9 @@ export function ProjectTasksAssignmentsTab({
 
       <div className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         {viewMode === 'board' ? (
-          <ProjectTasksView projectId={projectId} />
+          <ProjectTasksView projectId={projectId} embedded />
         ) : (
-          <ProjectStepsView projectId={projectId} />
+          <ProjectStepsView projectId={projectId} embedded />
         )}
       </div>
     </div>
@@ -461,6 +464,7 @@ interface ProjectScheduleTabProps {
   workTasks: TaskEvent[];
   workers: Worker[];
   onNavigateTab: (tab: ProjectDetailTabId) => void;
+  onOpenEditProject?: () => void;
 }
 
 export function ProjectScheduleTab({
@@ -468,13 +472,16 @@ export function ProjectScheduleTab({
   workTasks,
   workers,
   onNavigateTab,
+  onOpenEditProject,
 }: ProjectScheduleTabProps) {
+  const router = useRouter();
   const workerNameById = useMemo(() => new Map(workers.map((w) => [w.id, w.name])), [workers]);
   const today = startOfDay(new Date());
 
   const scheduleItems = useMemo(() => {
     const items: Array<{
       id: string;
+      taskId?: string;
       title: string;
       kind: 'Task' | 'Step' | 'Milestone';
       date: Date;
@@ -491,6 +498,7 @@ export function ProjectScheduleTab({
       const isDone = task.status === 'done';
       items.push({
         id: `task-${task.id}`,
+        taskId: task.id,
         title: task.title,
         kind: 'Task',
         date: target,
@@ -607,35 +615,54 @@ export function ProjectScheduleTab({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {scheduleItems.map((item) => (
-                <TableRow key={item.id} className="border-b border-slate-100 dark:border-slate-800/80">
-                  <TableCell className="py-3 pl-5 text-xs font-medium tabular-nums whitespace-nowrap text-slate-700 dark:text-slate-300">
-                    {format(item.date, 'MMM d, yyyy')}
-                  </TableCell>
-                  <TableCell className="py-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    {item.title}
-                  </TableCell>
-                  <TableCell className="py-3 text-xs text-slate-500 dark:text-slate-400">
-                    {item.kind}
-                  </TableCell>
-                  <TableCell className="py-3 text-xs text-slate-600 dark:text-slate-400">
-                    {item.assignee || '—'}
-                  </TableCell>
-                  <TableCell className="py-3 pr-5 text-right text-xs font-medium whitespace-nowrap">
-                    <span
-                      className={cn(
-                        item.isDone
-                          ? 'text-primary'
-                          : item.isOverdue
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-slate-600 dark:text-slate-400',
-                      )}
-                    >
-                      {item.isOverdue ? `${item.statusLabel} · Overdue` : item.statusLabel}
-                    </span>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {scheduleItems.map((item) => {
+                const handleOpenItem = () => {
+                  if (item.kind === 'Task' && item.taskId) {
+                    router.push(`/event-manager?eventId=${item.taskId}`);
+                  } else if (item.kind === 'Step') {
+                    onNavigateTab('tasks');
+                  } else if (item.kind === 'Milestone') {
+                    onOpenEditProject?.();
+                  }
+                };
+
+                return (
+                  <TableRow
+                    key={item.id}
+                    onClick={handleOpenItem}
+                    className="group cursor-pointer border-b border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                  >
+                    <TableCell className="py-3 pl-5 text-xs font-medium tabular-nums whitespace-nowrap text-slate-700 dark:text-slate-300">
+                      {format(item.date, 'MMM d, yyyy')}
+                    </TableCell>
+                    <TableCell className="py-3 text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                      {item.title}
+                    </TableCell>
+                    <TableCell className="py-3 text-xs text-slate-500 dark:text-slate-400">
+                      {item.kind}
+                    </TableCell>
+                    <TableCell className="py-3 text-xs text-slate-600 dark:text-slate-400">
+                      {item.assignee || '—'}
+                    </TableCell>
+                    <TableCell className="py-3 pr-5 text-right text-xs font-medium whitespace-nowrap">
+                      <span className="inline-flex items-center justify-end gap-1.5">
+                        <span
+                          className={cn(
+                            item.isDone
+                              ? 'text-primary'
+                              : item.isOverdue
+                                ? 'text-rose-600 dark:text-rose-400'
+                                : 'text-slate-600 dark:text-slate-400',
+                          )}
+                        >
+                          {item.isOverdue ? `${item.statusLabel} · Overdue` : item.statusLabel}
+                        </span>
+                        <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary dark:text-slate-600" />
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>

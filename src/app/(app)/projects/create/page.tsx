@@ -210,7 +210,7 @@ function ProjectCreateForm() {
           steps: templateSteps,
         });
         toast({ title: 'Project Created', description: `"${projectName}" has been added.` });
-        router.push(`/project-plan?projectId=${newProject.id}`);
+        router.push(`/projects/${newProject.id}`);
       }
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Save Failed', description: error.message });

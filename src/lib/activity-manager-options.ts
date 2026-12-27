@@ -159,8 +159,9 @@ export function buildFileNotePayload(input: {
     return { ok: false, error: 'Enter a subject for the file note.' };
   }
   const contactId = input.contactId?.trim() || null;
-  if (!contactId) {
-    return { ok: false, error: 'Select the client this file note belongs to.' };
+  const projectId = input.projectId && input.projectId !== 'inbox' ? input.projectId.trim() : null;
+  if (!contactId && !projectId) {
+    return { ok: false, error: 'Select a client or project this file note belongs to.' };
   }
   const description = input.note.trim();
   if (!description) {
@@ -173,7 +174,7 @@ export function buildFileNotePayload(input: {
       title,
       description,
       contactId,
-      projectId: input.projectId && input.projectId !== 'inbox' ? input.projectId : null,
+      projectId,
       workerId: input.workerId || input.userId,
       userId: input.userId,
       activityType: 'note' as ActivityType,

@@ -354,9 +354,9 @@ export default function ProjectStepsView({ projectId }: { projectId: string }) {
                 projectId: null,
             };
             await addTask(newTaskData);
-            toast({ title: "Added to To-Do List", description: `A new entry for "${step.title}" has been created.`});
+            toast({ title: "Added to Tasks", description: `A new entry for "${step.title}" has been created.`});
         } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Failed to add to To-Do List', description: error.message });
+            toast({ variant: 'destructive', title: 'Failed to add to Tasks', description: error.message });
         }
     };
 
@@ -410,7 +410,7 @@ export default function ProjectStepsView({ projectId }: { projectId: string }) {
                                                     <DropdownMenuItem onSelect={() => handleStartEditStep(step)}><Edit className="mr-2 h-4 w-4" /> Rename</DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem onSelect={() => handleScheduleStep(step)}><CalendarIcon className="mr-2 h-4 w-4" /> Schedule to Calendar</DropdownMenuItem>
-                                                    <DropdownMenuItem onSelect={() => handleAddToTodoList(step)}><ListTodo className="mr-2 h-4 w-4" /> Add to To-Do List</DropdownMenuItem>
+                                                    <DropdownMenuItem onSelect={() => handleAddToTodoList(step)}><ListTodo className="mr-2 h-4 w-4" /> Add to Tasks</DropdownMenuItem>
                                                     <DropdownMenuItem onSelect={() => handleArchiveStep(step)}><Archive className="mr-2 h-4 w-4" /> Archive</DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem onSelect={() => handleDeleteStepClick(step)} className="text-destructive"><Trash2 className="mr-2 h-4 w-4" /> Delete Step</DropdownMenuItem>

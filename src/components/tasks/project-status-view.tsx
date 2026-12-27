@@ -42,7 +42,7 @@ const ProjectColumn = ({ title, status, projects, clientMap, onDrop, onEdit, onD
     const router = useRouter();
 
     const handleCardClick = (project: Project) => {
-        router.push(`/projects/${project.id}/tasks`);
+        router.push(`/projects/${project.id}`);
     };
 
     return (
@@ -183,7 +183,7 @@ export function ProjectStatusView() {
         try {
             const newProject = await addProject({ ...projectData, status: 'planning', userId: user.uid, createdAt: new Date() });
             toast({ title: "Project Created", description: `"${newProject.name}" has been successfully created.` });
-            router.push(`/projects/${newProject.id}/tasks`);
+            router.push(`/projects/${newProject.id}`);
         } catch (error: any) {
             toast({ variant: "destructive", title: "Failed to create project", description: error.message });
         } finally {

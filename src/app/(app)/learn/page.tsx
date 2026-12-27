@@ -64,10 +64,10 @@ const LEARN_STEPS: LearnStep[] = [
     icon: OGEEMO_ICONS['calendar'],
     title: 'Time, tasks & meetings',
     description:
-      'The Calendar, To-Do list, and Activity Manager keep your day moving — schedule, track, and never lose a follow-up.',
+      'The Calendar, Tasks, and Activity Manager keep your day moving — schedule, track, and never lose a follow-up.',
     links: [
       { label: 'Open the Calendar', href: '/calendar' },
-      { label: 'Open To-Do', href: '/to-do' },
+      { label: 'Open Tasks', href: '/to-do' },
     ],
   },
   {

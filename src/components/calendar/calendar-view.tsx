@@ -1116,7 +1116,7 @@ export function CalendarView() {
                 <DropdownMenuItem asChild>
                   <Link href="/to-do" className="flex items-center gap-2 cursor-pointer">
                     <OgeemoIcon name="to-do-list" className="h-4 w-4" />
-                    <span>To-Do List</span>
+                    <span>Tasks</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

@@ -794,7 +794,7 @@ export function ClientRecordView() {
             {projects.map((project) => (
               <Link
                 key={project.id}
-                href={`/projects/${project.id}/tasks`}
+                href={`/projects/${project.id}`}
                 className="group flex items-center gap-3 rounded-md border p-3 transition-colors hover:border-primary hover:bg-muted/60"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white p-1">

@@ -220,7 +220,7 @@ export function NewTaskDialog({
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="unassigned">
-                              Unassigned Tasks / To-Do List
+                              Unassigned Tasks
                             </SelectItem>
                             {projects.map(p => (
                               <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>

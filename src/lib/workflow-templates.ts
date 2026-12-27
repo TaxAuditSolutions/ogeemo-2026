@@ -89,7 +89,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         name: 'Virtual Assistant',
         blurb: 'Admin support: requests, agendas, follow-ups, receipts and time.',
         items: [
-            item('/to-do', 'To-Do List'),
+            item('/to-do', 'Tasks'),
             item('/calendar', 'Calendar'),
             item('/crm/plan', 'CRM Hub'),
             item('/event-manager', 'Activity Manager'),
@@ -160,7 +160,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         name: 'IT & MSP',
         blurb: 'IT services: tickets, proposals, time tracking and retainer billing.',
         items: [
-            item('/to-do', 'To-Do List'),
+            item('/to-do', 'Tasks'),
             item('/event-manager', 'Activity Manager'),
             item('/contacts', 'Contacts Hub'),
             item('/accounting/quotes/create', 'Create Quote'),

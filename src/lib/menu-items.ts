@@ -7,6 +7,7 @@ export interface MenuItem {
   href: string;
   label: string;
   icon: OgeemoMenuIcon;
+  keywords?: string[];
   adminOnly?: boolean;
   masterTenantOnly?: boolean;
 }
@@ -37,7 +38,7 @@ const combinedMenuItems: MenuItem[] = [
   { href: "/contacts", label: "Contacts Hub", icon: OGEEMO_ICONS['contacts-hub'] },
   { href: "/projects/all", label: "Projects", icon: OGEEMO_ICONS['projects'] },
   { href: "/project-status", label: "Project Status", icon: OGEEMO_ICONS['project-status'] },
-  { href: "/to-do", label: "To-Do List", icon: OGEEMO_ICONS['to-do-list'] },
+  { href: "/to-do", label: "Tasks", icon: OGEEMO_ICONS['to-do-list'], keywords: ["to-do", "todo", "to do", "to-do list"] },
   { href: "/calendar", label: "Calendar", icon: OGEEMO_ICONS['calendar'] },
   { href: "/document-manager", label: "Document Manager", icon: OGEEMO_ICONS['document-manager'] },
   { href: "/user-notes", label: "User Notes", icon: OGEEMO_ICONS['user-notes'] },

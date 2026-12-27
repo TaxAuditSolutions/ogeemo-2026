@@ -224,7 +224,7 @@ export function IdeaListView() {
             </Button>
             <Button asChild variant="outline">
               <Link href="/to-do">
-                <ArrowLeft className="mr-2 h-4 w-4" /> Back to To-Do List
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back to Tasks
               </Link>
             </Button>
             <Button asChild variant="outline">

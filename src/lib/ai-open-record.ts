@@ -77,7 +77,7 @@ export function openActionFor(record: SavedRecord | null | undefined):
     return { type: 'dispatch', target: projectFormTarget(record.id), isExternal: false, label: 'Open Project', category: 'Operations' };
   }
   if (record.kind === 'calendar') return { type: 'dispatch', target: CALENDAR_SCREEN, isExternal: false, label: 'Open Calendar', category: 'Workspace' };
-  if (record.kind === 'todo') return { type: 'dispatch', target: TODO_SCREEN, isExternal: false, label: 'Open To-Do List', category: 'Workspace' };
+  if (record.kind === 'todo') return { type: 'dispatch', target: TODO_SCREEN, isExternal: false, label: 'Open Tasks', category: 'Workspace' };
   return undefined;
 }
 
@@ -100,7 +100,7 @@ export function isSavedScreenTarget(target: unknown): target is string {
 export function openedFormNote(record: SavedRecord | null | undefined): string {
   if (!record || !openActionFor(record)) return '';
   if (record.kind === 'calendar') return 'It is saved. The Calendar is opening so you can see it.';
-  if (record.kind === 'todo') return 'It is saved. The To-Do List is opening so you can see it.';
+  if (record.kind === 'todo') return 'It is saved. Tasks is opening so you can see it.';
   return record.kind === 'contact'
     ? 'It is saved. Its form is opening so you can check it and add details.'
     : 'It is saved. Its form is opening so you can check it and add details; saving there updates the same project.';

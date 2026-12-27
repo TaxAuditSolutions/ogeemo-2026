@@ -361,7 +361,7 @@ export const OGEEMO_PRECISION_ICON_CATALOG: readonly OgeemoIconCatalogEntry[] = 
   // 2. Work & Project Management (9)
   { key: 'projects', label: 'Projects', family: 'Work & Project Management' },
   { key: 'project-status', label: 'Project Status', family: 'Work & Project Management' },
-  { key: 'to-do-list', label: 'To-Do List', family: 'Work & Project Management' },
+  { key: 'to-do-list', label: 'Tasks', family: 'Work & Project Management' },
   { key: 'work-orders', label: 'Work Orders', family: 'Work & Project Management' },
   { key: 'user-notes', label: 'User Notes', family: 'Work & Project Management' },
   { key: 'meetings', label: 'Meetings', family: 'Work & Project Management' },

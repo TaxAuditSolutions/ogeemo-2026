@@ -289,10 +289,10 @@ export function ToDoListView() {
         status: 'todo',
         isTodoItem: true,
       });
-      toast({ title: 'Added to To-Do List' });
+      toast({ title: 'Added to Tasks' });
       loadData();
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Failed to add to To-Do List', description: error.message });
+      toast({ variant: 'destructive', title: 'Failed to add to Tasks', description: error.message });
     }
   };
 
@@ -344,7 +344,7 @@ export function ToDoListView() {
     onDropTask(task, newStatus);
   };
 
-  const projectOptions = [{ id: 'all', name: 'All Tasks' }, { id: 'unassigned', name: 'To-Do List / Unassigned' }, ...projects];
+  const projectOptions = [{ id: 'all', name: 'All Tasks' }, { id: 'unassigned', name: 'Unassigned Tasks' }, ...projects];
 
   if (isLoading) {
     return (
@@ -362,7 +362,7 @@ export function ToDoListView() {
             <div>
               <h1 className="flex items-center gap-3 text-3xl font-bold font-headline text-primary">
                 <OgeemoIcon name="to-do-list" className="h-10 w-10" />
-                <span>To-Do List</span>
+                <span>Tasks</span>
               </h1>
               <p className="text-muted-foreground">Your central place for all tasks. Drag and drop to change status.</p>
             </div>

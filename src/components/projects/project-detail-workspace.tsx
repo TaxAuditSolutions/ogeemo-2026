@@ -4,9 +4,17 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
-import { ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, List } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { OgeemoIcon, type OgeemoIconName } from '@/components/icons/ogeemo-icons';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -39,21 +47,10 @@ import {
 import { cn } from '@/lib/utils';
 import { getProjectPath } from '@/lib/project-url';
 import { registerPageTrailLabel, replaceTrailPath } from '@/components/layout/last-page-back';
-
-const PROJECT_TABS: ReadonlyArray<{
-  id: ProjectDetailTabId;
-  label: string;
-  icon: OgeemoIconName;
-}> = [
-  { id: 'overview', label: 'Project overview', icon: 'projects' },
-  { id: 'tasks', label: 'Tasks & assignments', icon: 'to-do-list' },
-  { id: 'schedule', label: 'Schedule', icon: 'calendar' },
-  { id: 'progress', label: 'Progress', icon: 'project-status' },
-  { id: 'time', label: 'Time & work records', icon: 'employee-time-log-report' },
-  { id: 'notes-documents', label: 'Notes & documents', icon: 'user-notes' },
-];
-
-const VALID_TAB_IDS = new Set<ProjectDetailTabId>(PROJECT_TABS.map((t) => t.id));
+import {
+  ProjectWorkspaceShell,
+  VALID_PROJECT_WORKSPACE_TABS,
+} from '@/components/projects/project-workspace-shell';
 
 function formatShortPersonName(name?: string | null): string {
   if (!name?.trim()) return 'Unassigned';
@@ -130,7 +127,9 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
 
   const initialTabFromUrl = searchParams?.get('tab') as ProjectDetailTabId | null;
   const [activeTab, setActiveTab] = useState<ProjectDetailTabId>(
-    initialTabFromUrl && VALID_TAB_IDS.has(initialTabFromUrl) ? initialTabFromUrl : 'overview',
+    initialTabFromUrl && VALID_PROJECT_WORKSPACE_TABS.has(initialTabFromUrl)
+      ? initialTabFromUrl
+      : 'overview',
   );
 
   const [isLoading, setIsLoading] = useState(true);
@@ -150,7 +149,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
 
   useEffect(() => {
     const tabParam = searchParams?.get('tab') as ProjectDetailTabId | null;
-    if (tabParam && VALID_TAB_IDS.has(tabParam)) {
+    if (tabParam && VALID_PROJECT_WORKSPACE_TABS.has(tabParam)) {
       setActiveTab(tabParam);
     }
   }, [searchParams]);
@@ -516,52 +515,61 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
         </div>
       </section>
 
-      {/* 6-Tab Horizontal Icon Navigation */}
-      <div className="mb-6 overflow-x-auto border-b border-slate-200/85 dark:border-slate-800">
-        <nav
-          aria-label="Project workspace sections"
-          role="tablist"
-          className="flex min-w-max items-center justify-between gap-2 sm:gap-3"
-        >
-          {PROJECT_TABS.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleSelectTab(tab.id)}
-                className={cn(
-                  'group relative inline-flex items-center gap-2 rounded-t-xl px-3 py-2.5 text-sm transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-                  isActive
-                    ? 'bg-emerald-50/60 dark:bg-emerald-950/30 font-semibold text-primary'
-                    : 'font-medium text-slate-600 hover:bg-slate-50/90 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/40 dark:hover:text-slate-100',
-                )}
-              >
-                <OgeemoIcon
-                  name={tab.icon}
-                  framed={false}
-                  className={cn(
-                    'h-5 w-5 shrink-0 transition-transform duration-150',
-                    isActive ? 'scale-[1.04]' : 'opacity-90 group-hover:opacity-100',
-                  )}
-                />
-                <span>{tab.label}</span>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-primary"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* Active Tab Content */}
-      <main className="flex-1">
+      {/* Unified Emerald Project Workspace Shell */}
+      <ProjectWorkspaceShell
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        subtitle={`Managing ${project.name} from one coordinated workspace.`}
+        headerRight={
+          <div className="flex items-center gap-2">
+            {allProjects.length > 1 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-medium text-white transition-colors hover:bg-white/20 whitespace-nowrap"
+                  >
+                    Switch project
+                    <ChevronDown className="h-3.5 w-3.5 opacity-85" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-72 max-h-80 overflow-y-auto">
+                  <DropdownMenuLabel className="text-xs text-slate-500 font-medium">
+                    Jump to another project
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={() => router.push('/projects')}
+                    className="cursor-pointer font-medium text-primary"
+                  >
+                    All projects (Portfolio Workspace)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => router.push('/projects/list')}
+                    className="cursor-pointer text-slate-600 dark:text-slate-300"
+                  >
+                    <List className="mr-2 h-3.5 w-3.5" />
+                    Open full Project List
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {allProjects
+                    .filter((p) => p.id !== project.id)
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map((other) => (
+                      <DropdownMenuItem
+                        key={other.id}
+                        onSelect={() => router.push(getProjectPath(other))}
+                        className="cursor-pointer"
+                      >
+                        <span className="truncate">{other.name}</span>
+                      </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        }
+      >
         {activeTab === 'overview' && (
           <ProjectOverviewTab
             project={project}
@@ -625,7 +633,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
             onRefreshDocuments={refreshDocuments}
           />
         )}
-      </main>
+      </ProjectWorkspaceShell>
 
       {/* Inline Edit Project Modal */}
       <EditProjectDialog

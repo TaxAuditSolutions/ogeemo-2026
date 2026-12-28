@@ -49,7 +49,7 @@ const DEFAULT_META: Record<
 };
 
 const VIEW_ITEMS: ReadonlyArray<{ id: ProjectTopView; label: string; href: string }> = [
-  { id: 'hub', label: 'Hub', href: '/projects' },
+  { id: 'hub', label: 'Workspace', href: '/projects' },
   { id: 'list', label: 'List', href: '/projects/list' },
   { id: 'board', label: 'Board', href: '/project-status' },
   { id: 'ideas', label: 'Ideas', href: '/idea-board' },

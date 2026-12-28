@@ -21,6 +21,7 @@ import {
   getProjectById,
   getProjects,
   getTasksForProject,
+  updateTask,
   type Project,
   type ProjectStatus,
 } from '@/services/project-service';
@@ -32,15 +33,16 @@ import { getInvoices, getQuotes, getWorkOrders, type Invoice, type Quote, type W
 import { getTimeLogs, type TimeLog } from '@/services/timelog-service';
 import { buildFileDocumentRow, buildGeneratedDocumentRows, type UnifiedDocumentRow } from '@/lib/generated-documents';
 import { getUserInitials } from '@/lib/document-naming';
-import type { Event as TaskEvent } from '@/types/calendar-types';
+import type { Event as TaskEvent, TaskStatus } from '@/types/calendar-types';
 import type { FileItem, FolderItem } from '@/data/files';
 import { EditProjectDialog } from '@/components/projects/edit-project-dialog';
+import { AddProjectTaskDialog } from '@/components/projects/add-project-task-dialog';
 import { ProjectNotesDocumentsTab } from '@/components/projects/project-notes-documents-tab';
+import { ProjectTasksAssignmentsTab } from '@/components/projects/project-tasks-assignments-tab';
+import { ProjectScheduleTab } from '@/components/projects/project-schedule-tab';
+import { ProjectProgressTab } from '@/components/projects/project-progress-tab';
 import {
   ProjectOverviewTab,
-  ProjectProgressTab,
-  ProjectScheduleTab,
-  ProjectTasksAssignmentsTab,
   ProjectTimeRecordsTab,
   type ProjectDetailTabId,
 } from '@/components/projects/project-detail-tabs';
@@ -74,34 +76,34 @@ function getStatusBadgeMeta(status?: ProjectStatus): { label: string; className:
     case 'active':
       return {
         label: 'Active',
-        className: 'bg-emerald-50 text-primary dark:bg-emerald-950/50 dark:text-emerald-300',
+        className: 'bg-[#e6f4ee] text-[#0c6b53] dark:bg-emerald-950/60 dark:text-emerald-300',
       };
     case 'on-hold':
       return {
-        label: 'On Hold',
-        className: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+        label: 'On hold',
+        className: 'bg-[#fdf1dc] text-[#9a6314] dark:bg-amber-950/60 dark:text-amber-300',
       };
     case 'completed':
       return {
         label: 'Completed',
-        className: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+        className: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
       };
     case 'planning':
     default:
       return {
         label: 'Planning',
-        className: 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300',
+        className: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
       };
   }
 }
 
 function ProjectDetailSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-[1320px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 animate-pulse">
+    <div className="mx-auto w-full max-w-[1200px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 animate-pulse">
       <div className="h-4 w-56 rounded bg-slate-200/80 dark:bg-slate-800" />
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="h-12 w-12 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
+          <div className="h-14 w-14 rounded-2xl bg-slate-200/80 dark:bg-slate-800" />
           <div className="space-y-2">
             <div className="h-7 w-72 rounded bg-slate-200/80 dark:bg-slate-800" />
             <div className="h-4 w-44 rounded bg-slate-200/70 dark:bg-slate-800" />
@@ -111,9 +113,10 @@ function ProjectDetailSkeleton() {
       </div>
       <div className="h-20 w-full rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900" />
       <div className="h-10 w-full border-b border-slate-200 dark:border-slate-800" />
+      <div className="h-28 w-full rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900" />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="h-96 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-5" />
-        <div className="h-96 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-7" />
+        <div className="h-72 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-8" />
+        <div className="h-72 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-4" />
       </div>
     </div>
   );
@@ -147,6 +150,9 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
   const [timeLogs, setTimeLogs] = useState<TimeLog[]>([]);
   const [favoriteGeneratedIds, setFavoriteGeneratedIds] = useState<Set<string>>(new Set());
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
+  const [addTaskDefaultPhaseId, setAddTaskDefaultPhaseId] = useState<string | null>(null);
+  const [togglingTaskId, setTogglingTaskId] = useState<string | null>(null);
 
   useEffect(() => {
     const tabParam = searchParams?.get('tab') as ProjectDetailTabId | null;
@@ -425,6 +431,48 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
     });
   }, []);
 
+  const handleChangeTaskStatus = useCallback(
+    async (task: TaskEvent, nextStatus: TaskStatus) => {
+      if (togglingTaskId) return;
+      setTogglingTaskId(task.id);
+      try {
+        await updateTask(task.id, { status: nextStatus });
+        setProjectTasks((prev) =>
+          prev.map((item) => (item.id === task.id ? { ...item, status: nextStatus } : item)),
+        );
+        const label =
+          nextStatus === 'done'
+            ? 'Task completed'
+            : nextStatus === 'inProgress'
+              ? 'Task marked in progress'
+              : 'Task marked not started';
+        toast({ title: label, description: task.title });
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Could not update task',
+          description: error?.message || 'Please try again.',
+        });
+      } finally {
+        setTogglingTaskId(null);
+      }
+    },
+    [toast, togglingTaskId],
+  );
+
+  const handleToggleTaskComplete = useCallback(
+    (task: TaskEvent) => {
+      const nextStatus: TaskStatus = task.status === 'done' ? 'todo' : 'done';
+      void handleChangeTaskStatus(task, nextStatus);
+    },
+    [handleChangeTaskStatus],
+  );
+
+  const handleOpenAddTask = useCallback((phaseId?: string | null) => {
+    setAddTaskDefaultPhaseId(phaseId ?? null);
+    setIsAddTaskOpen(true);
+  }, []);
+
   if (isLoading || isAuthLoading) {
     return <ProjectDetailSkeleton />;
   }
@@ -436,41 +484,85 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
   const statusMeta = getStatusBadgeMeta(project.status);
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-[1320px] flex-col px-4 py-6 sm:px-6 lg:px-8">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-medium">
-        <Link href="/projects" className="text-primary transition-opacity hover:opacity-80">
-          Projects
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-        <Link href="/projects/list" className="text-primary transition-opacity hover:opacity-80">
-          Projects List
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-        <span className="truncate text-slate-600 dark:text-slate-300">{project.name}</span>
-        <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-        <span className="whitespace-nowrap text-slate-400 dark:text-slate-500">Project Workspace</span>
-      </nav>
+    <div className="mx-auto flex min-h-full w-full max-w-[1200px] flex-col px-4 py-6 sm:px-6 lg:px-8">
+      {/* Breadcrumb + Quiet Switcher */}
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-xs sm:text-[13px] font-medium">
+          <Link href="/projects" className="text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80 shrink-0">
+            Projects
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <span className="truncate text-slate-500 dark:text-slate-400">{project.name}</span>
+        </nav>
+
+        {allProjects.length > 1 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#0c6b53] dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-emerald-300 whitespace-nowrap shrink-0"
+              >
+                Switch project
+                <ChevronDown className="h-3.5 w-3.5 opacity-80" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72 max-h-80 overflow-y-auto">
+              <DropdownMenuLabel className="text-xs text-slate-500 font-medium">
+                Jump to another project
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => router.push('/projects')}
+                className="cursor-pointer font-medium text-primary"
+              >
+                Projects Home
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => router.push('/projects/list')}
+                className="cursor-pointer text-slate-600 dark:text-slate-300"
+              >
+                <List className="mr-2 h-3.5 w-3.5" />
+                Projects List
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {allProjects
+                .filter((p) => p.id !== project.id)
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((other) => (
+                  <DropdownMenuItem
+                    key={other.id}
+                    onSelect={() => router.push(getProjectPath(other))}
+                    className="cursor-pointer"
+                  >
+                    <span className="truncate">{other.name}</span>
+                  </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
 
       {/* Project Title Header */}
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 shadow-xs">
-            <OgeemoIcon name="projects" framed={false} className="h-9 w-9" />
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <OgeemoIcon name="projects" framed={false} className="h-10 w-10" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-2xl sm:text-[28px] font-bold tracking-tight leading-tight font-headline text-slate-900 dark:text-slate-100">
+            <h1 className="truncate text-2xl sm:text-[30px] font-bold tracking-tight leading-tight font-headline text-slate-900 dark:text-slate-100">
               {project.name}
             </h1>
             {clientDisplayName ? (
               <Link
                 href={`/contacts/${linkedContact!.id}`}
-                className="mt-0.5 inline-block text-sm font-medium text-slate-500 transition-colors hover:text-primary dark:text-slate-400"
+                className="mt-0.5 inline-block text-sm sm:text-[15px] font-normal text-slate-500 transition-colors hover:text-[#0c6b53] dark:text-slate-400"
               >
                 {clientDisplayName}
               </Link>
             ) : (
-              <p className="mt-0.5 text-sm text-slate-400 dark:text-slate-500">Internal project</p>
+              <p className="mt-0.5 text-sm sm:text-[15px] text-slate-400 dark:text-slate-500">
+                Internal project
+              </p>
             )}
           </div>
         </div>
@@ -479,7 +571,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
           type="button"
           variant="outline"
           onClick={() => setIsEditDialogOpen(true)}
-          className="h-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 text-sm font-semibold text-primary hover:border-primary/40 hover:bg-emerald-50/70 hover:text-primary dark:hover:bg-emerald-950/30 whitespace-nowrap shrink-0"
+          className="h-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-6 text-sm font-semibold text-[#0c6b53] dark:text-emerald-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#0c6b53] dark:hover:bg-emerald-950/30 whitespace-nowrap shrink-0"
         >
           Edit project
         </Button>
@@ -488,25 +580,25 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
       {/* 4-Column Project Summary Metadata Card */}
       <section
         aria-label="Project summary"
-        className="mb-5 grid grid-cols-2 gap-4 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4 sm:grid-cols-4"
+        className="mb-4 grid grid-cols-2 gap-4 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:grid-cols-4"
       >
         <div className="min-w-0">
           <p className="text-xs text-slate-500 dark:text-slate-400">Project lead</p>
-          <p className="mt-1 truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <p className="mt-1 truncate text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-slate-100">
             {projectLeadWorker ? formatShortPersonName(projectLeadWorker.name) : 'Unassigned'}
           </p>
         </div>
 
         <div className="min-w-0">
           <p className="text-xs text-slate-500 dark:text-slate-400">Start date</p>
-          <p className="mt-1 truncate text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="mt-1 truncate text-sm sm:text-[15px] font-semibold tabular-nums text-slate-900 dark:text-slate-100">
             {formatMetaDate(project.startDate)}
           </p>
         </div>
 
         <div className="min-w-0">
           <p className="text-xs text-slate-500 dark:text-slate-400">Target completion</p>
-          <p className="mt-1 truncate text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+          <p className="mt-1 truncate text-sm sm:text-[15px] font-semibold tabular-nums text-slate-900 dark:text-slate-100">
             {formatMetaDate(project.endDate)}
           </p>
         </div>
@@ -516,7 +608,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
           <div className="mt-1">
             <span
               className={cn(
-                'inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold',
+                'inline-flex min-w-[74px] items-center justify-center rounded-full px-3.5 py-0.5 text-xs font-semibold',
                 statusMeta.className,
               )}
             >
@@ -526,69 +618,18 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
         </div>
       </section>
 
-      {/* Unified Emerald Project Workspace Shell */}
-      <ProjectWorkspaceShell
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        subtitle={`Managing ${project.name} from one coordinated workspace.`}
-        headerRight={
-          <div className="flex items-center gap-2">
-            {allProjects.length > 1 && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-medium text-white transition-colors hover:bg-white/20 whitespace-nowrap"
-                  >
-                    Switch project
-                    <ChevronDown className="h-3.5 w-3.5 opacity-85" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72 max-h-80 overflow-y-auto">
-                  <DropdownMenuLabel className="text-xs text-slate-500 font-medium">
-                    Jump to another project
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onSelect={() => router.push('/projects')}
-                    className="cursor-pointer font-medium text-primary"
-                  >
-                    Projects Home
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={() => router.push('/projects/list')}
-                    className="cursor-pointer text-slate-600 dark:text-slate-300"
-                  >
-                    <List className="mr-2 h-3.5 w-3.5" />
-                    Projects List
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  {allProjects
-                    .filter((p) => p.id !== project.id)
-                    .sort((a, b) => a.name.localeCompare(b.name))
-                    .map((other) => (
-                      <DropdownMenuItem
-                        key={other.id}
-                        onSelect={() => router.push(getProjectPath(other))}
-                        className="cursor-pointer"
-                      >
-                        <span className="truncate">{other.name}</span>
-                      </DropdownMenuItem>
-                    ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </div>
-        }
-      >
+      {/* Clean Horizontal Underline Tab Shell */}
+      <ProjectWorkspaceShell activeTab={activeTab} onSelectTab={handleSelectTab}>
         {activeTab === 'overview' && (
           <ProjectOverviewTab
             project={project}
             linkedContact={linkedContact}
             workTasks={workTasks}
-            notes={fileNotes}
-            documents={projectDocuments}
+            workers={workers}
             totalWorkedSeconds={totalWorkedSeconds}
+            togglingTaskId={togglingTaskId}
+            onToggleTaskComplete={handleToggleTaskComplete}
+            onAddTask={() => handleOpenAddTask(null)}
             onNavigateTab={handleSelectTab}
             onOpenEditProject={() => setIsEditDialogOpen(true)}
           />
@@ -596,8 +637,14 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
 
         {activeTab === 'tasks' && (
           <ProjectTasksAssignmentsTab
-            projectId={project.id}
-            projectPath={getProjectPath(project)}
+            project={project}
+            workTasks={workTasks}
+            workers={workers}
+            togglingTaskId={togglingTaskId}
+            onToggleTaskComplete={handleToggleTaskComplete}
+            onChangeTaskStatus={handleChangeTaskStatus}
+            onAddTask={handleOpenAddTask}
+            onProjectUpdated={(updated) => setProject(updated)}
           />
         )}
 
@@ -607,7 +654,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
             workTasks={workTasks}
             workers={workers}
             onNavigateTab={handleSelectTab}
-            onOpenEditProject={() => setIsEditDialogOpen(true)}
+            onRefresh={refreshProjectTasks}
           />
         )}
 
@@ -615,6 +662,7 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
           <ProjectProgressTab
             project={project}
             workTasks={workTasks}
+            workers={workers}
             onNavigateTab={handleSelectTab}
           />
         )}
@@ -654,6 +702,17 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
         contacts={contacts}
         workers={workers}
         onSaved={(updated) => setProject(updated)}
+      />
+
+      {/* Quick Add Task Modal */}
+      <AddProjectTaskDialog
+        open={isAddTaskOpen}
+        onOpenChange={setIsAddTaskOpen}
+        project={project}
+        workers={workers}
+        nextPosition={workTasks.length}
+        defaultPhaseId={addTaskDefaultPhaseId}
+        onCreated={refreshProjectTasks}
       />
     </div>
   );

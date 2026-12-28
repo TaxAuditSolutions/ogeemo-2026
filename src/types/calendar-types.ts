@@ -33,6 +33,7 @@ export interface Event {
   status: TaskStatus;
   position: number;
   projectId?: string | null;
+  phaseId?: string | null;
   stepId?: string | null;
   userId: string;
   attendees?: string[];
@@ -79,6 +80,7 @@ export interface Project {
   contactId?: string | null;
   userId: string;
   steps?: Partial<ProjectStep>[];
+  phases?: ProjectPhase[];
   status?: ProjectStatus;
   importance?: ProjectImportance;
   urgency?: ProjectUrgency;
@@ -87,6 +89,12 @@ export interface Project {
   endDate?: Date | null;
   projectValue?: number | null;
   location?: string;
+}
+
+export interface ProjectPhase {
+  id: string;
+  name: string;
+  order: number;
 }
 
 export interface ProjectStep {

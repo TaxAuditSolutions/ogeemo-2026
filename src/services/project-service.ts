@@ -16,8 +16,8 @@ import {
     setDoc,
 } from 'firebase/firestore';
 import { getFirebaseServices } from '@/firebase';
-import { type Project, type Event as TaskEvent, type ProjectTemplate, type TaskStatus, type ProjectStep, type ActionChipData, type ProjectStatus } from '@/types/calendar-types';
-export type { Project, ProjectStep, ProjectTemplate, TaskStatus, ActionChipData, ProjectStatus, Event } from '@/types/calendar-types';
+import { type Project, type ProjectPhase, type Event as TaskEvent, type ProjectTemplate, type TaskStatus, type ProjectStep, type ActionChipData, type ProjectStatus } from '@/types/calendar-types';
+export type { Project, ProjectPhase, ProjectStep, ProjectTemplate, TaskStatus, ActionChipData, ProjectStatus, Event } from '@/types/calendar-types';
 import { Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, Link as LinkIcon, FileDigit, FileOutput, ListPlus, TrendingUp, TrendingDown, BookText, BookOpen, ShieldCheck, WalletCards, UserPlus, Banknote, Percent, FileSignature, FileInput, Activity, Wrench, Users, ArrowDownAZ, ArrowUpZA, LayoutDashboard } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { OGEEMO_ICONS, getOgeemoIconNameForHref, resolveOgeemoIcon, type OgeemoMenuIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
@@ -142,6 +142,7 @@ const docToProject = (doc: any): Project => {
             ...step,
             startTime: toClientDate(step.startTime) || null,
         })),
+        phases: Array.isArray(data.phases) ? data.phases : [],
         status: data.status || 'planning',
         urgency: data.urgency || 'important',
         importance: data.importance || 'B',
@@ -172,6 +173,7 @@ const docToTask = (doc: any): TaskEvent => {
         status: data.status || 'todo',
         position: data.position || 0,
         projectId: data.projectId || null,
+        phaseId: data.phaseId || null,
         stepId: data.stepId || null,
         userId: data.userId,
         attendees: data.attendees,
@@ -325,6 +327,7 @@ export async function addProject(projectData: Omit<Project, 'id'>): Promise<Proj
         projectValue: projectData.projectValue || null,
         location: projectData.location?.trim() || '',
         steps: projectData.steps || [],
+        phases: projectData.phases || [],
     };
     const docRef = await addDoc(collection(db, PROJECTS_COLLECTION), dataToSave);
     return docToProject({ id: docRef.id, data: () => dataToSave });

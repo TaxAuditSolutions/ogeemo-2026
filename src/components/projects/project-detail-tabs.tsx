@@ -4,19 +4,18 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { format, isBefore, startOfDay } from 'date-fns';
+import { format, isBefore, isSameDay, startOfDay } from 'date-fns';
 import {
   Calendar as CalendarIcon,
+  Check,
   CheckCircle2,
   ChevronRight,
   Clock,
   ExternalLink,
   ListChecks,
   LoaderCircle,
-  MapPin,
   Plus,
   Route,
-  Upload,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -29,14 +28,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
-import { FileTypeBadgeIcon } from '@/components/files/file-type-badge-icon';
 import { LogTimeDialog } from '@/components/reports/log-time-dialog';
 import type { Contact } from '@/data/contacts';
 import type { Event as TaskEvent, Project } from '@/types/calendar-types';
 import type { Worker } from '@/services/payroll-service';
 import type { TimeLog } from '@/services/timelog-service';
-import type { UnifiedDocumentRow } from '@/lib/generated-documents';
-import { cn, formatCurrency } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 const ProjectTasksView = dynamic(
   () => import('@/components/tasks/project-tasks-view').then((mod) => mod.ProjectTasksView),
@@ -82,6 +79,31 @@ function formatHoursFromSeconds(seconds: number): string {
   return `${hours.toFixed(hours >= 10 ? 1 : 2)}h`;
 }
 
+function formatHoursAndMinutes(seconds: number): string {
+  if (!seconds || seconds <= 0) return '0 h 0 min';
+  const totalMinutes = Math.round(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours > 0 && minutes > 0) return `${hours} h ${minutes} min`;
+  if (hours > 0) return `${hours} h 0 min`;
+  return `${minutes} min`;
+}
+
+function formatShortPersonName(name?: string | null): string | null {
+  if (!name?.trim()) return null;
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0].toUpperCase()}. ${parts[parts.length - 1]}`;
+  }
+  return parts[0];
+}
+
+function getPriorityLabel(project: Project): string {
+  if (project.importance === 'A' || project.urgency === 'urgent') return 'High';
+  if (project.importance === 'C') return 'Low';
+  return 'Standard';
+}
+
 function getTaskStatusLabel(status: TaskEvent['status']): string {
   if (status === 'done') return 'Completed';
   if (status === 'inProgress') return 'In Progress';
@@ -95,9 +117,11 @@ interface ProjectOverviewTabProps {
   project: Project;
   linkedContact?: Contact;
   workTasks: TaskEvent[];
-  notes: TaskEvent[];
-  documents: UnifiedDocumentRow[];
+  workers: Worker[];
   totalWorkedSeconds: number;
+  togglingTaskId?: string | null;
+  onToggleTaskComplete: (task: TaskEvent) => void;
+  onAddTask: () => void;
   onNavigateTab: (tab: ProjectDetailTabId) => void;
   onOpenEditProject: () => void;
 }
@@ -106,286 +130,376 @@ export function ProjectOverviewTab({
   project,
   linkedContact,
   workTasks,
-  notes,
-  documents,
+  workers,
   totalWorkedSeconds,
+  togglingTaskId,
+  onToggleTaskComplete,
+  onAddTask,
   onNavigateTab,
   onOpenEditProject,
 }: ProjectOverviewTabProps) {
-  const completedTasks = workTasks.filter((t) => t.status === 'done').length;
-  const openTasks = workTasks.filter((t) => t.status !== 'done');
-  const steps = project.steps || [];
-  const completedSteps = steps.filter((s) => s.isCompleted).length;
+  const today = useMemo(() => startOfDay(new Date()), []);
+  const workerNameById = useMemo(
+    () => new Map(workers.map((w) => [w.id, formatShortPersonName(w.name) || w.name])),
+    [workers],
+  );
 
-  const progressPercent = useMemo(() => {
-    if (workTasks.length > 0) {
-      return Math.round((completedTasks / workTasks.length) * 100);
-    }
-    if (steps.length > 0) {
-      return Math.round((completedSteps / steps.length) * 100);
-    }
-    return 0;
-  }, [workTasks.length, steps.length, completedTasks, completedSteps]);
+  const completedTasksCount = useMemo(
+    () => workTasks.filter((t) => t.status === 'done').length,
+    [workTasks],
+  );
 
-  const recentNotes = notes.slice(0, 3);
-  const recentDocs = documents.slice(0, 4);
+  const taskCompletionPct = useMemo(() => {
+    if (workTasks.length === 0) return 0;
+    return Math.round((completedTasksCount / workTasks.length) * 100);
+  }, [completedTasksCount, workTasks.length]);
+
+  const openTasks = useMemo(() => {
+    const list = workTasks.filter((t) => t.status !== 'done');
+    return list.sort((a, b) => {
+      const aDate = toValidDate(a.dueDate || a.start);
+      const bDate = toValidDate(b.dueDate || b.start);
+      if (aDate && bDate) {
+        const diff = aDate.getTime() - bDate.getTime();
+        if (diff !== 0) return diff;
+      } else if (aDate) {
+        return -1;
+      } else if (bDate) {
+        return 1;
+      }
+      return (a.position || 0) - (b.position || 0) || a.title.localeCompare(b.title);
+    });
+  }, [workTasks]);
+
+  const nextScheduledWork = useMemo(() => {
+    type Candidate = {
+      title: string;
+      date: Date;
+      hasExplicitTime: boolean;
+    };
+
+    const candidates: Candidate[] = [];
+
+    for (const task of openTasks) {
+      const start = toValidDate(task.start);
+      if (start) {
+        const h = start.getHours();
+        const m = start.getMinutes();
+        const hasExplicitTime = !(h === 0 && m === 0) && !(h === 12 && m === 0 && !task.isScheduled);
+        candidates.push({ title: task.title, date: start, hasExplicitTime });
+      }
+    }
+
+    for (const step of project.steps || []) {
+      if (step.isCompleted || !step.title) continue;
+      const start = toValidDate(step.startTime);
+      if (start) {
+        const h = start.getHours();
+        const m = start.getMinutes();
+        candidates.push({
+          title: step.title,
+          date: start,
+          hasExplicitTime: !(h === 0 && m === 0),
+        });
+      }
+    }
+
+    if (candidates.length === 0) {
+      // Fallback to open tasks that have a due date if nothing is explicitly scheduled
+      for (const task of openTasks) {
+        const due = toValidDate(task.dueDate);
+        if (due) {
+          candidates.push({ title: task.title, date: due, hasExplicitTime: false });
+        }
+      }
+    }
+
+    if (candidates.length === 0) return null;
+
+    candidates.sort((a, b) => a.date.getTime() - b.date.getTime());
+    const upcoming = candidates.find((c) => !isBefore(startOfDay(c.date), today));
+    return upcoming || candidates[0];
+  }, [openTasks, project.steps, today]);
+
+  const clientDisplayName = linkedContact
+    ? linkedContact.businessName?.trim() || linkedContact.name?.trim() || null
+    : null;
+  const locationDisplay = project.location?.trim() || clientDisplayName || 'Not set';
+  const priorityLabel = getPriorityLabel(project);
+  const visibleOpenTasks = openTasks.slice(0, 3);
 
   return (
     <div className="space-y-5">
-      {/* Compact Key Operational Summary Strip */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* Unified 3-Column KPI Summary Strip */}
+      <section
+        aria-label="Project key metrics"
+        className="grid grid-cols-1 divide-y divide-slate-200/80 dark:divide-slate-800 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)] md:grid-cols-3 md:divide-x md:divide-y-0"
+      >
+        {/* 1. Tasks completed */}
         <button
           type="button"
           onClick={() => onNavigateTab('tasks')}
-          className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left transition-colors hover:border-primary/40"
+          className="group flex items-start gap-4 px-5 py-5 sm:px-6 text-left transition-colors hover:bg-emerald-50/30 dark:hover:bg-emerald-950/15 first:rounded-t-2xl md:first:rounded-l-2xl md:first:rounded-tr-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
         >
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Open tasks</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-            {openTasks.length}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {completedTasks} of {workTasks.length} completed
-          </p>
+          <OgeemoIcon name="to-do-list" framed={false} className="mt-0.5 h-10 w-10 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs sm:text-[13px] font-medium text-slate-500 dark:text-slate-400">
+              Tasks completed
+            </p>
+            <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
+              {completedTasksCount} of {workTasks.length}
+            </p>
+            <div className="mt-3 max-w-[180px]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e3efe9] dark:bg-slate-800">
+                <div
+                  className="h-full rounded-full bg-[#0c6b53] dark:bg-emerald-500 transition-all duration-300"
+                  style={{ width: `${taskCompletionPct}%` }}
+                />
+              </div>
+            </div>
+          </div>
         </button>
 
+        {/* 2. Next scheduled work */}
         <button
           type="button"
-          onClick={() => onNavigateTab('progress')}
-          className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left transition-colors hover:border-primary/40"
+          onClick={() => onNavigateTab('schedule')}
+          className="group flex items-start gap-4 px-5 py-5 sm:px-6 text-left transition-colors hover:bg-emerald-50/30 dark:hover:bg-emerald-950/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
         >
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Overall progress</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-            {progressPercent}%
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {workTasks.length > 0
-              ? `${completedTasks} of ${workTasks.length} ${workTasks.length === 1 ? 'task' : 'tasks'}${steps.length > 0 ? ` · ${completedSteps}/${steps.length} steps` : ''}`
-              : `${completedSteps} of ${steps.length} planned ${steps.length === 1 ? 'step' : 'steps'}`}
-          </p>
+          <OgeemoIcon name="calendar" framed={false} className="mt-0.5 h-10 w-10 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs sm:text-[13px] font-medium text-slate-500 dark:text-slate-400">
+              Next scheduled work
+            </p>
+            {nextScheduledWork ? (
+              <>
+                <p className="mt-1 truncate text-2xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
+                  {format(nextScheduledWork.date, 'MMM d, yyyy')}
+                </p>
+                <p className="mt-1.5 truncate text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  {nextScheduledWork.title}
+                  {nextScheduledWork.hasExplicitTime
+                    ? ` · ${format(nextScheduledWork.date, 'h:mm a')}`
+                    : ''}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mt-1 text-xl font-bold tracking-tight text-slate-700 dark:text-slate-300">
+                  None scheduled
+                </p>
+                <p className="mt-1.5 text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">
+                  Schedule a task to see upcoming work
+                </p>
+              </>
+            )}
+          </div>
         </button>
 
+        {/* 3. Actual time recorded */}
         <button
           type="button"
           onClick={() => onNavigateTab('time')}
-          className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left transition-colors hover:border-primary/40"
+          className="group flex items-start gap-4 px-5 py-5 sm:px-6 text-left transition-colors hover:bg-emerald-50/30 dark:hover:bg-emerald-950/15 last:rounded-b-2xl md:last:rounded-r-2xl md:last:rounded-bl-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
         >
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Time recorded</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-            {formatHoursFromSeconds(totalWorkedSeconds)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {project.projectValue != null ? `Budget ${formatCurrency(project.projectValue)}` : 'Active time tracking'}
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onNavigateTab('notes-documents')}
-          className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left transition-colors hover:border-primary/40"
-        >
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Notes &amp; documents</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-            {notes.length + documents.length}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {notes.length} {notes.length === 1 ? 'note' : 'notes'} · {documents.length}{' '}
-            {documents.length === 1 ? 'document' : 'documents'}
-          </p>
-        </button>
-      </div>
-
-      {/* Main Two-Column Overview */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left: Project Scope + Client Record + Upcoming Work */}
-        <div className="space-y-5 lg:col-span-7">
-          <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">Project brief</h3>
-              <Button type="button" variant="ghost" size="sm" onClick={onOpenEditProject} className="h-8 text-xs text-primary">
-                Edit details
-              </Button>
-            </div>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              {project.description?.trim() || 'No project description added yet. Use Edit project to add scope, instructions, or deliverables.'}
+          <OgeemoIcon
+            name="employee-time-log-report"
+            framed={false}
+            className="mt-0.5 h-10 w-10 shrink-0"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs sm:text-[13px] font-medium text-slate-500 dark:text-slate-400">
+              Actual time recorded
             </p>
+            <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
+              {formatHoursAndMinutes(totalWorkedSeconds)}
+            </p>
+          </div>
+        </button>
+      </section>
 
-            {project.location?.trim() && (
-              <div className="mt-3 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                <MapPin className="h-4 w-4 shrink-0 text-primary" />
-                <span>{project.location.trim()}</span>
-              </div>
-            )}
+      {/* Main Asymmetric Two-Column Overview */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
+        {/* Left (~2/3): Outstanding work */}
+        <section
+          aria-label="Outstanding work"
+          className="flex flex-col rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              Outstanding work
+            </h3>
+            <Button
+              type="button"
+              onClick={onAddTask}
+              className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-5 text-sm font-semibold shadow-xs whitespace-nowrap shrink-0"
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
+              Add task
+            </Button>
+          </div>
 
-            {linkedContact && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
-                <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Client contact</p>
-                  <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    {linkedContact.businessName?.trim() || linkedContact.name}
-                    {linkedContact.businessName && linkedContact.name && linkedContact.name !== linkedContact.businessName
-                      ? ` · ${linkedContact.name}`
-                      : ''}
-                  </p>
-                  {(linkedContact.email || linkedContact.cellPhone || linkedContact.businessPhone) && (
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                      {[linkedContact.email, linkedContact.cellPhone || linkedContact.businessPhone]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  )}
-                </div>
-                <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs whitespace-nowrap">
-                  <Link href={`/contacts/${linkedContact.id}`}>
-                    Open client record
-                    <ChevronRight className="ml-1 h-3.5 w-3.5" />
-                  </Link>
-                </Button>
-              </div>
-            )}
-          </section>
+          {visibleOpenTasks.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
+              <CheckCircle2 className="h-9 w-9 text-[#0c6b53]/70 dark:text-emerald-400/70" />
+              <p className="mt-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                {workTasks.length === 0 ? 'No tasks added yet' : 'All project tasks are complete'}
+              </p>
+              <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-sm">
+                {workTasks.length === 0
+                  ? 'Add your first task to assign work and track progress on this project.'
+                  : 'Use Add task above to create follow-up work or open Tasks & Assignments to review completed items.'}
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {visibleOpenTasks.map((task) => {
+                const assignee = task.workerId ? workerNameById.get(task.workerId) : null;
+                const due = toValidDate(task.dueDate);
+                const start = toValidDate(task.start);
+                const displayDate = due || start;
+                const isDueToday = Boolean(displayDate && isSameDay(displayDate, today));
+                const isOverdue = Boolean(displayDate && isBefore(startOfDay(displayDate), today));
+                const isScheduledItem = Boolean(task.isScheduled || start);
+                const isBusy = togglingTaskId === task.id;
 
-          <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">Active tasks</h3>
+                let statusText = 'Not scheduled';
+                if (displayDate) {
+                  const datePart = format(displayDate, 'MMM d');
+                  if (isDueToday) {
+                    statusText = `${datePart} · Due today`;
+                  } else if (isOverdue) {
+                    statusText = `${datePart} · Overdue`;
+                  } else if (isScheduledItem) {
+                    statusText = `${datePart} · Scheduled`;
+                  } else {
+                    statusText = `${datePart} · Not scheduled`;
+                  }
+                }
+
+                return (
+                  <div
+                    key={task.id}
+                    className="group flex items-center gap-3.5 py-4 first:pt-4 transition-colors"
+                  >
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={false}
+                      aria-label={`Mark "${task.title}" complete`}
+                      disabled={isBusy}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleTaskComplete(task);
+                      }}
+                      className={cn(
+                        'flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-transparent transition-colors hover:border-[#0c6b53] hover:text-[#0c6b53]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60',
+                      )}
+                    >
+                      {isBusy ? (
+                        <LoaderCircle className="h-3.5 w-3.5 animate-spin text-[#0c6b53]" />
+                      ) : (
+                        <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+                      )}
+                    </button>
+
+                    <Link
+                      href={`/event-manager?eventId=${task.id}`}
+                      className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-lg -my-1.5 py-1.5 px-1 transition-colors hover:bg-emerald-50/35 dark:hover:bg-emerald-950/20"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-[15px] font-medium text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
+                          {task.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">
+                          {assignee ? `Assigned to ${assignee}` : 'Unassigned'}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2.5">
+                        <span
+                          className={cn(
+                            'text-xs sm:text-[13px] tabular-nums whitespace-nowrap',
+                            isDueToday || isOverdue
+                              ? 'font-medium text-[#b4432f] dark:text-rose-400'
+                              : 'text-slate-500 dark:text-slate-400',
+                          )}
+                        >
+                          {statusText}
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300" />
+                      </div>
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {openTasks.length > 0 && (
+            <div className="mt-auto border-t border-slate-100 dark:border-slate-800 pt-4">
               <button
                 type="button"
                 onClick={() => onNavigateTab('tasks')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:opacity-80"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
               >
-                Open Tasks &amp; Assignments
-                <ChevronRight className="h-3.5 w-3.5" />
+                <span>
+                  View all {openTasks.length} open {openTasks.length === 1 ? 'task' : 'tasks'}
+                </span>
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
-            {openTasks.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-                All project tasks are complete or none have been added yet.
-              </p>
-            ) : (
-              <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800/80">
-                {openTasks.slice(0, 5).map((task) => {
-                  const due = toValidDate(task.dueDate || task.start);
-                  return (
-                    <Link
-                      key={task.id}
-                      href={`/event-manager?eventId=${task.id}`}
-                      className="group -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
-                          {task.title}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                          {getTaskStatusLabel(task.status)}
-                          {due ? ` · ${format(due, 'MMM d, yyyy')}` : ''}
-                        </p>
-                      </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </div>
+          )}
+        </section>
 
-        {/* Right: Recent Notes & Recent Documents Snapshot */}
-        <div className="space-y-5 lg:col-span-5">
-          <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <OgeemoIcon name="user-notes" framed={false} className="h-5 w-5" />
-                <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">Recent notes</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigateTab('notes-documents')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:opacity-80"
-              >
-                View all
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            {recentNotes.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                No file notes yet. Open Notes &amp; Documents to record the first note.
-              </p>
-            ) : (
-              <div className="mt-3 space-y-2.5">
-                {recentNotes.map((note) => {
-                  const d = toValidDate(note.createdAt || note.updatedAt);
-                  return (
-                    <button
-                      key={note.id}
-                      type="button"
-                      onClick={() => onNavigateTab('notes-documents')}
-                      className="block w-full rounded-lg border border-slate-100 dark:border-slate-800 px-3 py-2.5 text-left transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
-                    >
-                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {note.title}
-                      </p>
-                      {(note.description || note.notes) && (
-                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                          {note.description || note.notes}
-                        </p>
-                      )}
-                      {d && (
-                        <p className="mt-1 text-[11px] text-slate-400 tabular-nums">
-                          {format(d, 'MMM d, yyyy · h:mm a')}
-                        </p>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+        {/* Right (~1/3): Project details */}
+        <section
+          aria-label="Project details"
+          className="flex flex-col rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-4"
+        >
+          <h3 className="pb-4 border-b border-slate-100 dark:border-slate-800 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Project details
+          </h3>
 
-          <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <OgeemoIcon name="document-manager" framed={false} className="h-5 w-5" />
-                <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">Recent documents</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigateTab('notes-documents')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:opacity-80"
-              >
-                View all
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            {recentDocs.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                No documents linked to this project yet.
-              </p>
-            ) : (
-              <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800/80">
-                {recentDocs.map((doc) => (
+          <dl className="mt-4 space-y-5">
+            <div>
+              <dt className="text-xs sm:text-[13px] font-medium text-slate-500 dark:text-slate-400">
+                Description
+              </dt>
+              <dd className="mt-1.5 text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-wrap">
+                {project.description?.trim() ? (
+                  project.description.trim()
+                ) : (
                   <button
-                    key={doc.id}
                     type="button"
-                    onClick={() => onNavigateTab('notes-documents')}
-                    className="flex w-full items-center justify-between gap-2.5 py-2 text-left transition-colors hover:text-primary"
+                    onClick={onOpenEditProject}
+                    className="text-left text-sm text-slate-400 hover:text-[#0c6b53] transition-colors"
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <FileTypeBadgeIcon badge={doc.fileBadge} />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-                          {doc.title}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                          {doc.category} · {format(doc.date, 'MMM d, yyyy')}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-primary/70" />
+                    No description added yet. Click to add project details.
                   </button>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
+                )}
+              </dd>
+            </div>
+
+            <div>
+              <dt className="text-xs sm:text-[13px] font-medium text-slate-500 dark:text-slate-400">
+                Location
+              </dt>
+              <dd className="mt-1 text-sm sm:text-[15px] font-medium text-slate-900 dark:text-slate-100">
+                {locationDisplay}
+              </dd>
+            </div>
+
+            <div>
+              <dt className="text-xs sm:text-[13px] font-medium text-slate-500 dark:text-slate-400">
+                Priority
+              </dt>
+              <dd className="mt-1 text-sm sm:text-[15px] font-medium text-slate-900 dark:text-slate-100">
+                {priorityLabel}
+              </dd>
+            </div>
+          </dl>
+        </section>
       </div>
     </div>
   );

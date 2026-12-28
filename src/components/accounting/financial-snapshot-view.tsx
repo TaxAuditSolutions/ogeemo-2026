@@ -61,22 +61,20 @@ const formatCurrency = (amount: number) => {
 };
 
 const VitalsCard = ({ title, value, icon: Icon, description, colorClass }: { title: string; value: string; icon: React.ElementType; description: string; colorClass?: string; }) => (
-    <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{title}</CardTitle>
-            <Icon className="h-6 w-6" />
-        </CardHeader>
-        <CardContent>
-            <div className={`text-2xl font-bold ${colorClass || ''}`}>{value}</div>
-            <p className="text-xs text-muted-foreground">{description}</p>
-        </CardContent>
-    </Card>
+    <div className="rounded-xl border border-slate-200/85 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 p-4">
+        <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{title}</span>
+            <Icon className="h-5 w-5 shrink-0" />
+        </div>
+        <div className={`mt-2 font-mono tabular-nums text-2xl font-bold tracking-tight ${colorClass || 'text-slate-900 dark:text-slate-100'}`}>{value}</div>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+    </div>
 );
 
 const BalanceSheetRow = ({ label, value, colorClass }: { label: string; value: string; colorClass?: string }) => (
-    <div className="flex justify-between items-center text-sm py-1">
-        <p className="text-muted-foreground">{label}</p>
-        <p className={`font-mono ${colorClass || ''}`}>{value}</p>
+    <div className="flex justify-between items-center text-sm py-1.5">
+        <p className="text-slate-600 dark:text-slate-400">{label}</p>
+        <p className={`font-mono tabular-nums ${colorClass || 'text-slate-900 dark:text-slate-100'}`}>{value}</p>
     </div>
 );
 
@@ -198,89 +196,92 @@ export function FinancialSnapshotView() {
     <>
       <div className="p-4 sm:p-6 space-y-6">
         <AccountingPageHeader pageTitle="Financial Snapshot" />
-        <div className="flex flex-col items-center">
-          <header className="text-center mb-6 max-w-4xl">
-            <div className="flex items-center justify-center gap-3 mb-2">
-              <OgeemoIcon name="financial-snapshot" className="h-11 w-11" />
-              <h1 className="text-3xl font-bold font-headline text-primary">
-                Financial Snapshot
-              </h1>
-            </div>
-            <p className="text-muted-foreground">
-              Your key financial numbers, at a glance.
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
+              Financial Snapshot
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Your year-to-date profitability and real-time balance sheet position, at a glance.
             </p>
-            <Button asChild variant="outline" className="mt-4">
-              <Link href="/accounting/reports/income-statement">
-                <OgeemoIcon name="income-statement" className="mr-2 h-4 w-4" />
-                View Income Statement
-              </Link>
-            </Button>
-          </header>
-          <div className="w-full max-w-5xl space-y-8">
-              <Card>
-                  <CardHeader>
-                      <CardTitle>Profitability (YTD)</CardTitle>
-                      <CardDescription>A summary of your income and expenses for the year so far.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="grid gap-4 md:grid-cols-3">
-                       <VitalsCard 
-                          title="Total Income"
-                          value={formatCurrency(financialMetrics.totalIncome)}
-                          description="All revenue generated."
-                          icon={OGEEMO_ICONS['manage-income']}
-                          colorClass="text-green-600"
-                      />
-                       <VitalsCard 
-                          title="Total Expenses"
-                          value={formatCurrency(financialMetrics.totalExpenses)}
-                          description="All costs incurred."
-                          icon={OGEEMO_ICONS['manage-expenses']}
-                          colorClass="text-red-600"
-                      />
-                      <VitalsCard 
-                          title="Net Income"
-                          value={formatCurrency(financialMetrics.netIncome)}
-                          description="Income minus expenses."
-                          icon={OGEEMO_ICONS['financial-snapshot']}
-                          colorClass={financialMetrics.netIncome >= 0 ? "text-primary" : "text-destructive"}
-                      />
-                  </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                    <CardTitle>Financial Position (Balance Sheet)</CardTitle>
-                    <CardDescription>A snapshot of what your business owns and what it owes.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-x-8 gap-y-6 md:grid-cols-2">
-                    <div className="space-y-2">
-                        <h3 className="font-semibold flex items-center gap-2"><OgeemoIcon name="bank-and-credit-card-accounts" className="h-5 w-5"/> Assets</h3>
-                        <Separator />
-                        <BalanceSheetRow label="Cash in Bank Accounts" value={formatCurrency(financialMetrics.cash)} />
-                        <BalanceSheetRow label="Petty Cash Box" value={formatCurrency(financialMetrics.pettyCash)} />
-                        <BalanceSheetRow label="Inventory (at cost)" value={formatCurrency(financialMetrics.inventory)} />
-                        <BalanceSheetRow label="Accounts Receivable" value={formatCurrency(financialMetrics.accountsReceivable)} />
-                        <BalanceSheetRow label="Capital Assets (UCC)" value={formatCurrency(financialMetrics.capitalAssets)} />
-                        <BalanceSheetRow label="Loans Receivable" value={formatCurrency(financialMetrics.loansReceivable)} />
-                        <Separator />
-                        <BalanceSheetRow label="Total Assets" value={formatCurrency(financialMetrics.totalAssets)} colorClass="font-bold" />
-                    </div>
-                     <div className="space-y-2">
-                        <h3 className="font-semibold flex items-center gap-2"><OgeemoIcon name="my-ledger" className="h-5 w-5"/> Liabilities & Equity</h3>
-                        <Separator />
-                        <BalanceSheetRow label="Accounts Payable" value={formatCurrency(financialMetrics.accountsPayable)} />
-                        <BalanceSheetRow label="Loans Payable" value={formatCurrency(financialMetrics.loansPayable)} />
-                        <BalanceSheetRow label="Credit Cards Owing" value={formatCurrency(financialMetrics.creditCards)} />
-                        <BalanceSheetRow label="Payroll Remittances Due" value={formatCurrency(financialMetrics.payrollLiabilities)} colorClass="text-destructive" />
-                        <BalanceSheetRow label="Total Liabilities" value={formatCurrency(financialMetrics.totalLiabilities)} />
-                        <Separator />
-                        <BalanceSheetRow label="Owner's Equity (assets less liabilities)" value={formatCurrency(financialMetrics.netOwnerEquity)} />
-                        <Separator />
-                         <BalanceSheetRow label="Total Liabilities & Equity" value={formatCurrency(financialMetrics.totalAssets)} colorClass="font-bold" />
-                    </div>
-                    <BalanceSheetNotesPanel notes={financialMetrics.notes} />
-                </CardContent>
-              </Card>
           </div>
+          <Button asChild variant="outline" size="sm" className="whitespace-nowrap">
+            <Link href="/accounting/reports/income-statement">
+              <OgeemoIcon name="income-statement" framed={false} className="mr-2 h-4 w-4" />
+              View Income Statement
+            </Link>
+          </Button>
+        </header>
+
+        <div className="space-y-6">
+          <Card className="border-slate-200/85 dark:border-slate-800 shadow-none">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base text-slate-900 dark:text-slate-100">Profitability (YTD)</CardTitle>
+              <CardDescription>A summary of your business income and expenses for the year so far.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-3">
+              <VitalsCard
+                title="Total Income"
+                value={formatCurrency(financialMetrics.totalIncome)}
+                description="All business revenue generated."
+                icon={OGEEMO_ICONS['manage-income']}
+                colorClass="text-emerald-700 dark:text-emerald-400"
+              />
+              <VitalsCard
+                title="Total Expenses"
+                value={formatCurrency(financialMetrics.totalExpenses)}
+                description="All business costs incurred."
+                icon={OGEEMO_ICONS['manage-expenses']}
+                colorClass="text-rose-600 dark:text-rose-400"
+              />
+              <VitalsCard
+                title="Net Income"
+                value={formatCurrency(financialMetrics.netIncome)}
+                description="Income minus expenses."
+                icon={OGEEMO_ICONS['financial-snapshot']}
+                colorClass={financialMetrics.netIncome >= 0 ? 'text-[#0c6b53] dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}
+              />
+            </CardContent>
+          </Card>
+
+          <Card className="border-slate-200/85 dark:border-slate-800 shadow-none">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base text-slate-900 dark:text-slate-100">Financial Position (Balance Sheet)</CardTitle>
+              <CardDescription>A snapshot of what your business owns and what it owes.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <OgeemoIcon name="bank-and-credit-card-accounts" framed={false} className="h-5 w-5" /> Assets
+                </h3>
+                <Separator />
+                <BalanceSheetRow label="Cash in Bank Accounts" value={formatCurrency(financialMetrics.cash)} />
+                <BalanceSheetRow label="Petty Cash Box" value={formatCurrency(financialMetrics.pettyCash)} />
+                <BalanceSheetRow label="Inventory (at cost)" value={formatCurrency(financialMetrics.inventory)} />
+                <BalanceSheetRow label="Accounts Receivable" value={formatCurrency(financialMetrics.accountsReceivable)} />
+                <BalanceSheetRow label="Capital Assets (UCC)" value={formatCurrency(financialMetrics.capitalAssets)} />
+                <BalanceSheetRow label="Loans Receivable" value={formatCurrency(financialMetrics.loansReceivable)} />
+                <Separator />
+                <BalanceSheetRow label="Total Assets" value={formatCurrency(financialMetrics.totalAssets)} colorClass="font-bold text-slate-900 dark:text-slate-100" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <OgeemoIcon name="my-ledger" framed={false} className="h-5 w-5" /> Liabilities &amp; Equity
+                </h3>
+                <Separator />
+                <BalanceSheetRow label="Accounts Payable" value={formatCurrency(financialMetrics.accountsPayable)} />
+                <BalanceSheetRow label="Loans Payable" value={formatCurrency(financialMetrics.loansPayable)} />
+                <BalanceSheetRow label="Credit Cards Owing" value={formatCurrency(financialMetrics.creditCards)} />
+                <BalanceSheetRow label="Payroll Remittances Due" value={formatCurrency(financialMetrics.payrollLiabilities)} colorClass="text-rose-600 dark:text-rose-400" />
+                <BalanceSheetRow label="Total Liabilities" value={formatCurrency(financialMetrics.totalLiabilities)} />
+                <Separator />
+                <BalanceSheetRow label="Owner's Equity (assets less liabilities)" value={formatCurrency(financialMetrics.netOwnerEquity)} />
+                <Separator />
+                <BalanceSheetRow label="Total Liabilities & Equity" value={formatCurrency(financialMetrics.totalAssets)} colorClass="font-bold text-slate-900 dark:text-slate-100" />
+              </div>
+              <BalanceSheetNotesPanel notes={financialMetrics.notes} />
+            </CardContent>
+          </Card>
         </div>
       </div>
       <MatchbookLoanSummaryDialog

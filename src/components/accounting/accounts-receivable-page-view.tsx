@@ -286,51 +286,54 @@ export function AccountsReceivablePageView() {
     }, [invoices]);
 
     return (
-        <div className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
+        <div className="p-4 sm:p-6 space-y-6">
             <AccountingPageHeader pageTitle="Accounts Receivable" />
-            <header className="print:hidden">
-                <h1 className="text-3xl font-bold font-headline text-primary">
-                    Accounts Receivable
-                </h1>
-                <p className="text-muted-foreground max-w-2xl">
-                    Registry of all outstanding client invoices. Post a payment to move the record to the General Ledger.
-                </p>
+            <header className="print:hidden flex flex-wrap items-end justify-between gap-4">
+                <div className="space-y-1">
+                    <h1 className="text-2xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
+                        Accounts Receivable
+                    </h1>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+                        Registry of all outstanding client invoices. Post a payment to record the deposit in the General Ledger.
+                    </p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => setIsTransactionDialogOpen(true)} className="whitespace-nowrap">
+                    <PlusCircle className="mr-2 h-4 w-4" /> Quick Log Receivable
+                </Button>
             </header>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
-                <Card className="md:col-span-1 border-primary/20">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="md:col-span-1 border-slate-200/85 dark:border-slate-800 shadow-none">
                     <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">Total Outstanding</CardTitle>
+                        <CardTitle className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Outstanding</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold text-destructive">{formatCurrency(totalOutstanding)}</p>
+                        <p className="font-mono tabular-nums text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">{formatCurrency(totalOutstanding)}</p>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            {invoices.length} open {invoices.length === 1 ? 'invoice' : 'invoices'}
+                        </p>
                     </CardContent>
                 </Card>
-                <Card className="md:col-span-2 flex flex-col justify-center px-6 bg-muted/30">
-                    <p className="text-sm text-muted-foreground italic">
-                        "If it's not paid, it's a promise. If it's paid, it's a transaction."
+                <Card className="md:col-span-2 flex flex-col justify-center px-6 py-4 border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-none">
+                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                        <span className="font-medium text-slate-800 dark:text-slate-200">&ldquo;If it&apos;s not paid, it&apos;s a promise. If it&apos;s paid, it&apos;s a transaction.&rdquo;</span>
                         <br />
-                        Fully paid invoices are automatically moved to the BKS Ledger.
+                        Fully paid invoices are automatically moved to the BKS General Ledger and generate a REC receipt.
                     </p>
                 </Card>
             </div>
 
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between bg-primary/5 border-b">
+            <Card className="border-slate-200/85 dark:border-slate-800 shadow-none overflow-hidden">
+                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 bg-[#f6faf8] dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800">
                     <div>
-                        <CardTitle className="text-base">Outstanding Invoices</CardTitle>
-                        <CardDescription>Click an invoice row to open and edit it, or "Post Payment" once the money arrives in your bank - posting issues a REC receipt, and the "Receipt" button (after payment) opens it.</CardDescription>
-                    </div>
-                    <div className="flex gap-2">
-                        <Button variant="outline" onClick={() => setIsTransactionDialogOpen(true)}>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Quick Log Receivable
-                        </Button>
+                        <CardTitle className="text-base text-slate-900 dark:text-slate-100">Outstanding Invoices</CardTitle>
+                        <CardDescription>Click an invoice row to open and edit it, or Post Payment once money arrives in your bank.</CardDescription>
                     </div>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-0">
                     {isLoading ? (
                         <div className="flex justify-center items-center h-48">
-                            <LoaderCircle className="h-8 w-8 animate-spin" />
+                            <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
                         </div>
                     ) : (
                         <Table>
@@ -349,18 +352,18 @@ export function AccountsReceivablePageView() {
                                     const balance = invoiceBalance(inv.originalAmount, inv.amountPaid);
                                     return (
                                         <TableRow key={inv.id} className="group cursor-pointer" title="Open invoice" onClick={() => handleOpenInvoice(inv)}>
-                                            <TableCell className="font-medium text-primary group-hover:underline">{inv.invoiceNumber}</TableCell>
-                                            <TableCell>{inv.companyName}</TableCell>
-                                            <TableCell>{format(inv.invoiceDate, 'PP')}</TableCell>
-                                            <TableCell>
-                                                {format(inv.dueDate, 'PP')}
+                                            <TableCell className="font-mono tabular-nums font-medium text-[#0c6b53] dark:text-emerald-400 group-hover:underline">{inv.invoiceNumber}</TableCell>
+                                            <TableCell className="font-medium text-slate-900 dark:text-slate-100">{inv.companyName}</TableCell>
+                                            <TableCell className="tabular-nums text-slate-600 dark:text-slate-400">{format(inv.invoiceDate, 'PP')}</TableCell>
+                                            <TableCell className="tabular-nums">
+                                                <span>{format(inv.dueDate, 'PP')}</span>
                                                 {isInvoiceOverdue(inv) && (
-                                                    <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold uppercase text-red-700">
-                                                        {daysOverdue(inv)} {daysOverdue(inv) === 1 ? 'day' : 'days'} overdue
+                                                    <span className="ml-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                                                        · {daysOverdue(inv)} {daysOverdue(inv) === 1 ? 'day' : 'days'} overdue
                                                     </span>
                                                 )}
                                             </TableCell>
-                                            <TableCell className="text-right font-mono text-destructive">
+                                            <TableCell className="text-right font-mono tabular-nums font-semibold text-rose-600 dark:text-rose-400">
                                                 {formatCurrency(balance)}
                                             </TableCell>
                                             <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>

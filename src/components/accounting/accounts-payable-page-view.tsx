@@ -188,47 +188,52 @@ export function AccountsPayablePageView() {
   return (
     <div className="p-4 sm:p-6 space-y-6">
         <AccountingPageHeader pageTitle="Accounts Payable" />
-        <header className="text-center">
-            <h1 className="text-3xl font-bold font-headline text-primary">
-                Accounts Payable
-            </h1>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-                Registry of all outstanding bills. Post a payment to move the record to the General Ledger.
-            </p>
+        <header className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1">
+                <h1 className="text-2xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
+                    Accounts Payable
+                </h1>
+                <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+                    Registry of all outstanding supplier bills. Post a payment to record the disbursement in the General Ledger.
+                </p>
+            </div>
+            <Button onClick={() => { setBillToEdit(null); setIsTransactionDialogOpen(true); }} size="sm" className="bg-[#0c6b53] hover:bg-[#095542] text-white whitespace-nowrap">
+                <PlusCircle className="mr-2 h-4 w-4" /> Log Payable Bill
+            </Button>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
-            <Card className="md:col-span-1 border-destructive/20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card className="md:col-span-1 border-slate-200/85 dark:border-slate-800 shadow-none">
                 <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium">Total Unpaid Bills</CardTitle>
+                    <CardTitle className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Unpaid Bills</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-2xl font-bold text-destructive">{formatCurrency(totalPayable)}</p>
+                    <p className="font-mono tabular-nums text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">{formatCurrency(totalPayable)}</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        {bills.length} open {bills.length === 1 ? 'bill' : 'bills'}
+                    </p>
                 </CardContent>
             </Card>
-            <Card className="md:col-span-2 flex flex-col justify-center px-6 bg-muted/30">
-                <p className="text-sm text-muted-foreground italic">
-                    "Track what you owe today so you can forecast tomorrow."
+            <Card className="md:col-span-2 flex flex-col justify-center px-6 py-4 border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-none">
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                    <span className="font-medium text-slate-800 dark:text-slate-200">&ldquo;Track what you owe today so you can forecast tomorrow.&rdquo;</span>
                     <br />
                     Once paid, bills are permanently recorded in the BKS General Ledger.
                 </p>
             </Card>
         </div>
 
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+        <Card className="border-slate-200/85 dark:border-slate-800 shadow-none overflow-hidden">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 bg-[#f6faf8] dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800">
                 <div>
-                    <CardTitle>Accounts Payable Ledger</CardTitle>
+                    <CardTitle className="text-base text-slate-900 dark:text-slate-100">Accounts Payable Ledger</CardTitle>
                     <CardDescription>Unpaid vendor invoices and accrued liabilities. Click a row to open and edit the bill.</CardDescription>
                 </div>
-                <Button onClick={() => { setBillToEdit(null); setIsTransactionDialogOpen(true); }}>
-                    <PlusCircle className="mr-2 h-4 w-4" /> Log Payable Bill
-                </Button>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
                 {isLoading ? (
                     <div className="flex justify-center items-center h-48">
-                        <LoaderCircle className="h-8 w-8 animate-spin" />
+                        <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
                     </div>
                 ) : (
                     <Table>
@@ -244,17 +249,17 @@ export function AccountsPayablePageView() {
                         <TableBody>
                             {bills.length > 0 ? bills.map(bill => (
                                 <TableRow key={bill.id} className="group cursor-pointer" title="Edit bill" onClick={() => handleEdit(bill)}>
-                                    <TableCell>
-                                        {displayDay(bill.dueDate, d => format(d, 'PP'))}
+                                    <TableCell className="tabular-nums">
+                                        <span>{displayDay(bill.dueDate, d => format(d, 'PP'))}</span>
                                         {isPastDue(bill.dueDate) && (
-                                            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold uppercase text-red-700">
-                                                {daysPastDue(bill.dueDate)} {daysPastDue(bill.dueDate) === 1 ? 'day' : 'days'} overdue
+                                            <span className="ml-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                                                · {daysPastDue(bill.dueDate)} {daysPastDue(bill.dueDate) === 1 ? 'day' : 'days'} overdue
                                             </span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="font-medium text-primary group-hover:underline">{bill.vendor}</TableCell>
-                                    <TableCell>{bill.invoiceNumber}</TableCell>
-                                    <TableCell className="text-right font-mono text-destructive">{formatCurrency(bill.totalAmount)}</TableCell>
+                                    <TableCell className="font-medium text-[#0c6b53] dark:text-emerald-400 group-hover:underline">{bill.vendor}</TableCell>
+                                    <TableCell className="font-mono tabular-nums text-slate-600 dark:text-slate-400">{bill.invoiceNumber}</TableCell>
+                                    <TableCell className="text-right font-mono tabular-nums font-semibold text-rose-600 dark:text-rose-400">{formatCurrency(bill.totalAmount)}</TableCell>
                                     <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                                         <div className="flex justify-end gap-2">
                                             <Button size="sm" variant="outline" className="border-primary text-primary hover:bg-primary/5" onClick={() => setBillToPay(bill)}>

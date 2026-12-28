@@ -1,5 +1,6 @@
 const RESERVED_PROJECT_SLUGS = new Set([
   'all',
+  'list',
   'create',
   'inbox',
   'new',

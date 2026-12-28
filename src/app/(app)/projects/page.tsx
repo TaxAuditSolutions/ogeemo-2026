@@ -2,7 +2,7 @@
 
 import React, { Suspense } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import { ProjectListView } from '@/components/tasks/project-list-view';
+import { ProjectsHubView } from '@/components/projects/projects-hub-view';
 
 export default function ProjectsPage() {
   return (
@@ -13,7 +13,7 @@ export default function ProjectsPage() {
         </div>
       }
     >
-      <ProjectListView />
+      <ProjectsHubView />
     </Suspense>
   );
 }

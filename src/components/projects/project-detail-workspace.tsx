@@ -46,6 +46,7 @@ import {
 } from '@/components/projects/project-detail-tabs';
 import { cn } from '@/lib/utils';
 import { getProjectPath } from '@/lib/project-url';
+import { recordRecentProjectVisit } from '@/lib/recent-projects';
 import { registerPageTrailLabel, replaceTrailPath } from '@/components/layout/last-page-back';
 import {
   ProjectWorkspaceShell,
@@ -276,6 +277,12 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
   const projectById = useMemo(() => new Map(allProjects.map((p) => [p.id, p])), [allProjects]);
   const folderMap = useMemo(() => new Map(docFolders.map((f) => [f.id, f])), [docFolders]);
 
+  useEffect(() => {
+    if (project?.id) {
+      recordRecentProjectVisit(project.id, user?.uid);
+    }
+  }, [project?.id, user?.uid]);
+
   const projectContactId = project?.contactId || project?.clientId || null;
   const linkedContact = projectContactId ? contactById.get(projectContactId) : undefined;
   const clientDisplayName = linkedContact
@@ -431,9 +438,13 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[1320px] flex-col px-4 py-6 sm:px-6 lg:px-8">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-xs font-medium">
+      <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-medium">
         <Link href="/projects" className="text-primary transition-opacity hover:opacity-80">
           Projects
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+        <Link href="/projects/list" className="text-primary transition-opacity hover:opacity-80">
+          Projects List
         </Link>
         <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
         <span className="truncate text-slate-600 dark:text-slate-300">{project.name}</span>
@@ -542,14 +553,14 @@ export function ProjectDetailWorkspace({ projectId }: { projectId: string }) {
                     onSelect={() => router.push('/projects')}
                     className="cursor-pointer font-medium text-primary"
                   >
-                    All projects (Portfolio Workspace)
+                    Projects Home
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onSelect={() => router.push('/projects/list')}
                     className="cursor-pointer text-slate-600 dark:text-slate-300"
                   >
                     <List className="mr-2 h-3.5 w-3.5" />
-                    Open full Project List
+                    Projects List
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   {allProjects

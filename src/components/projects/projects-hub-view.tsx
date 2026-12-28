@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { addDays, format, isBefore, startOfDay } from 'date-fns';
 import {
@@ -12,7 +11,6 @@ import {
   Clock,
   ExternalLink,
   List,
-  LoaderCircle,
   Plus,
   Search,
   X,
@@ -29,6 +27,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Table,
   TableBody,
   TableCell,
@@ -36,12 +41,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  OgeemoIcon,
-  OgeemoInfoIcon,
-  type OgeemoIconName,
-} from '@/components/icons/ogeemo-icons';
+import { OgeemoIcon, OgeemoInfoIcon } from '@/components/icons/ogeemo-icons';
+import { FileTypeBadgeIcon } from '@/components/files/file-type-badge-icon';
 import { LogTimeDialog } from '@/components/reports/log-time-dialog';
+import {
+  ProjectWorkspaceShell,
+  VALID_PROJECT_WORKSPACE_TABS,
+} from '@/components/projects/project-workspace-shell';
+import type { ProjectDetailTabId } from '@/components/projects/project-detail-tabs';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -53,56 +60,28 @@ import {
 import { getContacts, type Contact } from '@/services/contact-service';
 import { getWorkers, type Worker } from '@/services/payroll-service';
 import { getTimeLogs, type TimeLog } from '@/services/timelog-service';
+import { getFiles } from '@/core/file-service';
+import { ensureDocumentSystemFolders } from '@/core/file-manager-folders';
+import {
+  getInvoices,
+  getQuotes,
+  getWorkOrders,
+  type Invoice,
+  type Quote,
+  type WorkOrder,
+} from '@/core/accounting-service';
+import {
+  buildFileDocumentRow,
+  buildGeneratedDocumentRows,
+  type UnifiedDocumentRow,
+} from '@/lib/generated-documents';
+import { getUserInitials } from '@/lib/document-naming';
 import type { Event as TaskEvent } from '@/types/calendar-types';
+import type { FileItem, FolderItem } from '@/data/files';
 import { getProjectPath } from '@/lib/project-url';
 import { cn } from '@/lib/utils';
 
-const ProjectStatusView = dynamic(
-  () => import('@/components/tasks/project-status-view').then((mod) => mod.ProjectStatusView),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-64 w-full items-center justify-center">
-        <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    ),
-  },
-);
-
-const IdeaListView = dynamic(
-  () => import('@/components/ideas/idea-list-view').then((mod) => mod.IdeaListView),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-64 w-full items-center justify-center">
-        <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    ),
-  },
-);
-
-export type ProjectsHubTabId =
-  | 'overview'
-  | 'board'
-  | 'schedule'
-  | 'progress'
-  | 'time'
-  | 'ideas';
-
-const HUB_TABS: ReadonlyArray<{
-  id: ProjectsHubTabId;
-  label: string;
-  icon: OgeemoIconName;
-}> = [
-  { id: 'overview', label: 'Overview', icon: 'projects' },
-  { id: 'board', label: 'Board', icon: 'to-do-list' },
-  { id: 'schedule', label: 'Schedule', icon: 'calendar' },
-  { id: 'progress', label: 'Progress', icon: 'project-status' },
-  { id: 'time', label: 'Time & work records', icon: 'employee-time-log-report' },
-  { id: 'ideas', label: 'Ideas', icon: 'idea-board' },
-];
-
-const VALID_HUB_TABS = new Set<ProjectsHubTabId>(HUB_TABS.map((t) => t.id));
+type TaskFilterStatus = 'all' | 'open' | 'inProgress' | 'done';
 
 function toValidDate(value?: Date | string | null): Date | null {
   if (!value) return null;
@@ -116,29 +95,17 @@ function formatHoursFromSeconds(seconds: number): string {
   return `${hours.toFixed(hours >= 10 ? 1 : 2)}h`;
 }
 
-function getStatusBadgeMeta(status?: ProjectStatus): { label: string; className: string } {
+function getStatusLabelAndColor(status?: ProjectStatus): { label: string; className: string } {
   switch (status) {
     case 'active':
-      return {
-        label: 'Active',
-        className: 'bg-emerald-50 text-primary dark:bg-emerald-950/50 dark:text-emerald-300',
-      };
+      return { label: 'Active', className: 'text-[#0c6b53] dark:text-emerald-400' };
     case 'on-hold':
-      return {
-        label: 'On Hold',
-        className: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
-      };
+      return { label: 'On Hold', className: 'text-amber-700 dark:text-amber-400' };
     case 'completed':
-      return {
-        label: 'Completed',
-        className: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-      };
+      return { label: 'Completed', className: 'text-slate-500 dark:text-slate-400' };
     case 'planning':
     default:
-      return {
-        label: 'Planning',
-        className: 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300',
-      };
+      return { label: 'Planning', className: 'text-sky-700 dark:text-sky-400' };
   }
 }
 
@@ -165,11 +132,7 @@ function ProjectsHubSkeleton() {
         </div>
       </div>
       <div className="h-20 w-full rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900" />
-      <div className="h-10 w-full border-b border-slate-200 dark:border-slate-800" />
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="h-96 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-7" />
-        <div className="h-96 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-5" />
-      </div>
+      <div className="h-[460px] w-full rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900" />
     </div>
   );
 }
@@ -180,9 +143,9 @@ export function ProjectsHubView() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const initialTab = searchParams?.get('tab') as ProjectsHubTabId | null;
-  const [activeTab, setActiveTab] = useState<ProjectsHubTabId>(
-    initialTab && VALID_HUB_TABS.has(initialTab) ? initialTab : 'overview',
+  const initialTab = searchParams?.get('tab') as ProjectDetailTabId | null;
+  const [activeTab, setActiveTab] = useState<ProjectDetailTabId>(
+    initialTab && VALID_PROJECT_WORKSPACE_TABS.has(initialTab) ? initialTab : 'overview',
   );
 
   const [isLoading, setIsLoading] = useState(true);
@@ -191,12 +154,25 @@ export function ProjectsHubView() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [timeLogs, setTimeLogs] = useState<TimeLog[]>([]);
+  const [docFolders, setDocFolders] = useState<FolderItem[]>([]);
+  const [allFiles, setAllFiles] = useState<FileItem[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
+
+  // Interactive filter states across tabs
   const [overviewSearch, setOverviewSearch] = useState('');
+  const [taskSearch, setTaskSearch] = useState('');
+  const [taskStatusFilter, setTaskStatusFilter] = useState<TaskFilterStatus>('open');
+  const [taskProjectFilter, setTaskProjectFilter] = useState<string>('all');
+  const [notesSearch, setNotesSearch] = useState('');
+  const [docsSearch, setDocsSearch] = useState('');
+  const [docsCategoryFilter, setDocsCategoryFilter] = useState<string>('all');
   const [isLogTimeOpen, setIsLogTimeOpen] = useState(false);
 
   useEffect(() => {
-    const tabParam = searchParams?.get('tab') as ProjectsHubTabId | null;
-    if (tabParam && VALID_HUB_TABS.has(tabParam)) {
+    const tabParam = searchParams?.get('tab') as ProjectDetailTabId | null;
+    if (tabParam && VALID_PROJECT_WORKSPACE_TABS.has(tabParam)) {
       setActiveTab(tabParam);
     } else if (!tabParam) {
       setActiveTab('overview');
@@ -204,7 +180,7 @@ export function ProjectsHubView() {
   }, [searchParams]);
 
   const handleSelectTab = useCallback(
-    (tab: ProjectsHubTabId) => {
+    (tab: ProjectDetailTabId) => {
       setActiveTab(tab);
       if (tab === 'overview') {
         router.replace('/projects', { scroll: false });
@@ -222,20 +198,40 @@ export function ProjectsHubView() {
     }
     setIsLoading(true);
     try {
-      const [fetchedProjects, fetchedTasks, fetchedContacts, fetchedWorkers, fetchedTimeLogs] =
-        await Promise.all([
-          getProjects(user.uid).catch(() => []),
-          getTasksForUser(user.uid).catch(() => []),
-          getContacts(user.uid).catch(() => []),
-          getWorkers(user.uid).catch(() => []),
-          getTimeLogs(user.uid).catch(() => []),
-        ]);
+      const [
+        fetchedProjects,
+        fetchedTasks,
+        fetchedContacts,
+        fetchedWorkers,
+        fetchedTimeLogs,
+        fetchedDocFolders,
+        fetchedFiles,
+        fetchedInvoices,
+        fetchedQuotes,
+        fetchedWorkOrders,
+      ] = await Promise.all([
+        getProjects(user.uid).catch(() => []),
+        getTasksForUser(user.uid).catch(() => []),
+        getContacts(user.uid).catch(() => []),
+        getWorkers(user.uid).catch(() => []),
+        getTimeLogs(user.uid).catch(() => []),
+        ensureDocumentSystemFolders(user.uid).catch(() => []),
+        getFiles(user.uid).catch(() => []),
+        getInvoices(user.uid).catch(() => []),
+        getQuotes(user.uid).catch(() => []),
+        getWorkOrders(user.uid).catch(() => []),
+      ]);
 
       setProjects(fetchedProjects);
       setAllTasks(fetchedTasks.filter((t) => !t.ritualType));
       setContacts(fetchedContacts);
       setWorkers(fetchedWorkers);
       setTimeLogs(fetchedTimeLogs);
+      setDocFolders(fetchedDocFolders);
+      setAllFiles(fetchedFiles);
+      setInvoices(fetchedInvoices);
+      setQuotes(fetchedQuotes);
+      setWorkOrders(fetchedWorkOrders);
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -258,7 +254,19 @@ export function ProjectsHubView() {
 
   const projectById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
   const contactById = useMemo(() => new Map(contacts.map((c) => [c.id, c])), [contacts]);
+  const contactByDocFolderId = useMemo(() => {
+    const map = new Map<string, Contact>();
+    for (const c of contacts) {
+      if (c.documentFolderId) map.set(c.documentFolderId, c);
+    }
+    return map;
+  }, [contacts]);
+  const folderMap = useMemo(() => new Map(docFolders.map((f) => [f.id, f])), [docFolders]);
   const workerNameById = useMemo(() => new Map(workers.map((w) => [w.id, w.name])), [workers]);
+  const userInitials = useMemo(
+    () => getUserInitials(user?.displayName, user?.email),
+    [user?.displayName, user?.email],
+  );
 
   const getClientName = useCallback(
     (project: Project) => {
@@ -271,7 +279,7 @@ export function ProjectsHubView() {
     [contactById],
   );
 
-  // Scope tasks to projects
+  // Scope tasks and file notes to projects
   const { projectWorkTasks, projectNotes, tasksByProjectId } = useMemo(() => {
     const workList: TaskEvent[] = [];
     const notesList: TaskEvent[] = [];
@@ -528,7 +536,85 @@ export function ProjectsHubView() {
     [timeRows],
   );
 
-  // Ordered projects for Jump dropdown and Overview panel (Active -> Planning -> On Hold -> Completed)
+  // Portfolio-wide project documents (uploaded files + generated records linked to project clients/work orders)
+  const portfolioDocuments = useMemo<UnifiedDocumentRow[]>(() => {
+    if (projects.length === 0) return [];
+    const projectIds = new Set(projects.map((p) => p.id));
+    const projectNameSet = new Set(projects.map((p) => p.name.trim().toLowerCase()));
+    const projectContactIds = new Set(
+      projects
+        .map((p) => p.contactId || p.clientId)
+        .filter((cid): cid is string => Boolean(cid)),
+    );
+    const projectWorkOrderIds = new Set(
+      projectWorkTasks.map((t) => t.workOrderId).filter((id): id is string => Boolean(id)),
+    );
+    const projectInvoiceIds = new Set(
+      projectWorkTasks.map((t) => t.billedInvoiceId).filter((id): id is string => Boolean(id)),
+    );
+
+    const matchingFiles = allFiles.filter((file) => {
+      if (file.relatedProjectId && projectIds.has(file.relatedProjectId)) return true;
+      if (
+        file.relatedProjectName &&
+        projectNameSet.has(file.relatedProjectName.trim().toLowerCase())
+      ) {
+        return true;
+      }
+      return false;
+    });
+
+    const uploadedRows = matchingFiles.map((file) =>
+      buildFileDocumentRow({
+        file,
+        folderMap,
+        contactById,
+        contactByDocFolderId,
+        projectById,
+        userInitials,
+      }),
+    );
+
+    const scopedInvoices = invoices.filter(
+      (inv) =>
+        projectInvoiceIds.has(inv.id) ||
+        Boolean(inv.contactId && projectContactIds.has(inv.contactId)),
+    );
+    const scopedQuotes = quotes.filter((q) =>
+      Boolean(q.contactId && projectContactIds.has(q.contactId)),
+    );
+    const scopedWorkOrders = workOrders.filter(
+      (wo) =>
+        projectWorkOrderIds.has(wo.id) ||
+        Boolean(wo.contactId && projectContactIds.has(wo.contactId)),
+    );
+
+    const generatedRows = buildGeneratedDocumentRows({
+      invoices: scopedInvoices,
+      quotes: scopedQuotes,
+      workOrders: scopedWorkOrders,
+      projects: [],
+      contactById,
+      favoriteGeneratedIds: new Set(),
+      userInitials,
+    });
+
+    return [...uploadedRows, ...generatedRows].sort((a, b) => b.date.getTime() - a.date.getTime());
+  }, [
+    projects,
+    projectWorkTasks,
+    allFiles,
+    folderMap,
+    contactById,
+    contactByDocFolderId,
+    projectById,
+    userInitials,
+    invoices,
+    quotes,
+    workOrders,
+  ]);
+
+  // Ordered projects (Active -> Planning -> On Hold -> Completed)
   const orderedProjects = useMemo(() => {
     const rank: Record<string, number> = {
       active: 0,
@@ -554,9 +640,71 @@ export function ProjectsHubView() {
         )
       : orderedProjects.filter((p) => (p.status || 'planning') !== 'completed');
 
-    // If all projects are completed and no search query, show them anyway
     return base.length > 0 || q ? base : orderedProjects;
   }, [orderedProjects, overviewSearch, getClientName]);
+
+  // Filtered tasks for Portfolio Tasks & Assignments tab
+  const filteredPortfolioTasks = useMemo(() => {
+    const q = taskSearch.trim().toLowerCase();
+    return projectWorkTasks
+      .filter((task) => {
+        if (taskStatusFilter === 'open' && task.status === 'done') return false;
+        if (taskStatusFilter === 'inProgress' && task.status !== 'inProgress') return false;
+        if (taskStatusFilter === 'done' && task.status !== 'done') return false;
+        if (taskProjectFilter !== 'all' && task.projectId !== taskProjectFilter) return false;
+        if (!q) return true;
+        const proj = task.projectId ? projectById.get(task.projectId) : undefined;
+        const assignee = task.workerId ? workerNameById.get(task.workerId) || '' : '';
+        return (
+          task.title.toLowerCase().includes(q) ||
+          (proj?.name || '').toLowerCase().includes(q) ||
+          assignee.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        const da = toValidDate(a.dueDate || a.start)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+        const db = toValidDate(b.dueDate || b.start)?.getTime() ?? Number.MAX_SAFE_INTEGER;
+        if (da !== db) return da - db;
+        return a.title.localeCompare(b.title);
+      });
+  }, [projectWorkTasks, taskStatusFilter, taskProjectFilter, taskSearch, projectById, workerNameById]);
+
+  // Filtered notes & documents for Portfolio Notes & Documents tab
+  const filteredNotes = useMemo(() => {
+    const q = notesSearch.trim().toLowerCase();
+    if (!q) return projectNotes;
+    return projectNotes.filter((note) => {
+      const proj = note.projectId ? projectById.get(note.projectId) : undefined;
+      return (
+        note.title.toLowerCase().includes(q) ||
+        (note.description || '').toLowerCase().includes(q) ||
+        (note.notes || '').toLowerCase().includes(q) ||
+        (proj?.name || '').toLowerCase().includes(q)
+      );
+    });
+  }, [projectNotes, notesSearch, projectById]);
+
+  const docCategories = useMemo(() => {
+    const cats = new Set<string>();
+    for (const d of portfolioDocuments) {
+      if (d.category) cats.add(d.category);
+    }
+    return Array.from(cats).sort();
+  }, [portfolioDocuments]);
+
+  const filteredDocuments = useMemo(() => {
+    const q = docsSearch.trim().toLowerCase();
+    return portfolioDocuments.filter((doc) => {
+      if (docsCategoryFilter !== 'all' && doc.category !== docsCategoryFilter) return false;
+      if (!q) return true;
+      return (
+        doc.title.toLowerCase().includes(q) ||
+        doc.subtitle.toLowerCase().includes(q) ||
+        doc.relatedPrimary.toLowerCase().includes(q) ||
+        doc.category.toLowerCase().includes(q)
+      );
+    });
+  }, [portfolioDocuments, docsCategoryFilter, docsSearch]);
 
   if (isLoading || isAuthLoading) {
     return <ProjectsHubSkeleton />;
@@ -565,8 +713,8 @@ export function ProjectsHubView() {
   return (
     <>
       <div className="mx-auto flex min-h-full w-full max-w-[1320px] flex-col px-4 py-6 sm:px-6 lg:px-8">
-        {/* Top Header matching Project Workspace aesthetic */}
-        <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
+        {/* Top Page Header */}
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 shadow-xs">
               <OgeemoIcon name="projects" framed={false} className="h-9 w-9" />
@@ -576,70 +724,37 @@ export function ProjectsHubView() {
                 Projects
               </h1>
               <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-                Project hub · Open any project to enter its Project Workspace
+                Manage projects across your workspace or open a specific project
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {orderedProjects.length > 0 && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-primary/40 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
-                  >
-                    Jump to project
-                    <ChevronDown className="ml-1.5 h-4 w-4 text-slate-400" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72 max-h-80 overflow-y-auto">
-                  <DropdownMenuLabel className="text-xs text-slate-500 font-medium">
-                    Open a Project Workspace
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {orderedProjects.map((project) => {
-                    const statusMeta = getStatusBadgeMeta(project.status);
-                    return (
-                      <DropdownMenuItem
-                        key={project.id}
-                        onSelect={() => router.push(getProjectPath(project))}
-                        className="flex items-center justify-between gap-2 py-2 cursor-pointer"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-                            {project.name}
-                          </p>
-                          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                            {getClientName(project)}
-                          </p>
-                        </div>
-                        <span
-                          className={cn(
-                            'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold',
-                            statusMeta.className,
-                          )}
-                        >
-                          {statusMeta.label}
-                        </span>
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-
-            <Button
-              asChild
-              variant="outline"
-              className="h-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-primary hover:border-primary/40 hover:bg-emerald-50/70 hover:text-primary dark:hover:bg-emerald-950/30 whitespace-nowrap"
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Sibling Project Views Strip: Project List · Board · Ideas */}
+            <nav
+              aria-label="Other project views"
+              className="inline-flex items-center rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-1"
             >
-              <Link href="/projects/list">
-                <List className="mr-1.5 h-4 w-4" />
+              <Link
+                href="/projects/list"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 whitespace-nowrap"
+              >
+                <List className="h-3.5 w-3.5" />
                 Project List
               </Link>
-            </Button>
+              <Link
+                href="/project-status"
+                className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-100/80 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 whitespace-nowrap"
+              >
+                Board
+              </Link>
+              <Link
+                href="/idea-board"
+                className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-100/80 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 whitespace-nowrap"
+              >
+                Ideas
+              </Link>
+            </nav>
 
             <Button
               asChild
@@ -663,7 +778,7 @@ export function ProjectsHubView() {
           </div>
         </header>
 
-        {/* 4-Column Portfolio Summary Card (matches Project Workspace summary bar) */}
+        {/* 4-Column Portfolio Summary Strip */}
         <section
           aria-label="Projects summary"
           className="mb-5 grid grid-cols-2 gap-4 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4 sm:grid-cols-4"
@@ -683,7 +798,7 @@ export function ProjectsHubView() {
 
           <button
             type="button"
-            onClick={() => handleSelectTab('progress')}
+            onClick={() => handleSelectTab('tasks')}
             className="group min-w-0 rounded-xl -m-1.5 p-1.5 text-left transition-colors hover:bg-slate-50/90 dark:hover:bg-slate-800/40"
           >
             <p className="text-xs text-slate-500 dark:text-slate-400">Open tasks</p>
@@ -736,65 +851,67 @@ export function ProjectsHubView() {
           </button>
         </section>
 
-        {/* Horizontal 6-Icon Tab Bar matching Project Workspace */}
-        <div className="mb-6 overflow-x-auto border-b border-slate-200/85 dark:border-slate-800">
-          <nav
-            aria-label="Projects hub sections"
-            role="tablist"
-            className="flex min-w-max items-center justify-between gap-2 sm:gap-3"
-          >
-            {HUB_TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleSelectTab(tab.id)}
-                  className={cn(
-                    'group relative inline-flex items-center gap-2 rounded-t-xl px-3 py-2.5 text-sm transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-                    isActive
-                      ? 'bg-emerald-50/60 dark:bg-emerald-950/30 font-semibold text-primary'
-                      : 'font-medium text-slate-600 hover:bg-slate-50/90 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/40 dark:hover:text-slate-100',
-                  )}
-                >
-                  <OgeemoIcon
-                    name={tab.icon}
-                    framed={false}
-                    className={cn(
-                      'h-5 w-5 shrink-0 transition-transform duration-150',
-                      isActive ? 'scale-[1.04]' : 'opacity-90 group-hover:opacity-100',
-                    )}
-                  />
-                  <span>{tab.label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-primary"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Active Tab Content */}
-        <main className="flex-1">
-          {/* 1. OVERVIEW TAB */}
+        {/* Unified Emerald Project Workspace Shell with Exact 6 Diagram Sections */}
+        <ProjectWorkspaceShell
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
+          subtitle="Manage all projects from one coordinated workspace."
+          headerRight={
+            orderedProjects.length > 0 ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-medium text-white transition-colors hover:bg-white/20 whitespace-nowrap"
+                  >
+                    Jump to project
+                    <ChevronDown className="h-3.5 w-3.5 opacity-85" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-72 max-h-80 overflow-y-auto">
+                  <DropdownMenuLabel className="text-xs text-slate-500 font-medium">
+                    Open a specific Project Workspace
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {orderedProjects.map((project) => {
+                    const statusMeta = getStatusLabelAndColor(project.status);
+                    return (
+                      <DropdownMenuItem
+                        key={project.id}
+                        onSelect={() => router.push(getProjectPath(project))}
+                        className="flex items-center justify-between gap-2 py-2 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                            {project.name}
+                          </p>
+                          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                            {getClientName(project)}
+                          </p>
+                        </div>
+                        <span className={cn('shrink-0 text-xs font-semibold', statusMeta.className)}>
+                          {statusMeta.label}
+                        </span>
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null
+          }
+        >
+          {/* 1. PROJECT OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              {/* Left Column: Active Projects Launchpad */}
-              <section className="flex flex-col rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-7">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-4">
-                  <div className="flex items-center gap-2.5">
-                    <OgeemoIcon name="projects" framed={false} className="h-5 w-5" />
-                    <h2 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">
+              {/* Left: Active Projects Launchpad */}
+              <section className="flex flex-col rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-3.5">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">
                       Active projects
-                    </h2>
-                    <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-                      {filteredOverviewProjects.length}
+                    </h3>
+                    <span className="text-xs font-medium tabular-nums text-slate-400">
+                      · {filteredOverviewProjects.length}
                     </span>
                   </div>
                   <Link
@@ -814,7 +931,7 @@ export function ProjectsHubView() {
                         value={overviewSearch}
                         onChange={(e) => setOverviewSearch(e.target.value)}
                         placeholder="Search projects or clients..."
-                        className="h-9 rounded-xl border-slate-200/90 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950 pl-9 pr-8 text-sm"
+                        className="h-9 rounded-lg border-slate-200/90 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950 pl-9 pr-8 text-sm"
                       />
                       {overviewSearch && (
                         <button
@@ -836,7 +953,7 @@ export function ProjectsHubView() {
                       No projects created yet
                     </p>
                     <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
-                      Create your first project to organize tasks, schedules, time records, notes, and documents in one workspace.
+                      Create your first project to manage tasks, schedules, time records, notes, and documents in one workspace.
                     </p>
                     <Button asChild className="mt-4 rounded-xl">
                       <Link href="/projects/create">
@@ -864,7 +981,7 @@ export function ProjectsHubView() {
                   <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
                     {filteredOverviewProjects.slice(0, 8).map((project) => {
                       const stats = getProjectStats(project);
-                      const statusMeta = getStatusBadgeMeta(project.status);
+                      const statusMeta = getStatusLabelAndColor(project.status);
                       const due = toValidDate(project.endDate);
                       return (
                         <Link
@@ -873,21 +990,15 @@ export function ProjectsHubView() {
                           className="group flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
                         >
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
-                                {project.name}
-                              </p>
-                              <span
-                                className={cn(
-                                  'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold',
-                                  statusMeta.className,
-                                )}
-                              >
+                            <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                              {project.name}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                              <span>{getClientName(project)}</span>
+                              <span aria-hidden="true"> · </span>
+                              <span className={cn('font-medium', statusMeta.className)}>
                                 {statusMeta.label}
                               </span>
-                            </div>
-                            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
-                              {getClientName(project)}
                               {due ? ` · Target ${format(due, 'MMM d, yyyy')}` : ''}
                             </p>
                           </div>
@@ -924,16 +1035,13 @@ export function ProjectsHubView() {
                 )}
               </section>
 
-              {/* Right Column: Deadlines + Recent Project Notes */}
+              {/* Right: Deadlines + Recent Notes & Documents Snapshot */}
               <div className="space-y-5 lg:col-span-5">
-                <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+                <section className="rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <OgeemoIcon name="calendar" framed={false} className="h-5 w-5" />
-                      <h2 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">
-                        Upcoming deadlines &amp; tasks
-                      </h2>
-                    </div>
+                    <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">
+                      Upcoming deadlines &amp; tasks
+                    </h3>
                     <button
                       type="button"
                       onClick={() => handleSelectTab('schedule')}
@@ -992,26 +1100,28 @@ export function ProjectsHubView() {
                   )}
                 </section>
 
-                <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+                <section className="rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <OgeemoIcon name="user-notes" framed={false} className="h-5 w-5" />
-                      <h2 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">
-                        Recent project notes
-                      </h2>
-                    </div>
-                    <span className="text-xs font-medium tabular-nums text-slate-400">
-                      {projectNotes.length} total
-                    </span>
+                    <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">
+                      Recent notes &amp; documents
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectTab('notes-documents')}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:opacity-80"
+                    >
+                      View all
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
                   </div>
 
-                  {projectNotes.length === 0 ? (
+                  {projectNotes.length === 0 && portfolioDocuments.length === 0 ? (
                     <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                      No project file notes yet. Open any Project Workspace to record notes and documents.
+                      No project notes or documents yet. Open any project to record notes or upload files.
                     </p>
                   ) : (
-                    <div className="mt-3 space-y-2.5">
-                      {projectNotes.slice(0, 4).map((note) => {
+                    <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800/80">
+                      {projectNotes.slice(0, 3).map((note) => {
                         const project = note.projectId ? projectById.get(note.projectId) : undefined;
                         const d = toValidDate(note.updatedAt || note.createdAt);
                         const href = project
@@ -1021,28 +1131,46 @@ export function ProjectsHubView() {
                           <Link
                             key={note.id}
                             href={href}
-                            className="block rounded-xl border border-slate-100 dark:border-slate-800 px-3.5 py-2.5 transition-colors hover:border-primary/35 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                            className="group -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
                                 {note.title}
                               </p>
-                              {d && (
-                                <span className="shrink-0 text-[11px] text-slate-400 tabular-nums">
-                                  {format(d, 'MMM d')}
-                                </span>
-                              )}
+                              <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                                Note{project ? ` · ${project.name}` : ''}
+                                {d ? ` · ${format(d, 'MMM d')}` : ''}
+                              </p>
                             </div>
-                            {project && (
-                              <p className="mt-0.5 truncate text-xs font-medium text-primary/90">
-                                {project.name}
-                              </p>
-                            )}
-                            {(note.description || note.notes) && (
-                              <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                                {note.description || note.notes}
-                              </p>
-                            )}
+                            <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-primary" />
+                          </Link>
+                        );
+                      })}
+                      {portfolioDocuments.slice(0, 2).map((doc) => {
+                        const project = doc.relatedProjectId
+                          ? projectById.get(doc.relatedProjectId)
+                          : undefined;
+                        const href =
+                          doc.internalHref ||
+                          (project ? `${getProjectPath(project)}?tab=notes-documents` : '/document-manager');
+                        return (
+                          <Link
+                            key={doc.id}
+                            href={href}
+                            className="group -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <FileTypeBadgeIcon badge={doc.fileBadge} />
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                  {doc.title}
+                                </p>
+                                <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                                  {doc.category} · {format(doc.date, 'MMM d, yyyy')}
+                                </p>
+                              </div>
+                            </div>
+                            <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-primary" />
                           </Link>
                         );
                       })}
@@ -1053,44 +1181,210 @@ export function ProjectsHubView() {
             </div>
           )}
 
-          {/* 2. BOARD TAB */}
-          {activeTab === 'board' && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                  Drag projects between columns to update status, or click any card to open its Project Workspace.
-                </p>
-                <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs whitespace-nowrap">
-                  <Link href="/project-status">
-                    Open full screen
-                    <ExternalLink className="ml-1.5 h-3 w-3" />
+          {/* 2. TASKS & ASSIGNMENTS */}
+          {activeTab === 'tasks' && (
+            <section className="overflow-hidden rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-4">
+                <div>
+                  <h3 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">
+                    Tasks &amp; assignments
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                    {filteredPortfolioTasks.length}{' '}
+                    {filteredPortfolioTasks.length === 1 ? 'task' : 'tasks'} shown across{' '}
+                    {projects.length} {projects.length === 1 ? 'project' : 'projects'}
+                  </p>
+                </div>
+                <Button asChild size="sm" className="h-9 rounded-lg text-xs font-medium whitespace-nowrap">
+                  <Link href="/event-manager?mode=create-task">
+                    <Plus className="mr-1.5 h-3.5 w-3.5" />
+                    New task
                   </Link>
                 </Button>
               </div>
-              <ProjectStatusView embedded />
-            </div>
+
+              {/* Filter Bar */}
+              <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 px-5 py-3">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    value={taskSearch}
+                    onChange={(e) => setTaskSearch(e.target.value)}
+                    placeholder="Search tasks, projects, or assignees..."
+                    className="h-9 rounded-lg border-slate-200/90 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950 pl-9 pr-8 text-sm"
+                  />
+                  {taskSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setTaskSearch('')}
+                      aria-label="Clear task search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+                  {(
+                    [
+                      { id: 'open', label: 'Open' },
+                      { id: 'inProgress', label: 'In Progress' },
+                      { id: 'done', label: 'Completed' },
+                      { id: 'all', label: 'All' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setTaskStatusFilter(opt.id)}
+                      className={cn(
+                        'rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap',
+                        taskStatusFilter === opt.id
+                          ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs font-semibold'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100',
+                      )}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                <Select value={taskProjectFilter} onValueChange={setTaskProjectFilter}>
+                  <SelectTrigger className="h-9 w-[200px] rounded-lg text-xs">
+                    <SelectValue placeholder="All projects" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All projects</SelectItem>
+                    {orderedProjects.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {filteredPortfolioTasks.length === 0 ? (
+                <div className="px-5 py-14 text-center">
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    No matching project tasks.
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Try adjusting the filter or open a project to manage its Task Board and Steps Planner.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-[#f4f7f5] dark:bg-slate-800/60 hover:bg-[#f4f7f5] dark:hover:bg-slate-800/60">
+                        <TableHead className="h-10 pl-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                          Task
+                        </TableHead>
+                        <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                          Project
+                        </TableHead>
+                        <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                          Assigned
+                        </TableHead>
+                        <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                          Due date
+                        </TableHead>
+                        <TableHead className="h-10 pr-5 text-right text-xs font-semibold text-slate-600 dark:text-slate-300">
+                          Status
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredPortfolioTasks.slice(0, 60).map((task) => {
+                        const project = task.projectId ? projectById.get(task.projectId) : undefined;
+                        const due = toValidDate(task.dueDate || task.start);
+                        const isDone = task.status === 'done';
+                        const isOverdue = Boolean(due && !isDone && isBefore(due, today));
+                        const assignee = task.workerId ? workerNameById.get(task.workerId) : null;
+
+                        return (
+                          <TableRow
+                            key={task.id}
+                            onClick={() => router.push(`/event-manager?eventId=${task.id}`)}
+                            className="group cursor-pointer border-b border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                          >
+                            <TableCell className="py-3 pl-5 text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                              {task.title}
+                            </TableCell>
+                            <TableCell className="py-3 text-xs font-semibold whitespace-nowrap">
+                              {project ? (
+                                <Link
+                                  href={`${getProjectPath(project)}?tab=tasks`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="text-primary hover:underline"
+                                >
+                                  {project.name}
+                                </Link>
+                              ) : (
+                                '—'
+                              )}
+                            </TableCell>
+                            <TableCell className="py-3 text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                              {assignee || 'Unassigned'}
+                            </TableCell>
+                            <TableCell
+                              className={cn(
+                                'py-3 text-xs tabular-nums whitespace-nowrap',
+                                isOverdue
+                                  ? 'font-semibold text-rose-600 dark:text-rose-400'
+                                  : 'text-slate-600 dark:text-slate-400',
+                              )}
+                            >
+                              {due ? format(due, 'MMM d, yyyy') : 'Not set'}
+                            </TableCell>
+                            <TableCell className="py-3 pr-5 text-right text-xs font-medium whitespace-nowrap">
+                              <span className="inline-flex items-center justify-end gap-1.5">
+                                <span
+                                  className={cn(
+                                    isDone
+                                      ? 'text-primary'
+                                      : isOverdue
+                                        ? 'text-rose-600 dark:text-rose-400'
+                                        : 'text-slate-600 dark:text-slate-400',
+                                  )}
+                                >
+                                  {isOverdue ? `${getTaskStatusLabel(task.status)} · Overdue` : getTaskStatusLabel(task.status)}
+                                </span>
+                                <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary dark:text-slate-600" />
+                              </span>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </section>
           )}
 
-          {/* 3. SCHEDULE TAB */}
+          {/* 3. SCHEDULE */}
           {activeTab === 'schedule' && (
-            <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <section className="overflow-hidden rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-4">
                 <div>
-                  <h2 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">
-                    Portfolio schedule
-                  </h2>
+                  <h3 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">
+                    Project schedule
+                  </h3>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     {scheduleItems.length} scheduled {scheduleItems.length === 1 ? 'item' : 'items'} across all projects
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs whitespace-nowrap">
+                  <Button asChild variant="outline" size="sm" className="h-9 rounded-lg text-xs whitespace-nowrap">
                     <Link href="/event-manager">
                       <Plus className="mr-1.5 h-3.5 w-3.5" />
                       Schedule task
                     </Link>
                   </Button>
-                  <Button asChild variant="ghost" size="sm" className="h-9 rounded-xl text-xs text-primary whitespace-nowrap">
+                  <Button asChild variant="ghost" size="sm" className="h-9 rounded-lg text-xs text-primary whitespace-nowrap">
                     <Link href="/calendar">
                       <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
                       Open Calendar
@@ -1105,7 +1399,7 @@ export function ProjectsHubView() {
                     No project dates scheduled yet.
                   </p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Add target completion dates to projects or schedule tasks to build your portfolio timeline.
+                    Add target completion dates to projects or schedule tasks to build your timeline.
                   </p>
                 </div>
               ) : (
@@ -1185,20 +1479,20 @@ export function ProjectsHubView() {
             </section>
           )}
 
-          {/* 4. PROGRESS TAB */}
+          {/* 4. PROGRESS */}
           {activeTab === 'progress' && (
-            <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <section className="overflow-hidden rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-4">
                 <div>
-                  <h2 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">
-                    Project progress across portfolio
-                  </h2>
+                  <h3 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">
+                    Project progress
+                  </h3>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     {portfolioSummary.completedTasksCount} of {projectWorkTasks.length} tasks completed across {projects.length}{' '}
                     {projects.length === 1 ? 'project' : 'projects'}
                   </p>
                 </div>
-                <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs whitespace-nowrap">
+                <Button asChild variant="outline" size="sm" className="h-9 rounded-lg text-xs whitespace-nowrap">
                   <Link href="/projects/list">
                     <List className="mr-1.5 h-3.5 w-3.5" />
                     Project List
@@ -1216,7 +1510,7 @@ export function ProjectsHubView() {
                 <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
                   {orderedProjects.map((project) => {
                     const stats = getProjectStats(project);
-                    const statusMeta = getStatusBadgeMeta(project.status);
+                    const statusMeta = getStatusLabelAndColor(project.status);
                     const due = toValidDate(project.endDate);
                     return (
                       <Link
@@ -1225,17 +1519,12 @@ export function ProjectsHubView() {
                         className="group block px-5 py-4 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="flex min-w-0 items-center gap-2">
                             <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
                               {project.name}
                             </p>
-                            <span
-                              className={cn(
-                                'shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold',
-                                statusMeta.className,
-                              )}
-                            >
-                              {statusMeta.label}
+                            <span className={cn('text-xs font-medium', statusMeta.className)}>
+                              · {statusMeta.label}
                             </span>
                           </div>
                           <div className="flex items-center gap-3 text-xs tabular-nums">
@@ -1263,14 +1552,14 @@ export function ProjectsHubView() {
             </section>
           )}
 
-          {/* 5. TIME & WORK RECORDS TAB */}
+          {/* 5. TIME & WORK RECORDS */}
           {activeTab === 'time' && (
-            <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <section className="overflow-hidden rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-4">
                 <div>
-                  <h2 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">
                     Time &amp; work records
-                  </h2>
+                  </h3>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     Total {formatHoursFromSeconds(totalWorkedSeconds)} · Billable{' '}
                     {formatHoursFromSeconds(billableWorkedSeconds)} · {timeRows.length}{' '}
@@ -1282,12 +1571,12 @@ export function ProjectsHubView() {
                     type="button"
                     size="sm"
                     onClick={() => setIsLogTimeOpen(true)}
-                    className="h-9 rounded-xl text-xs font-semibold whitespace-nowrap"
+                    className="h-9 rounded-lg text-xs font-semibold whitespace-nowrap"
                   >
                     <Clock className="mr-1.5 h-3.5 w-3.5" />
                     Log time
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs whitespace-nowrap">
+                  <Button asChild variant="outline" size="sm" className="h-9 rounded-lg text-xs whitespace-nowrap">
                     <Link href="/reports/work-activity">
                       Work report
                       <ExternalLink className="ml-1.5 h-3 w-3" />
@@ -1308,7 +1597,7 @@ export function ProjectsHubView() {
                     type="button"
                     size="sm"
                     onClick={() => setIsLogTimeOpen(true)}
-                    className="mt-3 rounded-xl"
+                    className="mt-3 rounded-lg"
                   >
                     <Clock className="mr-1.5 h-3.5 w-3.5" />
                     Log first entry
@@ -1391,29 +1680,231 @@ export function ProjectsHubView() {
             </section>
           )}
 
-          {/* 6. IDEAS TAB */}
-          {activeTab === 'ideas' && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                  Capture ideas quickly and promote promising ones into new projects.
-                </p>
-                <div className="flex items-center gap-2">
-                  <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs whitespace-nowrap">
-                    <Link href="/idea-board/organize">Organize Ideas</Link>
+          {/* 6. NOTES & DOCUMENTS */}
+          {activeTab === 'notes-documents' && (
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              {/* Left: Project Notes Across Portfolio */}
+              <section className="flex flex-col rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 px-5 py-3.5">
+                  <div className="flex items-center gap-2">
+                    <OgeemoIcon name="user-notes" framed={false} className="h-5 w-5" />
+                    <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">
+                      Project notes
+                    </h3>
+                    <span className="text-xs font-medium tabular-nums text-slate-400">
+                      · {filteredNotes.length}
+                    </span>
+                  </div>
+                  <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs text-primary">
+                    <Link href="/event-manager?mode=file-note">
+                      <Plus className="mr-1 h-3.5 w-3.5" />
+                      Add file note
+                    </Link>
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs whitespace-nowrap">
-                    <Link href="/idea-board">
-                      Open full screen
+                </div>
+
+                <div className="border-b border-slate-100 dark:border-slate-800 px-5 py-3">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Input
+                      value={notesSearch}
+                      onChange={(e) => setNotesSearch(e.target.value)}
+                      placeholder="Search project notes..."
+                      className="h-9 rounded-lg border-slate-200/90 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950 pl-9 pr-8 text-sm"
+                    />
+                    {notesSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setNotesSearch('')}
+                        aria-label="Clear notes search"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {filteredNotes.length === 0 ? (
+                  <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      {notesSearch ? 'No matching notes found.' : 'No project file notes yet.'}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      Capture client confirmations, briefings, or updates inside any Project Workspace.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    {filteredNotes.slice(0, 25).map((note) => {
+                      const project = note.projectId ? projectById.get(note.projectId) : undefined;
+                      const d = toValidDate(note.updatedAt || note.createdAt);
+                      const href = project
+                        ? `${getProjectPath(project)}?tab=notes-documents`
+                        : `/event-manager?eventId=${note.id}`;
+                      return (
+                        <Link
+                          key={note.id}
+                          href={href}
+                          className="group block px-5 py-3.5 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                              {note.title}
+                            </p>
+                            {d && (
+                              <span className="shrink-0 text-xs tabular-nums text-slate-400">
+                                {format(d, 'MMM d, yyyy')}
+                              </span>
+                            )}
+                          </div>
+                          {project && (
+                            <p className="mt-0.5 truncate text-xs font-medium text-primary">
+                              {project.name}
+                            </p>
+                          )}
+                          {(note.description || note.notes) && (
+                            <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                              {note.description || note.notes}
+                            </p>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              {/* Right: Project Documents Across Portfolio */}
+              <section className="flex flex-col overflow-hidden rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 px-5 py-3.5">
+                  <div className="flex items-center gap-2">
+                    <OgeemoIcon name="document-manager" framed={false} className="h-5 w-5" />
+                    <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">
+                      Project documents
+                    </h3>
+                    <span className="text-xs font-medium tabular-nums text-slate-400">
+                      · {filteredDocuments.length}
+                    </span>
+                  </div>
+                  <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs whitespace-nowrap">
+                    <Link href="/document-manager">
+                      Document Manager
                       <ExternalLink className="ml-1.5 h-3 w-3" />
                     </Link>
                   </Button>
                 </div>
-              </div>
-              <IdeaListView embedded />
+
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 dark:border-slate-800 px-5 py-3">
+                  <div className="relative flex-1 min-w-[180px]">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Input
+                      value={docsSearch}
+                      onChange={(e) => setDocsSearch(e.target.value)}
+                      placeholder="Search documents..."
+                      className="h-9 rounded-lg border-slate-200/90 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950 pl-9 pr-8 text-sm"
+                    />
+                    {docsSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setDocsSearch('')}
+                        aria-label="Clear documents search"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <Select value={docsCategoryFilter} onValueChange={setDocsCategoryFilter}>
+                    <SelectTrigger className="h-9 w-[165px] rounded-lg text-xs">
+                      <SelectValue placeholder="All categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All categories</SelectItem>
+                      {docCategories.map((cat) => (
+                        <SelectItem key={cat} value={cat}>
+                          {cat}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {filteredDocuments.length === 0 ? (
+                  <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      {docsSearch || docsCategoryFilter !== 'all'
+                        ? 'No matching documents found.'
+                        : 'No project documents yet.'}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      Upload files inside a Project Workspace—generated invoices, quotes, and work orders appear automatically.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-[#f4f7f5] dark:bg-slate-800/60 hover:bg-[#f4f7f5] dark:hover:bg-slate-800/60">
+                          <TableHead className="h-10 pl-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            Document
+                          </TableHead>
+                          <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            Source
+                          </TableHead>
+                          <TableHead className="h-10 pr-5 text-right text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            Date
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {filteredDocuments.slice(0, 35).map((doc) => {
+                          const linkedProject = doc.relatedProjectId
+                            ? projectById.get(doc.relatedProjectId)
+                            : undefined;
+                          const targetHref =
+                            doc.internalHref ||
+                            (linkedProject
+                              ? `${getProjectPath(linkedProject)}?tab=notes-documents`
+                              : '/document-manager');
+                          return (
+                            <TableRow
+                              key={doc.id}
+                              onClick={() => router.push(targetHref)}
+                              className="group cursor-pointer border-b border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                            >
+                              <TableCell className="py-3 pl-5">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <FileTypeBadgeIcon badge={doc.fileBadge} />
+                                  <div className="min-w-0">
+                                    <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                      {doc.title}
+                                    </p>
+                                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                                      {doc.category}
+                                      {doc.relatedPrimary ? ` · ${doc.relatedPrimary}` : ''}
+                                    </p>
+                                  </div>
+                                </div>
+                              </TableCell>
+                              <TableCell className="py-3 text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                                {doc.source}
+                              </TableCell>
+                              <TableCell className="py-3 pr-5 text-right text-xs tabular-nums whitespace-nowrap text-slate-600 dark:text-slate-400">
+                                {format(doc.date, 'MMM d, yyyy')}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </section>
             </div>
           )}
-        </main>
+        </ProjectWorkspaceShell>
       </div>
 
       {isLogTimeOpen && (

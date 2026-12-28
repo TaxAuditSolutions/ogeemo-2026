@@ -11,14 +11,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-export type ProjectTopView = 'list' | 'board' | 'ideas';
+export type ProjectTopView = 'hub' | 'list' | 'board' | 'ideas';
 
 interface ProjectViewsHeaderProps {
   activeView: ProjectTopView;
   title?: string;
   subtitle?: string;
   icon?: OgeemoIconName;
-  /** Optional contextual action rendered beside the List · Board · Ideas switcher (e.g. Organize Ideas). */
+  /** Optional contextual action rendered beside the Hub · List · Board · Ideas switcher (e.g. Organize Ideas). */
   extraAction?: React.ReactNode;
 }
 
@@ -26,9 +26,14 @@ const DEFAULT_META: Record<
   ProjectTopView,
   { title: string; subtitle: string; icon: OgeemoIconName }
 > = {
-  list: {
+  hub: {
     title: 'Projects',
-    subtitle: 'Select any project to open its Project Workspace',
+    subtitle: 'Project hub · Open any project to enter its Project Workspace',
+    icon: 'projects',
+  },
+  list: {
+    title: 'Project List',
+    subtitle: 'Search, filter, and open any project to enter its Project Workspace',
     icon: 'projects',
   },
   board: {
@@ -44,7 +49,8 @@ const DEFAULT_META: Record<
 };
 
 const VIEW_ITEMS: ReadonlyArray<{ id: ProjectTopView; label: string; href: string }> = [
-  { id: 'list', label: 'List', href: '/projects' },
+  { id: 'hub', label: 'Hub', href: '/projects' },
+  { id: 'list', label: 'List', href: '/projects/list' },
   { id: 'board', label: 'Board', href: '/project-status' },
   { id: 'ideas', label: 'Ideas', href: '/idea-board' },
 ];

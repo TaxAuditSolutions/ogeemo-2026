@@ -129,7 +129,7 @@ const ProjectColumn = ({
   );
 };
 
-export function ProjectStatusView() {
+export function ProjectStatusView({ embedded = false }: { embedded?: boolean } = {}) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [workers, setWorkers] = useState<Worker[]>([]);
@@ -230,8 +230,15 @@ export function ProjectStatusView() {
 
   return (
     <>
-      <div className="mx-auto flex min-h-full w-full max-w-[1320px] flex-col space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-        <ProjectViewsHeader activeView="board" />
+      <div
+        className={cn(
+          'flex flex-col space-y-5',
+          embedded
+            ? 'w-full'
+            : 'mx-auto min-h-full w-full max-w-[1320px] px-4 py-6 sm:px-6 lg:px-8',
+        )}
+      >
+        {!embedded && <ProjectViewsHeader activeView="board" />}
 
         {isLoading ? (
           <div className="flex flex-1 items-center justify-center py-20">

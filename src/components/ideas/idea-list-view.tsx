@@ -28,7 +28,7 @@ import { Textarea } from '../ui/textarea';
 import { addMinutes } from 'date-fns';
 import EditIdeaDialog from './edit-idea-dialog';
 
-export function IdeaListView() {
+export function IdeaListView({ embedded = false }: { embedded?: boolean } = {}) {
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
@@ -206,21 +206,35 @@ export function IdeaListView() {
 
   return (
     <>
-      <div className="mx-auto flex min-h-full w-full max-w-[1320px] flex-col space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-        <ProjectViewsHeader
-          activeView="ideas"
-          extraAction={
-            <Button
-              asChild
-              variant="outline"
-              className="h-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-sm font-medium whitespace-nowrap"
-            >
-              <Link href="/idea-board/organize">Organize Ideas</Link>
-            </Button>
-          }
-        />
+      <div
+        className={
+          embedded
+            ? 'w-full space-y-4'
+            : 'mx-auto flex min-h-full w-full max-w-[1320px] flex-col space-y-5 px-4 py-6 sm:px-6 lg:px-8'
+        }
+      >
+        {!embedded && (
+          <ProjectViewsHeader
+            activeView="ideas"
+            extraAction={
+              <Button
+                asChild
+                variant="outline"
+                className="h-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-sm font-medium whitespace-nowrap"
+              >
+                <Link href="/idea-board/organize">Organize Ideas</Link>
+              </Button>
+            }
+          />
+        )}
 
-        <Card className="mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <Card
+          className={
+            embedded
+              ? 'w-full overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-none'
+              : 'mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
+          }
+        >
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 bg-[#f4f7f5] dark:bg-slate-800/60 px-5 py-4">
                 <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">My Ideas</CardTitle>
                 {!showNewIdeaCard && (

@@ -17,11 +17,13 @@ import {
   Plus,
   Route,
   Search,
+  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react';
 import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { getProjectPath } from '@/lib/project-url';
+import { recordRecentProjectVisit } from '@/lib/recent-projects';
 import { ProjectViewsHeader } from '@/components/projects/project-views-header';
 import { EditProjectDialog } from '@/components/projects/edit-project-dialog';
 import { Button } from '@/components/ui/button';
@@ -48,6 +50,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -93,8 +100,8 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
 };
 
 const STATUS_BADGE_CLASS: Record<ProjectStatus, string> = {
-  active: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
-  'on-hold': 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+  active: 'bg-[#e6f4ee] text-[#0c6b53] dark:bg-emerald-950/60 dark:text-emerald-300',
+  'on-hold': 'bg-[#fdf1dc] text-[#9a6314] dark:bg-amber-950/60 dark:text-amber-300',
   planning: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
   completed: 'bg-slate-100 text-slate-500 dark:bg-slate-800/70 dark:text-slate-400',
 };
@@ -513,100 +520,199 @@ export function ProjectListView() {
       <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         <ProjectViewsHeader activeView="list" />
 
-        {/* Single-Row Filter Toolbar matching Julie's mockup */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[220px]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary/75" />
+        {/* Manage Projects Sub-header Row */}
+        <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Manage Projects
+          </h2>
+          <div className="flex items-center gap-3">
+            <span className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              {statusFilter === 'open' && customerFilter === 'all' && leadFilter === 'all' && !searchQuery.trim()
+                ? 'Showing open projects'
+                : statusFilter === 'all' && customerFilter === 'all' && leadFilter === 'all' && !searchQuery.trim()
+                  ? 'Showing all projects'
+                  : statusFilter !== 'open' && statusFilter !== 'all' && customerFilter === 'all' && leadFilter === 'all' && !searchQuery.trim()
+                    ? `Showing ${STATUS_LABEL[statusFilter].toLowerCase()} projects`
+                    : `Showing ${visibleRows.length} filtered ${visibleRows.length === 1 ? 'project' : 'projects'}`}
+            </span>
+            {isSelectMode && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleToggleSelectMode}
+                className="h-8 rounded-lg text-xs"
+              >
+                Done selecting
+              </Button>
+            )}
+            {isSelectMode && selectedProjectIds.length > 0 && (
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={() => setIsBulkDeleteAlertOpen(true)}
+                className="h-8 rounded-lg px-3 text-xs font-medium whitespace-nowrap"
+              >
+                <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                Delete ({selectedProjectIds.length})
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Full-Width Search + Compact Filters Popover (Julie's Projects List design) */}
+        <div className="flex items-center gap-2.5">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search projects or customers..."
-              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-sm"
+              placeholder="Search projects or clients..."
+              className="h-11 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-9 text-sm"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             )}
           </div>
 
-          <Select
-            value={statusFilter}
-            onValueChange={(v) => setStatusFilter(v as StatusFilterOption)}
-          >
-            <SelectTrigger className="h-10 w-[160px] rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="open">Open projects</SelectItem>
-              <SelectItem value="all">All projects</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="planning">Planning</SelectItem>
-              <SelectItem value="on-hold">On hold</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-            </SelectContent>
-          </Select>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                className={cn(
+                  'h-11 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0',
+                  (statusFilter !== 'open' || customerFilter !== 'all' || leadFilter !== 'all' || isSelectMode) &&
+                    'border-[#0c6b53]/50 text-[#0c6b53] dark:text-emerald-300',
+                )}
+              >
+                <SlidersHorizontal className="mr-2 h-4 w-4" />
+                <span>Filters</span>
+                {(statusFilter !== 'open' ? 1 : 0) +
+                  (customerFilter !== 'all' ? 1 : 0) +
+                  (leadFilter !== 'all' ? 1 : 0) >
+                  0 && (
+                  <span className="ml-1.5 font-mono tabular-nums text-xs font-semibold">
+                    (
+                    {(statusFilter !== 'open' ? 1 : 0) +
+                      (customerFilter !== 'all' ? 1 : 0) +
+                      (leadFilter !== 'all' ? 1 : 0)}
+                    )
+                  </span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80 space-y-4 rounded-xl border-slate-200 dark:border-slate-800 p-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Filter projects
+                </h3>
+                {(statusFilter !== 'open' || customerFilter !== 'all' || leadFilter !== 'all' || searchQuery) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setStatusFilter('open');
+                      setCustomerFilter('all');
+                      setLeadFilter('all');
+                    }}
+                    className="text-xs font-medium text-[#0c6b53] dark:text-emerald-400 hover:underline"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
 
-          <Select value={customerFilter} onValueChange={setCustomerFilter}>
-            <SelectTrigger className="h-10 w-[170px] rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
-              <SelectValue placeholder="All customers" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All customers</SelectItem>
-              {customerOptions.items.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.name}
-                </SelectItem>
-              ))}
-              {customerOptions.hasUnassigned && (
-                <SelectItem value="unassigned">No customer</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                    Status
+                  </label>
+                  <Select
+                    value={statusFilter}
+                    onValueChange={(v) => setStatusFilter(v as StatusFilterOption)}
+                  >
+                    <SelectTrigger className="h-9 rounded-lg text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="open">Open projects</SelectItem>
+                      <SelectItem value="all">All projects</SelectItem>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="planning">Planning</SelectItem>
+                      <SelectItem value="on-hold">On hold</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-          <Select value={leadFilter} onValueChange={setLeadFilter}>
-            <SelectTrigger className="h-10 w-[175px] rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
-              <SelectValue placeholder="All project leads" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All project leads</SelectItem>
-              {leadOptions.items.map((l) => (
-                <SelectItem key={l.id} value={l.id}>
-                  {l.label}
-                </SelectItem>
-              ))}
-              {leadOptions.hasUnassigned && (
-                <SelectItem value="unassigned">Unassigned</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                    Client
+                  </label>
+                  <Select value={customerFilter} onValueChange={setCustomerFilter}>
+                    <SelectTrigger className="h-9 rounded-lg text-xs">
+                      <SelectValue placeholder="All clients" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All clients</SelectItem>
+                      {customerOptions.items.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.name}
+                        </SelectItem>
+                      ))}
+                      {customerOptions.hasUnassigned && (
+                        <SelectItem value="unassigned">Internal / No client</SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-          <Button
-            type="button"
-            variant={isSelectMode ? 'secondary' : 'outline'}
-            onClick={handleToggleSelectMode}
-            className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 px-3 text-sm font-medium whitespace-nowrap"
-          >
-            <CheckSquare className="mr-1.5 h-4 w-4" />
-            {isSelectMode ? 'Done' : 'Select'}
-          </Button>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                    Project lead
+                  </label>
+                  <Select value={leadFilter} onValueChange={setLeadFilter}>
+                    <SelectTrigger className="h-9 rounded-lg text-xs">
+                      <SelectValue placeholder="All project leads" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All project leads</SelectItem>
+                      {leadOptions.items.map((l) => (
+                        <SelectItem key={l.id} value={l.id}>
+                          {l.label}
+                        </SelectItem>
+                      ))}
+                      {leadOptions.hasUnassigned && (
+                        <SelectItem value="unassigned">Unassigned</SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
 
-          {isSelectMode && selectedProjectIds.length > 0 && (
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => setIsBulkDeleteAlertOpen(true)}
-              className="h-10 rounded-xl px-3.5 text-sm font-medium whitespace-nowrap"
-            >
-              <Trash2 className="mr-1.5 h-4 w-4" />
-              Delete ({selectedProjectIds.length})
-            </Button>
-          )}
+              <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
+                <Button
+                  type="button"
+                  variant={isSelectMode ? 'secondary' : 'outline'}
+                  size="sm"
+                  onClick={handleToggleSelectMode}
+                  className="w-full justify-center rounded-lg text-xs font-medium"
+                >
+                  <CheckSquare className="mr-1.5 h-3.5 w-3.5" />
+                  {isSelectMode ? 'Exit bulk selection' : 'Select multiple projects'}
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
 
         {/* Projects Table Card */}
@@ -614,7 +720,7 @@ export function ProjectListView() {
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-[#f4f7f5] dark:bg-slate-800/60 hover:bg-[#f4f7f5] dark:hover:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800">
+                <TableRow className="bg-[#eef5f2] dark:bg-slate-800/60 hover:bg-[#eef5f2] dark:hover:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800">
                   {isSelectMode && (
                     <TableHead className="w-11 pl-4 text-center">
                       <Checkbox
@@ -641,9 +747,9 @@ export function ProjectListView() {
                     <button
                       type="button"
                       onClick={() => requestSort('name')}
-                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                      className="inline-flex items-center text-xs font-semibold text-[#23433a] dark:text-slate-200 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
                     >
-                      Project / Customer
+                      Project / Client
                       {renderSortChevron('name')}
                     </button>
                   </TableHead>
@@ -652,7 +758,7 @@ export function ProjectListView() {
                     <button
                       type="button"
                       onClick={() => requestSort('lead')}
-                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                      className="inline-flex items-center text-xs font-semibold text-[#23433a] dark:text-slate-200 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
                     >
                       Project lead
                       {renderSortChevron('lead')}
@@ -663,7 +769,7 @@ export function ProjectListView() {
                     <button
                       type="button"
                       onClick={() => requestSort('status')}
-                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                      className="inline-flex items-center text-xs font-semibold text-[#23433a] dark:text-slate-200 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
                     >
                       Status
                       {renderSortChevron('status')}
@@ -674,7 +780,7 @@ export function ProjectListView() {
                     <button
                       type="button"
                       onClick={() => requestSort('progress')}
-                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                      className="inline-flex items-center text-xs font-semibold text-[#23433a] dark:text-slate-200 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
                     >
                       Tasks completed
                       {renderSortChevron('progress')}
@@ -685,17 +791,15 @@ export function ProjectListView() {
                     <button
                       type="button"
                       onClick={() => requestSort('targetDate')}
-                      className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap"
+                      className="inline-flex items-center text-xs font-semibold text-[#23433a] dark:text-slate-200 hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap"
                     >
                       Target date
                       {renderSortChevron('targetDate')}
                     </button>
                   </TableHead>
 
-                  <TableHead className="w-[172px] py-3.5 pr-5 text-right">
-                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                      Project Workspace
-                    </span>
+                  <TableHead className="w-[76px] py-3.5 pr-4 text-right">
+                    <span className="sr-only">Actions</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -777,6 +881,7 @@ export function ProjectListView() {
                           if (isSelectMode) {
                             handleToggleSelect(project.id);
                           } else {
+                            recordRecentProjectVisit(project.id, user?.uid);
                             router.push(projectHref);
                           }
                         }}
@@ -795,7 +900,7 @@ export function ProjectListView() {
                           </TableCell>
                         )}
 
-                        {/* Project / Customer */}
+                        {/* Project / Client */}
                         <TableCell className={cn('py-4', !isSelectMode && 'pl-5')}>
                           <Link
                             href={projectHref}
@@ -805,14 +910,15 @@ export function ProjectListView() {
                                 handleToggleSelect(project.id);
                               } else {
                                 e.stopPropagation();
+                                recordRecentProjectVisit(project.id, user?.uid);
                               }
                             }}
-                            className="block text-[15px] font-semibold leading-snug text-slate-900 dark:text-slate-100 transition-colors group-hover:text-primary"
+                            className="block text-[15px] font-semibold leading-snug text-slate-900 dark:text-slate-100 transition-colors group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300"
                           >
                             {project.name}
                           </Link>
                           <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
-                            {row.customerName || 'No customer'}
+                            {row.customerName || 'Internal project'}
                           </span>
                         </TableCell>
 
@@ -958,11 +1064,11 @@ export function ProjectListView() {
 
                             <Link
                               href={projectHref}
+                              onClick={() => recordRecentProjectVisit(project.id, user?.uid)}
                               aria-label={`Open ${project.name} Project Workspace`}
-                              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40 whitespace-nowrap shrink-0"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-emerald-50 hover:text-[#0c6b53] dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
                             >
-                              <span className="hidden sm:inline">Open workspace</span>
-                              <ChevronRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                              <ChevronRight className="h-4.5 w-4.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                             </Link>
                           </div>
                         </TableCell>
@@ -972,6 +1078,18 @@ export function ProjectListView() {
                 )}
               </TableBody>
             </Table>
+          </div>
+
+          {/* Table Count Footer matching Julie's Projects List mockup */}
+          <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 px-5 py-3 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <span>
+              {visibleRows.length} {visibleRows.length === 1 ? 'project' : 'projects'}
+            </span>
+            <span>
+              {visibleRows.length > 0
+                ? `1–${visibleRows.length} of ${visibleRows.length}`
+                : '0 of 0'}
+            </span>
           </div>
         </section>
       </div>

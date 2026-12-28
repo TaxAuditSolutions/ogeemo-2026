@@ -18,7 +18,7 @@ interface ProjectViewsHeaderProps {
   title?: string;
   subtitle?: string;
   icon?: OgeemoIconName;
-  /** Optional contextual action rendered beside the Hub · List · Board · Ideas switcher (e.g. Organize Ideas). */
+  /** Optional contextual action rendered beside the view switcher (e.g. Organize Ideas). */
   extraAction?: React.ReactNode;
 }
 
@@ -28,12 +28,12 @@ const DEFAULT_META: Record<
 > = {
   hub: {
     title: 'Projects',
-    subtitle: 'Project hub · Open any project to enter its Project Workspace',
+    subtitle: 'What would you like to do?',
     icon: 'projects',
   },
   list: {
-    title: 'Project List',
-    subtitle: 'Search, filter, and open any project to enter its Project Workspace',
+    title: 'Projects List',
+    subtitle: '',
     icon: 'projects',
   },
   board: {
@@ -49,8 +49,8 @@ const DEFAULT_META: Record<
 };
 
 const VIEW_ITEMS: ReadonlyArray<{ id: ProjectTopView; label: string; href: string }> = [
-  { id: 'hub', label: 'Workspace', href: '/projects' },
-  { id: 'list', label: 'List', href: '/projects/list' },
+  { id: 'hub', label: 'Projects', href: '/projects' },
+  { id: 'list', label: 'Projects List', href: '/projects/list' },
   { id: 'board', label: 'Board', href: '/project-status' },
   { id: 'ideas', label: 'Ideas', href: '/idea-board' },
 ];
@@ -68,18 +68,20 @@ export function ProjectViewsHeader({
   const resolvedIcon = icon ?? defaults.icon;
 
   return (
-    <header className="print:hidden flex flex-wrap items-center justify-between gap-4">
+    <header className="print:hidden flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
       <div className="flex min-w-0 items-center gap-3.5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <OgeemoIcon name={resolvedIcon} className="h-8 w-8" framed={false} />
         </div>
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight leading-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl sm:text-[28px] font-bold font-headline tracking-tight leading-tight text-slate-900 dark:text-slate-100">
             {resolvedTitle}
           </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            {resolvedSubtitle}
-          </p>
+          {resolvedSubtitle && (
+            <p className="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              {resolvedSubtitle}
+            </p>
+          )}
         </div>
       </div>
 
@@ -130,10 +132,10 @@ export function ProjectViewsHeader({
 
         <Button
           asChild
-          className="h-10 rounded-xl px-4 text-sm font-medium whitespace-nowrap"
+          className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 text-sm font-semibold shadow-xs whitespace-nowrap"
         >
           <Link href="/projects/create">
-            <Plus className="mr-1.5 h-4 w-4" /> New project
+            <Plus className="mr-1.5 h-4 w-4" /> Create a Project
           </Link>
         </Button>
       </div>

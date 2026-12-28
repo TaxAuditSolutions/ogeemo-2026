@@ -25,8 +25,8 @@ const MAX_LABEL_LENGTH = 48;
 
 const STATIC_ROUTE_LABELS: Record<string, string> = {
   '/projects': 'Projects',
-  '/projects/list': 'Project List',
-  '/projects/all': 'Project List',
+  '/projects/list': 'Projects List',
+  '/projects/all': 'Projects List',
   '/projects/create': 'New Project',
   '/projects/inbox/tasks': 'Action Items',
   '/project-plan': 'Project Planner',

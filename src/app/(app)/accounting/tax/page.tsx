@@ -3,17 +3,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
-import { OGEEMO_ICONS, OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { OGEEMO_ICONS } from '@/components/icons/ogeemo-icons';
 import { AccountingPageHeader } from '@/components/accounting/page-header';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
@@ -30,37 +21,46 @@ interface FeatureCardProps {
   onClick?: () => void;
 }
 
-const FeatureCard: React.FC<FeatureCardProps> = ({ icon: Icon, title, description, href, cta, disabled, onClick }) => (
-  <Card className="flex flex-col">
-    <CardHeader>
-      <div className="flex items-start gap-4">
-        <div className="p-2 bg-white border border-primary/15 rounded-xl shadow-sm shrink-0">
-          <Icon className="h-9 w-9" />
+const FeatureCard: React.FC<FeatureCardProps> = ({ icon: Icon, title, description, href, cta, disabled, onClick }) => {
+  const cardClasses =
+    'group flex flex-col justify-between rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0c6b53]/40 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40';
+
+  const body = (
+    <>
+      <div className="flex items-start gap-3.5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-1.5">
+          <Icon className="h-8 w-8" />
         </div>
-        <div>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription className="mt-1">{description}</CardDescription>
+        <div className="min-w-0">
+          <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
+            {title}
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            {description}
+          </p>
         </div>
       </div>
-    </CardHeader>
-    <CardContent className="flex-1" />
-    <CardFooter>
-      <Button asChild={!onClick} className="w-full" disabled={disabled} onClick={onClick}>
-        {onClick ? (
-          <>
-            {cta}
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </>
-        ) : (
-          <Link href={href}>
-            {cta}
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Link>
-        )}
-      </Button>
-    </CardFooter>
-  </Card>
-);
+      <div className="mt-4 flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 pt-3 text-xs font-semibold text-[#0c6b53] dark:text-emerald-400">
+        <span>{cta}</span>
+        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+      </div>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button type="button" disabled={disabled} onClick={onClick} className={cardClasses}>
+        {body}
+      </button>
+    );
+  }
+
+  return (
+    <Link href={href} className={cardClasses}>
+      {body}
+    </Link>
+  );
+};
 
 export default function TaxCenterPage() {
   const { user } = useAuth();
@@ -132,19 +132,16 @@ export default function TaxCenterPage() {
   return (
     <div className="p-4 sm:p-6 space-y-6">
       <AccountingPageHeader pageTitle="Tax Center" />
-      <header className="text-center mb-6">
-        <div className="flex justify-center items-center gap-4 mb-2">
-            <OgeemoIcon name="tax-center" className="h-12 w-12" />
-            <h1 className="text-4xl font-bold font-headline text-primary">
-            Tax Center
-            </h1>
-        </div>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Your hub for generating tax forms and reviewing remittance information.
+      <header className="space-y-1">
+        <h1 className="text-2xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
+          Tax Center
+        </h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Generate tax forms, configure tax rates and categories, and review sales tax and payroll remittances.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {features.map((feature) => (
           <FeatureCard key={feature.title} {...feature} />
         ))}

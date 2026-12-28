@@ -189,20 +189,22 @@ export function AiAuditView() {
   };
 
   return (
-    <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 space-y-6">
       <AccountingPageHeader pageTitle="Accounting Audit" />
 
-      <Alert className="border-primary/20 bg-primary/5">
-        <ShieldCheck className="h-5 w-5 text-primary" />
-        <AlertTitle>AI-assisted analytical review of your books</AlertTitle>
-        <AlertDescription>
-          CRA-inspired review techniques for spotting records worth a closer look. The results could be indicitive of how the taxman could see your accounting.
+      <Alert className="border-[#0c6b53]/20 bg-[#f6faf8] dark:bg-emerald-950/20">
+        <ShieldCheck className="h-5 w-5 text-[#0c6b53] dark:text-emerald-400" />
+        <AlertTitle className="text-slate-900 dark:text-slate-100">AI-assisted analytical review of your books</AlertTitle>
+        <AlertDescription className="text-slate-600 dark:text-slate-400">
+          CRA-inspired review techniques for spotting records worth a closer look. The results can be indicative of how an auditor might view your accounting.
         </AlertDescription>
       </Alert>
 
-      <Card className="border-primary/15">
+      <Card className="border-slate-200/85 dark:border-slate-800 shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><OgeemoIcon name="accounting-audit" className="h-6 w-6" /> Run an accounting review</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base text-slate-900 dark:text-slate-100">
+            <OgeemoIcon name="accounting-audit" framed={false} className="h-6 w-6" /> Run an accounting review
+          </CardTitle>
           <CardDescription>
             Choose the records and period. Only transaction totals are analyzed — invoice, cheque, and other assigned document numbers are never used as amounts.
           </CardDescription>
@@ -241,7 +243,7 @@ export function AiAuditView() {
               <div className="space-y-2"><Label htmlFor="audit-to">To</Label><Input id="audit-to" type="date" value={customTo} onChange={(event) => setCustomTo(event.target.value)} /></div>
             </div>
           )}
-          <Button onClick={runReview} disabled={isRunning || !user?.uid} className="font-bold">
+          <Button onClick={runReview} disabled={isRunning || !user?.uid} className="bg-[#0c6b53] hover:bg-[#095542] text-white font-semibold">
             {isRunning ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
             {isRunning ? 'Analyzing records…' : 'Run Review'}
           </Button>
@@ -250,9 +252,9 @@ export function AiAuditView() {
 
       {hasRun && prepared && result && (
         <>
-      <Card>
+      <Card className="border-slate-200/85 dark:border-slate-800 shadow-none">
         <CardHeader>
-          <CardTitle>First-two-digit review flags</CardTitle>
+          <CardTitle className="text-base">First-two-digit review flags</CardTitle>
           <CardDescription>First-two-digit results are the most useful drill-down for the Benford pattern.</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
@@ -271,7 +273,7 @@ export function AiAuditView() {
               <tbody>
                 {flaggedFirstTwo.map((row) => (
                   <tr key={row.digit} className="border-b last:border-0">
-                    <td className="py-2">
+                    <td className="py-2 font-mono tabular-nums">
                       <Button
                         variant="link"
                         className="h-auto p-0 font-bold"
@@ -283,11 +285,11 @@ export function AiAuditView() {
                         {row.digit}
                       </Button>
                     </td>
-                    <td>{row.count}</td>
-                    <td>{(row.actualProportion * 100).toFixed(2)}%</td>
-                    <td>{(row.expectedProportion * 100).toFixed(2)}%</td>
-                    <td>{row.zScore.toFixed(2)}</td>
-                    <td><Badge variant="outline" className="border-amber-400 text-amber-800">Review</Badge></td>
+                    <td className="font-mono tabular-nums">{row.count}</td>
+                    <td className="font-mono tabular-nums">{(row.actualProportion * 100).toFixed(2)}%</td>
+                    <td className="font-mono tabular-nums">{(row.expectedProportion * 100).toFixed(2)}%</td>
+                    <td className="font-mono tabular-nums">{row.zScore.toFixed(2)}</td>
+                    <td><Badge variant="outline" className="border-amber-400 text-amber-800 dark:text-amber-300">Review</Badge></td>
                   </tr>
                 ))}
               </tbody>

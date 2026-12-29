@@ -226,7 +226,7 @@ export default function OwnerConsolePage() {
             window.history.back();
             return;
         }
-        window.location.href = '/welcome';
+        window.location.href = '/event-manager';
     };
 
     if (isAuthLoading) {

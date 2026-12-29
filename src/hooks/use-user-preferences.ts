@@ -17,12 +17,9 @@ const defaultPreferences: UserProfile['preferences'] = {
     showDashboardFrame: true,
     showWorkspaceButton: true,
     showRoleBadge: true,
-    showHomeBanner: true,
     // Global kill-switch for hover tooltips (Settings > Preferences > Button Tips).
     showButtonTips: true,
     defaultSidebarView: 'grouped',
-    // Active sidebar workflow (Workflows page); null = default Workspace.
-    activeWorkflowId: null as string | null,
     // Manage Shortcuts > Available Shortcuts chip view:
     // 'grouped' (default, group headings) or 'all' (one flat list).
     actionChipView: 'grouped',

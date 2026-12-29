@@ -751,7 +751,7 @@ function getPageContextGuidance(currentPath?: string): string {
     '/owner': 'This page is the Owner Console. Only the master tenant or super admin should discuss subscriber management, tenant creation, tenant pause, or tenant deletion.',
     '/tenant-manager': 'This page is Tenant Management. Keep answers focused on active-tenant administration, membership, and tenant lifecycle actions within the current tenant.',
     '/settings': 'This page is Settings. Keep advice focused on profile, organization, and personal account settings. Do not claim access to system-wide admin controls unless the user is clearly a super admin.',
-    '/welcome': 'This page is the tenant welcome screen. Use it for onboarding help, tenant switching, and basic account orientation.',
+    '/event-manager': 'This page is the Activity Manager, the main home workspace for sessions, timers, scheduling, and daily execution.',
     '/login': 'This page is the authentication screen. Answer login, account access, and credential issues only in the context of sign-in and access problems.',
   };
 

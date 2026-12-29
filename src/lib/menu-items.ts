@@ -14,12 +14,10 @@ export interface MenuItem {
 
 const combinedMenuItems: MenuItem[] = [
   { href: "/action-manager", label: "My Menu", icon: OGEEMO_ICONS['my-menu'] },
-  { href: "/welcome", label: "Your Day", icon: OGEEMO_ICONS['your-day'] },
   { href: "/knowledge-base", label: "Knowledge Base", icon: OGEEMO_ICONS['knowledge-base'] },
   { href: "/learn", label: "Learn Ogeemo", icon: OGEEMO_ICONS['learn-ogeemo'] },
   { href: "/event-manager", label: "Activity Manager", icon: OGEEMO_ICONS['activity-manager'] },
   { href: "/action-manager/manage", label: "Manage My Menu", icon: OGEEMO_ICONS['manage-my-menu'] },
-  { href: "/workflows", label: "Workflows", icon: OGEEMO_ICONS['workflows'] },
   { href: "/", label: "Ogeemo Web", icon: OGEEMO_ICONS['ogeemo-web'] },
   { href: "/hr-manager", label: "HR Hub", icon: OGEEMO_ICONS['hr-hub'] },
   { href: "/crm/plan", label: "CRM Hub", icon: OGEEMO_ICONS['crm-hub'] },
@@ -90,10 +88,8 @@ export const CORE_WORKFLOW_DESTINATIONS = [
 export const WORKSPACE_GROUP_ITEMS = [
     ...CORE_WORKFLOW_DESTINATIONS,
     '/action-manager',
-    '/welcome',
     '/knowledge-base',
     '/learn',
-    '/workflows',
     '/to-do',
     '/document-manager',
     '/user-notes',

@@ -132,7 +132,7 @@ export default function MentorMediationPage() {
                             <h2 className="text-2xl font-bold">Signal Logged.</h2>
                             <p className="text-muted-foreground max-w-xs">Your request for mediation has been sent to Dan White and the Lead Mentor Team.</p>
                         </div>
-                        <Button onClick={() => router.push('/welcome')}>Return to Dashboard</Button>
+                        <Button onClick={() => router.push('/event-manager')}>Return to Activity Manager</Button>
                     </CardContent>
                 ) : (
                     <form onSubmit={handleSubmit}>

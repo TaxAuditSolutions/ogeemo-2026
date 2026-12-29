@@ -77,7 +77,7 @@ export default function RegisterPage() {
                 });
 
                 // 4. Redirect to dashboard and refresh Server Components
-                router.push('/welcome');
+                router.push('/event-manager');
                 router.refresh();
             }
         } catch (error: any) {

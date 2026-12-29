@@ -519,37 +519,6 @@
       ]
     },
     {
-      "id": "navigation.sidebar.workflows",
-      "module": "Navigation",
-      "title": "How Workflows affect the sidebar Workspace group",
-      "routes": [
-        "/workflows"
-      ],
-      "intents": [
-        "how-to",
-        "navigation",
-        "workflows"
-      ],
-      "keywords": [
-        "workflow",
-        "workspace",
-        "active",
-        "standard",
-        "sidebar",
-        "groups",
-        "destinations"
-      ],
-      "audiences": [
-        "all"
-      ],
-      "content": "Workflows at /workflows are named, ordered sets of destinations. Applying a workflow as the active standard changes the destinations shown in the sidebar's Workspace group. Without an active workflow, Ogeemo uses its default Workspace destinations. Saving, applying, or deleting workflows refreshes the sidebar without requiring a page reload.",
-      "sourceFiles": [
-        "src/components/layout/main-menu.tsx",
-        "src/lib/workspace-workflow.ts",
-        "src/services/workflow-service.ts"
-      ]
-    },
-    {
       "id": "platform.knowledge-base.purpose",
       "module": "Knowledge Base",
       "title": "What the Knowledge Base can do",

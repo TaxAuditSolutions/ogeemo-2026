@@ -5,14 +5,12 @@ import React, { useState, useEffect, useCallback, memo } from 'react';
 import Link from 'next/link';
 import { usePathname } from "next/navigation";
 import { allMenuItems, WORKSPACE_GROUP_ITEMS, type MenuItem } from '@/lib/menu-items';
-import { getUserWorkflows } from '@/services/workflow-service';
-import { resolveWorkspaceItemHrefs } from '@/lib/workspace-workflow';
 import { allApps as allGoogleApps } from '@/lib/google-apps';
 import { useUserPreferences } from '@/hooks/use-user-preferences';
 import { DraggableMenuItem } from './DraggableMenuItem';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { ExternalLink, Crown, X, ArrowDownAZ, ArrowUpZA, ChevronDown } from 'lucide-react';
+import { ExternalLink, Crown, X, ArrowDownAZ, ArrowUpZA } from 'lucide-react';
 import { OGEEMO_ICONS, OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
@@ -46,11 +44,8 @@ export const groupedMenuItems: Record<string, { icon: any; items: string[]; mast
     'Google Apps': { icon: OGEEMO_ICONS['google-apps'], items: ['/google'] },
 };
 
-const GroupedMenuView = memo(({ pathname, isAdmin, isMasterTenant, accessLevel, workspaceItems }: { pathname: string, isAdmin: boolean, isMasterTenant: boolean, accessLevel: string | null, workspaceItems: string[] }) => (
-    // Beta feedback (Time Log discoverability): the primary Workflow group
-    // opens by default so core destinations like Time Logs are immediately
-    // identifiable without expanding anything.
-    <Accordion type="multiple" defaultValue={['Ogeemo Owner', 'Workspace']} className="w-full space-y-1">
+const GroupedMenuView = memo(({ pathname, isAdmin, isMasterTenant, accessLevel, sidebarAccess }: { pathname: string, isAdmin: boolean, isMasterTenant: boolean, accessLevel: string | null, sidebarAccess?: SidebarAccessConfig }) => (
+    <Accordion type="multiple" className="w-full space-y-1">
         {Object.entries(groupedMenuItems).map(([groupName, groupData]) => {
             const ownerConsoleVisible = groupData.masterTenantOnly && (isMasterTenant || accessLevel === 'super_admin');
             if (groupData.masterTenantOnly && !ownerConsoleVisible) return null;
@@ -91,17 +86,19 @@ const GroupedMenuView = memo(({ pathname, isAdmin, isMasterTenant, accessLevel, 
             }
 
             const CategoryIcon = groupData.icon;
-            // The Workspace group is navigation-defaults aware: an active
-            // user workflow overrides it, otherwise the default items apply
-            // (resolution + fallbacks live in src/lib/workspace-workflow.ts).
-            const itemHrefs = groupName === 'Workspace' ? workspaceItems : groupData.items;
-            const groupItems = itemHrefs
+            const groupItems = groupData.items
                 .map(href => allMenuItems.find(item => item.href === href))
                 .filter(Boolean) as MenuItem[];
 
             const filteredItems = groupItems.filter(item => {
                 if (item.adminOnly && !isAdmin) return false;
                 if (item.masterTenantOnly && !(isMasterTenant || accessLevel === 'super_admin')) return false;
+                if (sidebarAccess && sidebarAccess.mode === 'allowlist') {
+                    return (sidebarAccess.allowedMenuItems ?? []).includes(item.href);
+                }
+                if (sidebarAccess && sidebarAccess.mode === 'blocklist') {
+                    return !(sidebarAccess.hiddenMenuItems ?? []).includes(item.href);
+                }
                 return true;
             });
 
@@ -152,47 +149,6 @@ export function MainMenu() {
     const [profileAccessLevel, setProfileAccessLevel] = useState<AccessLevel | null>(null);
     const [sidebarAccess, setSidebarAccess] = useState<SidebarAccessConfig | undefined>(undefined);
     const { isPinned, togglePinned } = useSidebar();
-    // Resolved Workspace items: an active workflow (Workflows page) overrides
-    // the default; anything unexpected falls back to WORKSPACE_GROUP_ITEMS.
-    const [workspaceItems, setWorkspaceItems] = React.useState<string[]>([...WORKSPACE_GROUP_ITEMS]);
-
-    useEffect(() => {
-        let cancelled = false;
-        const resolve = async () => {
-            try {
-                const activeId = preferences?.activeWorkflowId;
-                if (!user || !activeId) {
-                    if (!cancelled) setWorkspaceItems([...WORKSPACE_GROUP_ITEMS]);
-                    return;
-                }
-                const workflows = await getUserWorkflows(user.uid);
-                if (!cancelled) {
-                    const resolved = resolveWorkspaceItemHrefs(workflows, activeId, WORKSPACE_GROUP_ITEMS);
-                    if (!resolved.includes('/action-manager')) {
-                        resolved.push('/action-manager');
-                    }
-                    if (!resolved.includes('/learn')) {
-                        resolved.push('/learn');
-                    }
-                    if (!resolved.includes('/feedback')) {
-                        resolved.push('/feedback');
-                    }
-                    setWorkspaceItems(resolved);
-                }
-            } catch {
-                if (!cancelled) setWorkspaceItems([...WORKSPACE_GROUP_ITEMS]);
-            }
-        };
-        void resolve();
-        // The Workflows page dispatches this after save/apply/delete so the
-        // sidebar refreshes without a reload.
-        const handleWorkflowsUpdated = () => void resolve();
-        window.addEventListener('workflowsUpdated', handleWorkflowsUpdated);
-        return () => {
-            cancelled = true;
-            window.removeEventListener('workflowsUpdated', handleWorkflowsUpdated);
-        };
-    }, [user, preferences?.activeWorkflowId]);
 
     useEffect(() => {
         if (!user) {
@@ -328,14 +284,6 @@ export function MainMenu() {
         });
     };
 
-    // Shortcuts collapse so the map stays primary; the choice
-    // persists per user, and icon-collapsed sidebars always show them.
-    const shortcutsExpanded = preferences?.shortcutsExpanded ?? false;
-
-    const toggleShortcuts = () => {
-        updatePreferences({ shortcutsExpanded: !shortcutsExpanded });
-    };
-
     const displayedMenuItems = menuItems.filter(item => {
         if (item.adminOnly && !isAdmin) return false;
         if (item.masterTenantOnly && !isMasterTenant) return false;
@@ -361,88 +309,124 @@ export function MainMenu() {
 
     return (
         <div className="flex flex-col h-full p-2">
-            <div className="mb-2 flex items-center gap-1 rounded-md bg-muted p-1 text-black group-data-[collapsible=icon]:hidden">
+            <div className="mb-2 space-y-1.5 group-data-[collapsible=icon]:hidden">
                 <TooltipProvider>
-                    {([
-                        {
-                            value: 'fullMenu',
-                            label: 'All',
-                            Icon: OGEEMO_ICONS['utility-all'],
-                            tooltip: 'Show every Ogeemo module in one searchable list',
-                        },
-                        {
-                            value: 'grouped',
-                            label: 'Groups',
-                            Icon: OGEEMO_ICONS['utility-groups'],
-                            tooltip: 'Browse Ogeemo modules organized by category',
-                        },
-                        {
-                            value: 'dashboard',
-                            label: 'My Menu',
-                            Icon: OGEEMO_ICONS['utility-my-menu'],
-                            tooltip: 'Show only your personalized My Menu shortcuts',
-                        },
-                    ] as const).map(({ value, label, Icon, tooltip }) => (
-                        <Tooltip key={value}>
-                            <TooltipTrigger asChild>
-                                <Button
-                                    type="button"
-                                    variant={view === value ? 'secondary' : 'ghost'}
-                                    className="h-8 min-w-0 flex-1 gap-1 px-1 text-[11px] text-black"
-                                    onClick={() => setView(value)}
-                                    aria-pressed={view === value}
-                                    aria-label={`Show ${label} sidebar view`}
-                                >
-                                    <Icon className="h-4 w-4 shrink-0" />
-                                    <span className="truncate">{label}</span>
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent side="bottom">
-                                <p>{tooltip}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    ))}
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                variant={isViewSaved ? 'secondary' : 'ghost'}
-                                size="icon"
-                                className="h-8 w-8 shrink-0 text-black"
-                                onClick={handleSetDefaultView}
-                                disabled={!user || isLoadingPreferences || isSavingDefaultView}
-                                aria-label={isViewSaved ? `${VIEW_LABELS[view]} is your default view` : `Save ${VIEW_LABELS[view]} as your default view`}
-                                aria-pressed={isViewSaved}
-                            >
-                                <OgeemoIcon
-                                    name="utility-save"
-                                    framed={false}
-                                    className={cn('h-4 w-4 transition-opacity', isViewSaved ? 'opacity-100' : 'opacity-75')}
-                                />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent side="bottom">
-                            <p>{isViewSaved ? `${VIEW_LABELS[view]} is your default view` : `Save ${VIEW_LABELS[view]} as default view`}</p>
-                        </TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                variant={isPinned ? 'secondary' : 'ghost'}
-                                size="icon"
-                                className="h-8 w-8 shrink-0 text-black"
-                                onClick={togglePinned}
-                                aria-label={isPinned ? 'Unpin sidebar' : 'Pin sidebar'}
-                                aria-pressed={isPinned}
-                            >
-                                <OgeemoIcon
-                                    name="utility-pin"
-                                    framed={false}
-                                    className={cn('h-4 w-4 transition-opacity', isPinned ? 'opacity-100' : 'opacity-65')}
-                                />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent side="bottom"><p>{isPinned ? 'Unpin Sidebar' : 'Pin Sidebar'}</p></TooltipContent>
-                    </Tooltip>
+                    {/* Top utility row: view label + Save default + Pin sidebar */}
+                    <div className="flex items-center justify-between px-1">
+                        <span className="text-[11px] font-semibold tracking-wide text-sidebar-foreground/75">
+                            {VIEW_LABELS[view]}
+                        </span>
+                        <div className="flex items-center gap-1">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className={cn(
+                                            'h-7 w-7 shrink-0 rounded-md',
+                                            isViewSaved
+                                                ? 'bg-white/90 text-slate-900 shadow-xs hover:bg-white'
+                                                : 'text-sidebar-foreground/80 hover:bg-white/20',
+                                        )}
+                                        onClick={handleSetDefaultView}
+                                        disabled={!user || isLoadingPreferences || isSavingDefaultView}
+                                        aria-label={isViewSaved ? `${VIEW_LABELS[view]} is your default view` : `Save ${VIEW_LABELS[view]} as your default view`}
+                                        aria-pressed={isViewSaved}
+                                    >
+                                        <OgeemoIcon
+                                            name="utility-save"
+                                            framed={false}
+                                            className={cn('h-4 w-4 transition-opacity', isViewSaved ? 'opacity-100' : 'opacity-75')}
+                                        />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">
+                                    <p>{isViewSaved ? `${VIEW_LABELS[view]} is your default view` : `Save ${VIEW_LABELS[view]} as default view`}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className={cn(
+                                            'h-7 w-7 shrink-0 rounded-md',
+                                            isPinned
+                                                ? 'bg-white/90 text-slate-900 shadow-xs hover:bg-white'
+                                                : 'text-sidebar-foreground/80 hover:bg-white/20',
+                                        )}
+                                        onClick={togglePinned}
+                                        aria-label={isPinned ? 'Unpin sidebar' : 'Pin sidebar'}
+                                        aria-pressed={isPinned}
+                                    >
+                                        <OgeemoIcon
+                                            name="utility-pin"
+                                            framed={false}
+                                            className={cn('h-4 w-4 transition-opacity', isPinned ? 'opacity-100' : 'opacity-65')}
+                                        />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom"><p>{isPinned ? 'Unpin Sidebar' : 'Pin Sidebar'}</p></TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </div>
+
+                    {/* 3-View Segmented Selector: All | Groups | My Menu */}
+                    <div
+                        role="tablist"
+                        aria-label="Sidebar menu view"
+                        className="grid grid-cols-3 gap-1 rounded-lg bg-slate-200/90 p-1 text-black"
+                    >
+                        {([
+                            {
+                                value: 'fullMenu',
+                                label: 'All',
+                                Icon: OGEEMO_ICONS['utility-all'],
+                                tooltip: 'Show all menu items in one searchable list',
+                            },
+                            {
+                                value: 'grouped',
+                                label: 'Groups',
+                                Icon: OGEEMO_ICONS['utility-groups'],
+                                tooltip: 'Show only the work groups',
+                            },
+                            {
+                                value: 'dashboard',
+                                label: 'My Menu',
+                                Icon: OGEEMO_ICONS['utility-my-menu'],
+                                tooltip: 'Show only your personalized My Menu items',
+                            },
+                        ] as const).map(({ value, label, Icon, tooltip }) => {
+                            const isActive = view === value;
+                            return (
+                                <Tooltip key={value}>
+                                    <TooltipTrigger asChild>
+                                        <button
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={isActive}
+                                            aria-label={`Show ${label} sidebar view`}
+                                            onClick={() => setView(value)}
+                                            className={cn(
+                                                'flex h-8 min-w-0 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+                                                isActive
+                                                    ? 'bg-white font-semibold text-[#0c6b53] shadow-xs ring-1 ring-black/10'
+                                                    : 'font-medium text-slate-700 hover:bg-white/60 hover:text-slate-900',
+                                            )}
+                                        >
+                                            <Icon className="h-3.5 w-3.5 shrink-0" />
+                                            <span className="truncate">{label}</span>
+                                        </button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="bottom">
+                                        <p>{tooltip}</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            );
+                        })}
+                    </div>
                 </TooltipProvider>
             </div>
 
@@ -532,43 +516,18 @@ export function MainMenu() {
                 ) : view === 'dashboard' ? (
                     <ActionChipMenu chips={actionChips} isLoading={isLoadingChips} />
                 ) : (
-                    <GroupedMenuView pathname={pathname || ''} isAdmin={isAdmin} isMasterTenant={isMasterTenant} accessLevel={accessLevel} workspaceItems={workspaceItems} />
+                    <GroupedMenuView
+                        pathname={pathname || ''}
+                        isAdmin={isAdmin}
+                        isMasterTenant={isMasterTenant}
+                        accessLevel={accessLevel}
+                        sidebarAccess={sidebarAccess}
+                    />
                 )}
             </div>
 
-            {view !== 'dashboard' && (
-                <div className="mt-2 border-t border-white/10 pt-2">
-                    <button
-                        type="button"
-                        onClick={toggleShortcuts}
-                        aria-expanded={shortcutsExpanded}
-                        aria-controls="sidebar-shortcuts"
-                        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground group-data-[collapsible=icon]:hidden"
-                    >
-                        <span>Shortcuts</span>
-                        {!isLoadingChips && actionChips.length > 0 && (
-                            <span className="rounded-full bg-sidebar-accent px-1.5 py-0.5 text-[9px] font-bold text-sidebar-foreground">
-                                {actionChips.length}
-                            </span>
-                        )}
-                        <ChevronDown
-                            className={cn(
-                                'ml-auto h-3.5 w-3.5 transition-transform',
-                                shortcutsExpanded && 'rotate-180',
-                            )}
-                        />
-                    </button>
-                    <div
-                        id="sidebar-shortcuts"
-                        className={cn(shortcutsExpanded ? 'block' : 'hidden group-data-[collapsible=icon]:block')}
-                    >
-                        <ActionChipMenu chips={actionChips} isLoading={isLoadingChips} />
-                    </div>
-                </div>
-            )}
-
             {view === 'fullMenu' && (
-                <div className="p-2 mt-2">
+                <div className="p-2 mt-2 group-data-[collapsible=icon]:hidden">
                     <Button onClick={handleSaveChanges} className="w-full">
                         <OgeemoIcon name="utility-save" framed={false} className="mr-2 h-4 w-4" /> Save Changes
                     </Button>

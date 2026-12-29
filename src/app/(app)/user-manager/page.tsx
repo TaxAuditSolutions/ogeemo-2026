@@ -60,9 +60,9 @@ export default function UserManagerPage() {
                     </p>
                 </div>
                 <Button asChild variant="outline" size="lg" className="mt-4">
-                    <Link href="/welcome">
+                    <Link href="/event-manager">
                         <ChevronLeft className="mr-2 h-4 w-4" />
-                        Return to Dashboard
+                        Return to Activity Manager
                     </Link>
                 </Button>
             </div>

@@ -61,26 +61,26 @@ const MENTOR_SPECIALTIES = [
 const COMMISSION_TIERS = [
   {
     referrals: '7 active accounts',
-    monthly: '$35 CAD/mo',
-    annual: '$420 CAD/yr',
-    note: 'Covers your own $35 CAD/mo Ogeemo subscription',
+    monthly: '$70 CAD/mo',
+    annual: '$840 CAD/yr',
+    note: 'Covers your own $70 CAD/mo Ogeemo subscription',
   },
   {
     referrals: '15 active accounts',
-    monthly: '$75 CAD/mo',
-    annual: '$900 CAD/yr',
+    monthly: '$150 CAD/mo',
+    annual: '$1,800 CAD/yr',
     note: 'Recurring income alongside your advisory fees',
   },
   {
     referrals: '30 active accounts',
-    monthly: '$150 CAD/mo',
-    annual: '$1,800 CAD/yr',
+    monthly: '$300 CAD/mo',
+    annual: '$3,600 CAD/yr',
     note: 'Compounding revenue as your client roster grows',
   },
   {
     referrals: '60 active accounts',
-    monthly: '$300 CAD/mo',
-    annual: '$3,600 CAD/yr',
+    monthly: '$600 CAD/mo',
+    annual: '$7,200 CAD/yr',
     note: 'Zero caps, zero renewal drop-offs, paid in CAD',
   },
 ] as const;
@@ -99,7 +99,7 @@ const MARKET_COMPARISON = [
   {
     dimension: 'Software Referral Payout',
     typical: 'One-time bounty or expiring 12-month split in USD',
-    ogeemo: '$5 CAD/month recurring per active client, from client #1',
+    ogeemo: '$10 CAD/month recurring per active client, from client #1',
   },
   {
     dimension: 'Client Relationship & Billing',
@@ -166,7 +166,7 @@ const MENTOR_STEPS = [
     step: '04.',
     title: 'Market, Mentor & Earn Recurring Commission',
     description:
-      'Offer paid advisory or implementation packages directly to Ogeemo members while earning $5 CAD/month for every referred business.',
+      'Offer paid advisory or implementation packages directly to Ogeemo members while earning $10 CAD/month for every referred business.',
   },
 ] as const;
 
@@ -281,11 +281,11 @@ export default function PartnersPage() {
                   <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <CircleDollarSign className="h-5 w-5" />
                   </div>
-                  <CardTitle className="text-xl font-headline">Shared Growth &amp; $5 Recurring</CardTitle>
+                  <CardTitle className="text-xl font-headline">Shared Growth &amp; $10 Recurring</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm leading-relaxed text-muted-foreground">
-                    Our partnerships reward lasting client success—combining direct advisory revenue with our transparent $5 CAD/month recurring referral commission.
+                    Our partnerships reward lasting client success—combining direct advisory revenue with our transparent $10 CAD/month recurring referral commission.
                   </p>
                 </CardContent>
               </Card>
@@ -323,7 +323,7 @@ export default function PartnersPage() {
                   Turn your expertise into a trusted advisory practice inside Ogeemo.
                 </h2>
                 <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                  Small business owners don&apos;t just need software—they need experienced bookkeepers, CPAs, operational coaches, and fractional leaders they can trust. As an <strong className="text-foreground font-semibold">Ogeemo Approved Mentor</strong>, you earn a verified credential, market your paid services directly to active Ogeemo members, keep <strong className="text-foreground font-semibold">100% of your service fees</strong>, and qualify for our <strong className="text-foreground font-semibold">$5 CAD/month recurring commission</strong> on every business you bring onto the platform.
+                  Small business owners don&apos;t just need software—they need experienced bookkeepers, CPAs, operational coaches, and fractional leaders they can trust. As an <strong className="text-foreground font-semibold">Ogeemo Approved Mentor</strong>, you earn a verified credential, market your paid services directly to active Ogeemo members, keep <strong className="text-foreground font-semibold">100% of your service fees</strong>, and qualify for our <strong className="text-foreground font-semibold">$10 CAD/month recurring commission</strong> on every business you bring onto the platform.
                 </p>
 
                 <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -373,7 +373,7 @@ export default function PartnersPage() {
                     </div>
                     <div className="rounded-xl border border-white/10 bg-white/5 p-3.5 space-y-1">
                       <p className="text-xs text-slate-400">Referral Commission</p>
-                      <p className="text-2xl font-bold font-mono text-amber-400 tabular-nums">$5 CAD</p>
+                      <p className="text-2xl font-bold font-mono text-amber-400 tabular-nums">$10 CAD</p>
                       <p className="text-[11px] text-slate-300">Per active client / mo</p>
                     </div>
                   </div>
@@ -417,10 +417,10 @@ export default function PartnersPage() {
                   <CircleDollarSign className="h-5 w-5" />
                 </div>
                 <h3 className="text-lg font-bold font-headline text-foreground">
-                  3. Qualify for the $5 CAD/mo Commission Structure
+                  3. Qualify for the $10 CAD/mo Commission Structure
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Earn <strong className="text-foreground font-semibold">$5 CAD/month recurring</strong> for every active paying Ogeemo account you refer—over 14% of the $35 CAD subscription, paid for the life of the account with zero minimum quotas or renewal cliffs.
+                  Earn <strong className="text-foreground font-semibold">$10 CAD/month recurring</strong> for every active paying Ogeemo account you refer—over 14% of the $70 CAD subscription, paid for the life of the account with zero minimum quotas or renewal cliffs.
                 </p>
               </div>
             </div>
@@ -461,17 +461,17 @@ export default function PartnersPage() {
                 </div>
               </div>
 
-              {/* Right 6 Cols: $5 Commission Structure Breakdown */}
+              {/* Right 6 Cols: $10 Commission Structure Breakdown */}
               <div className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-card overflow-hidden shadow-sm">
                 <div className="p-6 md:p-7 border-b border-slate-200 dark:border-slate-800 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                    The $5 CAD/Month Commission Structure
+                    The $10 CAD/Month Commission Structure
                   </p>
                   <h3 className="text-2xl font-bold font-headline text-foreground">
                     Simple, recurring math—on top of your consulting revenue.
                   </h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Every business you bring onto Ogeemo ($35 CAD/month) generates $5 CAD/month in recurring partner commission for as long as they stay active. No tiered hurdles, no annual reset.
+                    Every business you bring onto Ogeemo ($70 CAD/month) generates $10 CAD/month in recurring partner commission for as long as they stay active. No tiered hurdles, no annual reset.
                   </p>
                 </div>
 
@@ -504,7 +504,7 @@ export default function PartnersPage() {
                 </div>
 
                 <div className="p-5 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800 text-xs text-muted-foreground leading-relaxed">
-                  <strong className="text-foreground">Why this beats typical software affiliate deals:</strong> Most platforms pay a small one-time bounty or force you to resell licenses at marked-up tiers. With Ogeemo, your clients keep the same transparent $35 CAD/month rate, and you build durable recurring CAD income alongside 100% of your service fees.
+                  <strong className="text-foreground">Why this beats typical software affiliate deals:</strong> Most platforms pay a small one-time bounty or force you to resell licenses at marked-up tiers. With Ogeemo, your clients keep the same transparent $70 CAD/month rate, and you build durable recurring CAD income alongside 100% of your service fees.
                 </div>
               </div>
             </div>
@@ -747,11 +747,11 @@ export default function PartnersPage() {
                   <ul className="space-y-3 text-sm text-muted-foreground">
                     <li className="flex gap-3">
                       <ArrowRight className="mt-0.5 h-4 w-4 text-primary shrink-0" />
-                      <span><strong className="text-foreground">Ogeemo Approved Mentors</strong> who advise members, charge for their own services, and earn $5 CAD/mo per referred account</span>
+                      <span><strong className="text-foreground">Ogeemo Approved Mentors</strong> who advise members, charge for their own services, and earn $10 CAD/mo per referred account</span>
                     </li>
                     <li className="flex gap-3">
                       <ArrowRight className="mt-0.5 h-4 w-4 text-primary shrink-0" />
-                      <span><strong className="text-foreground">Referral partners</strong> who introduce Ogeemo to businesses they serve under the $5 CAD/mo recurring structure</span>
+                      <span><strong className="text-foreground">Referral partners</strong> who introduce Ogeemo to businesses they serve under the $10 CAD/mo recurring structure</span>
                     </li>
                     <li className="flex gap-3">
                       <ArrowRight className="mt-0.5 h-4 w-4 text-primary shrink-0" />
@@ -813,7 +813,7 @@ export default function PartnersPage() {
               </h2>
               <p className="text-muted-foreground max-w-2xl mx-auto text-sm md:text-base">
                 {isMentorSelected
-                  ? 'Share your area of specialty, credentials, and how you serve small business owners. Approved mentors receive the Ogeemo Approved badge, direct member visibility, and $5 CAD/mo recurring referral eligibility.'
+                  ? 'Share your area of specialty, credentials, and how you serve small business owners. Approved mentors receive the Ogeemo Approved badge, direct member visibility, and $10 CAD/mo recurring referral eligibility.'
                   : 'Apply as an Ogeemo Approved Mentor, referral partner, implementation specialist, or strategic collaborator.'}
               </p>
             </div>
@@ -882,8 +882,8 @@ export default function PartnersPage() {
                       className="h-11 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-background px-3 text-sm outline-none ring-offset-background transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <option value="">Select a partnership or mentor track</option>
-                      <option value="Ogeemo Approved Mentor">Ogeemo Approved Mentor (Verified Badge + Services + $5/mo Commission)</option>
-                      <option value="Referral partner">Referral partner ($5 CAD/mo recurring commission)</option>
+                      <option value="Ogeemo Approved Mentor">Ogeemo Approved Mentor (Verified Badge + Services + $10/mo Commission)</option>
+                      <option value="Referral partner">Referral partner ($10 CAD/mo recurring commission)</option>
                       <option value="Implementation partner">Implementation partner</option>
                       <option value="Advisory or service partner">Advisory or service partner</option>
                       <option value="Strategic technology partner">Strategic technology partner</option>

@@ -127,14 +127,14 @@ export default function FeaturesPage() {
 
     const featureDetails: Record<string, FeatureDetailProps> = {
         actionChips: {
-            title: "Shortcuts",
-            description: "One-click workflow actions for your daily tools.",
+            title: "Action Chips",
+            description: "One-click workflow chips for your daily tools.",
             icon: OGEEMO_ICONS['my-menu'],
-            overview: "Shortcuts are customizable quick-action buttons that let you tailor Ogeemo to your daily workflow. Pin the screens and tools you use most so you can jump between clients, calendar slots, and billing in one click.",
+            overview: "Action Chips are customizable quick-action buttons that let you tailor Ogeemo to your daily workflow. Pin the Ogeemo screens and external web portals you use most so you can jump between clients, calendar slots, and billing in one click.",
             usageSteps: [
-                { title: "Personalize Your Hub", description: "Visit Manage Shortcuts to view all available modules. Drag your most-used tools into the 'My Shortcuts' list.", icon: OGEEMO_ICONS['manage-my-menu'] },
-                { title: "One-Click Hub Pivots", description: "Your shortcuts automatically populate your dashboard and sidebar 'Command Strip'. Click a shortcut to jump between context hubs instantly.", icon: OGEEMO_ICONS['my-menu'] },
-                { title: "Sculpt Your Focus", description: "Remove shortcuts for modules you don't use. This keeps your workspace clean, professional, and optimized for high-speed operation.", icon: OGEEMO_ICONS['settings'] }
+                { title: "Personalize Your Hub", description: "Open the Action Chip Library to browse all Ogeemo Chips and create Custom Chips. Drag your most-used tools into My Action Chips.", icon: OGEEMO_ICONS['manage-my-menu'] },
+                { title: "One-Click Hub Pivots", description: "Your Action Chips automatically populate your My Action Chips board and sidebar Chips view so you can jump between tools instantly.", icon: OGEEMO_ICONS['my-menu'] },
+                { title: "Sculpt Your Focus", description: "Remove chips for modules you don't use and reorder the rest top to bottom. Keep your workspace clean, focused, and built for speed.", icon: OGEEMO_ICONS['settings'] }
             ]
         },
         commandCentre: {

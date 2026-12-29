@@ -4,11 +4,11 @@ import React from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { 
-    ArrowRight, 
-    Trash2, 
-    Plus, 
-    Save, 
+import {
+    ArrowRight,
+    Trash2,
+    Plus,
+    Save,
     X,
     GripVertical
 } from 'lucide-react';
@@ -28,9 +28,9 @@ export default function ActionChipsInfoPage() {
         <div className="mx-auto rounded-2xl border bg-white p-2.5 shadow-sm w-fit">
             <OgeemoIcon name="my-menu" className="h-12 w-12" framed={false} />
         </div>
-        <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary tracking-tight">Shortcut Guide</h1>
+        <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary tracking-tight">Action Chip Guide</h1>
         <p className="text-xl text-muted-foreground leading-relaxed">
-            The Ogeemo shortcut is more than a button—it is the control node for your <strong>Spider Web</strong> of operations.
+            An Ogeemo Action Chip is more than a button—it is the control node for your <strong>Spider Web</strong> of operations.
         </p>
         <div className="absolute top-0 right-0">
             <Button asChild variant="ghost" size="icon">
@@ -47,13 +47,13 @@ export default function ActionChipsInfoPage() {
         <div className="lg:col-span-2 space-y-6">
             <Card className="border-2 border-primary/10">
                 <CardHeader className="bg-primary/5 border-b">
-                    <CardTitle className="text-2xl">Why Shortcuts Matter</CardTitle>
-                    <CardDescription>Moving from "App-Juggling" to one place for everything.</CardDescription>
+                    <CardTitle className="text-2xl">Why Action Chips Matter</CardTitle>
+                    <CardDescription>Moving from &ldquo;App-Juggling&rdquo; to one place for everything.</CardDescription>
                 </CardHeader>
                 <CardContent className="pt-6 space-y-6">
                     <div className="prose prose-sm dark:prose-invert max-w-none">
                         <p className="text-lg leading-relaxed">
-                            Traditional software treats features as isolated silos. In Ogeemo, every tool is a node on your digital nervous system. Shortcuts allow you to <strong>sculpt</strong> this system to match your exact business mind.
+                            Traditional software treats features as isolated silos. In Ogeemo, every tool is a node on your digital nervous system. Action Chips allow you to <strong>sculpt</strong> this system to match your exact business mind.
                         </p>
                     </div>
 
@@ -63,14 +63,14 @@ export default function ActionChipsInfoPage() {
                                 <OgeemoIcon name="manage-my-menu" className="h-5 w-5" />
                                 Eliminate Digital Noise
                             </div>
-                            <p className="text-sm text-muted-foreground">Most businesses use only 20% of their software's features. Shortcuts let you turn off the other 80%, creating a zero-clutter workspace focused on execution.</p>
+                            <p className="text-sm text-muted-foreground">Most businesses use only 20% of their software&apos;s features. Action Chips let you focus on the tools you rely on every day, creating a zero-clutter workspace built for execution.</p>
                         </div>
                         <div className="space-y-3 p-4 bg-muted/30 rounded-lg border">
                             <div className="flex items-center gap-2 text-primary font-bold">
-                                <OgeemoIcon name="workflows" className="h-5 w-5" />
+                                <OgeemoIcon name="my-menu" className="h-5 w-5" />
                                 Reduce Cognitive Load
                             </div>
-                            <p className="text-sm text-muted-foreground">Stop hunting through deep menus. Your curated shortcuts follow you in the sidebar 'Command Strip', allowing for instant context pivots.</p>
+                            <p className="text-sm text-muted-foreground">Stop hunting through deep menus. Your curated Action Chips follow you in the sidebar <strong>Chips</strong> view, allowing for instant context pivots.</p>
                         </div>
                     </div>
                 </CardContent>
@@ -78,8 +78,8 @@ export default function ActionChipsInfoPage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>How to Manage Shortcuts</CardTitle>
-                    <CardDescription>A simple drag-and-drop workflow to customize your hub.</CardDescription>
+                    <CardTitle>How to Use the Action Chip Library</CardTitle>
+                    <CardDescription>A simple side-by-side workspace to choose, create, and arrange your Action Chips.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
@@ -87,17 +87,17 @@ export default function ActionChipsInfoPage() {
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
                                     <Plus className="h-5 w-5 text-primary"/>
-                                    <span className="font-semibold">Step 1: Adding Shortcuts</span>
+                                    <span className="font-semibold">Step 1: Adding Action Chips</span>
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
-                                    <p>Go to <strong>Manage Shortcuts</strong>. You will see two panels:</p>
+                                    <p>Open the <strong>Action Chip Library</strong>. You will see two side-by-side panels:</p>
                                     <ul>
-                                        <li><strong>Available Shortcuts:</strong> A library of every Ogeemo module and your custom links.</li>
-                                        <li><strong>My Shortcuts:</strong> The items currently active on your dashboard and sidebar.</li>
+                                        <li><strong>My Action Chips (Left):</strong> Your active list, ordered top to bottom to match your left navigation.</li>
+                                        <li><strong>Available Action Chips (Right):</strong> Searchable, categorized Ogeemo Chips and your Custom Chips. Chips already in your list display a green checkmark.</li>
                                     </ul>
-                                    <p>Simply drag an item from "Available Shortcuts" to "My Shortcuts" to add it to your command set.</p>
+                                    <p>Drag any chip from <strong>Available Action Chips</strong> into <strong>My Action Chips</strong>, click the chip, or use its three-dot menu to add it.</p>
                                 </div>
                             </AccordionContent>
                         </AccordionItem>
@@ -110,8 +110,8 @@ export default function ActionChipsInfoPage() {
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
-                                    <p>The order of shortcuts in the <strong>My Shortcuts</strong> panel determines their order on your main dashboard and in your sidebar "Shortcuts" menu.</p>
-                                    <p>Drag shortcuts up and down to prioritize the tools you use most frequently. Start each day with your most important tools at the top.</p>
+                                    <p>The order in <strong>My Action Chips</strong> matches your left navigation from top to bottom and your <strong>My Action Chips</strong> board.</p>
+                                    <p>Drag rows up or down using their handle to keep your most important tools at the top.</p>
                                 </div>
                             </AccordionContent>
                         </AccordionItem>
@@ -119,13 +119,13 @@ export default function ActionChipsInfoPage() {
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
                                     <Trash2 className="h-5 w-5 text-primary"/>
-                                    <span className="font-semibold">Step 3: Trashing & Removing</span>
+                                    <span className="font-semibold">Step 3: Removing &amp; Trashing</span>
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
-                                    <p>If a tool is no longer relevant to your current project or phase of business, drag it from "My Shortcuts" back to "Available Shortcuts" to hide it.</p>
-                                    <p>To permanently delete a custom link you've created, drag it down to the <strong>Trash Zone</strong> at the bottom of the page.</p>
+                                    <p>Click the <strong>×</strong> button on any row in <strong>My Action Chips</strong> to remove it from your navigation without deleting it from the library.</p>
+                                    <p>To move a custom chip you created to Trash, open the <strong>Custom Chips</strong> tab, click the chip&apos;s three-dot menu, and choose <strong>Move to Trash</strong>. You can restore it anytime from Trash.</p>
                                 </div>
                             </AccordionContent>
                         </AccordionItem>
@@ -133,12 +133,12 @@ export default function ActionChipsInfoPage() {
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
                                     <Save className="h-5 w-5 text-primary"/>
-                                    <span className="font-semibold">Step 4: Persistence (Save Changes)</span>
+                                    <span className="font-semibold">Step 4: Save Changes</span>
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
-                                    <p>Your workspace is unique. To ensure your custom layout is remembered the next time you log in, always click the <strong>"Save Changes"</strong> button after making changes.</p>
+                                    <p>Changes stay in draft until you click <strong>Save changes</strong> in the bottom bar. Once saved, your updated Action Chips appear immediately in your left navigation and on the <strong>My Action Chips</strong> board.</p>
                                 </div>
                             </AccordionContent>
                         </AccordionItem>
@@ -156,7 +156,7 @@ export default function ActionChipsInfoPage() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <p className="text-sm opacity-90">Ready to organize your Ogeemo workspace? Jump directly into the manager and arrange your custom shortcuts.</p>
+                    <p className="text-sm opacity-90">Ready to organize your Ogeemo workspace? Open the Action Chip Library and arrange your personal chips.</p>
                     <div className="relative aspect-[4/3] rounded-lg overflow-hidden border-2 border-white/20 shadow-inner">
                         <ImagePlaceholder id="action-chips-spider-web" className="object-cover" />
                     </div>
@@ -164,7 +164,7 @@ export default function ActionChipsInfoPage() {
                 <CardFooter>
                     <Button asChild variant="secondary" className="w-full font-bold">
                         <Link href="/action-manager/manage">
-                            Manage Shortcuts Now <ArrowRight className="ml-2 h-4 w-4" />
+                            Open Action Chip Library <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>
                     </Button>
                 </CardFooter>
@@ -178,7 +178,7 @@ export default function ActionChipsInfoPage() {
                 </CardHeader>
                 <CardContent>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                        Use the <strong>"Full Menu"</strong> view in the sidebar to see everything Ogeemo has to offer, then use <strong>"Manage Shortcuts"</strong> to build your perfect, high-speed <strong>"Shortcuts"</strong> list. This is the secret to true "Spider Web" efficiency.
+                        Use the <strong>All</strong> or <strong>Groups</strong> view in the sidebar whenever you want to explore everything Ogeemo offers, and switch to <strong>Chips</strong> for your high-speed daily list.
                     </p>
                 </CardContent>
             </Card>
@@ -186,15 +186,15 @@ export default function ActionChipsInfoPage() {
             <Card className="bg-background border-primary/20 border-2 shadow-sm">
                 <CardHeader className="text-center">
                     <CardTitle className="text-sm font-bold">
-                        How to Create a Shortcut
+                        How to Create a Custom Chip
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="text-xs text-muted-foreground space-y-2">
-                        <p>1. Open <strong>Manage Shortcuts</strong>.</p>
-                        <p>2. Click the <strong>"+ Create Shortcut"</strong> button.</p>
-                        <p>3. Select <strong>Internal Page</strong> to bookmark an Ogeemo tool, or <strong>Custom URL</strong> for external sites.</p>
-                        <p>4. Name your shortcut and click <strong>Save</strong>. It will appear in your "Available Shortcuts" library.</p>
+                        <p>1. Open the <strong>Action Chip Library</strong>.</p>
+                        <p>2. Click the <strong>+ Create chip</strong> button.</p>
+                        <p>3. Select <strong>Internal Page</strong> for an Ogeemo tool, or <strong>Custom URL</strong> for an external site.</p>
+                        <p>4. Name your chip, click <strong>Create chip</strong>, arrange it in <strong>My Action Chips</strong>, and click <strong>Save changes</strong>.</p>
                     </div>
                 </CardContent>
             </Card>
@@ -202,14 +202,14 @@ export default function ActionChipsInfoPage() {
             <Card className="bg-primary/5 border-dashed border-primary/30">
                 <CardHeader className="text-center">
                     <CardTitle className="text-sm font-bold">
-                        Web Shortcuts
+                        External Web Chips
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                        Your spider web doesn't have to stop at Ogeemo's borders. Use the <strong>'+ Create Shortcut'</strong> button in the manager and select <strong>'Custom URL'</strong>. 
+                        Your spider web doesn&apos;t have to stop at Ogeemo&apos;s borders. Use <strong>+ Create chip</strong> and choose <strong>Custom URL</strong>.
                         <br/><br/>
-                        By entering a full web address (e.g., https://www.google.com), you can create instant shortcuts to any site outside of Ogeemo, such as your bank's login, real-time stock trackers, or industry news feeds. This turns Ogeemo into your absolute global hub.
+                        By entering a full web address (such as your banking portal, court filing portal, or CRA login), you can open external sites in one click right from your sidebar.
                     </p>
                 </CardContent>
             </Card>

@@ -32,20 +32,20 @@ const LEARN_STEPS: LearnStep[] = [
   {
     id: 'action-manager',
     icon: OGEEMO_ICONS['my-menu'],
-    title: 'Start with My Menu',
+    title: 'Start with My Action Chips',
     description:
-      'Your dashboard and the heartbeat of Ogeemo — tasks, actions, and your day at a glance. Spend real time here; everything else orbits it.',
-    links: [{ label: 'Open My Menu', href: '/action-manager' }],
+      'Your personal command board of one-click Action Chips — keep the Ogeemo tools you rely on most right at your fingertips.',
+    links: [{ label: 'Open My Action Chips', href: '/action-manager' }],
   },
   {
     id: 'make-it-yours',
     icon: OGEEMO_ICONS['manage-my-menu'],
-    title: 'Make it your own',
+    title: 'Customize your Action Chips',
     description:
-      'Shortcuts are one-click launchers that shape Ogeemo around the way you work. Learn them once, then shape the workspace around how you work.',
+      'Action Chips are one-click launchers that shape Ogeemo around the way you work. Choose, create, and arrange them in the Action Chip Library.',
     links: [
-      { label: 'Shortcut Guide', href: '/action-chips-info' },
-      { label: 'Manage Shortcuts', href: '/action-manager/manage' },
+      { label: 'Action Chip Guide', href: '/action-chips-info' },
+      { label: 'Action Chip Library', href: '/action-manager/manage' },
     ],
   },
   {
@@ -155,7 +155,7 @@ const LEARN_GUIDES: { group: string; guides: { slug: string; title: string; desc
       { slug: 'meetings', title: 'Meetings & agendas', description: 'Build meeting agendas and send them to the calendar.', icon: 'meetings' },
       { slug: 'projects', title: 'Projects', description: 'Group related work together and track it to completion.', icon: 'projects' },
       { slug: 'document-manager', title: 'Document Manager', description: 'Keep paperwork beside the records it belongs to.', icon: 'document-manager' },
-      { slug: 'customize-shortcuts', title: 'Manage Shortcuts', description: 'Choose the Ogeemo tools you want available from My Menu.', icon: 'manage-my-menu' },
+      { slug: 'customize-shortcuts', title: 'Action Chip Library', description: 'Choose, create, and arrange the Action Chips you want to use.', icon: 'manage-my-menu' },
       { slug: 'rituals', title: 'Daily & weekly rituals', description: 'Set up the routines that keep your business on schedule.', icon: 'planning-rituals' },
     ],
   },
@@ -365,9 +365,9 @@ function LearnOgeemoContent() {
               </ol>
               <div className="mt-5 border-t pt-4 text-sm leading-relaxed text-muted-foreground">
                 <p>
-                  Next, make your daily tools one click away with{' '}
+                  Next, make your daily tools one click away in the{' '}
                   <Link href="/action-manager/manage" className="font-medium text-primary underline-offset-4 hover:underline">
-                    Manage my menu
+                    Action Chip Library
                   </Link>
                   . When you are ready for billing or bookkeeping, continue to the{' '}
                   <Link href="/accounting" className="font-medium text-primary underline-offset-4 hover:underline">
@@ -495,9 +495,9 @@ function LearnOgeemoContent() {
             <Link href="/event-manager" className="underline">
               back to Activity Manager
             </Link>{' '}
-            or straight to the{' '}
+            or straight to{' '}
             <Link href="/action-manager" className="underline">
-              My Menu
+              My Action Chips
             </Link>
             .
           </p>

@@ -59,7 +59,7 @@ const HIDDEN_TAXES = [
         number: "01.",
         title: "No Month-to-Month Penalty",
         description:
-            "Many competitors advertise low annual rates that jump significantly if you choose to pay monthly. Ogeemo is $35 CAD/month, period—no lock-in required.",
+            "Many competitors advertise low annual rates that jump significantly if you choose to pay monthly. Ogeemo is $70 CAD/month, period—no lock-in required.",
     },
     {
         number: "02.",
@@ -139,7 +139,7 @@ export default function PricingPage() {
 
                         <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-headline tracking-tight leading-[1.08] text-white text-balance">
                             ONE Business. ONE System.{" "}
-                            <span className="text-primary tabular-nums">$35 CAD/month.</span>
+                            <span className="text-primary tabular-nums">$70 CAD/month.</span>
                         </h1>
 
                         <p className="max-w-2xl mx-auto text-slate-300 text-lg md:text-xl leading-relaxed text-pretty">
@@ -150,7 +150,7 @@ export default function PricingPage() {
                             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
                                 <Button asChild size="lg" className="h-14 px-8 text-lg font-bold shadow-lg w-full sm:w-auto">
                                     <Link href="/register" className="inline-flex items-center gap-2">
-                                        Start Your Trial — $35 CAD/mo
+                                        Start Your Trial — $70 CAD/mo
                                         <ArrowRight className="h-5 w-5" />
                                     </Link>
                                 </Button>
@@ -258,10 +258,10 @@ export default function PricingPage() {
                                                 1 Connected System
                                             </td>
                                             <td className="py-5 px-6 text-right font-bold text-lg text-emerald-400 tabular-nums">
-                                                $35 CAD/mo
+                                                $70 CAD/mo
                                             </td>
                                             <td className="py-5 px-6 text-right font-bold text-lg text-emerald-400 tabular-nums">
-                                                $35 CAD/mo
+                                                $70 CAD/mo
                                             </td>
                                         </tr>
                                     </tbody>
@@ -281,10 +281,10 @@ export default function PricingPage() {
                                         Solo Operators (Consultants, Trades, VAs, Accountants)
                                     </p>
                                     <p className="text-3xl md:text-4xl font-bold font-headline tracking-tight text-foreground tabular-nums">
-                                        $732 – $3,264+ <span className="text-lg font-semibold text-muted-foreground">CAD/year</span>
+                                        $312 – $2,844+ <span className="text-lg font-semibold text-muted-foreground">CAD/year</span>
                                     </p>
                                     <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                                        Keep $732 – $3,264+ CAD/year in your business instead of spending it on disconnected software. (Even if you only skip Jobber and run QuickBooks + a basic CRM + a time tracker, you&apos;ll still pay $55–$79 CAD/month—nearly double Ogeemo&apos;s price.)
+                                        Keep $312 – $2,844+ CAD/year in your business instead of paying for 3–4 disconnected apps—and Founding 100 members lock in $35 CAD/month for life, saving $732 – $3,264+ CAD/year.
                                     </p>
                                 </div>
 
@@ -293,10 +293,10 @@ export default function PricingPage() {
                                         Small Teams (3–5 Users)
                                     </p>
                                     <p className="text-3xl md:text-4xl font-bold font-headline tracking-tight text-foreground tabular-nums">
-                                        $4,356 – $7,800+ <span className="text-lg font-semibold text-muted-foreground">CAD/year</span>
+                                        $3,936 – $7,380+ <span className="text-lg font-semibold text-muted-foreground">CAD/year</span>
                                     </p>
                                     <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                                        Keep $4,356 – $7,800+ CAD/year in your pocket. Legacy software penalizes you the moment you hire, hitting you with sharp per-seat cliffs the second you add a second, third, or fourth user.
+                                        Keep $3,936 – $7,380+ CAD/year in your pocket at standard pricing (or $4,356 – $7,800+ CAD/year as a Founding 100 member). Legacy software penalizes you the moment you hire, hitting you with sharp per-seat cliffs the second you add a second, third, or fourth user.
                                     </p>
                                 </div>
                             </div>
@@ -337,7 +337,7 @@ export default function PricingPage() {
                     </div>
                 </section>
 
-                {/* 4. What's Included in Your $35 CAD/Month Plan + Subscription Card & Founding 100 */}
+                {/* 4. What's Included in Your $70 CAD/Month Plan + Subscription Card & Founding 100 */}
                 <section className="py-20 md:py-24 bg-background border-b border-slate-200 dark:border-slate-800">
                     <div className="container px-4 mx-auto max-w-6xl space-y-12">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -348,7 +348,7 @@ export default function PricingPage() {
                                         All-In-One Operating System
                                     </p>
                                     <h2 className="text-3xl md:text-4xl font-bold font-headline tracking-tight text-foreground text-balance">
-                                        What&apos;s Included in Your $35 CAD/Month Plan
+                                        What&apos;s Included in Your $70 CAD/Month Plan
                                     </h2>
                                     <p className="text-base text-muted-foreground leading-relaxed">
                                         One flat subscription unlocks every core workflow from initial client inquiry to reconciled general ledger—without add-on tiers or paywalled features.
@@ -446,7 +446,7 @@ export default function PricingPage() {
 
                                     <CardFooter className="bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 p-6">
                                         <Button asChild size="lg" className="w-full h-12 text-base font-bold">
-                                            <Link href="/register">Start Your Trial — $35 CAD/mo</Link>
+                                            <Link href="/register">Start Your Trial — $70 CAD/mo</Link>
                                         </Button>
                                     </CardFooter>
                                 </Card>
@@ -460,7 +460,7 @@ export default function PricingPage() {
                                         {FOUNDING_OFFER.terms}
                                     </p>
                                     <p className="text-sm text-muted-foreground leading-relaxed">
-                                        The first {FOUNDING_OFFER.totalSpots} clients — the Founders — get 6 months free, then pay {FOUNDING_OFFER.lifetimePrice} (50% off ${SUBSCRIPTION_FEE} CAD). After the founding spots close, new subscriptions open with a {STANDARD_TRIAL_DAYS}-day free trial at ${SUBSCRIPTION_FEE} CAD/mo for up to 5 users.
+                                        The first {FOUNDING_OFFER.totalSpots} clients — the Founders — get 3 months free, then pay {FOUNDING_OFFER.lifetimePrice} (50% off ${SUBSCRIPTION_FEE} CAD). After the founding spots close, new subscriptions open with a {STANDARD_TRIAL_DAYS}-day free trial at ${SUBSCRIPTION_FEE} CAD/mo for up to 5 users.
                                     </p>
                                     {foundingMeta && (
                                         <p className="text-xs font-semibold uppercase tracking-wider text-primary">
@@ -669,14 +669,14 @@ export default function PricingPage() {
                 <section className="py-20 bg-slate-950 text-white text-center">
                     <div className="container px-4 mx-auto max-w-3xl space-y-6">
                         <h2 className="text-3xl md:text-5xl font-bold font-headline tracking-tight text-balance">
-                            ONE Business. ONE System. $35 CAD/month.
+                            ONE Business. ONE System. $70 CAD/month.
                         </h2>
                         <p className="text-lg text-slate-300 max-w-2xl mx-auto">
                             Replace 3–4 separate software bills with one connected Canadian Business Operating System—with Ogeemo Community membership included free.
                         </p>
                         <div className="pt-2 flex flex-col items-center gap-3">
                             <Button asChild size="lg" className="h-14 px-10 text-lg font-bold">
-                                <Link href="/register">Start Your Trial — $35 CAD/mo</Link>
+                                <Link href="/register">Start Your Trial — $70 CAD/mo</Link>
                             </Button>
                             <p className="text-sm text-slate-400">
                                 No contracts. &nbsp;|&nbsp; No USD surprises. &nbsp;|&nbsp; Cancel anytime.

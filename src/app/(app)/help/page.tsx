@@ -19,7 +19,7 @@ const guideSections: { title: string; icon: OgeemoIconName; description: string;
     description: 'Start here if Ogeemo is new to you.',
     links: [
       { label: 'Learn Ogeemo — guided tour', href: '/learn' },
-      { label: 'Shortcut Guide', href: '/action-chips-info' },
+      { label: 'Action Chip Guide', href: '/action-chips-info' },
       { label: 'Daily and weekly rituals', href: '/learn/guides/rituals' },
     ],
   },
@@ -31,7 +31,7 @@ const guideSections: { title: string; icon: OgeemoIconName; description: string;
       { label: 'Activity Manager guide', href: '/learn/guides/activity-manager' },
       { label: 'Tasks, projects and GTD', href: '/learn/guides/gtd' },
       { label: 'Calendar guide', href: '/learn/guides/calendar' },
-      { label: 'Manage Shortcuts', href: '/learn/guides/customize-shortcuts' },
+      { label: 'Action Chip Library guide', href: '/learn/guides/customize-shortcuts' },
       { label: 'Document Manager guide', href: '/learn/guides/document-manager' },
       { label: 'Meetings guide', href: '/learn/guides/meetings' },
       { label: 'Projects guide', href: '/learn/guides/projects' },

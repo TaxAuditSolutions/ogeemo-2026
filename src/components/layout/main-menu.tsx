@@ -258,10 +258,10 @@ export function MainMenu() {
         }
     };
 
-    // Save the view currently shown (All / Groups / Shortcuts) as the one the
+    // Save the view currently shown (All / Groups / Chips) as the one the
     // sidebar opens with on later visits. Same preference as Settings >
     // Sidebar Layout, so both places stay in step.
-    const VIEW_LABELS: Record<typeof view, string> = { fullMenu: 'All', grouped: 'Groups', dashboard: 'My Menu' };
+    const VIEW_LABELS: Record<typeof view, string> = { fullMenu: 'All', grouped: 'Groups', dashboard: 'My Action Chips' };
     const savedView = preferences?.defaultSidebarView || 'grouped';
     const isViewSaved = savedView === view;
 
@@ -373,7 +373,7 @@ export function MainMenu() {
                         </div>
                     </div>
 
-                    {/* 3-View Segmented Selector: All | Groups | My Menu */}
+                    {/* 3-View Segmented Selector: All | Groups | Chips */}
                     <div
                         role="tablist"
                         aria-label="Sidebar menu view"
@@ -394,9 +394,9 @@ export function MainMenu() {
                             },
                             {
                                 value: 'dashboard',
-                                label: 'My Menu',
+                                label: 'Chips',
                                 Icon: OGEEMO_ICONS['utility-my-menu'],
-                                tooltip: 'Show only your personalized My Menu items',
+                                tooltip: 'Show only your personalized Action Chips',
                             },
                         ] as const).map(({ value, label, Icon, tooltip }) => {
                             const isActive = view === value;

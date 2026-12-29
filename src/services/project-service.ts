@@ -48,21 +48,28 @@ const AVAILABLE_ACCOUNTING_NAV_ITEMS_COLLECTION = 'availableAccountingNavItems';
 const HR_QUICK_NAV_ITEMS_COLLECTION = 'hrQuickNavItems';
 const AVAILABLE_HR_NAV_ITEMS_COLLECTION = 'availableHrNavItems';
 
+const RETIRED_CHIP_HREFS = new Set(['/welcome', '/workflows', '/make-it-your-own']);
+
 const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
-    { label: 'Action Manager', icon: OGEEMO_ICONS['my-menu'], href: '/action-manager' },
     { label: 'Contacts Hub', icon: OGEEMO_ICONS['contacts-hub'], href: '/contacts' },
     { label: 'Projects', icon: OGEEMO_ICONS['projects'], href: '/projects' },
     { label: 'Activity Manager', icon: OGEEMO_ICONS['activity-manager'], href: '/event-manager' },
     // Core workflow order (OG-065): customer -> project -> work -> schedule -> time.
     { label: 'Calendar', icon: OGEEMO_ICONS['calendar'], href: '/calendar' },
-    // Beta feedback: Time Logs are a core business workflow (accumulated
-    // work, billable amounts) - a default Workspace destination, not a
-    // report you have to discover through the Activity Manager.
     { label: 'Time Logs', icon: OGEEMO_ICONS['employee-time-log-report'], href: '/reports/time-log' },
-    { label: 'Workers', icon: OGEEMO_ICONS['employees'], href: '/workers' },
-    { label: 'Learn Ogeemo', icon: OGEEMO_ICONS['learn-ogeemo'], href: '/learn' },
+    { label: 'Employees', icon: OGEEMO_ICONS['employees'], href: '/workers' },
+    { label: 'My Action Chips', icon: OGEEMO_ICONS['my-menu'], href: '/action-manager' },
     { label: 'Ogeemo Community', icon: OGEEMO_ICONS['ogeemo-community'], href: '/feedback' },
+    { label: 'Learn Ogeemo', icon: OGEEMO_ICONS['learn-ogeemo'], href: '/learn' },
 ];
+
+export function getDefaultDashboardActionChips(userId: string): ActionChipData[] {
+    return defaultChips.map((c) => ({
+        ...c,
+        id: `default-${typeof c.href === 'string' ? c.href : (c.href as any).pathname}`,
+        userId,
+    })) as ActionChipData[];
+}
 
 const iconMap: { [key: string]: LucideIcon | OgeemoMenuIcon } = {
     Mail, Briefcase, ListTodo, Calendar, Clock, Contact, Beaker, Calculator, Folder, Wand2, MessageSquare, HardHat, Contact2, Share2, Users2, PackageSearch, Megaphone, Landmark, DatabaseBackup, BarChart3, HeartPulse, Bell, Bug, Database, FilePlus2, LogOut, Settings, Lightbulb, Info, BrainCircuit, GitMerge, Pencil, ListChecks, FilePenLine, Route, LinkIcon,
@@ -741,6 +748,9 @@ export async function getActionChips(userId: string, type: string = 'dashboard')
     const docSnap = await getDoc(docRef);
 
     if (!docSnap.exists()) {
+        if (type === 'dashboard') {
+            return getDefaultDashboardActionChips(userId);
+        }
         const defaultSourceMap: Record<string, any[]> = {
             dashboard: defaultChips,
             accounting: accountingMenuItems.slice(0, 4),
@@ -755,61 +765,21 @@ export async function getActionChips(userId: string, type: string = 'dashboard')
     }
     const storedChips = await getChipsFromCollection(userId, collectionName);
     if (type === 'dashboard') {
-        const trashed = await getChipsFromCollection(userId, TRASHED_ACTION_CHIPS_COLLECTION).catch(() => []);
-        const isHrefTrashed = (targetHref: string) =>
-            trashed.some((c) => {
-                const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
-                return hrefVal === targetHref;
-            });
-
-        const hasActionManagerChip = storedChips.some((c) => {
-            const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
-            return hrefVal === '/action-manager';
-        });
-        if (!hasActionManagerChip && !isHrefTrashed('/action-manager')) {
-            storedChips.unshift({
-                id: 'default-/action-manager',
-                label: 'Action Manager',
-                icon: OGEEMO_ICONS['my-menu'],
-                href: '/action-manager',
-                userId,
-            });
-        } else {
-            storedChips.forEach((c) => {
-                const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
+        return storedChips
+            .filter((c) => {
+                const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname || '';
+                return !RETIRED_CHIP_HREFS.has(hrefVal);
+            })
+            .map((c) => {
+                const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname || '';
                 if (hrefVal === '/action-manager') {
-                    c.label = 'Action Manager';
+                    return { ...c, label: 'My Action Chips' };
                 }
+                if (hrefVal === '/action-manager/manage') {
+                    return { ...c, label: 'Action Chip Library' };
+                }
+                return c;
             });
-        }
-
-        const hasLearnChip = storedChips.some((c) => {
-            const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
-            return hrefVal === '/learn';
-        });
-        if (!hasLearnChip && !isHrefTrashed('/learn')) {
-            storedChips.push({
-                id: 'default-/learn',
-                label: 'Learn Ogeemo',
-                icon: OGEEMO_ICONS['learn-ogeemo'],
-                href: '/learn',
-                userId,
-            });
-        }
-
-        const hasCommunityChip = storedChips.some((c) => {
-            const hrefVal = typeof c.href === 'string' ? c.href : (c.href as any)?.pathname;
-            return hrefVal === '/feedback' || hrefVal === '/community';
-        });
-        if (!hasCommunityChip && !isHrefTrashed('/feedback') && !isHrefTrashed('/community')) {
-            storedChips.push({
-                id: 'default-/feedback',
-                label: 'Ogeemo Community',
-                icon: OGEEMO_ICONS['ogeemo-community'],
-                href: '/feedback',
-                userId,
-            });
-        }
     }
     return storedChips;
 }
@@ -838,7 +808,7 @@ export async function getAvailableActionChips(userId: string, type: string = 'da
         };
         const defaultSource = defaultSourceMap[type] || allMenuItems;
         return defaultSource
-            .filter(item => !used.has(item.href))
+            .filter(item => !used.has(item.href) && !RETIRED_CHIP_HREFS.has(item.href))
             .map(item => ({ ...item, id: `default-${item.href}`, userId }));
     };
 
@@ -849,7 +819,17 @@ export async function getAvailableActionChips(userId: string, type: string = 'da
     }
 
     const customAvailable = await getChipsFromCollection(userId, collectionName);
-    const filteredCustomAvailable = customAvailable.filter(item => !usedHrefs.has(typeof item.href === 'string' ? item.href : (item.href as any).pathname));
+    const filteredCustomAvailable = customAvailable
+        .filter(item => {
+            const hrefVal = typeof item.href === 'string' ? item.href : (item.href as any)?.pathname || '';
+            return !usedHrefs.has(hrefVal) && !RETIRED_CHIP_HREFS.has(hrefVal);
+        })
+        .map(item => {
+            const hrefVal = typeof item.href === 'string' ? item.href : (item.href as any)?.pathname || '';
+            if (hrefVal === '/action-manager') return { ...item, label: 'My Action Chips' };
+            if (hrefVal === '/action-manager/manage') return { ...item, label: 'Action Chip Library' };
+            return item;
+        });
 
     const combined = [...filteredCustomAvailable];
     const customHrefs = new Set(filteredCustomAvailable.map(c => typeof c.href === 'string' ? c.href : (c.href as any).pathname));

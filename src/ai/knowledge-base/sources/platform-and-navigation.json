@@ -317,7 +317,7 @@
       "audiences": [
         "all"
       ],
-      "content": "Currently, the Co-Pilot accepts voice input but does not speak replies aloud: it answers in text only. Voice input: the microphone beside the Co-Pilot message field and the floating dictation microphone turn your speech into text. They need microphone permission and a browser that supports speech recognition, your browser's speech service may process the audio, and you can switch them off in Settings > Preferences > Voice Dictation. If you use a screen reader or read-aloud tool, your device's built-in one can read the Co-Pilot's text replies. Why there are no spoken replies for now: Privacy: audio in a shared office, client meeting or coffee shop can be overheard and broadcast sensitive business figures. Speed: ledger entries, invoice totals and similar data are quicker to scan on screen than to hear line by line. Responsiveness: text appears the moment it is ready, with no extra wait to generate and play audio. Cost: cloud voice services charge per character, and skipping them helps keep Ogeemo's flat $35/month price.",
+      "content": "Currently, the Co-Pilot accepts voice input but does not speak replies aloud: it answers in text only. Voice input: the microphone beside the Co-Pilot message field and the floating dictation microphone turn your speech into text. They need microphone permission and a browser that supports speech recognition, your browser's speech service may process the audio, and you can switch them off in Settings > Preferences > Voice Dictation. If you use a screen reader or read-aloud tool, your device's built-in one can read the Co-Pilot's text replies. Why there are no spoken replies for now: Privacy: audio in a shared office, client meeting or coffee shop can be overheard and broadcast sensitive business figures. Speed: ledger entries, invoice totals and similar data are quicker to scan on screen than to hear line by line. Responsiveness: text appears the moment it is ready, with no extra wait to generate and play audio. Cost: cloud voice services charge per character, and skipping them helps keep Ogeemo's flat $70/month price.",
       "sourceFiles": [
         "src/components/co-pilot/copilot-mic-button.tsx",
         "src/components/ui/global-dictation-button.tsx",
@@ -451,7 +451,7 @@
     {
       "id": "navigation.sidebar.views",
       "module": "Navigation",
-      "title": "Open Manage my menu from the sidebar",
+      "title": "Open Action Chip Library from the sidebar",
       "routes": [
         "/settings",
         "/action-manager/manage"
@@ -465,15 +465,13 @@
         "sidebar",
         "all",
         "groups",
+        "chips",
+        "action chips",
+        "my action chips",
+        "action chip library",
         "shortcuts",
         "manage shortcuts",
-        "favorites",
-        "favourites",
-        "favorite shortcuts",
-        "my favorite shortcuts",
-        "my favorites",
-        "my shortcuts",
-        "favorite actions",
+        "my menu",
         "full menu",
         "view",
         "switch",
@@ -482,7 +480,7 @@
       "audiences": [
         "all"
       ],
-      "content": "Use the three buttons at the top of the left sidebar: All shows the full menu, Groups shows module groups, and Shortcuts shows personal shortcuts. In the All view, choose Manage My Menu to open the Manage my menu page (/action-manager/manage), where you can move items between My Chosen menu items and Available menu items. The selected view is highlighted and changes immediately without opening Settings. Beside them, the Save button saves the view you are looking at as your default, so the sidebar opens on it on later visits (the button looks filled when the current view is already your default, and a message confirms each save), and the pin control pins or unpins the sidebar. The same default can also be chosen in Settings under Sidebar Layout. Settings and Help also remain at the bottom of the sidebar.",
+      "content": "Use the three tabs at the top of the left sidebar: All shows the full menu, Groups shows module groups, and Chips shows your personalized My Action Chips. From the Chips tab (or the All view), choose Action Chip Library (/action-manager/manage) to choose, create, and arrange your chips side by side: My Action Chips on the left matches your left navigation top to bottom, and Available Action Chips on the right shows categorized OGEEMO Chips and Custom Chips with green checkmarks on already-selected chips. Click Save changes in the bottom bar to update your left navigation. Beside the view label, the Save button saves the sidebar view as your default, and the pin control pins or unpins the sidebar. The same default can also be chosen in Settings under Sidebar Layout.",
       "sourceFiles": [
         "src/components/layout/main-menu.tsx",
         "src/app/(app)/settings/page.tsx",
@@ -570,7 +568,7 @@
       "audiences": [
         "all"
       ],
-      "content": "Ogeemo is a business operating system built by Tax Audit Solutions (TAS). It connects contacts, projects, activities, scheduling, time tracking, documents, workflows, and Bookkeeping Kept Simple (BKS). The Activity Manager is the main execution hub. My Menu provides personalized navigation. The operational Co-Pilot can perform supported actions, while this separate Knowledge Base only explains documented product behaviour.",
+      "content": "Ogeemo is a business operating system built by Tax Audit Solutions (TAS). It connects contacts, projects, activities, scheduling, time tracking, documents, and Bookkeeping Kept Simple (BKS). The Activity Manager is the main execution hub. My Action Chips and the Action Chip Library provide personalized navigation. The operational Co-Pilot can perform supported actions, while this separate Knowledge Base only explains documented product behaviour.",
       "sourceFiles": [
         "src/ai/knowledge/01_platform_identity.md",
         "src/lib/menu-items.ts"

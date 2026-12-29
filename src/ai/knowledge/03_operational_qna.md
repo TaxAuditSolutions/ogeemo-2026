@@ -60,8 +60,8 @@
 - **Advanced Search** (`/reports/search`): cross-record search.
 
 ## Personalization
-**Manage shortcuts:** Open Manage Shortcuts (`/action-manager/manage`) directly or through Settings → My Shortcuts. Drag chips between Available/Selected and **Save Changes**. Accounting/HR Quick Navigation uses the same pattern (`/accounting/manage-navigation`, `/hr-manager/manage-navigation`) and needs **Save Order**.
+**Action Chip Library:** Open the Action Chip Library (`/action-manager/manage`) directly, from the sidebar Chips tab, or through Settings → My Action Chips. Drag chips from Available Action Chips into My Action Chips on the left (or use the three-dot menu / click to toggle), reorder top to bottom to match left navigation order, and click **Save changes**. Accounting/HR Quick Navigation uses the same pattern (`/accounting/manage-navigation`, `/hr-manager/manage-navigation`) and needs **Save Order**.
 
 ## Navigation Commands (command processor)
-Natural-language phrases map to routes: "timer/start timer/log time" → Activity Manager timer; "activity manager/time manager" → `/event-manager`; "shortcuts/my shortcuts/my favorite shortcuts/my favorites/favorites/favorite actions/dashboard" → `/action-manager`; "manage shortcuts/customize shortcuts/customize my shortcuts" → `/action-manager/manage`; "ledger/books" → BKS Ledger; "income"/"expense" → ledger tabs; "tax" → Tax Center; "co-pilot/ogeemo ai" → `/co-pilot`.
+Natural-language phrases map to routes: "timer/start timer/log time" → Activity Manager timer; "activity manager/time manager" → `/event-manager`; "action chips/my action chips/chips/shortcuts/my menu/dashboard" → `/action-manager`; "action chip library/manage action chips/manage shortcuts/customize chips" → `/action-manager/manage`; "ledger/books" → BKS Ledger; "income"/"expense" → ledger tabs; "tax" → Tax Center; "co-pilot/ogeemo ai" → `/co-pilot`.
 

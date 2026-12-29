@@ -72,7 +72,7 @@ export default function TermsOfServicePage() {
                                 <div className="bg-muted/30 p-6 rounded-2xl border border-primary/10">
                                     <h3 className="font-bold text-lg mb-3 text-primary">Ogeemo Subscription</h3>
                                     <ul className="space-y-2 text-muted-foreground">
-                                        <li><strong>Standard subscription price:</strong> $35.00 CAD per month (total)</li>
+                                        <li><strong>Standard subscription price:</strong> $70.00 CAD per month (total)</li>
                                         <li><strong>Includes:</strong> Up to 5 user seats + free Ogeemo Community membership for all users on the active client account</li>
                                         <li><strong>Additional users:</strong> $5.00 CAD per user per month</li>
                                         <li><strong>Free trial:</strong> 30 days, no credit card required</li>
@@ -86,7 +86,7 @@ export default function TermsOfServicePage() {
                                 <strong>Price Lock Guarantee.</strong> Your subscription fee is locked for the life of your subscription. We will not increase your base rate as long as your account remains in good standing and your subscription is active. This is our commitment to you — no bait-and-switch pricing, no surprise increases.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
-                                <strong>Founding Client Rate.</strong> The Founding 100 clients receive 6 months free and a protected lifetime rate of $17.50 CAD/month (50% off the $35.00 CAD/month standard subscription rate) for up to 5 users, locked for life while the subscription remains active. Standard clients subscribe at $35.00 CAD/month total.
+                                <strong>Founding Client Rate.</strong> The Founding 100 clients receive 3 months free and a protected lifetime rate of $35.00 CAD/month (50% off the $70.00 CAD/month standard subscription rate) for up to 5 users, locked for life while the subscription remains active. Standard clients subscribe at $70.00 CAD/month total.
                             </p>
                             <p className="text-muted-foreground leading-relaxed">
                                 <strong>Billing.</strong> Subscription fees are billed monthly in advance. Payment is processed through our third-party payment provider. If a payment fails, we will notify you and provide a grace period. If payment is not resolved within 15 days, access to the Ogeemo Suite may be suspended (read-only access to your data will remain available for 30 days) and Community membership access ends.

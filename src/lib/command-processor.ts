@@ -47,12 +47,17 @@ function cleanParam(param: string): string {
         .trim();
 }
 
-const shortcutsCommand = { target: '/action-manager', label: 'My Shortcuts', category: 'Workspace' };
-const manageShortcutsCommand = { target: '/action-manager/manage', label: 'Manage Shortcuts', category: 'Workspace' };
+const shortcutsCommand = { target: '/action-manager', label: 'My Action Chips', category: 'Workspace' };
+const manageShortcutsCommand = { target: '/action-manager/manage', label: 'Action Chip Library', category: 'Workspace' };
 
 const commandMap: Record<string, { target: string; label: string; category: string }> = {
     // Workspace & Core Hubs. Keep former visible names as aliases so existing
     // habits and saved instructions continue to reach the same screens.
+    'actionchips': shortcutsCommand,
+    'myactionchips': shortcutsCommand,
+    'chips': shortcutsCommand,
+    'mychips': shortcutsCommand,
+    'mymenu': shortcutsCommand,
     'actionmanager': shortcutsCommand,
     'dashboard': shortcutsCommand,
     'shortcuts': shortcutsCommand,
@@ -62,6 +67,11 @@ const commandMap: Record<string, { target: string; label: string; category: stri
     'favoriteshortcuts': shortcutsCommand,
     'favorites': shortcutsCommand,
     'favoriteactions': shortcutsCommand,
+    'actionchiplibrary': manageShortcutsCommand,
+    'chiplibrary': manageShortcutsCommand,
+    'manageactionchips': manageShortcutsCommand,
+    'managechips': manageShortcutsCommand,
+    'managemymenu': manageShortcutsCommand,
     'manageshortcuts': manageShortcutsCommand,
     'managemyshortcuts': manageShortcutsCommand,
     'customizeshortcuts': manageShortcutsCommand,

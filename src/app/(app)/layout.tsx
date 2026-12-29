@@ -164,7 +164,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),
       });
-      window.location.href = '/welcome';
+      window.location.href = '/event-manager';
     } catch (error) {
       console.error('Header tenant switch failed:', error);
     }
@@ -209,7 +209,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <div className="flex-1 flex items-center gap-4 min-w-0">
                         <SidebarTrigger className="h-8 w-8 md:hidden" />
 
-                        <Link href="/welcome" className="flex items-center transition-opacity hover:opacity-80 shrink-0">
+                        <Link href="/event-manager" className="flex items-center transition-opacity hover:opacity-80 shrink-0">
                           <Logo className="text-black" />
                         </Link>
 

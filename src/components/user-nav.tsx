@@ -63,7 +63,7 @@ export function UserNav() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),
       });
-      window.location.href = '/welcome';
+      window.location.href = '/event-manager';
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Switch Failed', description: error.message });
       setIsSwitching(false);

@@ -367,7 +367,7 @@ export function ToDoListView() {
               <p className="text-muted-foreground">Your central place for all tasks. Drag and drop to change status.</p>
             </div>
             <Button asChild variant="ghost" size="icon">
-              <Link href="/welcome"><X className="h-5 w-5" /></Link>
+              <Link href="/event-manager"><X className="h-5 w-5" /></Link>
             </Button>
           </div>
           <div className="mt-4">

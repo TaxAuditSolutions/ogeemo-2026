@@ -2,11 +2,9 @@
   "about": "Navigation truth for the Co-Pilot. Generated from src/lib/menu-items.ts (allMenuItems + groupedMenuItems) - route and label are authoritative. Enforced by tests/knowledge-base.test.ts; update in the same commit as menu changes.",
   "modules": [
     {"route": "/action-manager", "label": "My Menu", "group": "Workspace", "capability": "personal shortcut dashboard"},
-    {"route": "/welcome", "label": "Your Day", "group": "Workspace", "capability": "daily planning and review"},
     {"route": "/knowledge-base", "label": "Knowledge Base", "group": "Workspace", "capability": "read-only assistant; selectively retrieves source-backed product instructions and cites sources; no account changes"},
     {"route": "/learn", "label": "Learn Ogeemo", "group": "Workspace", "capability": "new-user overview, practical quick-start path, guided lessons and tool guides; also available as a default shortcut"},
     {"route": "/event-manager", "label": "Activity Manager", "group": "Workspace", "capability": "default landing: timers, sessions, and billable work"},
-    {"route": "/workflows", "label": "Workflows", "group": "Workspace", "capability": "ordered workflows; your standard drives Workspace and Your Day"},
     {"route": "/", "label": "Ogeemo Web", "group": "Growth", "capability": "open the public Ogeemo Web community and marketing site"},
     {"route": "/calendar", "label": "Calendar", "group": "Workspace", "capability": "visual day planner (month/week); click any time slot (5 to 60 minutes) and type a one-line to-do or appointment, press Enter to add the next; the Add + button opens a new calendar entry form defaulted to now; open an item in the Activity Manager for detail; drag to move; unfinished items show amber and are dragged forward"},
     {"route": "/to-do", "label": "To-Do List", "group": "Workspace", "capability": "personal task list"},

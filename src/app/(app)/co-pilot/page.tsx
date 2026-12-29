@@ -482,7 +482,7 @@ export default function AiDispatchPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ idToken }),
             });
-            window.location.href = '/welcome';
+            window.location.href = '/event-manager';
         } catch (error: any) {
             toast({
                 variant: 'destructive',

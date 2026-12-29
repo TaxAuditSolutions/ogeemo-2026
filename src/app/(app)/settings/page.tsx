@@ -208,8 +208,7 @@ export default function SettingsPage() {
               <OgeemoIcon name="settings" className="h-9 w-9" />
               <div>
                 <h1 className="text-2xl font-bold font-headline text-primary">Settings</h1>
-                {/* Echoes the welcome door: Make It Your Own lands here. */}
-                <p className="text-muted-foreground">Make it your own.</p>
+                <p className="text-muted-foreground">Personalize your profile, sidebar, and workspace preferences.</p>
               </div>
             </div>
           </div>
@@ -312,14 +311,13 @@ export default function SettingsPage() {
                   <CardTitle>Header &amp; Identity</CardTitle>
                 </div>
                 <CardDescription>
-                  Choose which identity buttons appear in the header and on the home screen. Each button&apos;s tooltip says it can be turned off and on here.
+                  Choose which identity buttons appear in the header. Each button&apos;s tooltip says it can be turned off and on here.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
                 {([
                   ['showWorkspaceButton', 'Workspace button'],
                   ['showRoleBadge', 'Role badge'],
-                  ['showHomeBanner', 'Home workspace banner'],
                 ] as const).map(([flag, label]) => {
                   const isOn = preferences?.[flag] ?? true;
                   return (

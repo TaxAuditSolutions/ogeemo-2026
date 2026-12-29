@@ -661,17 +661,14 @@
         "browser",
         "local storage",
         "one timer",
-        "welcome",
-        "current work",
         "timer lost"
       ],
       "audiences": [
         "all"
       ],
-      "content": "The running timer is kept in your browser, not on the server, so it keeps counting while you move between Ogeemo pages and shows as an indicator in the app and in the Welcome page's current-work panel. Only one timer runs at a time. Because it lives in this browser, it does not follow you to another browser or computer. A timer started a very long time ago is treated as abandoned on the Welcome page rather than shown as current work. The time only becomes a recorded session when you choose Stop & Log.",
+      "content": "The running timer is kept in your browser, not on the server, so it keeps counting while you move between Ogeemo pages and shows as an indicator in the app. Only one timer runs at a time. Because it lives in this browser, it does not follow you to another browser or computer. The time only becomes a recorded session when you choose Stop & Log.",
       "sourceFiles": [
         "src/components/layout/active-timer-indicator.tsx",
-        "src/components/welcome/current-work-panel.tsx",
         "src/components/time/time-manager-view.tsx"
       ]
     },

@@ -61,7 +61,6 @@
 
 ## Personalization
 **Manage shortcuts:** Open Manage Shortcuts (`/action-manager/manage`) directly or through Settings → My Shortcuts. Drag chips between Available/Selected and **Save Changes**. Accounting/HR Quick Navigation uses the same pattern (`/accounting/manage-navigation`, `/hr-manager/manage-navigation`) and needs **Save Order**.
-**Workflows:** Workflows (`/workflows`) — drag or click to build a named, ordered destination set, then **Set as standard** to make the sidebar Workspace follow it across logins; **Clear standard / Restore default Workspace** restores Contacts → Projects → Activity Manager → Calendar → Time Logs.
 
 ## Navigation Commands (command processor)
 Natural-language phrases map to routes: "timer/start timer/log time" → Activity Manager timer; "activity manager/time manager" → `/event-manager`; "shortcuts/my shortcuts/my favorite shortcuts/my favorites/favorites/favorite actions/dashboard" → `/action-manager`; "manage shortcuts/customize shortcuts/customize my shortcuts" → `/action-manager/manage`; "ledger/books" → BKS Ledger; "income"/"expense" → ledger tabs; "tax" → Tax Center; "co-pilot/ogeemo ai" → `/co-pilot`.

@@ -258,8 +258,8 @@ function LearnOgeemoContent() {
     <div className="p-4 sm:p-6 h-full overflow-y-auto bg-muted/10 max-w-6xl mx-auto">
       <div className="mx-auto max-w-3xl">
         <Button asChild variant="outline" size="sm">
-          <Link href="/welcome">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Welcome
+          <Link href="/event-manager">
+            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Activity Manager
           </Link>
         </Button>
 
@@ -492,8 +492,8 @@ function LearnOgeemoContent() {
         <div className="pb-10 text-center">
           <p className="text-xs text-muted-foreground">
             Finished the path? You are ready for everyday work —{' '}
-            <Link href="/welcome" className="underline">
-              back to Welcome
+            <Link href="/event-manager" className="underline">
+              back to Activity Manager
             </Link>{' '}
             or straight to the{' '}
             <Link href="/action-manager" className="underline">

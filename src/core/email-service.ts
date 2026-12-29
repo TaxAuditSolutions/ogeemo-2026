@@ -226,7 +226,7 @@ export function buildWelcomeToOgeemoEmail(input: {
     `Your Ogeemo workspace for ${input.orgName} is ready.`,
     '',
     'Getting started:',
-    `  1. Open your workspace: ${OGEEMO_APP_URL}/welcome`,
+    `  1. Open your workspace: ${OGEEMO_APP_URL}/event-manager`,
     `  2. Take the guided tour: ${OGEEMO_APP_URL}/learn`,
     '  3. Make it your own: Settings - profile, visual identity, and preferences',
     '',
@@ -243,7 +243,7 @@ export function buildWelcomeToOgeemoEmail(input: {
     Your Ogeemo workspace for <strong>${escapeHtml(input.orgName)}</strong> is ready.
   </p>
   <ol style="color:#334155;font-size:14px;line-height:1.7;margin:0 0 20px 0;padding-left:20px;">
-    <li>Open your workspace: <a href="${appUrl}/welcome" style="color:#4f46e5;">${appUrl}/welcome</a></li>
+    <li>Open your workspace: <a href="${appUrl}/event-manager" style="color:#4f46e5;">${appUrl}/event-manager</a></li>
     <li>Take the guided tour: <a href="${appUrl}/learn" style="color:#4f46e5;">${appUrl}/learn</a></li>
     <li>Make it your own: Settings &rarr; profile, visual identity, and preferences</li>
   </ol>

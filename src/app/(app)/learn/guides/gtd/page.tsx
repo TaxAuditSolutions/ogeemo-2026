@@ -21,7 +21,7 @@ export default function GtdInstructionsPage() {
     return (
         <div className="p-4 sm:p-6 space-y-6">
             <SectionHeader
-                parent={{ label: 'My Menu', href: '/action-manager' }}
+                parent={{ label: 'My Action Chips', href: '/action-manager' }}
                 title="The Ogeemo Method (TOM)"
                 description="Run your daily business operations with ease."
                 actions={
@@ -117,12 +117,12 @@ export default function GtdInstructionsPage() {
                             <AccordionContent>
                                <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
                                    <p>
-                                      Set up your shortcuts and workspace around the tools you use most. Open <strong>Manage Shortcuts</strong> to get started.
+                                      Set up your Action Chips around the tools you use most. Open the <strong>Action Chip Library</strong> to get started.
                                    </p>
                                     <ul>
-                                        <li>Go to <strong><Link href="/action-manager/manage" className="text-primary hover:underline">Manage Shortcuts</Link></strong>.</li>
-                                        <li>Drag only the tools you need into your "My Shortcuts" list.</li>
-                                        <li>Your shortcuts appear in the sidebar, so the tools you use most are always one click away.</li>
+                                        <li>Go to the <strong><Link href="/action-manager/manage" className="text-primary hover:underline">Action Chip Library</Link></strong>.</li>
+                                        <li>Drag only the tools you need into your <strong>My Action Chips</strong> list and click <strong>Save changes</strong>.</li>
+                                        <li>Your chips appear in the sidebar&apos;s <strong>Chips</strong> tab, so the tools you use most are always one click away.</li>
                                     </ul>
                                </div>
                             </AccordionContent>
@@ -156,7 +156,7 @@ export default function GtdInstructionsPage() {
                 <CardContent className="prose prose-sm dark:prose-invert max-w-none">
                     <h4>1. Choose Your Workspace</h4>
                     <p>
-                        Choose the navigation view that works best for you — All, Groups or Shortcuts — and set up shortcuts to the tools you use most with <Link href="/action-manager/manage" className="text-primary hover:underline">Manage Shortcuts</Link>.
+                        Choose the navigation view that works best for you — All, Groups or Chips — and set up Action Chips for the tools you use most in the <Link href="/action-manager/manage" className="text-primary hover:underline">Action Chip Library</Link>.
                     </p>
                     
                     <h4>2. Set Up Your Business</h4>

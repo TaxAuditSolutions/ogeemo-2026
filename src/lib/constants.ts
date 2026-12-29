@@ -7,7 +7,7 @@ import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
  * Hard-coded to prevent feature creep and maintain the KISS philosophy.
  */
 
-export const SUBSCRIPTION_FEE = 35.00;
+export const SUBSCRIPTION_FEE = 70.00;
 /** @deprecated Use SUBSCRIPTION_FEE — kept as an alias for backwards compatibility. */
 export const MEMBERSHIP_FEE = SUBSCRIPTION_FEE;
 

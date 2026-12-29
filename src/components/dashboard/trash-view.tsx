@@ -63,7 +63,7 @@ export function TrashView() {
     if (!user || trashedChips.length === 0) return;
     try {
         await restoreActionChips(user.uid, trashedChips);
-        toast({ title: "All Items Restored", description: "All items have been moved back to 'Available Shortcuts'."});
+        toast({ title: "All Action Chips Restored", description: "All items have been moved back to 'Available Action Chips'."});
         setTrashedChips([]);
         // Notify other components that chips have been updated
         window.dispatchEvent(new Event('chipsUpdated'));
@@ -100,21 +100,21 @@ export function TrashView() {
     <div className="p-4 sm:p-6 space-y-6">
         <header className="flex items-center justify-between">
             <div className="text-center flex-1">
-                <h1 className="text-3xl font-bold font-headline text-primary">Trash</h1>
+                <h1 className="text-3xl font-bold font-headline text-primary">Action Chip Trash</h1>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                    Manage items you've moved to the trash.
+                    Manage custom Action Chips you&apos;ve moved to Trash.
                 </p>
             </div>
             <Button asChild variant="outline">
-                <Link href="/action-manager/manage"><ArrowLeft className="mr-2 h-4 w-4"/> Back to Manage Shortcuts</Link>
+                <Link href="/action-manager/manage"><ArrowLeft className="mr-2 h-4 w-4"/> Back to Action Chip Library</Link>
             </Button>
         </header>
 
         <Card className="max-w-4xl mx-auto">
             <CardHeader>
-                <CardTitle>Trashed Items</CardTitle>
+                <CardTitle>Trashed Action Chips</CardTitle>
                 <CardDescription>
-                    These items have been removed from your dashboard. You can restore them or permanently delete them.
+                    These Action Chips have been removed from your library. You can restore them or permanently delete them.
                 </CardDescription>
             </CardHeader>
             <CardContent className="min-h-[200px]">

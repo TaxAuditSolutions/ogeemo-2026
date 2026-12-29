@@ -1,9 +1,7 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Move, Trash2, Save, WandSparkles } from "lucide-react";
-import Link from "next/link";
 import { SectionHeader } from '@/components/layout/section-header';
 import {
   Accordion,
@@ -16,9 +14,9 @@ export default function ManageDashboardInstructionsPage() {
     return (
         <div className="p-4 sm:p-6 space-y-6">
             <SectionHeader
-                parent={{ label: 'Manage my menu', href: '/action-manager/manage' }}
-                title="How to Manage Shortcuts"
-                description="A guide to choosing and organizing the shortcuts on your personal dashboard."
+                parent={{ label: 'Action Chip Library', href: '/action-manager/manage' }}
+                title="How to Use the Action Chip Library"
+                description="Choose, create, and arrange the Action Chips in your left navigation and My Action Chips board."
             />
 
             <Card className="max-w-4xl mx-auto">
@@ -28,13 +26,13 @@ export default function ManageDashboardInstructionsPage() {
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
                                     <Plus className="h-5 w-5 text-primary"/>
-                                    <span className="font-semibold">Adding Shortcuts</span>
+                                    <span className="font-semibold">Adding Action Chips</span>
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
                                     <p>
-                                        To add a shortcut to your main dashboard, simply find it in the <strong>"Available menu items"</strong> panel and drag it up to the <strong>"My Chosen menu items"</strong> panel. It will be added to the end of your current list.
+                                        Browse or search <strong>Available Action Chips</strong> on the right using the category filters or search bar. Drag any chip into <strong>My Action Chips</strong> on the left, click it, or choose <strong>Add to My Action Chips</strong> from its three-dot menu. Chips already in your list display a green checkmark.
                                     </p>
                                 </div>
                             </AccordionContent>
@@ -43,13 +41,13 @@ export default function ManageDashboardInstructionsPage() {
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
                                     <Move className="h-5 w-5 text-primary"/>
-                                    <span className="font-semibold">Reordering Shortcuts</span>
+                                    <span className="font-semibold">Reordering Action Chips</span>
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
                                     <p>
-                                        To change the order of your shortcuts, click and drag any shortcut within the <strong>"My Chosen menu items"</strong> panel. Move it to your desired position and release.
+                                        Drag any row up or down in <strong>My Action Chips</strong> on the left. The top-to-bottom order directly matches the order shown in your left navigation&apos;s <strong>Chips</strong> tab.
                                     </p>
                                 </div>
                             </AccordionContent>
@@ -58,15 +56,15 @@ export default function ManageDashboardInstructionsPage() {
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
                                     <Trash2 className="h-5 w-5 text-primary"/>
-                                    <span className="font-semibold">Removing & Trashing</span>
+                                    <span className="font-semibold">Removing &amp; Trashing</span>
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
                                     <p>
-                                        <strong>To remove a shortcut</strong> from your dashboard without deleting it, drag it from "My Chosen menu items" down to "Available menu items".
+                                        <strong>To remove a chip from your navigation:</strong> Click the <strong>×</strong> button on that row in <strong>My Action Chips</strong> (or use its three-dot menu). The chip stays available in the library if you want it back later.
                                         <br/><br/>
-                                        <strong>To permanently delete a shortcut</strong>, you can either drag it from any panel down to the <strong>"Drag here to trash"</strong> zone, or click the 3-dot menu on a shortcut and select "Delete".
+                                        <strong>To delete a custom chip:</strong> Switch to the <strong>Custom Chips</strong> tab, open the chip&apos;s three-dot menu, and select <strong>Move to Trash</strong>. You can restore trashed chips from Trash anytime.
                                     </p>
                                 </div>
                             </AccordionContent>
@@ -75,13 +73,13 @@ export default function ManageDashboardInstructionsPage() {
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
                                     <Save className="h-5 w-5 text-primary"/>
-                                    <span className="font-semibold">Saving Your Changes</span>
+                                    <span className="font-semibold">Saving or Resetting Your Changes</span>
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
                                     <p>
-                                        Your changes to the layout are not saved automatically. Once you are happy with the order of your shortcuts in the <strong>"My Chosen menu items"</strong> panel, click the <strong>"Save Changes"</strong> button to make your new layout permanent.
+                                        Edits remain in draft while you arrange your chips. Click <strong>Save changes</strong> in the bottom bar to update your left navigation, or click <strong>Cancel</strong> to discard unsaved edits. You can also click <strong>Reset to default</strong> at the bottom of My Action Chips to restore the starter set.
                                     </p>
                                 </div>
                             </AccordionContent>
@@ -90,13 +88,13 @@ export default function ManageDashboardInstructionsPage() {
                             <AccordionTrigger>
                                 <div className="flex items-center gap-3">
                                     <WandSparkles className="h-5 w-5 text-primary"/>
-                                    <span className="font-semibold">Creating New Shortcuts</span>
+                                    <span className="font-semibold">Creating Custom Chips</span>
                                 </div>
                             </AccordionTrigger>
                             <AccordionContent>
                                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
                                     <p>
-                                        Click the <strong>"+ Create Shortcut"</strong> button to create a custom shortcut. You can give it a label and link it to any page within Ogeemo or an external website URL. Once created, it will appear in the "Available menu items" panel, ready to be added to your dashboard.
+                                        Click <strong>+ Create chip</strong> in the top-right corner of Available Action Chips to create a custom Action Chip for any Ogeemo page or external website URL (such as a bank login or filing portal). Custom chips live under the <strong>Custom Chips</strong> tab and can be edited or trashed anytime.
                                     </p>
                                 </div>
                             </AccordionContent>

@@ -86,13 +86,13 @@ export function FavoriteActionsMenu({ onBeforeNavigate }: FavoriteActionsMenuPro
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
-                <DropdownMenuLabel>Shortcuts</DropdownMenuLabel>
+                <DropdownMenuLabel>My Action Chips</DropdownMenuLabel>
                 {isLoading ? (
-                    <DropdownMenuItem disabled>Loading shortcuts…</DropdownMenuItem>
+                    <DropdownMenuItem disabled>Loading Action Chips…</DropdownMenuItem>
                 ) : loadFailed ? (
-                    <DropdownMenuItem disabled>Shortcuts could not be loaded.</DropdownMenuItem>
+                    <DropdownMenuItem disabled>Action Chips could not be loaded.</DropdownMenuItem>
                 ) : favorites.length === 0 ? (
-                    <DropdownMenuItem disabled>No shortcuts yet.</DropdownMenuItem>
+                    <DropdownMenuItem disabled>No Action Chips yet.</DropdownMenuItem>
                 ) : favorites.map((chip) => {
                     const Icon = chip.icon || LinkIcon;
                     const { mode } = openModeFor(chip.href);
@@ -101,7 +101,7 @@ export function FavoriteActionsMenu({ onBeforeNavigate }: FavoriteActionsMenuPro
                             key={chip.id}
                             disabled={mode === 'none'}
                             onSelect={() => openLink(chip.href)}
-                            title={mode === 'none' ? 'This shortcut has an invalid destination.' : chip.label}
+                            title={mode === 'none' ? 'This Action Chip has an invalid destination.' : chip.label}
                         >
                             <Icon className="mr-2 h-4 w-4 shrink-0" />
                             <span className="min-w-0 flex-1 truncate">{chip.label}</span>
@@ -111,7 +111,7 @@ export function FavoriteActionsMenu({ onBeforeNavigate }: FavoriteActionsMenuPro
                 })}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => openLink('/action-manager/manage')}>
-                    <Settings2 className="mr-2 h-4 w-4" /> Manage Shortcuts
+                    <Settings2 className="mr-2 h-4 w-4" /> Action Chip Library
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

@@ -260,8 +260,8 @@ export default function SettingsPage() {
               <CardContent className="flex flex-wrap gap-2">
                 {([
                   ['grouped', 'Groups'],
-                  ['fullMenu', 'Full Menu'],
-                  ['dashboard', 'My Menu'],
+                  ['fullMenu', 'All'],
+                  ['dashboard', 'Chips'],
                 ] as [SidebarViewType, string][]).map(([value, label]) => (
                   <Button
                     key={value}
@@ -278,27 +278,26 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            {/* Beta feedback: My Shortcuts (and its customize page) were hard
-                to find - personalization access belongs in Settings. */}
+            {/* Personalization access in Settings */}
             <Card className="border-primary/20 bg-primary/5 shadow-md">
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <LayoutDashboard className="h-6 w-6 text-primary" />
-                  <CardTitle>My Menu</CardTitle>
+                  <CardTitle>My Action Chips</CardTitle>
                 </div>
                 <CardDescription>
-                  Your personal workspace landing: open it directly, or choose which shortcuts appear on it.
+                  Your personal command board and left navigation chips: open My Action Chips or customize them in the Action Chip Library.
                 </CardDescription>
               </CardHeader>
               <CardFooter className="flex flex-wrap gap-2">
                 <Button asChild className="flex-1 min-w-[160px] font-bold shadow-lg">
                   <Link href="/action-manager">
-                    Open My Menu <ArrowRight className="ml-2 h-4 w-4" />
+                    My Action Chips <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
                 <Button asChild variant="outline" className="flex-1 min-w-[160px] font-bold">
                   <Link href="/action-manager/manage">
-                    Manage Shortcuts <ArrowRight className="ml-2 h-4 w-4" />
+                    Action Chip Library <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardFooter>

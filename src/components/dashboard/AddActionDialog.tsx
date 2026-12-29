@@ -150,10 +150,10 @@ export default function AddActionDialog({ isOpen, onOpenChange, onActionAdded, o
     }
 
     try {
-      // The same page twice is clutter; say which shortcut already goes there.
+      // The same page twice is clutter; say which chip already goes there.
       const duplicate = findDuplicateChip(existingChips, href, chipToEdit?.id);
       if (duplicate) {
-        toast({ variant: "destructive", title: "You already have this shortcut", description: `"${duplicate.label}" already opens this page.` });
+        toast({ variant: "destructive", title: "You already have this Action Chip", description: `"${duplicate.label}" already opens this destination.` });
         return;
       }
       if (chipToEdit) {
@@ -165,7 +165,7 @@ export default function AddActionDialog({ isOpen, onOpenChange, onActionAdded, o
         };
         await updateActionChip(user.uid, updatedActionData, menuType === 'accounting' ? 'accounting' : 'dashboard');
         onActionEdited(updatedActionData);
-        toast({ title: "Shortcut Updated" });
+        toast({ title: "Action Chip Updated" });
       } else {
          const newActionData: Omit<ActionChipData, 'id'> = {
             label: labelCheck.label,
@@ -175,12 +175,12 @@ export default function AddActionDialog({ isOpen, onOpenChange, onActionAdded, o
          };
          const newAction = await addActionChip(newActionData, menuType === 'accounting' ? 'accounting' : 'dashboard');
          onActionAdded(newAction);
-         toast({ title: "Shortcut Added" });
+         toast({ title: "Action Chip Created" });
       }
 
       onOpenChange(false);
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Failed to save shortcut", description: error.message });
+      toast({ variant: "destructive", title: "Failed to save Action Chip", description: error.message });
     }
   }
 
@@ -188,9 +188,9 @@ export default function AddActionDialog({ isOpen, onOpenChange, onActionAdded, o
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{chipToEdit ? 'Edit Shortcut' : 'Create Shortcut'}</DialogTitle>
+          <DialogTitle>{chipToEdit ? 'Edit Action Chip' : 'Create Action Chip'}</DialogTitle>
           <DialogDescription>
-            {chipToEdit ? 'Modify the details for this shortcut.' : 'Create a shortcut for your dashboard.'}
+            {chipToEdit ? 'Update the label or destination for this Action Chip.' : 'Create a custom Action Chip for an Ogeemo page or external web link.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -200,9 +200,9 @@ export default function AddActionDialog({ isOpen, onOpenChange, onActionAdded, o
               name="label"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Custom Label</FormLabel>
+                  <FormLabel>Chip Label</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter a custom label for the shortcut" {...field} />
+                    <Input placeholder="e.g. Court filing portal" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -294,7 +294,7 @@ export default function AddActionDialog({ isOpen, onOpenChange, onActionAdded, o
             
             <DialogFooter className="pt-4">
                 <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-                <Button type="submit">{chipToEdit ? 'Save Changes' : 'Create Shortcut'}</Button>
+                <Button type="submit">{chipToEdit ? 'Save chip' : 'Create chip'}</Button>
             </DialogFooter>
           </form>
         </Form>

@@ -283,7 +283,7 @@ function CrmPlanContent() {
               <Button asChild variant="outline" size="sm" className="whitespace-nowrap">
                   <Link href="/action-manager">
                       <ArrowLeft className="mr-2 h-4 w-4" />
-                      Back to My Menu
+                      Back to My Action Chips
                   </Link>
               </Button>
               <Button asChild variant="outline" size="sm" className="whitespace-nowrap">

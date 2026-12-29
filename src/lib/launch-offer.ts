@@ -16,9 +16,9 @@ export const FOUNDING_OFFER = {
     /** Card/banner headline. */
     headline: 'The Founding 100',
     /** Short offer terms, exactly as promised on the homepage. */
-    terms: '6 months free + 50% off for life',
+    terms: '3 months free + 50% off for life',
     /** Plain-English price math for the pricing page. */
-    lifetimePrice: '$17.50 per month for 5 users, for life',
+    lifetimePrice: '$35 CAD per month for up to 5 users, for life',
     /** Total founding spots. */
     totalSpots: 100,
     /**

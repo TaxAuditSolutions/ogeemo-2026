@@ -33,10 +33,10 @@ export default function ActionManagerDashboardPage() {
         const userChips = await getActionChips(user.uid);
         setChips(userChips);
       } catch (error) {
-        console.error("Failed to load chips:", error);
+        console.error("Failed to load Action Chips:", error);
         toast({
           variant: 'destructive',
-          title: 'Failed to load shortcuts',
+          title: 'Failed to load Action Chips',
           description: error instanceof Error ? error.message : 'An unknown error occurred.',
         });
       } finally {
@@ -61,21 +61,21 @@ export default function ActionManagerDashboardPage() {
           <div className="flex items-center justify-center gap-2">
             <OgeemoIcon name="my-menu" className="h-9 w-9" />
             <h1 className="text-3xl font-bold font-headline text-primary">
-              My Menu
+              My Action Chips
             </h1>
             <HelpTip
-              title="My Menu"
+              title="My Action Chips"
               learnHref="/learn?topic=action-manager"
-              learnLabel="Learn about My Menu"
+              learnLabel="Learn about Action Chips"
             >
-              Your personal dashboard of one-click shortcuts. Add, remove, and reorder them to match how you work.
+              Your personal board of one-click Action Chips. Add, remove, and reorder them in the Action Chip Library to match how you work.
             </HelpTip>
           </div>
         </header>
 
         <Card className="w-full max-w-4xl shadow-md border-black/5">
             <CardHeader className="flex-row items-center justify-center p-4 border-b bg-muted/30">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                     {/* Default 700ms delay: delayDuration={0} made these pop
                         instantly on every pass, which felt intrusive in beta. */}
                     <TooltipProvider>
@@ -95,7 +95,12 @@ export default function ActionManagerDashboardPage() {
                       <Button asChild variant="outline" className="h-9">
                           <Link href="/action-manager/manage">
                               <OgeemoIcon name="manage-my-menu" className="mr-2 h-4 w-4" />
-                              Manage My Menu
+                              Action Chip Library
+                          </Link>
+                      </Button>
+                      <Button asChild variant="ghost" className="h-9 text-xs text-muted-foreground hover:text-primary">
+                          <Link href="/action-chips-info">
+                              Action Chip Guide
                           </Link>
                       </Button>
                 </TooltipProvider>
@@ -105,22 +110,22 @@ export default function ActionManagerDashboardPage() {
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center h-48 gap-4">
                         <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
-                        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground animate-pulse">Loading your shortcuts...</p>
+                        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground animate-pulse">Loading your Action Chips...</p>
                     </div>
                 ) : chips.length > 0 ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <div className="flex flex-wrap justify-center sm:justify-start gap-3">
                         {chips.map((chip, index) => (
                            <ActionChip key={chip.id} chip={chip} index={index} />
                         ))}
                     </div>
                 ) : (
                     <div className="text-center text-muted-foreground py-16 border-2 border-dashed rounded-lg bg-muted/20">
-                        <p className="font-semibold mb-2">No shortcuts yet.</p>
-                        <p className="text-xs mb-6">Set up your dashboard by choosing your shortcuts.</p>
+                        <p className="font-semibold mb-2">No Action Chips yet.</p>
+                        <p className="text-xs mb-6">Build your personal command board in the Action Chip Library.</p>
                         <Button asChild>
                            <Link href="/action-manager/manage">
                              <Plus className="mr-2 h-4 w-4" />
-                             Manage My Menu
+                             Open Action Chip Library
                            </Link>
                         </Button>
                     </div>

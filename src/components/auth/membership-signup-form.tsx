@@ -164,7 +164,7 @@ export function MembershipSignupForm({ onSubmit, isLoading }: MembershipSignupFo
                     </div>
                   </FormControl>
                   <FormDescription className="text-xs mt-2 italic">
-                    $35 includes your first 5 seats. Each additional seat is just $5/mo.
+                    $70 CAD/month includes your first 5 seats (Founding 100 lock in $35 CAD/month for life). Each additional seat is just $5/mo.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

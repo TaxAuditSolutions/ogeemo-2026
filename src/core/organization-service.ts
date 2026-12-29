@@ -97,7 +97,7 @@ export async function updateOrganizationDetails(
 
 /**
  * Calculates the monthly Ogeemo subscription price based on seat count.
- * Logic: $35 for the first 5 seats, $5 for each additional seat.
+ * Logic: $70 for the first 5 seats, $5 for each additional seat.
  * Community membership is included free for the client account.
  */
 export function calculateSubscriptionPrice(seatCount: number): number {

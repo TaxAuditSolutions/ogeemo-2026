@@ -486,7 +486,7 @@ export function Gateway() {
                                 </div>
                                 <h3 className="font-bold text-lg">{FOUNDING_OFFER.headline}: {FOUNDING_OFFER.terms}</h3>
                                 <p className="text-sm text-muted-foreground leading-relaxed">
-                                    The first {FOUNDING_OFFER.totalSpots} clients get 6 months free, then {FOUNDING_OFFER.lifetimePrice} — plus free access to the Ogeemo Community &amp; Founders Forum for your whole team.
+                                    The first {FOUNDING_OFFER.totalSpots} clients get 3 months free, then {FOUNDING_OFFER.lifetimePrice} — plus free access to the Ogeemo Community &amp; Founders Forum for your whole team.
                                     {foundingClaimLabel() ? ` (${foundingClaimLabel()})` : ''}
                                 </p>
                             </div>

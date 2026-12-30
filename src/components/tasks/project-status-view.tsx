@@ -42,10 +42,10 @@ const statusTitles: Record<ProjectStatus, string> = {
 };
 
 const statusHeaderAccent: Record<ProjectStatus, string> = {
-  planning: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  active: 'bg-emerald-50 text-primary dark:bg-emerald-950/60 dark:text-emerald-300',
-  'on-hold': 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300',
-  completed: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  planning: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  active: 'bg-[#e6f4ee] text-[#0c6b53] dark:bg-emerald-950/60 dark:text-emerald-300',
+  'on-hold': 'bg-[#fdf1dc] text-[#9a6314] dark:bg-amber-950/60 dark:text-amber-300',
+  completed: 'bg-slate-100 text-slate-500 dark:bg-slate-800/70 dark:text-slate-400',
 };
 
 const ProjectColumn = ({
@@ -86,27 +86,27 @@ const ProjectColumn = ({
         drop(node);
       }}
       className={cn(
-        'flex min-h-[340px] flex-col rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-3 transition-colors',
-        isOver && canDrop && 'border-primary/50 bg-emerald-50/50 dark:bg-emerald-950/25',
+        'flex min-h-[380px] flex-col overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors',
+        isOver && canDrop && 'border-[#0c6b53]/50 bg-emerald-50/35 dark:bg-emerald-950/20',
       )}
     >
-      <div className="mb-3 flex items-center justify-between gap-2 px-1">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200/75 dark:border-slate-800 bg-[#eef5f2] dark:bg-slate-800/60 px-4 py-3">
         <span
           className={cn(
-            'inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold',
+            'inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold',
             statusHeaderAccent[status],
           )}
         >
           {title}
         </span>
-        <span className="text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
-          {projects.length}
+        <span className="text-xs font-semibold tabular-nums text-[#23433a] dark:text-slate-300">
+          {projects.length} {projects.length === 1 ? 'project' : 'projects'}
         </span>
       </div>
 
-      <div className="flex-1 space-y-2.5">
+      <div className="flex-1 space-y-3 p-3.5">
         {projects.length === 0 ? (
-          <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 px-3 text-center text-xs text-slate-400 dark:text-slate-500">
+          <div className="flex h-28 items-center justify-center rounded-xl border border-dashed border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 px-4 text-center text-xs text-slate-400 dark:text-slate-500">
             Drop a project here
           </div>
         ) : (
@@ -114,7 +114,7 @@ const ProjectColumn = ({
             <DraggableProjectCard
               key={project.id}
               project={project}
-              clientName={clientMap.get(project.contactId || project.clientId || '') || 'No customer'}
+              clientName={clientMap.get(project.contactId || project.clientId || '') || 'Internal project'}
               index={index}
               status={status}
               moveCard={() => {}}

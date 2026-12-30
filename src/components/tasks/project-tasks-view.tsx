@@ -553,9 +553,9 @@ export function ProjectTasksView({ projectId, embedded = false }: { projectId: s
             </AlertDialog>
 
             <Dialog open={isStepDetailDialogOpen} onOpenChange={setIsStepDetailDialogOpen}>
-                <DialogContent>
+                <DialogContent className="rounded-2xl">
                     <DialogHeader>
-                        <DialogTitle>Edit Step Details</DialogTitle>
+                        <DialogTitle className="font-headline">Edit Step Details</DialogTitle>
                     </DialogHeader>
                     <div className="py-4 space-y-4">
                         <div className="space-y-2">
@@ -568,12 +568,12 @@ export function ProjectTasksView({ projectId, embedded = false }: { projectId: s
                         </div>
                     </div>
                     <DialogFooter className="justify-between">
-                        <Button variant="destructive" onClick={() => { setStepToDelete(stepToDetail); setIsStepDetailDialogOpen(false); }}>
+                        <Button variant="destructive" className="rounded-xl" onClick={() => { setStepToDelete(stepToDetail); setIsStepDetailDialogOpen(false); }}>
                             <Trash2 className="mr-2 h-4 w-4" /> Delete Step
                         </Button>
                         <div className="flex gap-2">
-                            <Button variant="ghost" onClick={() => setIsStepDetailDialogOpen(false)}>Cancel</Button>
-                            <Button onClick={handleSaveStepDetails}>Save</Button>
+                            <Button variant="ghost" className="rounded-xl" onClick={() => setIsStepDetailDialogOpen(false)}>Cancel</Button>
+                            <Button onClick={handleSaveStepDetails} className="rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-semibold">Save</Button>
                         </div>
                     </DialogFooter>
                 </DialogContent>

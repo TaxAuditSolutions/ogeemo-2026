@@ -33,12 +33,12 @@ const DEFAULT_META: Record<
   },
   list: {
     title: 'Projects List',
-    subtitle: '',
+    subtitle: 'Search, filter, and sort all projects',
     icon: 'projects',
   },
   board: {
     title: 'Project Board',
-    subtitle: 'Drag projects to update status, or click any card to open its Project Workspace',
+    subtitle: 'Drag projects across stages or click any card to open its workspace',
     icon: 'project-status',
   },
   ideas: {
@@ -68,17 +68,17 @@ export function ProjectViewsHeader({
   const resolvedIcon = icon ?? defaults.icon;
 
   return (
-    <header className="print:hidden flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
-      <div className="flex min-w-0 items-center gap-3.5">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-          <OgeemoIcon name={resolvedIcon} className="h-8 w-8" framed={false} />
+    <header className="print:hidden flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+      <div className="flex min-w-0 items-center gap-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <OgeemoIcon name={resolvedIcon} className="h-10 w-10" framed={false} />
         </div>
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-[28px] font-bold font-headline tracking-tight leading-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight leading-tight text-slate-900 dark:text-slate-100">
             {resolvedTitle}
           </h1>
           {resolvedSubtitle && (
-            <p className="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-sm sm:text-base text-slate-500 dark:text-slate-400">
               {resolvedSubtitle}
             </p>
           )}
@@ -90,7 +90,7 @@ export function ProjectViewsHeader({
 
         <nav
           aria-label="Project views"
-          className="inline-flex items-center rounded-xl border border-slate-200/85 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900 p-1"
+          className="inline-flex items-center rounded-xl border border-slate-200/85 dark:border-slate-800 bg-[#eef5f2]/80 dark:bg-slate-900 p-1"
         >
           {VIEW_ITEMS.map((item) => {
             const isActive = item.id === activeView;
@@ -99,7 +99,7 @@ export function ProjectViewsHeader({
                 <span
                   key={item.id}
                   aria-current="page"
-                  className="rounded-lg bg-white dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.06)] whitespace-nowrap"
+                  className="rounded-lg bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-[#0c6b53] dark:text-emerald-300 shadow-[0_1px_2px_rgba(15,23,42,0.06)] whitespace-nowrap"
                 >
                   {item.label}
                 </span>
@@ -110,7 +110,7 @@ export function ProjectViewsHeader({
                 key={item.id}
                 href={item.href}
                 className={cn(
-                  'rounded-lg px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-400 transition-colors hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap',
+                  'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 transition-colors hover:text-[#0c6b53] dark:hover:text-emerald-300 whitespace-nowrap',
                 )}
               >
                 {item.label}
@@ -123,7 +123,7 @@ export function ProjectViewsHeader({
           asChild
           variant="ghost"
           size="icon"
-          className="h-9 w-9 rounded-xl text-slate-500 hover:text-primary"
+          className="h-10 w-10 rounded-xl text-slate-500 hover:bg-emerald-50/70 hover:text-[#0c6b53] dark:hover:bg-emerald-950/30 dark:hover:text-emerald-300"
         >
           <Link href="/learn/guides/projects" aria-label="Project Management Guide">
             <OgeemoInfoIcon className="h-4.5 w-4.5" />

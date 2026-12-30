@@ -295,7 +295,24 @@ export function CreateWorkScreen({
       ? workType === 'appointment'
         ? 'Edit Appointment'
         : 'Edit Task'
-      : 'Create or Schedule Work';
+      : workType === 'project' && backLabel === 'Projects'
+        ? 'Create a Project'
+        : 'Create or Schedule Work';
+
+  const headingSubtitle = projectToEditId
+    ? 'Update project details, lead, dates, status, and location.'
+    : eventToEdit
+      ? 'Update the details, schedule, or status of this work item.'
+      : workType === 'project'
+        ? 'Establish a new project and start planning the work.'
+        : 'Create a task, schedule an appointment, or establish a new project.';
+
+  const headerIcon: 'projects' | 'to-do-list' | 'calendar' =
+    projectToEditId || workType === 'project'
+      ? 'projects'
+      : workType === 'task'
+        ? 'to-do-list'
+        : 'calendar';
 
   const workTypeCards: ReadonlyArray<{
     id: CreateWorkType;
@@ -314,34 +331,30 @@ export function CreateWorkScreen({
       ];
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] space-y-5 px-4 py-5 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       {/* Contextual back breadcrumb */}
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1 text-sm font-medium text-primary transition-opacity hover:opacity-80"
+        className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
       >
         <ChevronLeft className="h-4 w-4" />
-        <span>{backLabel}</span>
+        <span>Back to {backLabel}</span>
       </button>
 
-      {/* Page heading matching Julie's Create or Schedule Work header */}
+      {/* Page heading matching Projects landing page header */}
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-            <OgeemoIcon name={projectToEditId ? 'projects' : 'calendar'} className="h-8 w-8" framed={false} />
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <OgeemoIcon name={headerIcon} className="h-10 w-10" framed={false} />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
               {headingTitle}
             </h1>
-            {(eventToEdit || projectToEditId) && (
-              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-                {projectToEditId
-                  ? 'Update project details, lead, dates, status, and location.'
-                  : 'Update the details, schedule, or status of this work item.'}
-              </p>
-            )}
+            <p className="mt-0.5 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+              {headingSubtitle}
+            </p>
           </div>
         </div>
 
@@ -351,14 +364,14 @@ export function CreateWorkScreen({
             variant="outline"
             size="sm"
             onClick={() => onStartTimer(eventToEdit)}
-            className="h-9 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium whitespace-nowrap"
+            className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 whitespace-nowrap"
           >
-            <Play className="mr-1.5 h-3.5 w-3.5 fill-current text-primary" /> Start Timer
+            <Play className="mr-1.5 h-3.5 w-3.5 fill-current" /> Start Timer
           </Button>
         )}
       </header>
 
-      {/* Julie's 3-card Work Type selector (hidden only when editing an existing Project) */}
+      {/* 3-card Work Type selector (hidden only when editing an existing Project) */}
       {!projectToEditId && (
         <div
           role="radiogroup"
@@ -378,20 +391,20 @@ export function CreateWorkScreen({
                 aria-checked={isSelected}
                 onClick={() => handleWorkTypeChange(card.id)}
                 className={cn(
-                  'relative flex items-center gap-3.5 rounded-2xl border px-4 py-4 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+                  'relative flex items-center gap-4 rounded-2xl border px-5 py-4 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
                   isSelected
-                    ? 'border-[1.5px] border-primary bg-emerald-50/25 dark:bg-emerald-950/25 shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
-                    : 'border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-800/40',
+                    ? 'border-[1.5px] border-[#0c6b53] bg-emerald-50/35 dark:bg-emerald-950/25'
+                    : 'border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 hover:-translate-y-0.5 hover:border-[#0c6b53]/40 hover:shadow-[0_8px_20px_-10px_rgba(15,23,42,0.14)]',
                 )}
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-50/80 dark:bg-slate-800/60">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5">
                   <OgeemoIcon name={card.icon} className="h-9 w-9" framed={false} />
                 </div>
                 <div className="min-w-0 pr-5">
                   <span
                     className={cn(
-                      'block text-[15px] font-semibold leading-snug',
-                      isSelected ? 'text-primary' : 'text-slate-900 dark:text-slate-100',
+                      'block text-[15px] font-bold leading-snug',
+                      isSelected ? 'text-[#0c6b53] dark:text-emerald-300' : 'text-slate-900 dark:text-slate-100',
                     )}
                   >
                     {card.title}
@@ -403,7 +416,7 @@ export function CreateWorkScreen({
                 {isSelected && (
                   <span
                     aria-hidden="true"
-                    className="absolute right-3.5 top-3.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white"
+                    className="absolute right-3.5 top-3.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#0c6b53] text-white"
                   >
                     <Check className="h-3 w-3 stroke-[3]" />
                   </span>

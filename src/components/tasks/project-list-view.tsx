@@ -498,10 +498,13 @@ export function ProjectListView() {
   if (isLoading) {
     return (
       <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 animate-pulse">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="h-12 w-12 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
-            <div className="h-8 w-36 rounded bg-slate-200/80 dark:bg-slate-800" />
+        <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-6">
+          <div className="flex items-center gap-4">
+            <div className="h-14 w-14 rounded-2xl bg-slate-200/80 dark:bg-slate-800" />
+            <div className="space-y-2">
+              <div className="h-7 w-40 rounded-lg bg-slate-200/80 dark:bg-slate-800" />
+              <div className="h-4 w-56 rounded bg-slate-200/70 dark:bg-slate-800" />
+            </div>
           </div>
           <div className="h-10 w-36 rounded-xl bg-slate-200/80 dark:bg-slate-800" />
         </div>
@@ -812,16 +815,17 @@ export function ProjectListView() {
                       className="py-14 text-center"
                     >
                       {projects.length === 0 ? (
-                        <div className="space-y-3">
-                          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                        <div className="flex flex-col items-center space-y-2.5">
+                          <OgeemoIcon name="projects" framed={false} className="h-11 w-11 opacity-85" />
+                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                             No projects yet
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
-                            Create your first project to track tasks, timelines, notes, and documents in one workspace.
+                          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md">
+                            Create your first project to organize tasks, schedules, time records, notes, and documents in one Project Workspace.
                           </p>
-                          <Button asChild size="sm" className="rounded-lg">
+                          <Button asChild size="sm" className="mt-1 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white">
                             <Link href="/projects/create">
-                              <Plus className="mr-1.5 h-4 w-4" /> New project
+                              <Plus className="mr-1.5 h-4 w-4" /> Create a Project
                             </Link>
                           </Button>
                         </div>
@@ -902,24 +906,29 @@ export function ProjectListView() {
 
                         {/* Project / Client */}
                         <TableCell className={cn('py-4', !isSelectMode && 'pl-5')}>
-                          <Link
-                            href={projectHref}
-                            onClick={(e) => {
-                              if (isSelectMode) {
-                                e.preventDefault();
-                                handleToggleSelect(project.id);
-                              } else {
-                                e.stopPropagation();
-                                recordRecentProjectVisit(project.id, user?.uid);
-                              }
-                            }}
-                            className="block text-[15px] font-semibold leading-snug text-slate-900 dark:text-slate-100 transition-colors group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300"
-                          >
-                            {project.name}
-                          </Link>
-                          <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
-                            {row.customerName || 'Internal project'}
-                          </span>
+                          <div className="flex min-w-0 items-center gap-3.5">
+                            <OgeemoIcon name="projects" framed={false} className="h-9 w-9 shrink-0" />
+                            <div className="min-w-0">
+                              <Link
+                                href={projectHref}
+                                onClick={(e) => {
+                                  if (isSelectMode) {
+                                    e.preventDefault();
+                                    handleToggleSelect(project.id);
+                                  } else {
+                                    e.stopPropagation();
+                                    recordRecentProjectVisit(project.id, user?.uid);
+                                  }
+                                }}
+                                className="block truncate text-[15px] font-semibold leading-snug text-slate-900 dark:text-slate-100 transition-colors group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300"
+                              >
+                                {project.name}
+                              </Link>
+                              <span className="mt-0.5 block truncate text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">
+                                {row.customerName || 'Internal project'}
+                              </span>
+                            </div>
+                          </div>
                         </TableCell>
 
                         {/* Project lead */}
@@ -939,7 +948,7 @@ export function ProjectListView() {
                         <TableCell className="py-4">
                           <span
                             className={cn(
-                              'inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap',
+                              'inline-flex min-w-[82px] items-center justify-center rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap',
                               STATUS_BADGE_CLASS[row.statusKey],
                             )}
                           >
@@ -955,9 +964,9 @@ export function ProjectListView() {
                                 {row.completedTasks} of {row.totalTasks}{' '}
                                 {row.totalTasks === 1 ? 'task' : 'tasks'}
                               </div>
-                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e3efe9] dark:bg-slate-800">
                                 <div
-                                  className="h-full rounded-full bg-primary transition-all duration-200"
+                                  className="h-full rounded-full bg-[#0c6b53] dark:bg-emerald-500 transition-all duration-200"
                                   style={{ width: `${progressPercent}%` }}
                                 />
                               </div>
@@ -977,7 +986,7 @@ export function ProjectListView() {
                                 {format(row.targetDate, 'MMM d, yyyy')}
                               </span>
                               {row.isOverdue && (
-                                <span className="mt-0.5 block text-xs font-semibold text-red-700 dark:text-red-400">
+                                <span className="mt-0.5 block text-xs font-semibold text-rose-700 dark:text-rose-400">
                                   Overdue
                                 </span>
                               )}

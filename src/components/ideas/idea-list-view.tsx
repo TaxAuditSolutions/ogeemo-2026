@@ -209,8 +209,8 @@ export function IdeaListView({ embedded = false }: { embedded?: boolean } = {}) 
       <div
         className={
           embedded
-            ? 'w-full space-y-4'
-            : 'mx-auto flex min-h-full w-full max-w-[1320px] flex-col space-y-5 px-4 py-6 sm:px-6 lg:px-8'
+            ? 'w-full space-y-5'
+            : 'mx-auto flex min-h-full w-full max-w-[1280px] flex-col space-y-6 px-4 py-6 sm:px-6 lg:px-8'
         }
       >
         {!embedded && (
@@ -220,7 +220,7 @@ export function IdeaListView({ embedded = false }: { embedded?: boolean } = {}) 
               <Button
                 asChild
                 variant="outline"
-                className="h-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-sm font-medium whitespace-nowrap"
+                className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-[#0c6b53] dark:text-emerald-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#0c6b53] whitespace-nowrap"
               >
                 <Link href="/idea-board/organize">Organize Ideas</Link>
               </Button>
@@ -228,91 +228,190 @@ export function IdeaListView({ embedded = false }: { embedded?: boolean } = {}) 
           />
         )}
 
-        <Card
+        <section
+          aria-label="My Ideas"
           className={
             embedded
-              ? 'w-full overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-none'
-              : 'mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
+              ? 'w-full overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900'
+              : 'w-full overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
           }
         >
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 bg-[#f4f7f5] dark:bg-slate-800/60 px-5 py-4">
-                <CardTitle className="text-base font-bold text-slate-900 dark:text-slate-100">My Ideas</CardTitle>
-                {!showNewIdeaCard && (
-                    <Button size="sm" className="h-9 rounded-xl" onClick={() => setShowNewIdeaCard(true)}>
-                        <Plus className="mr-1.5 h-4 w-4" /> Record New Idea
-                    </Button>
-                )}
-            </CardHeader>
-            <CardContent>
-                <div className="space-y-2">
-                    {showNewIdeaCard && (
-                        <Card className="mb-4 bg-muted/50">
-                            <CardContent className="p-3 space-y-2">
-                                <Input autoFocus placeholder="New idea title..." value={newIdeaTitle} onChange={e => setNewIdeaTitle(e.target.value)} />
-                                <Textarea placeholder="Details (optional)..." value={newIdeaDescription} onChange={e => setNewIdeaDescription(e.target.value)} rows={2} />
-                                <div className="flex justify-end gap-2">
-                                    <Button size="sm" variant="ghost" onClick={() => setShowNewIdeaCard(false)}>Cancel</Button>
-                                    <Button size="sm" onClick={handleAddIdea}>Save</Button>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    )}
-                  {isLoading ? (
-                      <div className="flex items-center justify-center p-8">
-                          <LoaderCircle className="h-8 w-8 animate-spin text-primary" />
-                      </div>
-                  ) : ideas.length > 0 ? (
-                    ideas.map(idea => (
-                      <div key={idea.id} className="flex flex-col gap-1 p-2 rounded-md border bg-card hover:bg-muted/50 group">
-                        <div className="flex items-center gap-2">
-                            <div className="flex-1 cursor-pointer" onClick={() => handleStartEdit(idea)}>
-                                <p className="font-semibold">{idea.title}</p>
-                                {idea.description && (
-                                    <p className="text-xs text-muted-foreground line-clamp-1 flex items-center gap-1 mt-0.5">
-                                        <MessageSquare className="h-3 w-3" />
-                                        {idea.description}
-                                    </p>
-                                )}
-                            </div>
-                            <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
-                                <MoreVertical className="h-4 w-4" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem onSelect={() => handleScheduleTask(idea)}>
-                                    <Calendar className="mr-2 h-4 w-4" />
-                                    <span>Schedule a Task</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => handleMakeProject(idea)}>
-                                    <Briefcase className="mr-2 h-4 w-4" />
-                                    <span>Convert to Project</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => handleArchive(idea)}>
-                                <Archive className="mr-2 h-4 w-4" />
-                                <span>Archive</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onSelect={() => handleStartEdit(idea)}>
-                                <Pencil className="mr-2 h-4 w-4" /> Edit Details
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onSelect={() => handleDeleteIdea(idea.id)} className="text-destructive">
-                                <Trash2 className="mr-2 h-4 w-4" /> Delete Permanently
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                            </DropdownMenu>
-                        </div>
-                      </div>
-                    ))
-                  ) : !showNewIdeaCard ? (
-                    <div className="text-center text-muted-foreground p-8 border-2 border-dashed rounded-lg">
-                      <p>Your idea board is empty. Add an idea to get started!</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 bg-[#eef5f2] dark:bg-slate-800/60 px-5 py-3.5">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-base font-bold tracking-tight text-[#23433a] dark:text-slate-100">
+                My Ideas
+              </h2>
+              <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                {ideas.length} {ideas.length === 1 ? 'idea' : 'ideas'}
+              </span>
+            </div>
+            {!showNewIdeaCard && (
+              <Button
+                size="sm"
+                className="h-9 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 text-xs sm:text-sm font-semibold shadow-xs whitespace-nowrap"
+                onClick={() => setShowNewIdeaCard(true)}
+              >
+                <Plus className="mr-1.5 h-4 w-4" /> Record New Idea
+              </Button>
+            )}
+          </div>
+
+          {showNewIdeaCard && (
+            <div className="border-b border-slate-200/80 dark:border-slate-800 bg-[#f6faf8] dark:bg-slate-800/40 px-5 py-4 space-y-3">
+              <Input
+                autoFocus
+                placeholder="Enter a short title for your idea..."
+                value={newIdeaTitle}
+                onChange={e => setNewIdeaTitle(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    void handleAddIdea();
+                  }
+                }}
+                className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+              />
+              <Textarea
+                placeholder="Details or context (optional)..."
+                value={newIdeaDescription}
+                onChange={e => setNewIdeaDescription(e.target.value)}
+                rows={2}
+                className="rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+              />
+              <div className="flex justify-end gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9 rounded-xl border-slate-200/90 dark:border-slate-700"
+                  onClick={() => setShowNewIdeaCard(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  className="h-9 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 font-semibold"
+                  onClick={handleAddIdea}
+                >
+                  Save idea
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {isLoading ? (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex items-center justify-between gap-4 px-5 py-4 animate-pulse">
+                  <div className="flex items-center gap-3.5">
+                    <div className="h-9 w-9 rounded-lg bg-slate-200/75 dark:bg-slate-800" />
+                    <div className="space-y-2">
+                      <div className="h-4 w-52 rounded bg-slate-200/80 dark:bg-slate-800" />
+                      <div className="h-3 w-36 rounded bg-slate-100 dark:bg-slate-800/70" />
                     </div>
-                  ) : null}
+                  </div>
+                  <div className="h-8 w-8 rounded-lg bg-slate-100 dark:bg-slate-800" />
                 </div>
-            </CardContent>
-        </Card>
+              ))}
+            </div>
+          ) : ideas.length > 0 ? (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {ideas.map(idea => (
+                <div
+                  key={idea.id}
+                  className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-150 hover:bg-emerald-50/35 dark:hover:bg-emerald-950/20"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleStartEdit(idea)}
+                    className="flex min-w-0 flex-1 items-center gap-3.5 text-left focus-visible:outline-none"
+                  >
+                    <OgeemoIcon name="idea-board" framed={false} className="h-9 w-9 shrink-0" />
+                    <div className="min-w-0">
+                      <p className="truncate text-[15px] font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
+                        {idea.title}
+                      </p>
+                      {idea.description ? (
+                        <p className="mt-0.5 truncate text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">
+                          {idea.description}
+                        </p>
+                      ) : (
+                        <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+                          Click to add details or promote to a project
+                        </p>
+                      )}
+                    </div>
+                  </button>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleMakeProject(idea)}
+                      className="hidden sm:inline-flex h-8 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 whitespace-nowrap"
+                    >
+                      <Briefcase className="mr-1.5 h-3.5 w-3.5" />
+                      Convert to Project
+                    </Button>
+
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`More actions for ${idea.title}`}
+                          className="h-8 w-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-52">
+                        <DropdownMenuItem onSelect={() => handleMakeProject(idea)}>
+                          <Briefcase className="mr-2 h-4 w-4" />
+                          <span>Convert to Project</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => handleScheduleTask(idea)}>
+                          <Calendar className="mr-2 h-4 w-4" />
+                          <span>Schedule a Task</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => handleArchive(idea)}>
+                          <Archive className="mr-2 h-4 w-4" />
+                          <span>Archive</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => handleStartEdit(idea)}>
+                          <Pencil className="mr-2 h-4 w-4" /> Edit Details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => handleDeleteIdea(idea.id)} className="text-destructive focus:text-destructive">
+                          <Trash2 className="mr-2 h-4 w-4" /> Delete Permanently
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : !showNewIdeaCard ? (
+            <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">
+              <OgeemoIcon name="idea-board" framed={false} className="h-11 w-11 opacity-85" />
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  No ideas captured yet
+                </p>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md">
+                  Capture new ideas here before turning promising ones into full projects or scheduled tasks.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                className="mt-1 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-semibold"
+                onClick={() => setShowNewIdeaCard(true)}
+              >
+                <Plus className="mr-1.5 h-4 w-4" /> Record New Idea
+              </Button>
+            </div>
+          ) : null}
+        </section>
       </div>
        <NewTaskDialog
             isOpen={isNewProjectDialogOpen}

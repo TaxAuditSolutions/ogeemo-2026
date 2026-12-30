@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/select';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { addTask, type Project } from '@/services/project-service';
 import type { Worker } from '@/services/payroll-service';
 import type { ProjectImportance } from '@/types/calendar-types';
@@ -141,12 +142,21 @@ export function AddProjectTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Add task</DialogTitle>
-          <DialogDescription>
-            Create a new task for {project.name} and optionally assign, group, or schedule it.
-          </DialogDescription>
+      <DialogContent className="sm:max-w-lg rounded-2xl border-slate-200/85 dark:border-slate-800">
+        <DialogHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <OgeemoIcon name="to-do-list" framed={false} className="h-8 w-8" />
+            </div>
+            <div className="min-w-0">
+              <DialogTitle className="font-headline text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                Add task
+              </DialogTitle>
+              <DialogDescription className="truncate text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Create a new task for {project.name} and optionally assign or schedule it.
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-1">
@@ -263,10 +273,11 @@ export function AddProjectTaskDialog({
             />
           </div>
 
-          <DialogFooter className="pt-2">
+          <DialogFooter className="border-t border-slate-100 dark:border-slate-800 pt-4">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700"
               onClick={() => onOpenChange(false)}
               disabled={isSaving}
             >
@@ -275,7 +286,7 @@ export function AddProjectTaskDialog({
             <Button
               type="submit"
               disabled={isSaving}
-              className="bg-[#0c6b53] hover:bg-[#095542] text-white"
+              className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-semibold shadow-xs"
             >
               {isSaving ? (
                 <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />

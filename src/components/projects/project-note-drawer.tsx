@@ -259,13 +259,18 @@ export function ProjectNoteDrawer({
               <div className="flex items-center gap-2">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
+                  className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700"
                   onClick={() => onOpenChange(false)}
                   disabled={isSaving}
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isSaving || !subject.trim() || !body.trim()}>
+                <Button
+                  type="submit"
+                  disabled={isSaving || !subject.trim() || !body.trim()}
+                  className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-semibold shadow-xs"
+                >
                   {isSaving ? (
                     <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                   ) : (

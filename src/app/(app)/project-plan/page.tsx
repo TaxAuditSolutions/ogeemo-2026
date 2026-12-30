@@ -73,14 +73,14 @@ function ProjectPlanPageContent() {
   const tasksHref = project ? getProjectPath(project, 'tasks') : `/projects/${projectId}/tasks`;
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[1160px] flex-col space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex h-full w-full max-w-[1160px] flex-col space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <div className="space-y-3">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium">
-          <Link href="/projects" className="text-primary transition-opacity hover:opacity-80">
+          <Link href="/projects" className="text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80">
             Projects
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-          <Link href={workspaceHref} className="truncate text-primary transition-opacity hover:opacity-80">
+          <Link href={workspaceHref} className="truncate text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80">
             {project?.name || 'Project Workspace'}
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
@@ -88,32 +88,42 @@ function ProjectPlanPageContent() {
         </nav>
 
         <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
-              <OgeemoIcon name="projects" framed={false} className="h-8 w-8" />
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <OgeemoIcon name="projects" framed={false} className="h-10 w-10" />
             </div>
             <div className="min-w-0">
               {isLoading ? (
-                <div className="h-7 w-56 rounded bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
+                <div className="h-8 w-56 rounded-lg bg-slate-200/80 dark:bg-slate-800 animate-pulse" />
               ) : (
-                <h1 className="truncate text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                <h1 className="truncate text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
                   {project ? `${project.name} — Steps Planner` : 'Steps Planner'}
                 </h1>
               )}
-              <p className="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                Outline steps in order · Every step syncs directly to the project task board
+              <p className="mt-0.5 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                Outline steps in order — every step syncs directly to the project task board
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs font-medium whitespace-nowrap">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#0c6b53] whitespace-nowrap"
+            >
               <Link href={tasksHref}>
                 <ListChecks className="mr-1.5 h-3.5 w-3.5" />
                 Task Board
               </Link>
             </Button>
-            <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs font-semibold text-primary whitespace-nowrap">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#095542] whitespace-nowrap"
+            >
               <Link href={workspaceHref}>
                 <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
                 Back to Project Workspace

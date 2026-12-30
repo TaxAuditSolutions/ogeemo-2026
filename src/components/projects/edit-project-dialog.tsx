@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { updateProject, type Project, type ProjectStatus } from '@/services/project-service';
 import type { Contact } from '@/data/contacts';
 import type { Worker } from '@/services/payroll-service';
@@ -153,12 +154,21 @@ export function EditProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Edit project</DialogTitle>
-          <DialogDescription>
-            Update project details, lead, schedule dates, and status.
-          </DialogDescription>
+      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border-slate-200/85 dark:border-slate-800">
+        <DialogHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <OgeemoIcon name="projects" framed={false} className="h-8 w-8" />
+            </div>
+            <div>
+              <DialogTitle className="font-headline text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                Edit project
+              </DialogTitle>
+              <DialogDescription className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Update project details, lead, schedule dates, and status.
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-1">
@@ -317,11 +327,11 @@ export function EditProjectDialog({
             />
           </div>
 
-          <DialogFooter className="pt-2">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={isSaving}>
+          <DialogFooter className="border-t border-slate-100 dark:border-slate-800 pt-4">
+            <Button type="button" variant="outline" className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700" onClick={() => onOpenChange(false)} disabled={isSaving}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isSaving}>
+            <Button type="submit" disabled={isSaving} className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-semibold shadow-xs">
               {isSaving ? (
                 <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
               ) : (

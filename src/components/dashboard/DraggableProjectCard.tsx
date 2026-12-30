@@ -3,6 +3,7 @@
 import React, { useRef } from 'react';
 import { useDrag, useDrop } from 'react-dnd';
 import Link from 'next/link';
+import { format, isBefore, startOfDay } from 'date-fns';
 import { ChevronRight, GripVertical, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { type Project } from '@/types/calendar-types';
 import { cn } from '@/lib/utils';
@@ -37,6 +38,12 @@ interface DragItem {
   id: string;
   status: Project['status'];
   type: string;
+}
+
+function parseProjectDate(value?: Date | string | null): Date | null {
+  if (!value) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 export const DraggableProjectCard = ({
@@ -75,20 +82,25 @@ export const DraggableProjectCard = ({
   drag(drop(ref));
 
   const projectHref = getProjectPath(project);
+  const targetDate = parseProjectDate(project.endDate);
+  const isOverdue = Boolean(
+    targetDate && status !== 'completed' && isBefore(startOfDay(targetDate), startOfDay(new Date())),
+  );
 
   return (
     <div
       ref={ref}
       onClick={onClick}
       className={cn(
-        'group cursor-pointer rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 transition-colors hover:border-primary/45 hover:bg-emerald-50/25 dark:hover:bg-emerald-950/20',
+        'group cursor-pointer rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0c6b53]/40 hover:shadow-[0_8px_20px_-10px_rgba(15,23,42,0.14)]',
         isDragging && 'opacity-50',
       )}
     >
-      <div className="flex items-start gap-2">
-        <GripVertical className="mt-0.5 h-4 w-4 shrink-0 cursor-grab text-slate-300 dark:text-slate-600 group-hover:text-slate-400" />
+      <div className="flex items-start gap-2.5">
+        <GripVertical className="mt-1 h-4 w-4 shrink-0 cursor-grab text-slate-300 dark:text-slate-600 group-hover:text-slate-400" />
+        <OgeemoIcon name="projects" framed={false} className="mt-0.5 h-8 w-8 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+          <p className="truncate text-[14px] font-semibold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
             {project.name}
           </p>
           <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
@@ -145,9 +157,19 @@ export const DraggableProjectCard = ({
         </DropdownMenu>
       </div>
 
-      <div className="mt-2.5 flex items-center justify-end border-t border-slate-100 dark:border-slate-800/80 pt-2">
-        <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-primary/85 group-hover:text-primary">
-          Open workspace
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800/80 pt-2.5">
+        <div className="min-w-0 text-xs tabular-nums">
+          {targetDate ? (
+            <span className={cn(isOverdue ? 'font-semibold text-rose-700 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400')}>
+              {format(targetDate, 'MMM d, yyyy')}
+              {isOverdue ? ' · Overdue' : ''}
+            </span>
+          ) : (
+            <span className="text-slate-400 dark:text-slate-500">No target date</span>
+          )}
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-[#0c6b53] dark:text-emerald-400">
+          Open
           <ChevronRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
         </span>
       </div>

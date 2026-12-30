@@ -520,14 +520,14 @@ export function ProjectTasksAssignmentsTab({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 p-1">
+        <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200/70 dark:border-slate-700/80 bg-[#eef5f2]/85 dark:bg-slate-800/80 p-1">
           <button
             type="button"
             onClick={() => setViewMode('board')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap',
+              'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap',
               viewMode === 'board'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                ? 'bg-white dark:bg-slate-900 text-[#0c6b53] dark:text-emerald-300 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100',
             )}
           >
@@ -538,9 +538,9 @@ export function ProjectTasksAssignmentsTab({
             type="button"
             onClick={() => setViewMode('planner')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap',
+              'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap',
               viewMode === 'planner'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                ? 'bg-white dark:bg-slate-900 text-[#0c6b53] dark:text-emerald-300 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100',
             )}
           >
@@ -550,22 +550,27 @@ export function ProjectTasksAssignmentsTab({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs whitespace-nowrap">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="h-9 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#095542] whitespace-nowrap"
+          >
             <Link href={viewMode === 'board' ? `${projectPath || `/projects/${projectId}`}/tasks` : `/project-plan?projectId=${projectId}`}>
               Open full screen
-              <ExternalLink className="ml-1.5 h-3 w-3" />
+              <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
             </Link>
           </Button>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-        {viewMode === 'board' ? (
-          <ProjectTasksView projectId={projectId} embedded />
-        ) : (
+      {viewMode === 'board' ? (
+        <ProjectTasksView projectId={projectId} embedded />
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <ProjectStepsView projectId={projectId} embedded />
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -670,7 +675,7 @@ export function ProjectScheduleTab({
   }, [workTasks, project, workerNameById, today]);
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900">
+    <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-4">
         <div>
           <h3 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">Project schedule</h3>
@@ -679,13 +684,22 @@ export function ProjectScheduleTab({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="h-9 rounded-lg text-xs whitespace-nowrap">
+          <Button
+            asChild
+            size="sm"
+            className="h-9 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 text-xs font-semibold shadow-xs whitespace-nowrap"
+          >
             <Link href={`/event-manager?projectId=${project.id}`}>
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Schedule task
             </Link>
           </Button>
-          <Button asChild variant="ghost" size="sm" className="h-9 rounded-lg text-xs text-primary whitespace-nowrap">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="h-9 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#095542] whitespace-nowrap"
+          >
             <Link href="/calendar">
               <CalendarIcon className="mr-1.5 h-3.5 w-3.5" />
               Open Calendar
@@ -701,7 +715,13 @@ export function ProjectScheduleTab({
             Add project start/target dates or schedule tasks in Tasks &amp; Assignments to build the timeline.
           </p>
           <div className="mt-3 flex justify-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => onNavigateTab('tasks')}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigateTab('tasks')}
+              className="rounded-xl border-slate-200/90 dark:border-slate-700 text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70"
+            >
               Manage tasks
             </Button>
           </div>
@@ -710,20 +730,20 @@ export function ProjectScheduleTab({
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-[#f4f7f5] dark:bg-slate-800/60 hover:bg-[#f4f7f5] dark:hover:bg-slate-800/60">
-                <TableHead className="h-10 pl-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-slate-800/60 hover:bg-[#eef5f2] dark:hover:bg-slate-800/60">
+                <TableHead className="h-10 pl-5 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                   Date
                 </TableHead>
-                <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <TableHead className="h-10 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                   Item
                 </TableHead>
-                <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <TableHead className="h-10 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                   Type
                 </TableHead>
-                <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <TableHead className="h-10 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                   Assigned
                 </TableHead>
-                <TableHead className="h-10 pr-5 text-right text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <TableHead className="h-10 pr-5 text-right text-xs font-semibold text-[#23433a] dark:text-slate-200">
                   Status
                 </TableHead>
               </TableRow>
@@ -744,12 +764,12 @@ export function ProjectScheduleTab({
                   <TableRow
                     key={item.id}
                     onClick={handleOpenItem}
-                    className="group cursor-pointer border-b border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                    className="group cursor-pointer border-b border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-emerald-50/35 dark:hover:bg-emerald-950/20"
                   >
                     <TableCell className="py-3 pl-5 text-xs font-medium tabular-nums whitespace-nowrap text-slate-700 dark:text-slate-300">
                       {format(item.date, 'MMM d, yyyy')}
                     </TableCell>
-                    <TableCell className="py-3 text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                    <TableCell className="py-3 text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
                       {item.title}
                     </TableCell>
                     <TableCell className="py-3 text-xs text-slate-500 dark:text-slate-400">
@@ -763,15 +783,15 @@ export function ProjectScheduleTab({
                         <span
                           className={cn(
                             item.isDone
-                              ? 'text-primary'
+                              ? 'font-semibold text-[#0c6b53] dark:text-emerald-400'
                               : item.isOverdue
-                                ? 'text-rose-600 dark:text-rose-400'
+                                ? 'font-semibold text-rose-700 dark:text-rose-400'
                                 : 'text-slate-600 dark:text-slate-400',
                           )}
                         >
                           {item.isOverdue ? `${item.statusLabel} · Overdue` : item.statusLabel}
                         </span>
-                        <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary dark:text-slate-600" />
+                        <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0c6b53] dark:text-slate-600 dark:group-hover:text-emerald-300" />
                       </span>
                     </TableCell>
                   </TableRow>
@@ -808,12 +828,17 @@ export function ProjectProgressTab({ project, workTasks, onNavigateTab }: Projec
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Tasks Progress */}
-        <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">Task completion</h3>
-            <span className="text-sm font-bold tabular-nums text-primary">{taskPct}%</span>
+            <span className="text-sm font-bold tabular-nums text-[#0c6b53] dark:text-emerald-400">{taskPct}%</span>
           </div>
-          <Progress value={taskPct} className="mt-3 h-2" />
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#e3efe9] dark:bg-slate-800">
+            <div
+              className="h-full rounded-full bg-[#0c6b53] dark:bg-emerald-500 transition-all duration-300"
+              style={{ width: `${taskPct}%` }}
+            />
+          </div>
           <div className="mt-4 grid grid-cols-3 gap-3 border-t border-slate-100 dark:border-slate-800 pt-4 text-center">
             <div>
               <p className="text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">{todoCount}</p>
@@ -824,19 +849,24 @@ export function ProjectProgressTab({ project, workTasks, onNavigateTab }: Projec
               <p className="text-xs text-slate-500 dark:text-slate-400">In Progress</p>
             </div>
             <div>
-              <p className="text-lg font-bold tabular-nums text-primary">{doneCount}</p>
+              <p className="text-lg font-bold tabular-nums text-[#0c6b53] dark:text-emerald-400">{doneCount}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">Completed</p>
             </div>
           </div>
         </section>
 
         {/* Planned Steps Progress */}
-        <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <section className="rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-[15px] font-bold text-slate-900 dark:text-slate-100">Planned steps</h3>
-            <span className="text-sm font-bold tabular-nums text-primary">{stepPct}%</span>
+            <span className="text-sm font-bold tabular-nums text-[#0c6b53] dark:text-emerald-400">{stepPct}%</span>
           </div>
-          <Progress value={stepPct} className="mt-3 h-2" />
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#e3efe9] dark:bg-slate-800">
+            <div
+              className="h-full rounded-full bg-[#0c6b53] dark:bg-emerald-500 transition-all duration-300"
+              style={{ width: `${stepPct}%` }}
+            />
+          </div>
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             {completedSteps} of {steps.length} planned {steps.length === 1 ? 'step' : 'steps'} completed
           </p>
@@ -844,7 +874,13 @@ export function ProjectProgressTab({ project, workTasks, onNavigateTab }: Projec
             {steps.length === 0 ? (
               <div className="flex items-center justify-between">
                 <p className="text-xs text-slate-500 dark:text-slate-400">No steps planned yet.</p>
-                <Button type="button" variant="outline" size="sm" onClick={() => onNavigateTab('tasks')} className="h-8 text-xs">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onNavigateTab('tasks')}
+                  className="h-8 rounded-xl border-slate-200/90 dark:border-slate-700 text-xs font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70"
+                >
                   Add steps
                 </Button>
               </div>
@@ -856,7 +892,7 @@ export function ProjectProgressTab({ project, workTasks, onNavigateTab }: Projec
                       <CheckCircle2
                         className={cn(
                           'h-4 w-4 shrink-0',
-                          step.isCompleted ? 'text-primary' : 'text-slate-300 dark:text-slate-700',
+                          step.isCompleted ? 'text-[#0c6b53] dark:text-emerald-400' : 'text-slate-300 dark:text-slate-700',
                         )}
                       />
                       <span
@@ -969,7 +1005,7 @@ export function ProjectTimeRecordsTab({
 
   return (
     <>
-      <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-4">
           <div>
             <h3 className="text-[16px] font-bold text-slate-900 dark:text-slate-100">Time &amp; work records</h3>
@@ -983,16 +1019,21 @@ export function ProjectTimeRecordsTab({
               type="button"
               size="sm"
               onClick={() => setIsLogTimeOpen(true)}
-              className="h-9 rounded-lg text-xs font-semibold whitespace-nowrap"
+              className="h-9 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 text-xs font-semibold shadow-xs whitespace-nowrap"
             >
               <Clock className="mr-1.5 h-3.5 w-3.5" />
               Log time
             </Button>
             {(project.contactId || project.clientId) && (
-              <Button asChild variant="outline" size="sm" className="h-9 rounded-lg text-xs whitespace-nowrap">
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-9 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#095542] whitespace-nowrap"
+              >
                 <Link href={`/reports/work-activity?contactId=${project.contactId || project.clientId}`}>
                   Work report
-                  <ExternalLink className="ml-1.5 h-3 w-3" />
+                  <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
                 </Link>
               </Button>
             )}
@@ -1006,7 +1047,12 @@ export function ProjectTimeRecordsTab({
               Log completed work or track time against project tasks to see hours and billing status here.
             </p>
             <div className="mt-3 flex justify-center">
-              <Button type="button" size="sm" onClick={() => setIsLogTimeOpen(true)}>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setIsLogTimeOpen(true)}
+                className="h-9 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 text-xs font-semibold shadow-xs"
+              >
                 <Clock className="mr-1.5 h-3.5 w-3.5" />
                 Log first entry
               </Button>
@@ -1016,27 +1062,30 @@ export function ProjectTimeRecordsTab({
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-[#f4f7f5] dark:bg-slate-800/60 hover:bg-[#f4f7f5] dark:hover:bg-slate-800/60">
-                  <TableHead className="h-10 pl-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-slate-800/60 hover:bg-[#eef5f2] dark:hover:bg-slate-800/60">
+                  <TableHead className="h-10 pl-5 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                     Date
                   </TableHead>
-                  <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="h-10 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                     Work description
                   </TableHead>
-                  <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="h-10 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                     Worker
                   </TableHead>
-                  <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="h-10 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                     Billing
                   </TableHead>
-                  <TableHead className="h-10 pr-5 text-right text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="h-10 pr-5 text-right text-xs font-semibold text-[#23433a] dark:text-slate-200">
                     Hours
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
-                  <TableRow key={row.id} className="border-b border-slate-100 dark:border-slate-800/80">
+                  <TableRow
+                    key={row.id}
+                    className="border-b border-slate-100 dark:border-slate-800/80 transition-colors hover:bg-emerald-50/35 dark:hover:bg-emerald-950/20"
+                  >
                     <TableCell className="py-3 pl-5 text-xs tabular-nums whitespace-nowrap text-slate-700 dark:text-slate-300">
                       {format(row.date, 'MMM d, yyyy')}
                     </TableCell>
@@ -1051,7 +1100,7 @@ export function ProjectTimeRecordsTab({
                       <span
                         className={cn(
                           row.billed
-                            ? 'font-semibold text-primary'
+                            ? 'font-semibold text-[#0c6b53] dark:text-emerald-400'
                             : row.isBillable
                               ? 'text-slate-700 dark:text-slate-300'
                               : 'text-slate-400 dark:text-slate-500',

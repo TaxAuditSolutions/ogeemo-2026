@@ -47,7 +47,7 @@ function cleanParam(param: string): string {
         .trim();
 }
 
-const shortcutsCommand = { target: '/action-manager', label: 'My Action Chips', category: 'Workspace' };
+const shortcutsCommand = { target: '/action-manager/manage', label: 'Action Chip Library', category: 'Workspace' };
 const manageShortcutsCommand = { target: '/action-manager/manage', label: 'Action Chip Library', category: 'Workspace' };
 
 const commandMap: Record<string, { target: string; label: string; category: string }> = {

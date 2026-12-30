@@ -85,7 +85,7 @@ const CATEGORY_DEFINITIONS: CategoryDefinition[] = [
   { key: 'resources', filterLabel: 'Resources', sectionTitle: 'Resources' },
 ];
 
-const RETIRED_HREFS = new Set(['/welcome', '/workflows', '/make-it-your-own']);
+const RETIRED_HREFS = new Set(['/welcome', '/workflows', '/make-it-your-own', '/action-manager']);
 
 const EXACT_CATEGORY_BY_HREF: Record<string, Exclude<CategoryKey, 'all'>> = {
   // Workspace & navigation
@@ -211,8 +211,7 @@ const resolveCategory = (chip: ActionChipData): Exclude<CategoryKey, 'all'> => {
 
 const resolveDisplayLabel = (chip: ActionChipData): string => {
   const raw = chipHrefRaw(chip);
-  if (raw === '/action-manager') return 'My Action Chips';
-  if (raw === '/action-manager/manage') return 'Action Chip Library';
+  if (raw === '/action-manager' || raw === '/action-manager/manage') return 'Action Chip Library';
   if (raw === '/reports/time-log' && (!chip.label || chip.label === 'Employee Time Log Report')) {
     return 'Time Logs';
   }
@@ -689,7 +688,7 @@ export function ManageDashboardView() {
         description: 'Your Action Chips were restored to the last saved setup.',
       });
     } else {
-      router.push('/action-manager');
+      router.push('/event-manager');
     }
   };
 
@@ -849,11 +848,11 @@ export function ManageDashboardView() {
           <div className="mb-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Link
-                href="/action-manager"
+                href="/event-manager"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0c6b53] hover:text-[#095340] hover:underline"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Back to My Action Chips
+                Back to workspace
               </Link>
               <div className="flex items-center gap-4 text-xs font-medium text-slate-500">
                 <Link

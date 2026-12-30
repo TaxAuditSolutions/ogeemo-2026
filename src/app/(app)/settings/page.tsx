@@ -286,18 +286,18 @@ export default function SettingsPage() {
                   <CardTitle>My Action Chips</CardTitle>
                 </div>
                 <CardDescription>
-                  Your personal command board and left navigation chips: open My Action Chips or customize them in the Action Chip Library.
+                  Choose, create, and arrange the Action Chips shown in your left navigation&apos;s Chips view.
                 </CardDescription>
               </CardHeader>
               <CardFooter className="flex flex-wrap gap-2">
                 <Button asChild className="flex-1 min-w-[160px] font-bold shadow-lg">
-                  <Link href="/action-manager">
-                    My Action Chips <ArrowRight className="ml-2 h-4 w-4" />
+                  <Link href="/action-manager/manage">
+                    Open Action Chip Library <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
                 <Button asChild variant="outline" className="flex-1 min-w-[160px] font-bold">
-                  <Link href="/action-manager/manage">
-                    Action Chip Library <ArrowRight className="ml-2 h-4 w-4" />
+                  <Link href="/action-chips-info">
+                    Action Chip Guide <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardFooter>

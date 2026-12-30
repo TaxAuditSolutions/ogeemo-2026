@@ -5,9 +5,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useDrag, useDrop } from 'react-dnd';
-import { MoreVertical, Briefcase, Pencil, Trash2, Archive, LoaderCircle, Lightbulb, ArrowLeft, Plus, Calendar, X } from 'lucide-react';
+import { MoreHorizontal, Briefcase, Pencil, Trash2, Archive, LoaderCircle, GripVertical, ChevronRight, Plus, Calendar } from 'lucide-react';
 import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -71,48 +70,67 @@ const IdeaCard = ({ idea, ideas, onDelete, onEdit, onMakeProject, onScheduleItem
     drag(drop(ref));
 
     return (
-        <div ref={ref} style={{ opacity: isDragging ? 0.5 : 1 }}>
-            <Card className="mt-4 cursor-move">
-                <CardContent className="p-3 flex items-center justify-between">
-                    <div>
-                        <p className="font-semibold">{idea.title}</p>
-                        {idea.description && <p className="text-xs text-muted-foreground line-clamp-1">{idea.description}</p>}
-                    </div>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                                <MoreVertical className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => onMakeProject(idea)}>
-                                <Briefcase className="mr-2 h-4 w-4" />
-                                <span>Convert to a Project</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => onScheduleItem(idea)}>
-                                <Calendar className="mr-2 h-4 w-4" />
-                                <span>Schedule a Task</span>
-                            </DropdownMenuItem>
-                             <DropdownMenuItem onSelect={() => onArchive(idea)}>
-                                <Archive className="mr-2 h-4 w-4" />
-                                <span>Archive as Reference</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onSelect={() => onEdit(idea)}>
-                                <Pencil className="mr-2 h-4 w-4" />
-                                <span>Edit</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                                className="text-destructive"
-                                onSelect={() => onDelete(idea.id)}
-                            >
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                <span>Delete</span>
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </CardContent>
-            </Card>
+        <div
+            ref={ref}
+            style={{ opacity: isDragging ? 0.5 : 1 }}
+            className="group cursor-grab active:cursor-grabbing rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0c6b53]/40 hover:shadow-[0_8px_20px_-10px_rgba(15,23,42,0.14)]"
+        >
+            <div className="flex items-start gap-2.5">
+                <GripVertical className="mt-1 h-4 w-4 shrink-0 text-slate-300 dark:text-slate-600 group-hover:text-slate-400" />
+                <OgeemoIcon name="idea-board" framed={false} className="mt-0.5 h-8 w-8 shrink-0" />
+                <button
+                    type="button"
+                    onClick={() => onEdit(idea)}
+                    className="min-w-0 flex-1 text-left focus-visible:outline-none"
+                >
+                    <p className="truncate text-[14px] font-semibold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
+                        {idea.title}
+                    </p>
+                    {idea.description && (
+                        <p className="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                            {idea.description}
+                        </p>
+                    )}
+                </button>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Actions for ${idea.title}`}
+                            className="h-7 w-7 shrink-0 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        >
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                        <DropdownMenuItem onSelect={() => onMakeProject(idea)}>
+                            <Briefcase className="mr-2 h-4 w-4" />
+                            <span>Convert to Project</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onScheduleItem(idea)}>
+                            <Calendar className="mr-2 h-4 w-4" />
+                            <span>Schedule a Task</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onArchive(idea)}>
+                            <Archive className="mr-2 h-4 w-4" />
+                            <span>Archive as Reference</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onSelect={() => onEdit(idea)}>
+                            <Pencil className="mr-2 h-4 w-4" />
+                            <span>Edit Details</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            onSelect={() => onDelete(idea.id)}
+                        >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            <span>Delete</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
         </div>
     );
 };
@@ -312,6 +330,12 @@ export function OrganizeIdeasView() {
         });
     }, []);
 
+    const columnBadgeClass: Record<'Yes' | 'No' | 'Maybe', string> = {
+        Yes: 'bg-[#e6f4ee] text-[#0c6b53] dark:bg-emerald-950/60 dark:text-emerald-300',
+        Maybe: 'bg-[#fdf1dc] text-[#9a6314] dark:bg-amber-950/60 dark:text-amber-300',
+        No: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+    };
+
     const renderColumn = (status: 'Yes' | 'No' | 'Maybe') => {
         const columnIdeas = ideas.filter(idea => idea.status === status).sort((a,b) => a.position - b.position);
         
@@ -329,32 +353,78 @@ export function OrganizeIdeasView() {
         }));
         
         return (
-            <Card className="flex flex-col">
-                <CardHeader className="text-center">
-                    <Button
-                        onClick={() => {
-                            if (status === 'Maybe') setShowNewIdeaCard(true);
-                        }}
-                        className="w-1/2 mx-auto h-8 py-1 text-sm bg-gradient-to-r from-[#C3FFF9] to-[#62C1B6] text-black border-b-4 border-black/30 shadow-lg hover:from-[#C3FFF9]/90 hover:to-[#62C1B6]/90 active:mt-1 active:border-b-2"
+            <section
+                ref={(node) => { drop(node); }}
+                className={cn(
+                    'flex min-h-[380px] flex-col overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors',
+                    isOver && canDrop && 'border-[#0c6b53]/50 bg-emerald-50/35 dark:bg-emerald-950/20',
+                )}
+            >
+                <div className="flex items-center justify-between gap-2 border-b border-slate-200/75 dark:border-slate-800 bg-[#eef5f2] dark:bg-slate-800/60 px-4 py-3">
+                    <span
+                        className={cn(
+                            'inline-flex min-w-[68px] items-center justify-center rounded-full px-3 py-0.5 text-xs font-semibold',
+                            columnBadgeClass[status],
+                        )}
                     >
                         {status}
-                    </Button>
-                </CardHeader>
-                <CardContent ref={(node) => { drop(node); }} className={cn("flex-1", isOver && canDrop && 'bg-primary/10')}>
+                    </span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold tabular-nums text-[#23433a] dark:text-slate-300">
+                            {columnIdeas.length} {columnIdeas.length === 1 ? 'idea' : 'ideas'}
+                        </span>
+                        {status === 'Maybe' && (
+                            <Button
+                                type="button"
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => setShowNewIdeaCard(true)}
+                                aria-label="Add idea to Maybe"
+                                className="h-7 w-7 rounded-lg text-[#0c6b53] hover:bg-emerald-100/70 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
+                            >
+                                <Plus className="h-4 w-4" />
+                            </Button>
+                        )}
+                    </div>
+                </div>
+
+                <div className="flex-1 space-y-3 p-3.5">
                     {status === 'Maybe' && showNewIdeaCard && (
-                        <Card className="mb-4">
-                            <CardContent className="p-3 space-y-2">
-                                <Input autoFocus placeholder="New idea title..." value={newIdeaTitle} onChange={e => setNewIdeaTitle(e.target.value)} />
-                                <Textarea placeholder="Details (optional)..." value={newIdeaDescription} onChange={e => setNewIdeaDescription(e.target.value)} rows={2} />
-                                <div className="flex justify-end gap-2">
-                                    <Button size="sm" variant="ghost" onClick={() => setShowNewIdeaCard(false)}>Cancel</Button>
-                                    <Button size="sm" onClick={() => addIdea('Maybe')}>Save</Button>
-                                </div>
-                            </CardContent>
-                        </Card>
+                        <div className="rounded-xl border border-slate-200/85 dark:border-slate-800 bg-[#f6faf8] dark:bg-slate-800/40 p-3.5 space-y-2.5">
+                            <Input
+                                autoFocus
+                                placeholder="New idea title..."
+                                value={newIdeaTitle}
+                                onChange={e => setNewIdeaTitle(e.target.value)}
+                                className="h-9 rounded-lg bg-white dark:bg-slate-900 text-sm"
+                            />
+                            <Textarea
+                                placeholder="Details (optional)..."
+                                value={newIdeaDescription}
+                                onChange={e => setNewIdeaDescription(e.target.value)}
+                                rows={2}
+                                className="rounded-lg bg-white dark:bg-slate-900 text-sm"
+                            />
+                            <div className="flex justify-end gap-2">
+                                <Button size="sm" variant="outline" className="h-8 rounded-lg" onClick={() => setShowNewIdeaCard(false)}>
+                                    Cancel
+                                </Button>
+                                <Button size="sm" className="h-8 rounded-lg bg-[#0c6b53] hover:bg-[#095542] text-white" onClick={() => addIdea('Maybe')}>
+                                    Save
+                                </Button>
+                            </div>
+                        </div>
                     )}
-                    {isLoading ? <LoaderCircle className="mx-auto h-6 w-6 animate-spin" /> : columnIdeas
-                        .map((idea) => (
+                    {isLoading ? (
+                        <div className="flex items-center justify-center py-12">
+                            <LoaderCircle className="h-6 w-6 animate-spin text-[#0c6b53]" />
+                        </div>
+                    ) : columnIdeas.length === 0 ? (
+                        <div className="flex h-28 items-center justify-center rounded-xl border border-dashed border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 px-4 text-center text-xs text-slate-400 dark:text-slate-500">
+                            Drop an idea here
+                        </div>
+                    ) : (
+                        columnIdeas.map((idea) => (
                             <IdeaCard
                                 key={idea.id}
                                 idea={idea}
@@ -366,51 +436,79 @@ export function OrganizeIdeasView() {
                                 onArchive={handleArchive}
                                 onMoveCard={moveCard}
                             />
-                        ))}
-                </CardContent>
-            </Card>
+                        ))
+                    )}
+                </div>
+            </section>
         );
     };
 
     return (
         <>
-            <div className="p-4 sm:p-6 flex flex-col h-full items-center">
-                <header className="relative text-center mb-6 w-full max-w-6xl">
-                    <div className="flex items-center justify-center gap-2">
-                        <OgeemoIcon name="idea-board" className="h-9 w-9" />
-                        <h1 className="text-3xl font-bold font-headline text-primary">
-                            Organize Ideas
-                        </h1>
-                        <Button variant="ghost" size="icon" onClick={() => setIsInstructionsOpen(true)}>
-                            <Info className="h-5 w-5 text-muted-foreground" />
-                        </Button>
-                         <Button asChild variant="outline" size="sm">
-                            <Link href="/idea-board">
-                                <ArrowLeft className="mr-2 h-4 w-4"/> Back to Idea Board
-                            </Link>
-                        </Button>
-                    </div>
-                    <p className="text-muted-foreground max-w-2xl mx-auto">
-                        Drag and drop your ideas into "Yes", "No", or "Maybe" columns.
-                    </p>
-                    <div className="mt-4">
-                        <Button onClick={() => setShowNewIdeaCard(true)}>
-                            <Plus className="mr-2 h-4 w-4"/> Record New Idea
-                        </Button>
-                    </div>
-                     <div className="absolute top-0 right-0">
-                        <Button asChild variant="ghost" size="icon">
-                            <Link href="/action-manager" aria-label="Close">
-                                <X className="h-5 w-5" />
-                            </Link>
-                        </Button>
-                    </div>
-                </header>
+            <div className="mx-auto flex min-h-full w-full max-w-[1280px] flex-col space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+                <div className="space-y-3 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs sm:text-[13px] font-medium">
+                        <Link href="/projects" className="text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80">
+                            Projects
+                        </Link>
+                        <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                        <Link href="/idea-board" className="text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80">
+                            Idea Board
+                        </Link>
+                        <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                        <span className="text-slate-500 dark:text-slate-400">Organize Ideas</span>
+                    </nav>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl mt-6">
+                    <header className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex min-w-0 items-center gap-4">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                                <OgeemoIcon name="idea-board" framed={false} className="h-10 w-10" />
+                            </div>
+                            <div className="min-w-0">
+                                <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight leading-tight text-slate-900 dark:text-slate-100">
+                                    Organize Ideas
+                                </h1>
+                                <p className="mt-0.5 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                                    Drag and drop ideas into Yes, Maybe, or No before converting them into projects.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <Button
+                                asChild
+                                variant="outline"
+                                className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-[#0c6b53] dark:text-emerald-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 whitespace-nowrap"
+                            >
+                                <Link href="/idea-board">Idea List</Link>
+                            </Button>
+
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => setIsInstructionsOpen(true)}
+                                aria-label="How to organize ideas"
+                                className="h-10 w-10 rounded-xl text-slate-500 hover:bg-emerald-50/70 hover:text-[#0c6b53] dark:hover:bg-emerald-950/30"
+                            >
+                                <Info className="h-4.5 w-4.5" />
+                            </Button>
+
+                            <Button
+                                type="button"
+                                onClick={() => setShowNewIdeaCard(true)}
+                                className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 text-sm font-semibold shadow-xs whitespace-nowrap"
+                            >
+                                <Plus className="mr-1.5 h-4 w-4" /> Record New Idea
+                            </Button>
+                        </div>
+                    </header>
+                </div>
+
+                <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-3">
                     {renderColumn('Yes')}
-                    {renderColumn('No')}
                     {renderColumn('Maybe')}
+                    {renderColumn('No')}
                 </div>
             </div>
             <EditIdeaDialog 

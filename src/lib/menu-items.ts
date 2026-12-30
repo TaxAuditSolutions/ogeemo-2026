@@ -13,11 +13,10 @@ export interface MenuItem {
 }
 
 const combinedMenuItems: MenuItem[] = [
-  { href: "/action-manager", label: "My Action Chips", icon: OGEEMO_ICONS['my-menu'], keywords: ["my menu", "chips", "shortcuts", "action manager"] },
+  { href: "/action-manager/manage", label: "My Action Chips", icon: OGEEMO_ICONS['my-menu'], keywords: ["action chip library", "my menu", "manage my menu", "manage shortcuts", "chips", "shortcuts", "action manager", "customize"] },
   { href: "/knowledge-base", label: "Knowledge Base", icon: OGEEMO_ICONS['knowledge-base'] },
   { href: "/learn", label: "Learn Ogeemo", icon: OGEEMO_ICONS['learn-ogeemo'] },
   { href: "/event-manager", label: "Activity Manager", icon: OGEEMO_ICONS['activity-manager'] },
-  { href: "/action-manager/manage", label: "Action Chip Library", icon: OGEEMO_ICONS['manage-my-menu'], keywords: ["manage my menu", "manage shortcuts", "chips", "customize"] },
   { href: "/", label: "Ogeemo Web", icon: OGEEMO_ICONS['ogeemo-web'] },
   { href: "/hr-manager", label: "HR Hub", icon: OGEEMO_ICONS['hr-hub'] },
   { href: "/crm/plan", label: "CRM Hub", icon: OGEEMO_ICONS['crm-hub'] },
@@ -87,7 +86,7 @@ export const CORE_WORKFLOW_DESTINATIONS = [
  */
 export const WORKSPACE_GROUP_ITEMS = [
     ...CORE_WORKFLOW_DESTINATIONS,
-    '/action-manager',
+    '/action-manager/manage',
     '/knowledge-base',
     '/learn',
     '/to-do',

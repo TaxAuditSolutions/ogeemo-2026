@@ -1,7 +1,7 @@
 {
   "about": "Navigation truth for the Co-Pilot. Generated from src/lib/menu-items.ts (allMenuItems + groupedMenuItems) - route and label are authoritative. Enforced by tests/knowledge-base.test.ts; update in the same commit as menu changes.",
   "modules": [
-    {"route": "/action-manager", "label": "My Action Chips", "group": "Workspace", "capability": "personal Action Chips command board"},
+    {"route": "/action-manager/manage", "label": "My Action Chips", "group": "Workspace", "capability": "Action Chip Library: view, sort, create, and arrange My Action Chips side by side (Save changes required)"},
     {"route": "/knowledge-base", "label": "Knowledge Base", "group": "Workspace", "capability": "read-only assistant; selectively retrieves source-backed product instructions and cites sources; no account changes"},
     {"route": "/learn", "label": "Learn Ogeemo", "group": "Workspace", "capability": "new-user overview, practical quick-start path, guided lessons and tool guides; also available as a default shortcut"},
     {"route": "/event-manager", "label": "Activity Manager", "group": "Workspace", "capability": "default landing: timers, sessions, and billable work"},
@@ -30,7 +30,6 @@
     {"route": "/reports/time-log", "label": "Employee Time Log Report", "group": "Reports", "capability": "chronological employee time ledger with hours, billable totals; click an employee to drill down"},
     {"route": "/reports/client-time-log", "label": "Client Time Log Report", "group": "Reports", "capability": "time expenditure segmented by client"},
     {"route": "/reports/search", "label": "Advanced Search", "group": "Reports", "capability": "cross-record search"},
-    {"route": "/action-manager/manage", "label": "Action Chip Library", "group": null, "capability": "choose, create, and arrange My Action Chips in a side-by-side workspace (Save changes required)"},
     {"route": "/settings", "label": "Settings", "group": null, "capability": "profile, preferences, sidebar layout, My Action Chips access"},
     {"route": "/image-manager", "label": "Image Manager", "group": "Administration", "capability": "site image library"},
     {"route": "/backup", "label": "Backups", "group": "Administration", "capability": "backup management"},

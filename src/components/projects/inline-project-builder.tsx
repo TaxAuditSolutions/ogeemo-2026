@@ -459,7 +459,7 @@ export function InlineProjectBuilder({
                 <button
                   type="button"
                   onClick={() => setIsManageTemplatesOpen(true)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline whitespace-nowrap"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0c6b53] dark:text-emerald-400 hover:underline whitespace-nowrap"
                 >
                   <Settings2 className="h-3 w-3" />
                   Manage templates{templates.length > 0 ? ` (${templates.length})` : ''}
@@ -802,17 +802,17 @@ export function InlineProjectBuilder({
               variant="outline"
               onClick={onCancel}
               disabled={isSaving}
-              className="h-10 rounded-lg border-slate-200/90 dark:border-slate-700 px-5 text-sm font-medium whitespace-nowrap"
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 px-5 text-sm font-medium whitespace-nowrap"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isSaving}
-              className="h-10 rounded-lg px-6 text-sm font-medium whitespace-nowrap"
+              className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-6 text-sm font-semibold shadow-xs whitespace-nowrap"
             >
               {isSaving && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
-              {projectToEditId ? 'Save changes' : 'Create project'}
+              {projectToEditId ? 'Save changes' : 'Create a Project'}
             </Button>
           </div>
         </div>

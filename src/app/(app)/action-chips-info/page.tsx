@@ -34,7 +34,7 @@ export default function ActionChipsInfoPage() {
         </p>
         <div className="absolute top-0 right-0">
             <Button asChild variant="ghost" size="icon">
-                <Link href="/action-manager">
+                <Link href="/action-manager/manage">
                     <X className="h-5 w-5" />
                     <span className="sr-only">Close</span>
                 </Link>

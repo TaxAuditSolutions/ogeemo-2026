@@ -58,7 +58,6 @@ const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
     { label: 'Calendar', icon: OGEEMO_ICONS['calendar'], href: '/calendar' },
     { label: 'Time Logs', icon: OGEEMO_ICONS['employee-time-log-report'], href: '/reports/time-log' },
     { label: 'Employees', icon: OGEEMO_ICONS['employees'], href: '/workers' },
-    { label: 'My Action Chips', icon: OGEEMO_ICONS['my-menu'], href: '/action-manager' },
     { label: 'Ogeemo Community', icon: OGEEMO_ICONS['ogeemo-community'], href: '/feedback' },
     { label: 'Learn Ogeemo', icon: OGEEMO_ICONS['learn-ogeemo'], href: '/learn' },
 ];

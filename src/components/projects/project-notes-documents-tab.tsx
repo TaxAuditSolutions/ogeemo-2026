@@ -362,7 +362,7 @@ export function ProjectNotesDocumentsTab({
         {/* Left Card: Project notes */}
         <section
           aria-label="Project notes"
-          className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-5"
+          className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-5"
         >
           {/* Card Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
@@ -384,7 +384,7 @@ export function ProjectNotesDocumentsTab({
                 setSelectedNote(null);
                 setIsNoteDrawerOpen(true);
               }}
-              className="h-9 rounded-lg border-slate-200 dark:border-slate-700 px-3 text-xs font-semibold text-primary hover:border-primary/40 hover:bg-emerald-50/70 hover:text-primary dark:hover:bg-emerald-950/30 whitespace-nowrap shrink-0"
+              className="h-9 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#095542] dark:hover:bg-emerald-950/30 whitespace-nowrap shrink-0"
             >
               <Plus className="mr-1 h-3.5 w-3.5" />
               Add file note
@@ -413,7 +413,7 @@ export function ProjectNotesDocumentsTab({
                   size="sm"
                   className={cn(
                     'h-9 rounded-lg border-slate-200/90 dark:border-slate-700 px-3 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap shrink-0',
-                    activeNoteFilterCount > 0 && 'border-primary/50 bg-emerald-50/60 text-primary dark:bg-emerald-950/30',
+                    activeNoteFilterCount > 0 && 'border-[#0c6b53]/50 bg-emerald-50/60 text-[#0c6b53] dark:bg-emerald-950/30 dark:text-emerald-300',
                   )}
                 >
                   <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />
@@ -550,30 +550,24 @@ export function ProjectNotesDocumentsTab({
                             setSelectedNote(note);
                             setIsNoteDrawerOpen(true);
                           }}
-                          className="group flex w-full items-start justify-between gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/25"
+                          className="group flex w-full items-start justify-between gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/25"
                         >
-                          <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                            <span
-                              aria-hidden="true"
-                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-[13.5px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
-                                {note.title}
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[13.5px] font-semibold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
+                              {note.title}
+                            </p>
+                            {summary && (
+                              <p className="mt-0.5 line-clamp-1 text-xs text-slate-600 dark:text-slate-400">
+                                {summary}
                               </p>
-                              {summary && (
-                                <p className="mt-0.5 line-clamp-1 text-xs text-slate-600 dark:text-slate-400">
-                                  {summary}
-                                </p>
-                              )}
-                              <p className="mt-1 text-[11.5px] text-slate-400 dark:text-slate-500 tabular-nums">
-                                {authorShort}
-                                <span aria-hidden="true"> · </span>
-                                {format(noteDate, 'h:mm a')}
-                              </p>
-                            </div>
+                            )}
+                            <p className="mt-1 text-[11.5px] text-slate-400 dark:text-slate-500 tabular-nums">
+                              {authorShort}
+                              <span aria-hidden="true"> · </span>
+                              {format(noteDate, 'h:mm a')}
+                            </p>
                           </div>
-                          <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-primary/75 transition-transform duration-150 group-hover:translate-x-0.5" />
+                          <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0c6b53] dark:text-slate-600 dark:group-hover:text-emerald-300" />
                         </button>
                       );
                     })}
@@ -589,7 +583,7 @@ export function ProjectNotesDocumentsTab({
               <button
                 type="button"
                 onClick={() => setShowAllNotes((prev) => !prev)}
-                className="flex w-full items-center justify-between text-xs font-semibold text-primary transition-opacity hover:opacity-80"
+                className="flex w-full items-center justify-between text-xs font-semibold text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
               >
                 <span className="tabular-nums">
                   {showAllNotes && filteredNotes.length > PREVIEW_NOTES_LIMIT
@@ -610,7 +604,7 @@ export function ProjectNotesDocumentsTab({
         {/* Right Card: Project documents */}
         <section
           aria-label="Project documents"
-          className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 lg:col-span-7"
+          className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)] lg:col-span-7"
         >
           {/* Card Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
@@ -628,7 +622,7 @@ export function ProjectNotesDocumentsTab({
               type="button"
               size="sm"
               onClick={() => setIsUploadDialogOpen(true)}
-              className="h-9 rounded-lg px-4 text-xs font-semibold whitespace-nowrap shrink-0"
+              className="h-9 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 text-xs font-semibold shadow-xs whitespace-nowrap shrink-0"
             >
               <Upload className="mr-1.5 h-3.5 w-3.5" />
               Upload document
@@ -691,7 +685,7 @@ export function ProjectNotesDocumentsTab({
                   className={cn(
                     'h-9 rounded-lg border-slate-200/90 dark:border-slate-700 px-3 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap shrink-0',
                     activeDocMoreFilterCount > 0 &&
-                      'border-primary/50 bg-emerald-50/60 text-primary dark:bg-emerald-950/30',
+                      'border-[#0c6b53]/50 bg-emerald-50/60 text-[#0c6b53] dark:bg-emerald-950/30 dark:text-emerald-300',
                   )}
                 >
                   <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />
@@ -763,17 +757,17 @@ export function ProjectNotesDocumentsTab({
           <div className="overflow-x-auto">
             <Table className="min-w-[540px]">
               <TableHeader>
-                <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-[#f4f7f5] dark:bg-slate-800/60 hover:bg-[#f4f7f5] dark:hover:bg-slate-800/60">
-                  <TableHead className="h-10 pl-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-slate-800/60 hover:bg-[#eef5f2] dark:hover:bg-slate-800/60">
+                  <TableHead className="h-10 pl-5 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                     Document
                   </TableHead>
-                  <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="h-10 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                     Source
                   </TableHead>
-                  <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="h-10 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                     Date
                   </TableHead>
-                  <TableHead className="h-10 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="h-10 text-xs font-semibold text-[#23433a] dark:text-slate-200">
                     Version
                   </TableHead>
                   <TableHead className="h-10 w-10 pr-4">
@@ -810,6 +804,7 @@ export function ProjectNotesDocumentsTab({
                             type="button"
                             variant="outline"
                             size="sm"
+                            className="rounded-xl"
                             onClick={() => {
                               setDocSearch('');
                               setDocCategoryFilter('all');
@@ -821,7 +816,12 @@ export function ProjectNotesDocumentsTab({
                             Clear filters
                           </Button>
                         ) : (
-                          <Button type="button" size="sm" onClick={() => setIsUploadDialogOpen(true)}>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => setIsUploadDialogOpen(true)}
+                            className="h-9 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 text-xs font-semibold shadow-xs"
+                          >
                             <Upload className="mr-1.5 h-3.5 w-3.5" />
                             Upload first document
                           </Button>
@@ -838,13 +838,13 @@ export function ProjectNotesDocumentsTab({
                       <TableRow
                         key={docRow.id}
                         onClick={() => setSelectedDocId(docRow.id)}
-                        className="group cursor-pointer border-b border-slate-100 dark:border-slate-800/80 transition-colors duration-150 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                        className="group cursor-pointer border-b border-slate-100 dark:border-slate-800/80 transition-colors duration-150 hover:bg-emerald-50/35 dark:hover:bg-emerald-950/20"
                       >
                         <TableCell className="py-3 pl-5">
                           <div className="flex items-center gap-3 min-w-0">
                             <FileTypeBadgeIcon badge={docRow.fileBadge} />
                             <div className="min-w-0">
-                              <p className="truncate text-[14px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                              <p className="truncate text-[14px] font-semibold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-[#0c6b53] dark:group-hover:text-emerald-300 transition-colors">
                                 {docRow.title}
                               </p>
                               <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
@@ -858,7 +858,7 @@ export function ProjectNotesDocumentsTab({
                           <span
                             className={cn(
                               isGenerated
-                                ? 'font-semibold text-primary'
+                                ? 'font-semibold text-[#0c6b53] dark:text-emerald-400'
                                 : 'font-normal text-slate-600 dark:text-slate-400',
                             )}
                           >
@@ -875,7 +875,7 @@ export function ProjectNotesDocumentsTab({
                         </TableCell>
 
                         <TableCell className="py-3 pr-4 text-right">
-                          <ChevronRight className="inline-block h-4 w-4 text-primary/75 transition-transform duration-150 group-hover:translate-x-0.5" />
+                          <ChevronRight className="inline-block h-4 w-4 text-slate-300 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0c6b53] dark:text-slate-600 dark:group-hover:text-emerald-300" />
                         </TableCell>
                       </TableRow>
                     );
@@ -891,7 +891,7 @@ export function ProjectNotesDocumentsTab({
               <button
                 type="button"
                 onClick={() => setShowAllDocs((prev) => !prev)}
-                className="text-xs font-semibold text-primary transition-opacity hover:opacity-80 tabular-nums"
+                className="text-xs font-semibold text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80 tabular-nums"
               >
                 {showAllDocs && filteredDocuments.length > PREVIEW_DOCS_LIMIT
                   ? 'Show recent documents'

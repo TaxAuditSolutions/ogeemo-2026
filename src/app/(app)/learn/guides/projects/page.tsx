@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Card, CardContent } from '@/components/ui/card';
+import { ArrowLeft, ChevronRight, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SectionHeader } from '@/components/layout/section-header';
 import { OgeemoIcon, type OgeemoIconName } from '@/components/icons/ogeemo-icons';
 import {
   Accordion,
@@ -57,38 +56,79 @@ const WORKSPACE_SECTIONS: ReadonlyArray<{
 
 export default function ProjectInstructionsPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
-      <SectionHeader
-        parent={{ label: 'Projects', href: '/projects' }}
-        title="How to Use Project Management"
-        description="Everything for a project lives inside one unified Project Workspace."
-      />
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="space-y-3">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-medium">
+          <Link href="/projects" className="text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80">
+            Projects
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+          <span className="text-slate-500 dark:text-slate-400">How to Use Project Management</span>
+        </nav>
+
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <OgeemoIcon name="projects" framed={false} className="h-10 w-10" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
+                How to Use Project Management
+              </h1>
+              <p className="mt-0.5 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                Everything for a project lives inside one unified Project Workspace
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#095542] whitespace-nowrap"
+            >
+              <Link href="/projects">
+                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+                Back to Projects
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="sm"
+              className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 text-xs font-semibold shadow-xs whitespace-nowrap"
+            >
+              <Link href="/projects/create">
+                <Plus className="mr-1.5 h-4 w-4" />
+                Create a Project
+              </Link>
+            </Button>
+          </div>
+        </header>
+      </div>
 
       {/* Unified Project Workspace Map */}
-      <Card className="overflow-hidden border-slate-200/85 dark:border-slate-800">
-        <div className="flex items-center gap-3 bg-primary px-5 py-4 text-primary-foreground">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-xs">
-            <OgeemoIcon name="projects" framed={false} className="h-7 w-7" />
-          </div>
+      <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-slate-800/60 px-5 py-3.5">
           <div>
-            <h2 className="text-lg font-bold tracking-tight">Project Workspace</h2>
-            <p className="text-xs text-primary-foreground/85">
+            <h2 className="text-sm font-bold text-[#23433a] dark:text-slate-100">Project Workspace</h2>
+            <p className="mt-0.5 text-xs text-[#23433a]/80 dark:text-slate-300">
               Open any project from Projects to access all six connected areas in one place.
             </p>
           </div>
         </div>
-        <CardContent className="p-5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="p-5 sm:p-6">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             {WORKSPACE_SECTIONS.map((section) => (
               <div
                 key={section.title}
-                className="flex items-start gap-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-3.5"
+                className="flex items-start gap-3.5 rounded-xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 transition-colors hover:border-[#0c6b53]/35 hover:bg-emerald-50/25 dark:hover:bg-emerald-950/15"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 p-1">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <OgeemoIcon name={section.icon} framed={false} className="h-7 w-7" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     {section.title}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
@@ -98,34 +138,37 @@ export default function ProjectInstructionsPage() {
               </div>
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* Supporting Workflows Accordion */}
-      <Card className="border-slate-200/85 dark:border-slate-800">
-        <CardContent className="p-6">
+      <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-slate-800/60 px-5 py-3.5">
+          <h2 className="text-sm font-bold text-[#23433a] dark:text-slate-100">Key Workflows</h2>
+        </div>
+        <div className="p-5 sm:p-6">
           <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
             <AccordionItem value="item-1">
               <AccordionTrigger>
                 <div className="flex items-center gap-3">
                   <OgeemoIcon name="projects" framed={false} className="h-5 w-5 shrink-0" />
-                  <span className="font-semibold">Projects Landing Page &amp; Views</span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">Projects Landing Page &amp; Views</span>
                 </div>
               </AccordionTrigger>
               <AccordionContent>
                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
                   <p>
-                    The <Link href="/projects">Projects</Link> page is your master register of every project across your workspace.
+                    The <Link href="/projects" className="text-[#0c6b53] dark:text-emerald-400 font-medium">Projects</Link> page is your master hub for creating projects, browsing recent work, and jumping into every view.
                   </p>
                   <ul>
                     <li>
-                      <strong>Filter &amp; Search:</strong> Quickly narrow the list by search text, open vs. completed status, customer, or project lead.
+                      <strong>Projects List:</strong> Search, filter, and sort projects by status, customer, or project lead.
                     </li>
                     <li>
-                      <strong>Create Projects &amp; Templates:</strong> Click <strong>+ New project</strong> to start from a blank project or reuse a saved project template.
+                      <strong>Create Projects &amp; Templates:</strong> Click <strong>Create a Project</strong> to start from scratch or reuse a saved project template.
                     </li>
                     <li>
-                      <strong>Switch Views:</strong> Use the top switcher to jump to the <Link href="/project-status">Board</Link> view (drag projects between Planning, Active, On Hold, and Completed) or the <Link href="/idea-board">Ideas</Link> board.
+                      <strong>Switch Views:</strong> Use the top switcher to open the <Link href="/project-status" className="text-[#0c6b53] dark:text-emerald-400 font-medium">Board</Link> view (drag projects between Planning, Active, On Hold, and Completed) or the <Link href="/idea-board" className="text-[#0c6b53] dark:text-emerald-400 font-medium">Ideas</Link> board.
                     </li>
                   </ul>
                 </div>
@@ -136,13 +179,13 @@ export default function ProjectInstructionsPage() {
               <AccordionTrigger>
                 <div className="flex items-center gap-3">
                   <OgeemoIcon name="to-do-list" framed={false} className="h-5 w-5 shrink-0" />
-                  <span className="font-semibold">Standalone Tasks (Inbox)</span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">Standalone Tasks (Inbox)</span>
                 </div>
               </AccordionTrigger>
               <AccordionContent>
                 <div className="prose prose-sm dark:prose-invert max-w-none pl-8">
                   <p>
-                    The <Link href="/to-do">Tasks</Link> screen serves as your universal hub for all tasks—including quick, unassigned items not linked to a specific project yet. You can assign any task to a project whenever you are ready.
+                    The <Link href="/to-do" className="text-[#0c6b53] dark:text-emerald-400 font-medium">Tasks</Link> screen serves as your universal hub for all tasks—including quick, unassigned items not linked to a specific project yet. You can assign any task to a project whenever you are ready.
                   </p>
                   <p>
                     To remove a task, drag its card onto the <strong>Trash</strong> bin above the columns, or choose <strong>Move to Trash</strong> from the card&apos;s menu. A message offers <strong>Undo</strong> right away. Click the bin to open the trash, where you can <strong>Restore</strong> an item, delete one for good, or <strong>Empty trash</strong>. A task that is on an invoice or quote, or has recorded time, cannot be trashed; archive it instead.
@@ -152,16 +195,26 @@ export default function ProjectInstructionsPage() {
             </AccordionItem>
           </Accordion>
 
-          <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200/80 dark:border-slate-800 pt-5">
-            <Button asChild variant="outline">
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 dark:border-slate-800 pt-5">
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-[#0c6b53] dark:text-emerald-300 hover:border-[#0c6b53]/40 hover:bg-emerald-50/70 hover:text-[#095542]"
+            >
               <Link href="/projects">Open Projects</Link>
             </Button>
-            <Button asChild>
-              <Link href="/projects/create">+ New project</Link>
+            <Button
+              asChild
+              className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-5 text-sm font-semibold shadow-xs"
+            >
+              <Link href="/projects/create">
+                <Plus className="mr-1.5 h-4 w-4" />
+                Create a Project
+              </Link>
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

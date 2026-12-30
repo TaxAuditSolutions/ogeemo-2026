@@ -1,0 +1,534 @@
+100%  
+100%        New File                2882        table.tsx
+100%        New File                1952        tabs.tsx
+            New File                 732        textarea.100%  
+100%        New File                4973        toast.tsx
+            New File                 821        toaster.t100%  
+            New File                2187        tooltip.t100%  
+          New Dir          1    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\components\welcome\
+            New File               13934        current-w100%  nel.tsx
+          New Dir          6    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\context\
+            New File               13469        auth-cont100%  x
+            New File                9460        hytexerci100%  text.tsx
+            New File                1621        loading-c100%  .tsx
+            New File               20354        ogeemo-co100%  context.tsx
+            New File                5325        ogeemo-co100%  sidebar-context.tsx
+            New File                1274        sidebar-v100%  ntext.tsx
+          New Dir         11    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\core\
+            New File              134562        accountin100%  ice.ts
+            New File                6590        document-100%  ing.ts
+            New File               17015        email-ser100%  s
+            New File               22148        file-mana100%  lders.ts
+            New File               18940        file-serv100%  
+            New File                4356        firebase-100%  ts
+            New File                4581        ideas-ser100%  s
+            New File                5008        organizat100%  rvice.ts
+100%        New File                1975        rbac.ts
+            New File                1450        system-se100%  ts
+            New File               11755        user-prof100%  rvice.ts
+          New Dir         13    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\data\
+            New File                3402        accountin100%  -items.ts
+            New File                  63        accountin100%  
+            New File                 133        actions.t100%  
+            New File                  34        blog-post100%  
+            New File                1673        contacts.100%  
+            New File                2532        cra-indus100%  des.ts
+100%        New File                  31        emails.ts
+100%        New File                1595        files.ts
+            New File                 461        hr-menu-i100%  s
+            New File                  32        payroll.t100%  
+            New File                5539        standard-100%  e-categories.ts
+100%        New File                 111        tasks.ts
+            New File                 164        unit-of-m100%  .ts
+          New Dir          0    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\docs\
+          New Dir          0    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\docs\future-development\
+          New Dir          3    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\firebase\
+            New File                 635        error-emi100%  s
+100%        New File                 803        errors.ts
+100%        New File                1473        index.ts
+          New Dir          0    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\functions\
+          New Dir          0    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\functions\lib\
+          New Dir          0    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\functions\src\
+          New Dir         12    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\hooks\
+            New File               13125        use-activ100%  rm.ts
+            New File                4622        use-activ100%  ference-data.ts
+            New File                6906        use-conta100%  ake.ts
+            New File                 584        use-mobil100%  
+            New File                2007        use-payro100%  tory.ts
+            New File                1828        use-payro100%  tings.ts
+            New File                3786        use-react100%  int.ts
+            New File                2248        use-site-100%  .ts
+            New File                4594        use-speec100%  ext.ts
+            New File                4142        use-toast100%  
+            New File                4423        use-unsav100%  nges.ts
+            New File                6467        use-user-100%  ences.ts
+          New Dir        155    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\lib\
+            New File                5846        access-ru100%  
+            New File                8346        accountin100%  options.ts
+            New File               13344        accountin100%  space-nav.ts
+            New File                4701        action-li100%  
+            New File                5930        activity-100%  r-options.ts
+            New File                2841        activity-100%  .ts
+            New File                6848        activity-100%  shortcuts.ts
+            New File                5299        ai-appoin100%  ts
+            New File                7104        ai-calend100%  
+            New File                6360        ai-confir100%  
+            New File                3651        ai-contac100%  te-types.ts
+            New File                5382        ai-contac100%  te.ts
+            New File                4508        ai-contac100%  
+            New File                6112        ai-event-100%  .ts
+            New File                1343        ai-fallba100%  e.ts
+            New File                4368        ai-input.100%  
+            New File                5336        ai-invoic100%  
+            New File                1207        ai-limits100%  
+            New File                1167        ai-menu-a100%  ts
+            New File                6455        ai-open-r100%  ts
+            New File                3172        ai-pendin100%  .ts
+            New File                2610        ai-projec100%  
+            New File                5522        ai-quotes100%  
+            New File                2908        ai-range.100%  
+            New File                1446        ai-rate-l100%  s
+            New File                4871        ai-runtim100%  
+            New File                3420        ai-task.t100%  
+            New File                7035        ai-time-s100%  .ts
+            New File                4492        ai-time.t100%  
+            New File                3909        ai-tool-r100%  s
+            New File                4650        ai-topic-100%  ts
+            New File                9705        backup-ut100%  
+            New File                3486        balance-s100%  nputs.ts
+            New File                4045        bank-cell100%  
+            New File                3345        bank-csv.100%  
+            New File                4536        bank-reco100%  ts
+            New File                2635        bank-stat100%  rows.ts
+            New File                5615        billing-e100%  lity.ts
+            New File                2766        branding-100%  ts
+            New File                3509        calendar-100%  entry.ts
+            New File                2810        capabilit100%  ms.ts
+            New File                6509        cash-bala100%  
+100%        New File                5270        cca.ts
+            New File               35798        command-p100%  or.ts
+100%        New File                1275        config.ts
+            New File                 961        constants100%  
+            New File                4007        contact-c100%  s
+            New File                5612        contact-f100%  rules.ts
+            New File                3865        contact-f100%  .ts
+            New File               13741        contact-i100%  ts
+            New File                1002        contact-k100%  s.ts
+            New File                4481        contact-l100%  s
+            New File                5705        contact-m100%  s
+            New File                1843        contact-s100%  ts
+            New File                1970        contact-u100%  ts
+            New File                4686        copilot-d100%  h.ts
+            New File               11353        copilot-r100%  .ts
+            New File                1209        copilot-s100%  -state.ts
+            New File                1634        copilot-w100%  w-events.ts
+            New File                5094        data-clea100%  entity.ts
+            New File                2910        data-clea100%  scoped.ts
+            New File                3249        data-clea100%  
+            New File                 990        date-inpu100%  
+            New File                1912        dictation100%  t.ts
+            New File                2996        document-100%  -delete.ts
+            New File                4055        document-100%  -rules.ts
+            New File                4743        document-100%  -system.ts
+            New File                7116        document-100%  .ts
+            New File                2780        document-100%  .ts
+            New File                2123        drive-lin100%  
+            New File                2889        duration-100%  .ts
+            New File                2632        field-app100%  ons.ts
+            New File                1681        field-ope100%  s-options.ts
+100%        New File                 419        fonts.ts
+            New File               16176        generated100%  ents.ts
+            New File                4587        google-ap100%  s.ts
+            New File                2108        google-ap100%  
+            New File               14328        google-dr100%  i.ts
+            New File                7199        helcim-on100%  ng.ts
+            New File                1888        helcim-we100%  ts
+            New File                5978        income-st100%  t.ts
+            New File                3366        inventory100%  form.ts
+            New File                6382        inventory100%  ts
+            New File                2546        inventory100%  .ts
+            New File                2479        invoice-h100%  .ts
+            New File                4599        invoice-s100%  ts
+            New File                2573        launch-of100%  
+            New File                2263        ledger-da100%  
+            New File                 689        ledger-po100%  ts
+            New File                2753        ledger-to100%  s
+            New File                4917        loan-paym100%  s
+100%        New File                6159        loans.ts
+            New File                1249        menu-filt100%  
+            New File                5441        menu-item100%  
+            New File                4214        next-free100%  ts
+            New File                2586        non-emplo100%  rkers.ts
+            New File                3454        orphan-co100%  .ts
+            New File                 905        password-100%  .ts
+            New File                4110        payables.100%  
+            New File                2512        payment-t100%  
+            New File                1865        payroll-d100%  ons.ts
+            New File                4880        payroll-h100%  .ts
+            New File                3018        payroll-p100%  
+            New File                4473        payroll-p100%  .ts
+            New File                1927        payroll-r100%  ts
+            New File                2825        payroll-s100%  s.ts
+            New File                3660        payroll-s100%  
+            New File                1884        plaid-ins100%  ons.ts
+            New File                2183        print-clo100%  
+            New File                2552        progressi100%  closure.ts
+            New File                6935        project-p100%  ts
+            New File                3688        project-u100%  
+            New File                2659        receipt-a100%  -utils.ts
+            New File                 841        receipt-d100%  t-number.ts
+            New File                2561        receipt-f100%  ils.ts
+            New File                3000        receipt-h100%  .ts
+            New File                1477        receipt-o100%  lds.ts
+            New File                8113        receipt-o100%  ions.ts
+            New File                5677        receipt-o100%  es.ts
+            New File                7169        receipt-o100%  tings.ts
+            New File                3012        receipt-o100%  
+            New File                4651        receipt-p100%  .ts
+            New File                2480        receipt-q100%  tils.ts
+            New File                3931        receipt-r100%  keeping.ts
+            New File                5613        receipt-r100%  checks.ts
+            New File                3631        receipt-r100%  types.ts
+            New File                1614        receipt-s100%  auth.ts
+            New File                2093        receipt-s100%  storage.ts
+            New File                2295        receipt-s100%  s-log.ts
+            New File                2060        receipt-s100%  -utils.ts
+            New File                5390        receipt-t100%  
+            New File                3119        recent-pr100%  .ts
+            New File                2302        reconcile100%  nt.ts
+            New File                4458        schedule-100%  ts
+            New File                4516        screen-ac100%  s
+            New File                1029        self-cont100%  
+            New File                2117        server-se100%  ts
+            New File                4990        service-i100%  s
+            New File                3173        session-r100%  s
+            New File                4890        task-arch100%  
+            New File                3987        task-link100%  
+            New File                5148        task-rest100%  
+            New File                4952        task-tras100%  
+            New File                2037        time-entr100%  .ts
+            New File                7669        time-entr100%  .ts
+            New File                7576        timer-sta100%  
+            New File                 510        transcrip100%  
+100%        New File                1864        utils.ts
+            New File                4545        work-orde100%  ts.ts
+            New File                1740        work-orde100%  
+            New File                 532        worker-li100%  
+            New File                 554        workflow-100%  s
+            New File                8887        workflow-100%  tes.ts
+            New File                1476        workspace100%  low.ts
+            New File                1235        write-pay100%  s
+          New Dir          4    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\lib\audit\
+            New File                5937        benford.t100%  
+            New File                3201        companion100%  s.ts
+            New File                4665        dataset.t100%  
+100%        New File                1147        types.ts
+          New Dir         35    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\services\
+            New File                4806        archive-s100%  .ts
+            New File                4007        audit-ser100%  s
+            New File                4095        backup-se100%  ts
+            New File                5366        blog-serv100%  
+            New File                4183        branding-100%  e.ts
+            New File                9012        chat-hist100%  rvice.ts
+            New File               15247        community100%  ce.ts
+            New File               16331        contact-f100%  service.ts
+            New File               21307        contact-s100%  .ts
+            New File                4893        crm-actio100%  ice.ts
+            New File                2347        dialog-se100%  -service.ts
+            New File                1287        feedback-100%  e.ts
+            New File                1511        folder-te100%  vice.ts
+            New File                6900        google-se100%  ts
+            New File                2268        hytexerci100%  vice.ts
+            New File                4518        industry-100%  e.ts
+            New File                2351        inquiry-s100%  .ts
+            New File               11770        inventory100%  ce.ts
+            New File                   0        lead-service.ts
+            New File                3706        leave-ser100%  s
+            New File                4132        meetings-100%  e.ts
+            New File                9317        mentor-ra100%  ervice.ts
+            New File                1799        mentor-se100%  ts
+            New File               22579        payroll-s100%  .ts
+            New File                1418        payroll-s100%  s-service.ts
+            New File               45291        project-s100%  .ts
+            New File                2210        receipt-o100%  tings-service.ts
+            New File               21305        receipt-s100%  -service.ts
+            New File                2645        restore-s100%  .ts
+            New File                2574        supplier-100%  e.ts
+            New File                6784        timelog-s100%  .ts
+            New File                6582        todo-serv100%  
+            New File                5620        trash-ser100%  s
+            New File                6921        user-note100%  ice.ts
+            New File                1960        workflow-100%  e.ts
+          New Dir          4    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\src\types\
+            New File                4059        calendar-100%  ts
+            New File                  35        calendar.100%  
+100%        New File                 846        google.ts
+            New File                 489        meetings.100%  
+          New Dir        189    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\tests\
+            New File                5799        access-ru100%  st.ts
+            New File                5341        accountin100%  test.ts
+            New File                4164        action-li100%  st.ts
+            New File                1340        activity-100%  ields.test.ts
+            New File                5457        activity-100%  r-options.test.ts
+            New File                3646        activity-100%  .test.ts
+            New File                3517        agent-cal100%  conflicts.test.ts
+            New File                4613        agent-cal100%  read.test.ts
+            New File                4547        agent-cal100%  tool.test.ts
+            New File                4700        agent-con100%  pdate-gate.test.ts
+            New File                2710        agent-con100%  pdate-pending.test.ts
+            New File                5638        agent-con100%  pdate-rules.test.ts
+            New File                3294        agent-eve100%  ess.test.ts
+            New File                4322        agent-eve100%  e.test.ts
+            New File                4031        agent-eve100%  ding.test.ts
+            New File                4437        agent-eve100%  es.test.ts
+            New File                8758        agent-inv100%  ool.test.ts
+            New File                3773        agent-kno100%  -tool.test.ts
+            New File                4454        agent-pro100%  ool.test.ts
+            New File                6055        agent-quo100%  l.test.ts
+            New File                5490        agent-tas100%  .test.ts
+            New File                8464        agent-tim100%  .test.ts
+            New File                6014        agent-too100%  t.ts
+            New File                5781        ai-appoin100%  test.ts
+            New File                5165        ai-calend100%  t.ts
+            New File                3658        ai-confir100%  ine.test.ts
+            New File                2543        ai-confir100%  .ts
+            New File                5421        ai-contac100%  .test.ts
+            New File                5178        ai-contac100%  te.test.ts
+            New File                3784        ai-contac100%  .ts
+            New File                2048        ai-fallba100%  e.test.ts
+            New File                3173        ai-free-s100%  st.ts
+            New File                3933        ai-input.100%  s
+            New File                5363        ai-invoic100%  t.ts
+            New File                1543        ai-menu-a100%  test.ts
+            New File                8241        ai-open-r100%  test.ts
+            New File                3709        ai-pendin100%  .test.ts
+            New File                2835        ai-projec100%  .ts
+            New File                4305        ai-quotes100%  ts
+            New File                2653        ai-range.100%  s
+            New File                4562        ai-runtim100%  .ts
+            New File                3876        ai-task.t100%  
+            New File                6860        ai-time-s100%  .test.ts
+            New File                2881        ai-time.t100%  
+            New File                4984        ai-tool-a100%  test.ts
+            New File                5596        ai-tool-e100%  st.ts
+            New File                3393        ai-tool-r100%  ools.test.ts
+            New File                4801        ai-tool-r100%  est.ts
+            New File                3824        ai-tool-t100%  est.ts
+            New File                3491        ai-unback100%  view.test.ts
+            New File                7866        ai-wiring100%  ts
+            New File               22328        assistant100%  ns.test.ts
+            New File                2118        audit-com100%  .test.ts
+            New File                2573        audit-dat100%  est.ts
+            New File                6336        backup-ut100%  st.ts
+            New File                4048        balance-s100%  nputs.test.ts
+            New File                5499        bank-csv.100%  s
+            New File                6217        bank-reco100%  test.ts
+            New File                3034        bank-stat100%  rows.test.ts
+            New File                1793        benford.t100%  
+            New File                6535        billing-e100%  lity.test.ts
+            New File                3010        branding-100%  test.ts
+            New File                4149        calendar-100%  entry.test.ts
+            New File                4052        capabilit100%  ms.test.ts
+            New File                1011        capabilit100%  ory.test.ts
+            New File                4834        cash-bala100%  st.ts
+            New File                5365        cca.test.100%  
+            New File                2110        chat-hist100%  rvice.test.ts
+            New File                5099        command-p100%  or-names.test.ts
+            New File                3850        command-p100%  or-quotes.test.ts
+            New File                6142        command-p100%  or-screens.test.ts
+            New File                3372        command-p100%  or.test.ts
+            New File                4043        contact-c100%  est.ts
+            New File                2895        contact-f100%  s.ts
+            New File                5976        contact-f100%  rules.test.ts
+            New File                3730        contact-f100%  .test.ts
+            New File               12460        contact-i100%  test.ts
+            New File                5720        contact-l100%  est.ts
+            New File                6332        contact-m100%  est.ts
+            New File                3148        contact-u100%  test.ts
+            New File                5375        copilot-d100%  h-external.test.ts
+            New File                4172        copilot-d100%  h.test.ts
+            New File                1953        copilot-m100%  ing.test.ts
+            New File                3676        copilot-r100%  -calendar.test.ts
+            New File                2188        copilot-r100%  -contacts.test.ts
+            New File                3518        copilot-r100%  -events.test.ts
+            New File                3929        copilot-r100%  -tasks.test.ts
+            New File                5271        copilot-r100%  .test.ts
+            New File                1224        copilot-s100%  -state.test.ts
+            New File                4502        data-clea100%  entity.test.ts
+            New File                1852        data-clea100%  scoped.test.ts
+            New File                3443        data-clea100%  st.ts
+            New File                1560        date-inpu100%  .ts
+            New File                1915        dictation100%  t.test.ts
+            New File                3006        document-100%  -delete.test.ts
+            New File                1471        document-100%  -repair.test.ts
+            New File                3622        document-100%  -rules.test.ts
+            New File                4503        document-100%  -system.test.ts
+            New File                5396        document-100%  ing.test.ts
+            New File                4557        document-100%  .test.ts
+            New File                2360        drive-lin100%  t.ts
+            New File                5569        duration-100%  .test.ts
+            New File                4834        email-ser100%  est.ts
+            New File                3380        event-fix100%  ts
+            New File                2205        fake-db.t100%  
+            New File                3409        field-app100%  ons.test.ts
+            New File                3038        field-app100%  order-navigation.test.ts
+            New File                1503        find-self100%  ct.test.ts
+            New File               11596        functions100%  p-utils.test.ts
+            New File                3134        functions100%  ord-access.test.ts
+            New File                3266        google-ap100%  mands.test.ts
+            New File                5102        google-ap100%  ts.test.ts
+            New File                3886        google-ap100%  ding.test.ts
+            New File                4837        helcim-on100%  ng.test.ts
+            New File                3691        help-stan100%  uard.test.ts
+            New File                6760        income-st100%  t.test.ts
+            New File                3908        inventory100%  plan.test.ts
+            New File                4640        inventory100%  test.ts
+            New File                3056        inventory100%  .test.ts
+            New File                4086        invoice-h100%  .test.ts
+            New File                5619        invoice-s100%  test.ts
+            New File                1741        knowledge100%  reply.test.ts
+            New File               17907        knowledge100%  retriever.test.ts
+            New File                1484        knowledge100%  sources.test.ts
+            New File                2951        knowledge100%  test.ts
+            New File                4342        ledger-da100%  t.ts
+            New File                2547        ledger-po100%  test.ts
+            New File                5050        ledger-to100%  est.ts
+            New File                5734        loan-paym100%  est.ts
+            New File                6372        loans.tes100%  
+            New File                 792        membershi100%  ing.test.ts
+            New File                2346        menu-filt100%  t.ts
+            New File                5525        naming-gu100%  st.ts
+            New File               15248        navigatio100%  d.test.ts
+            New File                3928        next-free100%  test.ts
+            New File                3176        non-emplo100%  rkers.test.ts
+            New File                2684        orphan-co100%  .test.ts
+            New File                4701        payables.100%  s
+            New File                3540        payment-t100%  t.ts
+            New File                5184        payroll-d100%  ons.test.ts
+            New File                5352        payroll-h100%  .test.ts
+            New File                4665        payroll-p100%  t.ts
+            New File                3163        payroll-p100%  sequence.test.ts
+            New File                3887        payroll-p100%  .test.ts
+            New File                3044        payroll-s100%  st.ts
+            New File                7981        permissio100%  ing.test.ts
+            New File                2259        plaid-ins100%  ons.test.ts
+            New File                2996        print-clo100%  t.ts
+            New File                6204        project-p100%  test.ts
+            New File                5151        prompt-bu100%  est.ts
+            New File                2586        receipt-a100%  -utils.test.ts
+            New File                1584        receipt-d100%  ntake.test.ts
+            New File                3221        receipt-e100%  est.ts
+            New File                2214        receipt-f100%  ils.test.ts
+            New File                3023        receipt-h100%  .test.ts
+            New File                2101        receipt-o100%  lds.test.ts
+            New File                6208        receipt-o100%  tings.test.ts
+            New File                5053        receipt-p100%  .test.ts
+            New File                3270        receipt-q100%  tils.test.ts
+            New File                5554        receipt-r100%  keeping.test.ts
+            New File                5653        receipt-r100%  checks.test.ts
+            New File                1975        receipt-s100%  -utils.test.ts
+            New File                4151        receipt-t100%  cks.test.ts
+            New File                5809        receipt-t100%  t.ts
+            New File                2113        reconcile100%  nt.test.ts
+            New File                1222        reports-p100%  ader.test.ts
+            New File                5947        schedule-100%  test.ts
+            New File                3492        screen-ac100%  yped.test.ts
+            New File                4576        screen-ac100%  est.ts
+            New File                 833        server-se100%  test.ts
+            New File                5132        service-i100%  est.ts
+            New File                4190        session-r100%  est.ts
+            New File                2798        sidebar-d100%  -view.test.ts
+            New File                2497        task-arch100%  re.test.ts
+            New File                3966        task-arch100%  st.ts
+            New File                3146        task-link100%  .ts
+            New File                7803        task-tras100%  .ts
+            New File                2502        time-entr100%  .test.ts
+            New File                8478        time-entr100%  .test.ts
+            New File                4987        timer-sta100%  t.ts
+            New File                 946        transcrip100%  .ts
+            New File                 603        work-orde100%  t-menu.test.ts
+            New File                7944        work-orde100%  t.ts
+            New File                2720        worker-li100%  t.ts
+            New File                1110        workflow-100%  ations.test.ts
+            New File                1395        workflow-100%  est.ts
+            New File                3804        workflow-100%  tes.test.ts
+            New File                1648        workspace100%  low.test.ts
+            New File                1495        write-pay100%  est.ts
+          New Dir          9    C:\Users\dw\OneDrive\Project Ogeemo Dev\ogeemo-2026\tmp\
+            New File                3691        backups-o100%  w.md
+            New File                2216        check-rul100%  
+            New File                1792        cleanup-h100%  eping.ts
+            New File                3185        diag-fire100%  ts
+            New File                5947        NextJS-up100%  instructions.txt
+            New File                2576        test-capa100%  .ts
+            New File                2556        test-rule100%  
+            New File                2388        test-writ100%  
+            New File                2353        verify-e2100%  
+
+------------------------------------------------------------------------------
+
+               Total    Copied   Skipped  Mismatch    FAILED    Extras
+    Dirs :      1333      1328         5         0         0         0
+   Files :      9644      9644         0         0         0         0
+   Bytes :  479.17 m  479.17 m         0         0         0         0
+   Times :   0:01:10   0:00:38                       0:00:00   0:00:31
+
+
+   Speed :           12,889,747 Bytes/sec.
+   Speed :              737.557 MegaBytes/min.
+   Ended : December 30, 2026 9:54:16 AM
+
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: ollama-ai-provider-v2@1.5.5
+npm warn Found: zod@3.25.76
+npm warn node_modules/zod
+npm warn   zod@"^3.25.76" from the root project
+npm warn   22 more (@ai-sdk/amazon-bedrock, @ai-sdk/anthropic, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer zod@"^4.0.16" from ollama-ai-provider-v2@1.5.5
+npm warn node_modules/@browserbasehq/stagehand/node_modules/ollama-ai-provider-v2
+npm warn   optional ollama-ai-provider-v2@"^1.5.0" from @browserbasehq/stagehand@3.6.0
+npm warn   node_modules/@browserbasehq/stagehand
+npm warn
+npm warn Conflicting peer dependency: zod@4.6.7
+npm warn node_modules/zod
+npm warn   peer zod@"^4.0.16" from ollama-ai-provider-v2@1.5.5
+npm warn   node_modules/@browserbasehq/stagehand/node_modules/ollama-ai-provider-v2
+npm warn     optional ollama-ai-provider-v2@"^1.5.0" from @browserbasehq/stagehand@3.6.0
+npm warn     node_modules/@browserbasehq/stagehand
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'nextn@0.1.1',
+npm warn EBADENGINE   required: { node: '22' },
+npm warn EBADENGINE   current: { node: 'v24.14.1', npm: '11.11.0' }
+npm warn EBADENGINE }
+npm warn deprecated @opentelemetry/sdk-trace-node@1.25.1: Use @opentelemetry/sdk-trace package
+npm warn deprecated @google-cloud/opentelemetry-cloud-trace-exporter@2.4.1: Google Cloud Platform now supports native OpenTelemetry Protocol (OTLP) endpoints via the Telemetry API. Please follow https://github.com/GoogleCloudPlatform/opentelemetry-operations-js/blob/main/MIGRATION.md
+npm warn deprecated @google-cloud/opentelemetry-cloud-monitoring-exporter@0.19.0: Google Cloud Platform now supports native OpenTelemetry Protocol (OTLP) endpoints via the Telemetry API. Please follow https://github.com/GoogleCloudPlatform/opentelemetry-operations-js/blob/main/MIGRATION.md
+npm warn deprecated @opentelemetry/exporter-jaeger@1.25.1: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+npm warn deprecated @opentelemetry/propagation-utils@0.30.16: The use of process spans has been removed from Messaging Semantic Conventions. It is now recommended to connect pub/sub spans via Span Links. See https://opentelemetry.io/docs/specs/semconv/messaging/messaging-spans/ for details.
+npm warn deprecated @google-cloud/opentelemetry-resource-util@2.4.0: Google Cloud Platform now supports native OpenTelemetry Protocol (OTLP) endpoints via the Telemetry API. Please follow https://github.com/GoogleCloudPlatform/opentelemetry-operations-js/blob/main/MIGRATION.md
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated @opentelemetry/propagator-jaeger@1.25.1: Package no longer supported. See https://github.com/open-telemetry/opentelemetry-js/pull/7077
+npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+added 999 packages, and audited 1000 packages in 1m
+
+184 packages are looking for funding
+  run `npm fund` for details
+
+96 vulnerabilities (1 low, 74 moderate, 17 high, 4 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+PS C:\dev\ogeemo-2026> 

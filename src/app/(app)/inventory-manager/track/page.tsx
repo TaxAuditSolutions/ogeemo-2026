@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { OgeemoIcon, OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
-import { Plus, ShoppingCart, X, ArrowLeft } from 'lucide-react';
+import { Plus, ShoppingCart, ChevronLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/context/auth-context';
 import { addInventoryItem, type Item as InventoryItem, type InventoryLog, deleteInventoryItem, getInventoryItems, getInventoryLogs } from '@/services/inventory-service';
@@ -149,94 +149,115 @@ export default function InventoryTrackPage() {
 
   return (
     <>
-      <div className="p-4 sm:p-6 h-full flex flex-col items-center max-w-6xl mx-auto">
-        <header className="print:hidden flex flex-wrap items-start justify-between gap-4 w-full max-w-6xl mb-6">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl border bg-white p-1.5 shadow-xs">
-              <OgeemoIcon name="inventory" className="h-9 w-9" framed={false} />
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+        <div className="print:hidden">
+          <Link
+            href="/inventory-manager"
+            className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Back to Inventory Hub
+          </Link>
+        </div>
+
+        <header className="print:hidden flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <OgeemoIcon name="inventory" className="h-10 w-10" framed={false} />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-bold font-headline text-primary">
-                  Inventory Central
-                </h1>
-                <Button variant="ghost" size="icon" onClick={() => setIsInfoOpen(true)}>
-                    <Info className="h-5 w-5 text-muted-foreground" />
-                    <span className="sr-only">About Inventory Central</span>
-                </Button>
-              </div>
-              <p className="text-muted-foreground">
-                Manage your items and view their complete transaction history.
+              <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                Inventory Central
+              </h1>
+              <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                Manage stock levels, pricing, suppliers, and transaction history.
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild>
-                <Link href="/inventory-manager">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Inventory Hub
-                </Link>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              onClick={() => setIsInfoOpen(true)}
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700"
+            >
+              <Info className="mr-2 h-4 w-4 text-[#0c6b53] dark:text-emerald-400" />
+              Guide
             </Button>
-            <Button asChild>
-                <Link href="/accounting/ledgers">
-                    <OgeemoIcon name="my-ledger" className="mr-2 h-4 w-4" />
-                    General Ledger
-                </Link>
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700"
+            >
+              <Link href="/accounting/ledgers">
+                <OgeemoIcon name="my-ledger" className="mr-2 h-4 w-4" framed={false} />
+                General Ledger
+              </Link>
             </Button>
-            <Button asChild>
-                <Link href="/inventory-manager/pos">
-                    <ShoppingCart className="mr-2 h-4 w-4" /> Point of Sale
-                </Link>
-            </Button>
-             <Button asChild variant="ghost" size="icon">
-                <Link href="/action-manager" aria-label="Close">
-                    <X className="h-5 w-5" />
-                </Link>
+            <Button
+              asChild
+              className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 font-medium shadow-xs"
+            >
+              <Link href="/inventory-manager/pos">
+                <ShoppingCart className="mr-2 h-4 w-4" /> Point of Sale
+              </Link>
             </Button>
           </div>
         </header>
-        <div className="w-full max-w-6xl space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <UpdateStockCard
-                    items={items}
-                    isLoading={isLoading}
-                    onItemSelected={handleEditItem}
-                />
-                <Card>
-                    <CardHeader className="bg-primary/5 border-b">
-                        <CardTitle className="text-base">Add New Item</CardTitle>
-                        <CardDescription>Quickly add a new item name to your inventory list.</CardDescription>
-                    </CardHeader>
-                        <CardContent>
-                        <div className="space-y-2">
-                            <Label htmlFor="new-item-name">New Item Name</Label>
-                            <div className="flex gap-2">
-                                <Input
-                                    id="new-item-name"
-                                    placeholder="Enter item name..."
-                                    value={newItemName}
-                                    onChange={(e) => setNewItemName(e.target.value)}
-                                    onKeyDown={(e) => { if (e.key === 'Enter') handleAddNewItem(); }}
-                                    disabled={isSubmitting}
-                                />
-                                <Button onClick={handleAddNewItem} disabled={isSubmitting}>
-                                    {isSubmitting ? 'Adding...' : 'Add'}
-                                </Button>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-            <div className="bg-white p-4 rounded-lg shadow-sm">
-                <InventoryList 
-                    items={items} 
-                    isLoading={isLoading} 
-                    onItemDelete={setPendingDeleteId}
-                    onViewHistory={handleViewHistory}
-                    contacts={contacts}
-                    onEditItem={handleEditItem}
-                />
-            </div>
+
+        <div className="w-full space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <UpdateStockCard
+              items={items}
+              isLoading={isLoading}
+              onItemSelected={handleEditItem}
+            />
+            <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+                <CardTitle className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                  Add New Item
+                </CardTitle>
+                <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                  Quickly add a new item name to your inventory catalog.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-6">
+                <div className="space-y-2">
+                  <Label htmlFor="new-item-name" className="text-slate-700 dark:text-slate-300">
+                    New Item Name
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="new-item-name"
+                      placeholder="Enter item name..."
+                      value={newItemName}
+                      onChange={(e) => setNewItemName(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') handleAddNewItem(); }}
+                      disabled={isSubmitting}
+                      className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700"
+                    />
+                    <Button
+                      onClick={handleAddNewItem}
+                      disabled={isSubmitting}
+                      className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 font-medium shadow-xs"
+                    >
+                      <Plus className="mr-1.5 h-4 w-4" />
+                      {isSubmitting ? 'Adding...' : 'Add'}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <InventoryList 
+              items={items} 
+              isLoading={isLoading} 
+              onItemDelete={setPendingDeleteId}
+              onViewHistory={handleViewHistory}
+              contacts={contacts}
+              onEditItem={handleEditItem}
+            />
+          </div>
         </div>
       </div>
       <ItemFormDialog 

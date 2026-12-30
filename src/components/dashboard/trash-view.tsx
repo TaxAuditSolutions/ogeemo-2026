@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { LoaderCircle, ArrowLeft, Trash2, Undo } from 'lucide-react';
+import { LoaderCircle, ChevronLeft, Trash2, Undo } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -89,37 +89,51 @@ export function TrashView() {
 
   if (isLoading) {
     return (
-      <div className="flex h-full w-full items-center justify-center">
-        <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+      <div className="flex min-h-[50vh] w-full items-center justify-center">
+        <LoaderCircle className="h-9 w-9 animate-spin text-[#0c6b53] dark:text-emerald-400" />
       </div>
     );
   }
 
   return (
     <>
-    <div className="p-4 sm:p-6 space-y-6">
-        <header className="flex items-center justify-between">
-            <div className="text-center flex-1">
-                <h1 className="text-3xl font-bold font-headline text-primary">Action Chip Trash</h1>
-                <p className="text-muted-foreground max-w-2xl mx-auto">
-                    Manage custom Action Chips you&apos;ve moved to Trash.
+    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+        <div>
+            <Link
+                href="/action-manager/manage"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
+            >
+                <ChevronLeft className="h-4 w-4" />
+                Back to Action Chip Library
+            </Link>
+        </div>
+
+        <header className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <Trash2 className="h-7 w-7 text-[#0c6b53] dark:text-emerald-400" />
+            </div>
+            <div>
+                <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                    Action Chip Trash
+                </h1>
+                <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                    Restore or permanently delete custom Action Chips moved to Trash.
                 </p>
             </div>
-            <Button asChild variant="outline">
-                <Link href="/action-manager/manage"><ArrowLeft className="mr-2 h-4 w-4"/> Back to Action Chip Library</Link>
-            </Button>
         </header>
 
-        <Card className="max-w-4xl mx-auto">
-            <CardHeader>
-                <CardTitle>Trashed Action Chips</CardTitle>
-                <CardDescription>
-                    These Action Chips have been removed from your library. You can restore them or permanently delete them.
+        <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+                <CardTitle className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                    Trashed Action Chips
+                </CardTitle>
+                <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                    Items removed from your library remain here until restored or emptied.
                 </CardDescription>
             </CardHeader>
-            <CardContent className="min-h-[200px]">
+            <CardContent className="min-h-[200px] p-6">
                 {trashedChips.length > 0 ? (
-                    <div className="flex flex-wrap gap-2 p-4 border rounded-lg">
+                    <div className="flex flex-wrap gap-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 p-4">
                         {trashedChips.map((chip, index) => (
                            <ActionChip
                                 key={`${chip.id}-${index}`}
@@ -130,23 +144,34 @@ export function TrashView() {
                         ))}
                     </div>
                 ) : (
-                    <div className="flex items-center justify-center h-full text-muted-foreground">
-                        <p>Trash is empty.</p>
+                    <div className="flex min-h-[160px] flex-col items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
+                        <Trash2 className="h-8 w-8 opacity-25" />
+                        <p className="text-sm">Trash is empty.</p>
                     </div>
                 )}
             </CardContent>
-            <CardFooter className="justify-end gap-2">
-                 <Button variant="outline" onClick={handleRestoreAll} disabled={trashedChips.length === 0}>
-                    <Undo className="mr-2 h-4 w-4" /> Restore All
+            <CardFooter className="justify-end gap-2 border-t border-slate-100 dark:border-slate-800/80 px-6 py-4">
+                 <Button
+                    variant="outline"
+                    onClick={handleRestoreAll}
+                    disabled={trashedChips.length === 0}
+                    className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700"
+                 >
+                    <Undo className="mr-2 h-4 w-4" /> Restore all
                 </Button>
-                <Button variant="destructive" onClick={() => setIsDeleteAllAlertOpen(true)} disabled={trashedChips.length === 0}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Empty Trash
+                <Button
+                    variant="destructive"
+                    onClick={() => setIsDeleteAllAlertOpen(true)}
+                    disabled={trashedChips.length === 0}
+                    className="h-10 rounded-xl"
+                >
+                    <Trash2 className="mr-2 h-4 w-4" /> Empty trash
                 </Button>
             </CardFooter>
         </Card>
     </div>
      <AlertDialog open={isDeleteAllAlertOpen} onOpenChange={setIsDeleteAllAlertOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-2xl">
             <AlertDialogHeader>
                 <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                 <AlertDialogDescription>
@@ -154,9 +179,9 @@ export function TrashView() {
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteContents} className="bg-destructive hover:bg-destructive/90">
-                    Empty Trash
+                <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteContents} className="rounded-xl bg-destructive hover:bg-destructive/90">
+                    Empty trash
                 </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>

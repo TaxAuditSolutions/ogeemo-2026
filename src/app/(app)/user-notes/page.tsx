@@ -248,88 +248,95 @@ export default function UserNotesPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-full w-full items-center justify-center p-4">
-        <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+      <div className="flex min-h-[50vh] w-full items-center justify-center p-4">
+        <LoaderCircle className="h-9 w-9 animate-spin text-[#0c6b53] dark:text-emerald-400" />
       </div>
     );
   }
 
   return (
     <>
-      <div className="p-4 sm:p-6 h-full overflow-y-auto">
-        <header className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border bg-white p-1 shadow-xs">
-                <OgeemoIcon name="user-notes" className="h-9 w-9" framed={false} />
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <OgeemoIcon name="user-notes" className="h-10 w-10" framed={false} />
             </div>
-            <div className="flex items-center justify-center gap-2">
-                <h1 className="text-2xl font-bold font-headline text-primary">User Notes</h1>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                  User Notes
+                </h1>
                 <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span
-                                className="flex h-6 w-6 cursor-help items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
-                                aria-label="What is User Notes?"
-                            >
-                                <Info className="h-4 w-4" />
-                            </span>
-                        </TooltipTrigger>
-                        <TooltipContent side="bottom" className="max-w-sm">
-                            <p className="font-semibold text-foreground">What is User Notes?</p>
-                            <p className="mt-1 text-foreground/90">
-                                Your private notepad inside Ogeemo. Jot down thoughts, follow-ups, research —
-                                anything you want to keep. Only you can see these notes.
-                            </p>
-                            <p className="mt-2 text-foreground/80">
-                                Click <span className="font-medium">New Note</span> to write one — it saves when you
-                                click <span className="font-medium">Save Note</span>. Click a subject in the list to
-                                reopen it, use <span className="font-medium">Print</span> for a PDF copy (Save as PDF
-                                into your Google Drive), and sort or search the list to find anything fast.
-                            </p>
-                        </TooltipContent>
-                    </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span
+                        className="flex h-6 w-6 cursor-help items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+                        aria-label="What is User Notes?"
+                      >
+                        <Info className="h-4 w-4" />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="max-w-sm">
+                      <p className="font-semibold text-foreground">What is User Notes?</p>
+                      <p className="mt-1 text-foreground/90">
+                        Your private notepad inside Ogeemo. Jot down thoughts, follow-ups, research —
+                        anything you want to keep. Only you can see these notes.
+                      </p>
+                      <p className="mt-2 text-foreground/80">
+                        Click <span className="font-medium">New note</span> to write one — it saves when you
+                        click <span className="font-medium">Save Note</span>. Click a subject in the list to
+                        reopen it, use <span className="font-medium">Print</span> for a PDF copy (Save as PDF
+                        into your Google Drive), and sort or search the list to find anything fast.
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
                 </TooltipProvider>
+              </div>
+              <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                Your private notes — click any subject to open and edit.
+              </p>
             </div>
-            <p className="text-sm text-muted-foreground">
-                Your personal notes — click a subject to open it.
-            </p>
-        </header>
-
-        <div className="mx-auto mb-4 flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search notes by subject or text..."
-              className="pl-10"
-            />
           </div>
-          <Button onClick={handleNewNote} disabled={isCreating}>
+          <Button
+            onClick={handleNewNote}
+            disabled={isCreating}
+            className="h-10 shrink-0 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 font-medium shadow-xs"
+          >
             {isCreating ? (
               <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
             ) : (
               <Plus className="mr-2 h-4 w-4" />
             )}
-            New Note
+            New note
           </Button>
-          <p className="hidden text-xs text-muted-foreground sm:block sm:w-[240px]">
-            Click a column header to sort. Click a subject to open the note.
-          </p>
-          <p className="text-xs text-muted-foreground sm:w-[240px]">
-            Click a column header to sort. Click a subject to open the note.
+        </header>
+
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search notes by subject or text..."
+              className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 pl-10"
+            />
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 sm:max-w-[260px]">
+            Click a column header to sort, or select any subject to open the note.
           </p>
         </div>
 
         {selectedIds.size > 0 && notes.length > 0 && (
-          <div className="mx-auto mb-4 flex max-w-6xl items-center justify-between rounded-md border bg-muted/40 px-4 py-2">
-            <p className="text-sm font-medium">
+          <div className="flex items-center justify-between rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-[#eef5f2] dark:bg-emerald-950/35 px-4 py-2.5">
+            <p className="text-sm font-medium text-[#23433a] dark:text-emerald-200 tabular-nums">
               {selectedIds.size} note{selectedIds.size === 1 ? '' : 's'} selected
             </p>
             <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>
+              <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())} className="h-9 rounded-xl">
                 Clear selection
               </Button>
-              <Button variant="destructive" size="sm" onClick={handleBulkDeleteRequest}>
+              <Button variant="destructive" size="sm" onClick={handleBulkDeleteRequest} className="h-9 rounded-xl">
                 <Trash2 className="mr-2 h-4 w-4" />
                 Delete selected
               </Button>
@@ -338,24 +345,24 @@ export default function UserNotesPage() {
         )}
 
         {notes.length === 0 ? (
-          <Card className="mx-auto max-w-6xl">
-            <CardContent className="flex min-h-[200px] flex-col items-center justify-center gap-3 p-10 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border bg-white p-1 shadow-xs">
-                <OgeemoIcon name="user-notes" className="h-9 w-9" framed={false} />
+          <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <CardContent className="flex min-h-[220px] flex-col items-center justify-center gap-3 p-10 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2">
+                <OgeemoIcon name="user-notes" className="h-8 w-8" framed={false} />
               </div>
-              <p className="text-muted-foreground">
-                No notes yet. Click New Note to start writing — your note saves when you click Save Note.
+              <p className="max-w-md text-sm text-slate-500 dark:text-slate-400">
+                No notes yet. Click New note to start writing — your note saves when you click Save Note.
               </p>
             </CardContent>
           </Card>
         ) : (
-          <Card className="mx-auto max-w-6xl">
+          <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <CardContent className="p-0">
-              <div className="overflow-hidden rounded-md border">
-                <Table className="[&_th]:h-8 [&_th]:px-4 [&_td]:py-1.5 [&_td]:px-4">
+              <div className="overflow-x-auto">
+                <Table className="[&_th]:h-10 [&_th]:px-4 [&_td]:py-2.5 [&_td]:px-4">
                   <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[40px]">
+                    <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 hover:bg-[#eef5f2] dark:hover:bg-emerald-950/35">
+                      <TableHead className="w-[44px]">
                         <Checkbox
                           checked={allVisibleSelected ? true : someVisibleSelected ? 'indeterminate' : false}
                           onCheckedChange={() => toggleSelectAll()}
@@ -371,13 +378,19 @@ export default function UserNotesPage() {
                   <TableBody>
                     {visibleNotes.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                        <TableCell colSpan={5} className="h-24 text-center text-sm text-slate-500 dark:text-slate-400">
                           No notes match your search.
                         </TableCell>
                       </TableRow>
                     ) : (
                       visibleNotes.map((note) => (
-                        <TableRow key={note.id} className={cn('hover:bg-muted/40', selectedIds.has(note.id) && 'bg-muted/40')}>
+                        <TableRow
+                          key={note.id}
+                          className={cn(
+                            'border-b border-slate-100 dark:border-slate-800/80 hover:bg-emerald-50/35 dark:hover:bg-emerald-950/20',
+                            selectedIds.has(note.id) && 'bg-emerald-50/50 dark:bg-emerald-950/30'
+                          )}
+                        >
                           <TableCell>
                             <Checkbox
                               checked={selectedIds.has(note.id)}
@@ -389,25 +402,25 @@ export default function UserNotesPage() {
                             <button
                               type="button"
                               onClick={() => router.push(`/user-notes/${note.id}`)}
-                              className="flex items-center gap-2 text-left hover:underline"
+                              className="flex items-center gap-2.5 text-left text-slate-900 dark:text-slate-100 hover:text-[#0c6b53] dark:hover:text-emerald-400 hover:underline"
                               title={note.title || 'Untitled Note'}
                             >
-                              <OgeemoIcon name="user-notes" className="h-4 w-4 shrink-0" />
+                              <OgeemoIcon name="user-notes" className="h-4 w-4 shrink-0" framed={false} />
                               <span className="max-w-[420px] truncate font-medium">
                                 {note.title || 'Untitled Note'}
                               </span>
                             </button>
                           </TableCell>
-                          <TableCell className="max-w-[220px] truncate text-muted-foreground" title={ownerLabel}>
+                          <TableCell className="max-w-[220px] truncate text-sm text-slate-500 dark:text-slate-400" title={ownerLabel}>
                             {ownerLabel}
                           </TableCell>
-                          <TableCell className="whitespace-nowrap text-muted-foreground">
+                          <TableCell className="whitespace-nowrap text-sm text-slate-500 dark:text-slate-400 tabular-nums">
                             {format(new Date(note.updatedAt ?? note.createdAt ?? new Date()), 'PPp')}
                           </TableCell>
                           <TableCell className="text-right">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-6 w-6"><MoreVertical className="h-3.5 w-3.5" /></Button>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg"><MoreVertical className="h-4 w-4" /></Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
                                 <DropdownMenuItem onSelect={() => router.push(`/user-notes/${note.id}`)}>
@@ -434,27 +447,28 @@ export default function UserNotesPage() {
         )}
       </div>
       <Dialog open={!!noteToRename} onOpenChange={(open) => { if (!open) setNoteToRename(null); }}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="rounded-2xl sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Rename Note</DialogTitle>
           </DialogHeader>
-          <div className="py-2">
+          <div className="space-y-2 py-2">
             <Label htmlFor="rename-note">Subject</Label>
             <Input
               id="rename-note"
               value={renameValue}
               onChange={(e) => setRenameValue(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') handleRenameSave(); }}
+              className="h-10 rounded-xl"
             />
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setNoteToRename(null)}>Cancel</Button>
-            <Button onClick={handleRenameSave}>Rename</Button>
+            <Button variant="outline" onClick={() => setNoteToRename(null)} className="rounded-xl">Cancel</Button>
+            <Button onClick={handleRenameSave} className="rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white">Rename</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
       <AlertDialog open={!!notesPendingDelete} onOpenChange={() => setNotesPendingDelete(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -464,8 +478,8 @@ export default function UserNotesPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+            <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="rounded-xl bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

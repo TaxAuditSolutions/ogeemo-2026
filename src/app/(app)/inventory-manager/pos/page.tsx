@@ -38,16 +38,14 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import {
-  ArrowLeft,
+  ChevronLeft,
   ChevronsUpDown,
   Check,
   Plus,
   Trash2,
   ShoppingCart,
   LoaderCircle,
-  X,
   Settings,
-  Landmark,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/context/auth-context';
@@ -198,48 +196,62 @@ export default function PointOfSalePage() {
 
   return (
     <>
-    <div className="p-4 sm:p-6 flex flex-col items-center h-full">
-        <header className="w-full max-w-4xl text-center relative mb-6">
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                <Button asChild variant="outline">
-                    <Link href="/inventory-manager/track">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to Inventory Central
-                    </Link>
-                </Button>
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+        <div>
+            <Link
+                href="/inventory-manager/track"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
+            >
+                <ChevronLeft className="h-4 w-4" />
+                Back to Inventory Central
+            </Link>
+        </div>
+
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                    <OgeemoIcon name="inventory" className="h-10 w-10" framed={false} />
+                </div>
+                <div>
+                    <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                        Point of Sale
+                    </h1>
+                    <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                        Record a new sale transaction and automatically update stock and income ledgers.
+                    </p>
+                </div>
             </div>
-            <div className="flex items-center justify-center gap-3 mb-1">
-                <OgeemoIcon name="inventory" className="h-9 w-9" />
-                <h1 className="text-3xl font-bold font-headline text-primary">Point of Sale</h1>
-            </div>
-            <p className="text-muted-foreground">Record a new sale transaction.</p>
-             <div className="absolute top-0 right-0 flex items-center gap-2">
-                <Button asChild variant="outline">
+            <div className="flex items-center gap-2 shrink-0">
+                <Button asChild variant="outline" className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700">
                     <Link href="/accounting/ledgers">
-                        <OgeemoIcon name="my-ledger" className="mr-2 h-4 w-4" />
+                        <OgeemoIcon name="my-ledger" className="mr-2 h-4 w-4" framed={false} />
                         General Ledger
-                    </Link>
-                </Button>
-                <Button asChild variant="ghost" size="icon">
-                    <Link href="/action-manager" aria-label="Close">
-                        <X className="h-5 w-5" />
                     </Link>
                 </Button>
             </div>
         </header>
 
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-1">
-          <Card>
-            <CardHeader>
-              <CardTitle>Add Item to Sale</CardTitle>
+          <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+              <CardTitle className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                Add Item to Sale
+              </CardTitle>
+              <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                Pick an in-stock item, tax rate, and quantity.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-6">
               <div className="space-y-2">
-                <Label>Select Item</Label>
+                <Label className="text-slate-700 dark:text-slate-300">Select Item</Label>
                 <Popover open={isItemPopoverOpen} onOpenChange={setIsItemPopoverOpen}>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" role="combobox" className="w-full justify-between">
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      className="h-10 w-full justify-between rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 font-normal"
+                    >
                       <span className="truncate">{selectedItem?.name || "Select an item..."}</span>
                       {isLoading ? <LoaderCircle className="ml-2 h-4 w-4 animate-spin" /> : <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />}
                     </Button>
@@ -260,7 +272,7 @@ export default function PointOfSalePage() {
                               }}
                             >
                               <Check className={cn("mr-2 h-4 w-4", selectedItemId === item.id ? "opacity-100" : "opacity-0")} />
-                              {item.name} <span className="text-xs text-muted-foreground ml-auto">({item.stockQuantity} in stock)</span>
+                              {item.name} <span className="ml-auto text-xs text-slate-500 tabular-nums">({item.stockQuantity} in stock)</span>
                             </CommandItem>
                           ))}
                         </CommandGroup>
@@ -270,10 +282,10 @@ export default function PointOfSalePage() {
                 </Popover>
               </div>
               <div className="space-y-2">
-                  <Label>Sales Tax</Label>
+                  <Label className="text-slate-700 dark:text-slate-300">Sales Tax</Label>
                   <div className="flex gap-2">
                     <Select value={selectedTaxTypeId} onValueChange={setSelectedTaxTypeId}>
-                      <SelectTrigger><SelectValue/></SelectTrigger>
+                      <SelectTrigger className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700"><SelectValue/></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="none">No Tax</SelectItem>
                         {taxTypes.map(type => (
@@ -283,13 +295,19 @@ export default function PointOfSalePage() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <Button variant="outline" size="icon" onClick={() => setIsManageTaxDialogOpen(true)}>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setIsManageTaxDialogOpen(true)}
+                      className="h-10 w-10 shrink-0 rounded-xl border-slate-200/90 dark:border-slate-700"
+                      aria-label="Manage tax types"
+                    >
                         <Settings className="h-4 w-4"/>
                     </Button>
                   </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="quantity">Quantity</Label>
+                <Label htmlFor="quantity" className="text-slate-700 dark:text-slate-300">Quantity</Label>
                 <Input
                   id="quantity"
                   type="number"
@@ -297,82 +315,96 @@ export default function PointOfSalePage() {
                   onChange={(e) => setQuantity(e.target.value === '' ? '' : Number(e.target.value))}
                   min="0.001"
                   step="any"
+                  className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 tabular-nums"
                 />
               </div>
             </CardContent>
-            <CardFooter>
-              <Button className="w-full" onClick={handleAddItemToCart}>
-                <Plus className="mr-2 h-4 w-4" /> Add to Sale
+            <CardFooter className="border-t border-slate-100 dark:border-slate-800/80 px-6 py-4">
+              <Button
+                className="h-10 w-full rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-medium shadow-xs"
+                onClick={handleAddItemToCart}
+              >
+                <Plus className="mr-2 h-4 w-4" /> Add to sale
               </Button>
             </CardFooter>
           </Card>
         </div>
 
         <div className="lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ShoppingCart className="h-5 w-5"/> Current Sale
+          <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+              <CardTitle className="flex items-center gap-2 text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                <ShoppingCart className="h-4 w-4 text-[#0c6b53] dark:text-emerald-400"/> Current Sale
               </CardTitle>
+              <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                Review line items and taxes before completing the transaction.
+              </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Item</TableHead>
-                    <TableHead className="text-center">Qty</TableHead>
-                    <TableHead className="text-right">Price</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
-                    <TableHead className="w-12"><span className="sr-only">Remove</span></TableHead>
+                  <TableRow className="border-b border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 hover:bg-slate-50/70">
+                    <TableHead className="px-6 text-slate-600 dark:text-slate-300">Item</TableHead>
+                    <TableHead className="text-center text-slate-600 dark:text-slate-300">Qty</TableHead>
+                    <TableHead className="text-right text-slate-600 dark:text-slate-300">Price</TableHead>
+                    <TableHead className="text-right text-slate-600 dark:text-slate-300">Total</TableHead>
+                    <TableHead className="w-14 pr-6"><span className="sr-only">Remove</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {cart.length > 0 ? cart.map(item => (
-                    <TableRow key={`${item.id}-${item.taxType}`}>
-                      <TableCell className="font-medium">
+                    <TableRow
+                      key={`${item.id}-${item.taxType}`}
+                      className="border-b border-slate-100 dark:border-slate-800/80 hover:bg-emerald-50/35 dark:hover:bg-emerald-950/20"
+                    >
+                      <TableCell className="px-6 font-medium text-slate-900 dark:text-slate-100">
                         {item.name}
-                        {item.taxType && <span className="text-xs text-muted-foreground ml-2">({item.taxType})</span>}
+                        {item.taxType && <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">({item.taxType})</span>}
                       </TableCell>
-                      <TableCell className="text-center">{item.saleQuantity}</TableCell>
-                      <TableCell className="text-right font-mono">{formatCurrency(item.price || 0)}</TableCell>
-                      <TableCell className="text-right font-mono">{formatCurrency((item.price || 0) * item.saleQuantity)}</TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRemoveItem(`${item.id}-${item.taxType}`)}>
+                      <TableCell className="text-center tabular-nums text-slate-700 dark:text-slate-300">{item.saleQuantity}</TableCell>
+                      <TableCell className="text-right tabular-nums text-slate-700 dark:text-slate-300">{formatCurrency(item.price || 0)}</TableCell>
+                      <TableCell className="text-right font-medium tabular-nums text-slate-900 dark:text-slate-100">{formatCurrency((item.price || 0) * item.saleQuantity)}</TableCell>
+                      <TableCell className="pr-6">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => handleRemoveItem(`${item.id}-${item.taxType}`)}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </TableCell>
                     </TableRow>
                   )) : (
                     <TableRow>
-                        <TableCell colSpan={5} className="h-24 text-center">
+                        <TableCell colSpan={5} className="h-28 text-center text-sm text-slate-500 dark:text-slate-400">
                             No items added to the sale yet.
                         </TableCell>
                     </TableRow>
                   )}
                 </TableBody>
-                 <TableFooter>
+                 <TableFooter className="bg-slate-50/80 dark:bg-slate-900/80">
                     <TableRow>
-                        <TableCell colSpan={3} className="text-right">Subtotal</TableCell>
-                        <TableCell className="text-right font-mono">{formatCurrency(subtotal)}</TableCell>
+                        <TableCell colSpan={3} className="px-6 text-right text-slate-600 dark:text-slate-400">Subtotal</TableCell>
+                        <TableCell className="text-right tabular-nums text-slate-900 dark:text-slate-100">{formatCurrency(subtotal)}</TableCell>
                         <TableCell />
                     </TableRow>
                     <TableRow>
-                        <TableCell colSpan={3} className="text-right">Tax</TableCell>
-                        <TableCell className="text-right font-mono">{formatCurrency(taxTotal)}</TableCell>
+                        <TableCell colSpan={3} className="px-6 text-right text-slate-600 dark:text-slate-400">Tax</TableCell>
+                        <TableCell className="text-right tabular-nums text-slate-900 dark:text-slate-100">{formatCurrency(taxTotal)}</TableCell>
                         <TableCell />
                     </TableRow>
                     <TableRow>
-                        <TableCell colSpan={3} className="text-right font-bold text-lg">Total</TableCell>
-                        <TableCell className="text-right font-bold font-mono text-lg">{formatCurrency(grandTotal)}</TableCell>
+                        <TableCell colSpan={3} className="px-6 text-right text-base font-bold text-slate-900 dark:text-slate-100">Total</TableCell>
+                        <TableCell className="text-right text-base font-bold tabular-nums text-[#0c6b53] dark:text-emerald-400">{formatCurrency(grandTotal)}</TableCell>
                         <TableCell />
                     </TableRow>
                 </TableFooter>
               </Table>
             </CardContent>
-            <CardFooter>
-                <Button className="w-full" size="lg" onClick={handleCompleteSale} disabled={cart.length === 0 || isProcessing}>
+            <CardFooter className="border-t border-slate-100 dark:border-slate-800/80 px-6 py-4">
+                <Button
+                  className="h-11 w-full rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-medium shadow-xs"
+                  onClick={handleCompleteSale}
+                  disabled={cart.length === 0 || isProcessing}
+                >
                     {isProcessing ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    {isProcessing ? 'Processing...' : 'Complete Sale'}
+                    {isProcessing ? 'Processing...' : 'Complete sale'}
                 </Button>
             </CardFooter>
           </Card>

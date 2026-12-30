@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { Save, LoaderCircle, X, ArrowRight, Layers, Building2, LayoutDashboard } from "lucide-react";
+import { Save, LoaderCircle, ChevronLeft, ArrowRight, Layers, Building2, LayoutDashboard } from "lucide-react";
 import { OgeemoIcon } from "@/components/icons/ogeemo-icons";
 import { useSidebarView, type SidebarViewType } from "@/context/sidebar-view-context";
 import { useUserPreferences } from "@/hooks/use-user-preferences";
@@ -201,45 +201,71 @@ export default function SettingsPage() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="p-4 sm:p-6 space-y-6 max-w-6xl mx-auto">
-        <header className="print:hidden flex justify-between items-center w-full max-w-4xl mx-auto mb-6">
-          <div className="flex-1">
-            <div className="flex items-center gap-3">
-              <OgeemoIcon name="settings" className="h-9 w-9" />
-              <div>
-                <h1 className="text-2xl font-bold font-headline text-primary">Settings</h1>
-                <p className="text-muted-foreground">Personalize your profile, sidebar, and workspace preferences.</p>
-              </div>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8"
+      >
+        <div className="print:hidden">
+          <Link
+            href="/action-manager"
+            className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Back to Activity Manager
+          </Link>
+        </div>
+
+        <header className="print:hidden flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <OgeemoIcon name="settings" className="h-10 w-10" framed={false} />
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                Settings
+              </h1>
+              <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                Personalize your profile, sidebar layout, branding, and workspace preferences.
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Button type="submit" disabled={isSubmitting}>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-5 font-medium shadow-xs"
+            >
               {isSubmitting ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              {isSubmitting ? 'Saving...' : 'Save Changes'}
-            </Button>
-            <Button asChild variant="ghost" size="icon">
-              <Link href="/action-manager" aria-label="Close settings">
-                <X className="h-5 w-5" />
-              </Link>
+              {isSubmitting ? 'Saving...' : 'Save changes'}
             </Button>
           </div>
         </header>
-        <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 items-start pb-20">
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start pb-16">
           <div className="space-y-6">
             <ProfileCard form={form} isLoading={isLoading} profile={profile} canEditCompanyName={canAccessUserManager(accessLevel)} />
 
-            <Card className="border-primary/20 bg-primary/5 shadow-md">
-              <CardHeader>
+            <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
                 <div className="flex items-center gap-3">
-                  <OgeemoIcon name="user-manager" className="h-7 w-7" />
-                  <CardTitle>Team & Authority</CardTitle>
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5">
+                    <OgeemoIcon name="user-manager" className="h-6 w-6" framed={false} />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                      Team &amp; Authority
+                    </CardTitle>
+                    <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                      Manage team members, roles, and access levels in User Manager.
+                    </CardDescription>
+                  </div>
                 </div>
-                <CardDescription>
-                  Manage your team's digital identities and secure access levels within the specialized User Manager.
-                </CardDescription>
               </CardHeader>
-              <CardFooter>
-                <Button asChild className="w-full font-bold shadow-lg">
+              <CardFooter className="px-6 py-4">
+                <Button
+                  asChild
+                  className="h-10 w-full rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-medium shadow-xs"
+                >
                   <Link href="/user-manager">
                     Open User Manager <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
@@ -247,55 +273,81 @@ export default function SettingsPage() {
               </CardFooter>
             </Card>
 
-            <Card className="border-primary/20 bg-primary/5 shadow-md">
-              <CardHeader>
+            <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
                 <div className="flex items-center gap-3">
-                  <Layers className="h-6 w-6 text-primary" />
-                  <CardTitle>Sidebar Layout</CardTitle>
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-[#0c6b53] dark:text-emerald-400">
+                    <Layers className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                      Sidebar Layout
+                    </CardTitle>
+                    <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                      Choose what the left sidebar displays. Saved automatically.
+                    </CardDescription>
+                  </div>
                 </div>
-                <CardDescription>
-                  Choose what the left sidebar shows. Your choice is saved immediately.
-                </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-wrap gap-2">
+              <CardContent className="flex flex-wrap gap-2 p-6">
                 {([
                   ['grouped', 'Groups'],
                   ['fullMenu', 'All'],
                   ['dashboard', 'Chips'],
-                ] as [SidebarViewType, string][]).map(([value, label]) => (
-                  <Button
-                    key={value}
-                    type="button"
-                    variant={preferences?.defaultSidebarView === value ? 'default' : 'outline'}
-                    aria-pressed={preferences?.defaultSidebarView === value}
-                    disabled={!user || isLoadingPreferences || isSavingSidebarView}
-                    onClick={() => applySidebarView(value)}
-                    className="flex-1 min-w-[120px]"
-                  >
-                    {label}
-                  </Button>
-                ))}
+                ] as [SidebarViewType, string][]).map(([value, label]) => {
+                  const isActive = preferences?.defaultSidebarView === value;
+                  return (
+                    <Button
+                      key={value}
+                      type="button"
+                      variant={isActive ? 'default' : 'outline'}
+                      aria-pressed={isActive}
+                      disabled={!user || isLoadingPreferences || isSavingSidebarView}
+                      onClick={() => applySidebarView(value)}
+                      className={
+                        isActive
+                          ? "h-10 flex-1 min-w-[110px] rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-medium shadow-xs"
+                          : "h-10 flex-1 min-w-[110px] rounded-xl border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      }
+                    >
+                      {label}
+                    </Button>
+                  );
+                })}
               </CardContent>
             </Card>
 
             {/* Personalization access in Settings */}
-            <Card className="border-primary/20 bg-primary/5 shadow-md">
-              <CardHeader>
+            <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
                 <div className="flex items-center gap-3">
-                  <LayoutDashboard className="h-6 w-6 text-primary" />
-                  <CardTitle>My Action Chips</CardTitle>
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-[#0c6b53] dark:text-emerald-400">
+                    <LayoutDashboard className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                      My Action Chips
+                    </CardTitle>
+                    <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                      Choose, create, and arrange the Action Chips shown in your left navigation&apos;s Chips view.
+                    </CardDescription>
+                  </div>
                 </div>
-                <CardDescription>
-                  Choose, create, and arrange the Action Chips shown in your left navigation&apos;s Chips view.
-                </CardDescription>
               </CardHeader>
-              <CardFooter className="flex flex-wrap gap-2">
-                <Button asChild className="flex-1 min-w-[160px] font-bold shadow-lg">
+              <CardFooter className="flex flex-wrap gap-2.5 px-6 py-4">
+                <Button
+                  asChild
+                  className="h-10 flex-1 min-w-[160px] rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-medium shadow-xs"
+                >
                   <Link href="/action-manager/manage">
                     Open Action Chip Library <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
-                <Button asChild variant="outline" className="flex-1 min-w-[160px] font-bold">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-10 flex-1 min-w-[160px] rounded-xl border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium"
+                >
                   <Link href="/action-chips-info">
                     Action Chip Guide <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
@@ -303,31 +355,44 @@ export default function SettingsPage() {
               </CardFooter>
             </Card>
 
-            <Card className="border-primary/20 bg-primary/5 shadow-md">
-              <CardHeader>
+            <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
                 <div className="flex items-center gap-3">
-                  <Building2 className="h-6 w-6 text-primary" />
-                  <CardTitle>Header &amp; Identity</CardTitle>
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-[#0c6b53] dark:text-emerald-400">
+                    <Building2 className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                      Header &amp; Identity
+                    </CardTitle>
+                    <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                      Choose which identity controls appear in the top header bar.
+                    </CardDescription>
+                  </div>
                 </div>
-                <CardDescription>
-                  Choose which identity buttons appear in the header. Each button&apos;s tooltip says it can be turned off and on here.
-                </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2">
+              <CardContent className="space-y-2.5 p-6">
                 {([
                   ['showWorkspaceButton', 'Workspace button'],
                   ['showRoleBadge', 'Role badge'],
                 ] as const).map(([flag, label]) => {
                   const isOn = preferences?.[flag] ?? true;
                   return (
-                    <div key={flag} className="flex items-center justify-between rounded-md border px-3 py-2">
-                      <span className="text-sm">{label}</span>
+                    <div
+                      key={flag}
+                      className="flex items-center justify-between rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 px-4 py-2.5"
+                    >
+                      <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</span>
                       <Button
                         type="button"
                         size="sm"
                         variant={isOn ? 'default' : 'outline'}
                         onClick={() => updatePreferences({ [flag]: !isOn })}
-                        className="w-16"
+                        className={
+                          isOn
+                            ? "h-8 w-16 rounded-lg bg-[#0c6b53] hover:bg-[#095542] text-white"
+                            : "h-8 w-16 rounded-lg border-slate-200 dark:border-slate-700"
+                        }
                       >
                         {isOn ? 'On' : 'Off'}
                       </Button>

@@ -70,28 +70,39 @@ const principleLinks: Array<{ label: string; href: string; icon: OgeemoMenuIcon;
 
 export default function HelpPage() {
   return (
-    <div className="p-4 sm:p-6 space-y-6 max-w-5xl mx-auto">
-      <header className="text-center">
-        <h1 className="flex items-center justify-center gap-3 text-3xl font-bold font-headline text-primary">
-          <OgeemoIcon name="learn-ogeemo" className="h-10 w-10" />
-          <span>Help &amp; Guides</span>
-        </h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Everything that teaches Ogeemo lives here, so the sidebar stays focused on your work.
-        </p>
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <OgeemoIcon name="learn-ogeemo" className="h-10 w-10" framed={false} />
+          </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+              Help &amp; Guides
+            </h1>
+            <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+              Everything that teaches Ogeemo lives here, so the sidebar stays focused on your work.
+            </p>
+          </div>
+        </div>
       </header>
 
       {/* Help-standard doorway: Learn Ogeemo is the single home for teaching
           (docs/help-standard.md). */}
-      <Card className="border-primary/30 bg-primary/5">
-        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
+      <Card className="overflow-hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-[#eef5f2] dark:bg-emerald-950/35 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div>
-            <p className="font-semibold">New to Ogeemo? Start with Learn Ogeemo</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+              New to Ogeemo? Start with Learn Ogeemo
+            </p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               The guided path through everything, plus every guide in one library.
             </p>
           </div>
-          <Button asChild>
+          <Button
+            asChild
+            className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-5 font-medium shadow-xs"
+          >
             <Link href="/learn">
               Open Learn Ogeemo <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
@@ -99,52 +110,61 @@ export default function HelpPage() {
         </CardContent>
       </Card>
 
-      {guideSections.map((section) => (
-        <Card key={section.title}>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2.5 text-lg">
-              <OgeemoIcon name={section.icon} className="h-6 w-6" />
-              {section.title}
-            </CardTitle>
-            <CardDescription>{section.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-1 sm:grid-cols-2">
-            {section.links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="group flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted"
-              >
-                <span className="truncate">{link.label}</span>
-                <ArrowRight className="ml-auto h-3.5 w-3.5 shrink-0 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-      ))}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {guideSections.map((section) => (
+          <Card
+            key={section.title}
+            className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+          >
+            <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+              <CardTitle className="flex items-center gap-2.5 text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                <OgeemoIcon name={section.icon} className="h-5 w-5" framed={false} />
+                {section.title}
+              </CardTitle>
+              <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                {section.description}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-1 p-3">
+              {section.links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="group flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 transition-colors hover:bg-emerald-50/60 dark:hover:bg-emerald-950/30 hover:text-[#0c6b53] dark:hover:text-emerald-300"
+                >
+                  <span className="truncate font-medium">{link.label}</span>
+                  <ArrowRight className="ml-auto h-3.5 w-3.5 shrink-0 text-[#0c6b53] dark:text-emerald-400 opacity-40 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
+                </Link>
+              ))}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Scale className="h-5 w-5 text-primary" />
+      <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold text-[#23433a] dark:text-emerald-200">
+            <Scale className="h-5 w-5 text-[#0c6b53] dark:text-emerald-400" />
             Principles
           </CardTitle>
-          <CardDescription>The ideas behind how Ogeemo is built.</CardDescription>
+          <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+            The ideas behind how Ogeemo is built.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
+        <CardContent className="grid gap-3 p-6 sm:grid-cols-3">
           {principleLinks.map((link) => {
             const Icon = link.icon;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className="group rounded-lg border p-4 transition-colors hover:border-primary/40 hover:bg-muted/50"
+                className="group rounded-xl border border-slate-200/85 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 p-4 transition-colors hover:border-[#0c6b53]/40 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/25"
               >
-                <div className="flex items-center gap-2 font-semibold">
-                  <Icon className="h-5 w-5 text-primary" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <Icon className="h-5 w-5 text-[#0c6b53] dark:text-emerald-400" />
                   {link.label}
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">{link.description}</p>
+                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{link.description}</p>
               </Link>
             );
           })}

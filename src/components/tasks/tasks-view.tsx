@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { MoreVertical, Pencil, Trash2, Archive, LoaderCircle, Plus, Briefcase, Calendar as CalendarIcon, ListChecks, ArrowDownUp, Check, ChevronsUpDown, Folder, GitMerge, X } from 'lucide-react';
+import { MoreVertical, Pencil, Trash2, Archive, LoaderCircle, Plus, Briefcase, Calendar as CalendarIcon, ListChecks, ArrowDownUp, Check, ChevronsUpDown, Folder, GitMerge, ChevronLeft } from 'lucide-react';
 import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -348,40 +348,68 @@ export function ToDoListView() {
 
   if (isLoading) {
     return (
-      <div className="flex h-full w-full items-center justify-center p-4">
-        <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
+      <div className="flex min-h-[50vh] w-full items-center justify-center p-4">
+        <LoaderCircle className="h-9 w-9 animate-spin text-[#0c6b53] dark:text-emerald-400" />
       </div>
     );
   }
 
   return (
     <>
-      <div className="p-4 sm:p-6 flex flex-col h-full items-center max-w-6xl mx-auto">
-        <header className="print:hidden w-full max-w-7xl mb-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="flex items-center gap-3 text-3xl font-bold font-headline text-primary">
-                <OgeemoIcon name="to-do-list" className="h-10 w-10" />
-                <span>Tasks</span>
-              </h1>
-              <p className="text-muted-foreground">Your central place for all tasks. Drag and drop to change status.</p>
+      <div className="mx-auto flex w-full max-w-7xl flex-col space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+        <div className="print:hidden">
+          <Link
+            href="/event-manager"
+            className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Back to Event Manager
+          </Link>
+        </div>
+
+        <header className="print:hidden space-y-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <OgeemoIcon name="to-do-list" className="h-10 w-10" framed={false} />
+              </div>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                  Tasks
+                </h1>
+                <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                  Organize work across columns and drag cards to update status.
+                </p>
+              </div>
             </div>
-            <Button asChild variant="ghost" size="icon">
-              <Link href="/event-manager"><X className="h-5 w-5" /></Link>
-            </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              <TrashBin count={trashCount} onDropTask={handleTrashTask} onOpen={() => setIsTrashOpen(true)} />
+              <Button
+                onClick={() => handleAddTask({ isTodoItem: true, projectId: selectedProjectId === 'all' || selectedProjectId === 'unassigned' ? null : selectedProjectId })}
+                className="h-10 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 font-medium shadow-xs"
+              >
+                <Plus className="mr-2 h-4 w-4" /> Add task
+              </Button>
+            </div>
           </div>
-          <div className="mt-4">
+          <div>
             <ProjectManagementHeader />
           </div>
         </header>
 
-        <div className="w-full max-w-7xl flex-1 space-y-4">
-          <div className="flex justify-between items-center">
-            <div className="flex gap-2">
+        <div className="w-full flex-1 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Popover open={isProjectPopoverOpen} onOpenChange={setIsProjectPopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" role="combobox" className="w-64 justify-between">
-                    {projectOptions.find(p => p.id === selectedProjectId)?.name || "Select a project..."}
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    className="h-10 w-64 justify-between rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 font-normal"
+                  >
+                    <span className="truncate">
+                      {projectOptions.find(p => p.id === selectedProjectId)?.name || "Select a project..."}
+                    </span>
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
@@ -390,16 +418,13 @@ export function ToDoListView() {
                 </PopoverContent>
               </Popover>
               {selectedTaskIds.length > 0 && (
-                <Button variant="destructive" size="sm" onClick={handleDeleteSelected}>
-                  <Trash2 className="mr-2 h-4 w-4" /> Delete ({selectedTaskIds.length})
+                <Button variant="destructive" size="sm" onClick={handleDeleteSelected} className="h-10 rounded-xl px-3.5">
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete (<span className="tabular-nums">{selectedTaskIds.length}</span>)
                 </Button>
               )}
             </div>
-            <div className="flex items-center gap-2">
-              <TrashBin count={trashCount} onDropTask={handleTrashTask} onOpen={() => setIsTrashOpen(true)} />
-              <Button variant="outline" onClick={() => handleAddTask({ isTodoItem: true, projectId: selectedProjectId === 'all' || selectedProjectId === 'unassigned' ? null : selectedProjectId })}>
-                <Plus className="mr-2 h-4 w-4" /> Add Task
-              </Button>
+            <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              {filteredTasks.length} {filteredTasks.length === 1 ? 'task' : 'tasks'} shown
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

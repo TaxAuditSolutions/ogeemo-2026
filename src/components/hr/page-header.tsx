@@ -1,19 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import React from 'react';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
-import { OgeemoIcon, getOgeemoIconNameForHref } from '@/components/icons/ogeemo-icons';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { ChevronLeft } from 'lucide-react';
 
 interface HrPageHeaderProps {
   pageTitle: string;
@@ -21,42 +10,27 @@ interface HrPageHeaderProps {
   hubLabel?: string;
 }
 
-export function HrPageHeader({ pageTitle, hubPath = '/hr-manager', hubLabel = "HR Hub" }: HrPageHeaderProps) {
-  const pathname = usePathname();
-  const routeIcon = getOgeemoIconNameForHref(pathname) ?? 'hr-hub';
-
+export function HrPageHeader({
+  pageTitle,
+  hubPath = '/hr-manager',
+  hubLabel = 'HR Hub',
+}: HrPageHeaderProps) {
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <OgeemoIcon name={routeIcon} className="h-7 w-7" />
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href={hubPath}>{hubLabel}</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{pageTitle}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-      <div className="flex items-center gap-2">
-         <Button asChild variant="outline">
-            <Link href={hubPath} aria-label={`Back to ${hubLabel}`}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to {hubLabel}
-            </Link>
-         </Button>
-         <Button asChild>
-            <Link href={hubPath}>
-                <OgeemoIcon name="hr-hub" className="mr-2 h-4 w-4" />
-                Quick Navigation
-            </Link>
-         </Button>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm">
+        <Link
+          href={hubPath}
+          aria-label={`Back to ${hubLabel}`}
+          className="inline-flex items-center gap-1 font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          <span>Back to {hubLabel}</span>
+        </Link>
+        <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">/</span>
+        <span className="text-slate-500 dark:text-slate-400 truncate max-w-[240px] sm:max-w-none">
+          {pageTitle}
+        </span>
+      </nav>
     </div>
   );
 }

@@ -38,8 +38,20 @@ import { createTenantWithSuperAdmin } from '@/app/actions/org-actions';
 import { getAssignableRoles, ROLE_LABELS } from '@/core/rbac';
 import { getContacts, type Contact } from '@/services/contact-service';
 import { allMenuItems } from '@/lib/menu-items';
-import { LoaderCircle, Eye, EyeOff, Search, UserPlus, ChevronsUpDown, Check, X, Save, Building2, Users } from 'lucide-react';
-import { OgeemoInfoIcon as Info } from '@/components/icons/ogeemo-icons';
+import {
+    LoaderCircle,
+    Eye,
+    EyeOff,
+    Search,
+    ChevronLeft,
+    ChevronsUpDown,
+    Check,
+    X,
+    Save,
+    Building2,
+    Users,
+} from 'lucide-react';
+import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -283,198 +295,508 @@ export function AddUserDialog({ isOpen, onOpenChange, onUserAdded, userToEdit, p
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="w-full h-full max-w-none top-0 left-0 translate-x-0 translate-y-0 rounded-none sm:rounded-none flex flex-col p-0 overflow-hidden text-black">
-                <DialogHeader className="p-6 shrink-0 border-b bg-muted/10 text-center sm:text-center">
-                    <div className="flex items-center justify-center gap-3 text-primary mb-1">
-                        <UserPlus className="h-6 w-6" />
-                        <DialogTitle className="text-2xl font-headline uppercase tracking-tight">
-                            {userToEdit ? 'Edit User Node' : 'Add New User Node'}
-                        </DialogTitle>
-                    </div>
-                    <DialogDescription>
-                        {userToEdit ? 'Update the identity and authority levels for this user.' : 'Link a contact from your directory or create a new system identity.'}
-                    </DialogDescription>
-                </DialogHeader>
-
+            <DialogContent className="w-full h-full max-w-none top-0 left-0 translate-x-0 translate-y-0 rounded-none sm:rounded-none border-0 flex flex-col p-0 overflow-hidden bg-slate-50 dark:bg-slate-950">
                 <ScrollArea className="flex-1">
-                    <div className="max-w-4xl mx-auto w-full">
-                        {canCreateNewTenant && (
-                            <div className="px-6 py-4 bg-muted/30 border-b flex items-center justify-between gap-4">
-                                <div className="flex items-center gap-3">
-                                    <Building2 className="h-5 w-5 text-primary" />
-                                    <div>
-                                        <Label className="font-semibold">Create a New Tenant</Label>
-                                        <p className="text-xs text-muted-foreground">Provision a brand-new, fully isolated company with this person as its super admin, instead of adding them to your own organization.</p>
-                                    </div>
-                                </div>
-                                <Switch checked={isCreatingNewTenant} onCheckedChange={setIsCreatingNewTenant} />
+                    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+                        {/* Contextual back action */}
+                        <button
+                            type="button"
+                            onClick={() => onOpenChange(false)}
+                            className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
+                        >
+                            <ChevronLeft className="h-4 w-4" />
+                            <span>Back to User Manager</span>
+                        </button>
+
+                        {/* Header lockup */}
+                        <header className="flex items-center gap-4">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                                <OgeemoIcon name="user-manager" className="h-10 w-10" framed={false} />
                             </div>
-                        )}
-                        {!userToEdit && !isCreatingNewTenant && (
-                            <div className="px-6 py-6 bg-primary/5 border-b space-y-3">
-                                <Label className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-2">
-                                    <Search className="h-3.5 w-3.5" /> 1. Select from Contact Directory (All Contacts)
-                                </Label>
-                                <div className="flex gap-2">
-                                    <Popover open={isContactPopoverOpen} onOpenChange={setIsContactPopoverOpen}>
-                                        <PopoverTrigger asChild>
-                                            <Button variant="outline" role="combobox" className="w-full justify-between bg-white h-12">
-                                                <span className="truncate">
-                                                    {selectedContact ? selectedContact.name : "Search existing contacts..."}
-                                                </span>
-                                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                            </Button>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-                                            <Command>
-                                                <CommandInput placeholder="Search name or email..." />
-                                                <CommandList>
-                                                    <CommandEmpty>
-                                                        {isLoadingContacts ? <LoaderCircle className="h-4 w-4 animate-spin mx-auto" /> : "No contact found."}
-                                                    </CommandEmpty>
-                                                    <CommandGroup>
-                                                        {contacts.map((contact) => (
-                                                            <CommandItem
-                                                                key={contact.id}
-                                                                value={`${contact.name} ${contact.email} ${contact.workerType ? 'worker' : ''} ${signInEmails.has((contact.email || '').toLowerCase()) ? 'signed in' : ''}`}
-                                                                onSelect={() => handleSelectContact(contact)}
+                            <div>
+                                <DialogTitle className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                                    {userToEdit ? 'Edit User' : isCreatingNewTenant ? 'Create Tenant & Super Admin' : 'Add User'}
+                                </DialogTitle>
+                                <DialogDescription className="mt-0.5 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                                    {userToEdit
+                                        ? 'Update account details, access level, and visible apps for this user.'
+                                        : 'Link a contact from your directory or create a new team account.'}
+                                </DialogDescription>
+                            </div>
+                        </header>
+
+                        {/* Single-Elevation Form Card */}
+                        <section className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                            {canCreateNewTenant && (
+                                <div className="flex items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-5 py-4 sm:px-7">
+                                    <div className="flex items-start gap-3">
+                                        <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0c6b53] dark:text-emerald-400" />
+                                        <div>
+                                            <Label className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                                Create a new tenant instead
+                                            </Label>
+                                            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                                                Provision a brand-new, isolated company with this person as its super admin rather than adding them to your current organization.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <Switch checked={isCreatingNewTenant} onCheckedChange={setIsCreatingNewTenant} />
+                                </div>
+                            )}
+
+                            <div className="p-5 sm:p-7 space-y-6">
+                                {!userToEdit && !isCreatingNewTenant && (
+                                    <div className="space-y-4 rounded-xl border border-slate-200/85 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-4">
+                                        <div className="space-y-1.5">
+                                            <Label className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                                                Select from contact directory{' '}
+                                                <span className="font-normal text-slate-400 dark:text-slate-500">(optional)</span>
+                                            </Label>
+                                            <div className="flex gap-2">
+                                                <Popover open={isContactPopoverOpen} onOpenChange={setIsContactPopoverOpen}>
+                                                    <PopoverTrigger asChild>
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            role="combobox"
+                                                            className="h-10 w-full justify-start gap-2 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm font-normal"
+                                                        >
+                                                            <Search className="h-4 w-4 shrink-0 text-slate-400" />
+                                                            <span
+                                                                className={cn(
+                                                                    'truncate',
+                                                                    selectedContact
+                                                                        ? 'text-slate-900 dark:text-slate-100'
+                                                                        : 'text-slate-400 dark:text-slate-500',
+                                                                )}
                                                             >
-                                                                <Check className={cn("mr-2 h-4 w-4", selectedContactId === contact.id ? "opacity-100" : "opacity-0")} />
-                                                                <div className="flex flex-col">
-                                                                    <span className="font-medium">{contact.name}</span>
-                                                                    <span className="text-[10px] text-muted-foreground">{contact.email}</span>
-                                                                    {(contact.workerType || signInEmails.has((contact.email || '').toLowerCase())) && (
-                                                                        <span className="mt-0.5 flex gap-1">
-                                                                            {contact.workerType && (
-                                                                                <span className="rounded border px-1 text-[9px] uppercase tracking-wide text-muted-foreground">Employee</span>
-                                                                            )}
-                                                                            {signInEmails.has((contact.email || '').toLowerCase()) && (
-                                                                                <span className="rounded border bg-muted px-1 text-[9px] uppercase tracking-wide text-muted-foreground">Signed in</span>
-                                                                            )}
-                                                                        </span>
+                                                                {selectedContact ? selectedContact.name : 'Search existing contacts...'}
+                                                            </span>
+                                                            <ChevronsUpDown className="ml-auto h-4 w-4 shrink-0 text-slate-400" />
+                                                        </Button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                                                        <Command>
+                                                            <CommandInput placeholder="Search name or email..." />
+                                                            <CommandList>
+                                                                <CommandEmpty>
+                                                                    {isLoadingContacts ? (
+                                                                        <LoaderCircle className="h-4 w-4 animate-spin mx-auto text-[#0c6b53]" />
+                                                                    ) : (
+                                                                        'No contact found.'
                                                                     )}
-                                                                </div>
-                                                            </CommandItem>
-                                                        ))}
-                                                    </CommandGroup>
-                                                </CommandList>
-                                            </Command>
-                                        </PopoverContent>
-                                    </Popover>
-                                    {selectedContactId && (
-                                        <Button variant="ghost" size="icon" className="h-12 w-12" onClick={handleClearSelection} title="Clear Selection">
-                                            <X className="h-5 w-5" />
-                                        </Button>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-
-                        {!userToEdit && !isCreatingNewTenant && (
-                            <div className="px-6 py-4 bg-primary/5 border-b flex items-center justify-between gap-4">
-                                <div className="flex items-center gap-3">
-                                    <Users className="h-5 w-5 shrink-0 text-primary" />
-                                    <div>
-                                        <Label className="font-semibold">Add to Employees (team member)</Label>
-                                        <p className="text-xs text-muted-foreground">
-                                            Files this person as an Employee so they can be assigned work in the Activity Manager, tracked in the Time Log, and included in payroll. Uses the selected contact (or a matching email) when one exists.
-                                        </p>
-                                    </div>
-                                </div>
-                                <Switch checked={addToWorkforce} onCheckedChange={setAddToWorkforce} />
-                            </div>
-                        )}
-
-                        <Form {...formMethods}>
-                            <form id="add-user-form" onSubmit={handleSubmit(onSubmit)} className="p-8 space-y-8" autoComplete="off">
-                                <div className="space-y-6">
-                                    <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2 border-b pb-2">
-                                        {userToEdit ? "User Details" : isCreatingNewTenant ? "2. New Tenant & Founding Super Admin" : "2. Identity Credentials"}
-                                    </h3>
-                                    {isCreatingNewTenant && (
-                                        <FormField control={formMethods.control} name="companyName" render={({ field }) => (<FormItem><FormLabel>Company Name <span className="text-destructive">*</span></FormLabel><FormControl><Input placeholder="Acme Inc." {...field} className="h-11" /></FormControl><FormMessage /></FormItem>)} />
-                                    )}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <FormField control={formMethods.control} name="name" render={({ field }) => (<FormItem><FormLabel>Full Legal Name <span className="text-destructive">*</span></FormLabel><FormControl><Input placeholder="John Doe" {...field} className="h-11" autoComplete="off" /></FormControl><FormMessage /></FormItem>)} />
-                                        <FormField control={formMethods.control} name="email" render={({ field }) => (<FormItem><FormLabel>Email Identity <span className="text-destructive">*</span></FormLabel><FormControl><Input type="email" placeholder="email@example.com" {...field} readOnly={!!userToEdit} className={cn("h-11", userToEdit && "bg-muted/50")} autoComplete="off" /></FormControl><FormMessage /></FormItem>)} />
-                                    </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <FormField control={formMethods.control} name="employeeNumber" render={({ field }) => (<FormItem><FormLabel>Original ID / Employee #</FormLabel><FormControl><Input placeholder="e.g. 1001" {...field} className="h-11" /></FormControl><FormMessage /></FormItem>)} />
-                                        {!userToEdit && (
-                                            <FormField control={formMethods.control} name="password" render={({ field }) => (
-                                                <FormItem><FormLabel>Access Password {!isCreatingNewTenant && <span className="text-destructive">*</span>}</FormLabel><FormControl><div className="relative"><Input type={showPassword ? 'text' : 'password'} placeholder={isCreatingNewTenant ? 'Leave blank to send a reset link' : '••••••••'} {...field} className="h-11" autoComplete="new-password" /><Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8" onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></div></FormControl><FormDescription className="text-xs">Minimum 6 characters for cloud security.</FormDescription><FormMessage /></FormItem>
-                                            )} />
-                                        )}
-                                    </div>
-                                </div>
-
-                                {!isCreatingNewTenant && (
-                                    <div className="space-y-6">
-                                        <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground border-b pb-2">Authority & Configuration</h3>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <FormField control={formMethods.control} name="accessLevel" render={({ field }) => (
-                                                <FormItem><FormLabel>Authority Level (Access)</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value} value={field.value} disabled={isEditingSuperAdmin}><FormControl><SelectTrigger className={cn("h-11", isEditingSuperAdmin && "bg-muted/50")}><SelectValue placeholder="Select an access level" /></SelectTrigger></FormControl><SelectContent>{isEditingSuperAdmin ? (<SelectItem value="super_admin">{ROLE_LABELS.super_admin}</SelectItem>) : (<>{assignableRoles.map((role) => (<SelectItem key={role} value={role}>{ROLE_LABELS[role]}</SelectItem>))}<SelectItem value="none">No Access (Revoked Node)</SelectItem></>)}</SelectContent></Select>{isEditingSuperAdmin && <FormDescription className="text-xs">Super Admin authority is locked. Every tenant must keep at least one Super Admin.</FormDescription>}<FormMessage /></FormItem>
-                                            )} />
-                                            <FormItem>
-                                                <FormLabel>Sidebar Access Mode</FormLabel>
-                                                <Select value={sidebarAccessMode} onValueChange={(value) => setSidebarAccessMode(value as 'inherit' | 'allowlist')}>
-                                                    <FormControl><SelectTrigger className="h-11"><SelectValue placeholder="Select visibility mode" /></SelectTrigger></FormControl>
-                                                    <SelectContent>
-                                                        {menuAccessOptions.map((option) => (
-                                                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                                <FormDescription className="text-xs">Inherit keeps the normal role-based menu. Custom app access lets you choose exactly which apps this user can see.</FormDescription>
-                                            </FormItem>
+                                                                </CommandEmpty>
+                                                                <CommandGroup>
+                                                                    {contacts.map((contact) => (
+                                                                        <CommandItem
+                                                                            key={contact.id}
+                                                                            value={`${contact.name} ${contact.email} ${contact.workerType ? 'worker' : ''} ${signInEmails.has((contact.email || '').toLowerCase()) ? 'signed in' : ''}`}
+                                                                            onSelect={() => handleSelectContact(contact)}
+                                                                        >
+                                                                            <Check
+                                                                                className={cn(
+                                                                                    'mr-2 h-4 w-4 text-[#0c6b53]',
+                                                                                    selectedContactId === contact.id ? 'opacity-100' : 'opacity-0',
+                                                                                )}
+                                                                            />
+                                                                            <div className="flex flex-col min-w-0">
+                                                                                <span className="font-medium truncate">{contact.name}</span>
+                                                                                <span className="text-xs text-slate-500 truncate">{contact.email}</span>
+                                                                                {(contact.workerType || signInEmails.has((contact.email || '').toLowerCase())) && (
+                                                                                    <span className="mt-0.5 text-[11px] text-[#0c6b53] dark:text-emerald-400">
+                                                                                        {[
+                                                                                            contact.workerType ? 'Employee' : null,
+                                                                                            signInEmails.has((contact.email || '').toLowerCase()) ? 'Has sign-in' : null,
+                                                                                        ]
+                                                                                            .filter(Boolean)
+                                                                                            .join(' · ')}
+                                                                                    </span>
+                                                                                )}
+                                                                            </div>
+                                                                        </CommandItem>
+                                                                    ))}
+                                                                </CommandGroup>
+                                                            </CommandList>
+                                                        </Command>
+                                                    </PopoverContent>
+                                                </Popover>
+                                                {selectedContactId && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="icon"
+                                                        className="h-10 w-10 shrink-0 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                                        onClick={handleClearSelection}
+                                                        title="Clear selection"
+                                                    >
+                                                        <X className="h-4 w-4" />
+                                                    </Button>
+                                                )}
+                                            </div>
                                         </div>
 
-                                        {sidebarAccessMode !== 'inherit' && (
+                                        <div className="flex items-center justify-between gap-4 border-t border-slate-200/80 dark:border-slate-800 pt-3.5">
+                                            <div className="flex items-start gap-2.5">
+                                                <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#0c6b53] dark:text-emerald-400" />
+                                                <div>
+                                                    <Label className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                                                        Add to Employees
+                                                    </Label>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                        Makes this person assignable in Activity Manager, Time Logs, and Payroll.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <Switch checked={addToWorkforce} onCheckedChange={setAddToWorkforce} />
+                                        </div>
+                                    </div>
+                                )}
+
+                                <Form {...formMethods}>
+                                    <form id="add-user-form" onSubmit={handleSubmit(onSubmit)} className="space-y-6" autoComplete="off">
+                                        <div className="space-y-4">
+                                            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
+                                                {userToEdit
+                                                    ? 'Account details'
+                                                    : isCreatingNewTenant
+                                                        ? 'New tenant & founding super admin'
+                                                        : 'Account details'}
+                                            </h3>
+
+                                            {isCreatingNewTenant && (
+                                                <FormField
+                                                    control={formMethods.control}
+                                                    name="companyName"
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                                                                Company name <span className="text-[#0c6b53] dark:text-emerald-400">*</span>
+                                                            </FormLabel>
+                                                            <FormControl>
+                                                                <Input
+                                                                    placeholder="Acme Inc."
+                                                                    {...field}
+                                                                    className="h-10 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950/60"
+                                                                />
+                                                            </FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                            )}
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <FormField
+                                                    control={formMethods.control}
+                                                    name="name"
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                                                                Full name <span className="text-[#0c6b53] dark:text-emerald-400">*</span>
+                                                            </FormLabel>
+                                                            <FormControl>
+                                                                <Input
+                                                                    placeholder="Jane Doe"
+                                                                    {...field}
+                                                                    className="h-10 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950/60"
+                                                                    autoComplete="off"
+                                                                />
+                                                            </FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                                <FormField
+                                                    control={formMethods.control}
+                                                    name="email"
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                                                                Email address <span className="text-[#0c6b53] dark:text-emerald-400">*</span>
+                                                            </FormLabel>
+                                                            <FormControl>
+                                                                <Input
+                                                                    type="email"
+                                                                    placeholder="name@company.com"
+                                                                    {...field}
+                                                                    readOnly={!!userToEdit}
+                                                                    className={cn(
+                                                                        'h-10 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950/60',
+                                                                        userToEdit && 'bg-slate-100/80 dark:bg-slate-800/60 text-slate-500',
+                                                                    )}
+                                                                    autoComplete="off"
+                                                                />
+                                                            </FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                            </div>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <FormField
+                                                    control={formMethods.control}
+                                                    name="employeeNumber"
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                                                                Employee ID{' '}
+                                                                <span className="font-normal text-slate-400 dark:text-slate-500">(optional)</span>
+                                                            </FormLabel>
+                                                            <FormControl>
+                                                                <Input
+                                                                    placeholder="e.g. 1001"
+                                                                    {...field}
+                                                                    className="h-10 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950/60 tabular-nums"
+                                                                />
+                                                            </FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                                {!userToEdit && (
+                                                    <FormField
+                                                        control={formMethods.control}
+                                                        name="password"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormLabel className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                                                                    Password{' '}
+                                                                    {!isCreatingNewTenant ? (
+                                                                        <span className="text-[#0c6b53] dark:text-emerald-400">*</span>
+                                                                    ) : (
+                                                                        <span className="font-normal text-slate-400 dark:text-slate-500">(optional)</span>
+                                                                    )}
+                                                                </FormLabel>
+                                                                <FormControl>
+                                                                    <div className="relative">
+                                                                        <Input
+                                                                            type={showPassword ? 'text' : 'password'}
+                                                                            placeholder={
+                                                                                isCreatingNewTenant
+                                                                                    ? 'Leave blank to send a reset link'
+                                                                                    : '••••••••'
+                                                                            }
+                                                                            {...field}
+                                                                            className="h-10 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950/60 pr-10"
+                                                                            autoComplete="new-password"
+                                                                        />
+                                                                        <Button
+                                                                            type="button"
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                                                            className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 text-slate-400 hover:text-slate-700 hover:bg-transparent"
+                                                                            onClick={() => setShowPassword(!showPassword)}
+                                                                        >
+                                                                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                                        </Button>
+                                                                    </div>
+                                                                </FormControl>
+                                                                <FormDescription className="text-xs text-slate-500">
+                                                                    Use a strong password to protect workspace access.
+                                                                </FormDescription>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {!isCreatingNewTenant && (
                                             <div className="space-y-4">
-                                                <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 p-3">
-                                                    <div className="text-sm font-medium">Visible Apps</div>
-                                                    <div className="flex gap-2">
-                                                        <Button type="button" variant="outline" size="sm" onClick={selectAllSidebarTargets}>Select All</Button>
-                                                        <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedSidebarTargets(new Set())}>Clear All</Button>
+                                                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
+                                                    Permissions &amp; app visibility
+                                                </h3>
+
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    <FormField
+                                                        control={formMethods.control}
+                                                        name="accessLevel"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormLabel className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                                                                    Access level
+                                                                </FormLabel>
+                                                                <Select
+                                                                    onValueChange={field.onChange}
+                                                                    defaultValue={field.value}
+                                                                    value={field.value}
+                                                                    disabled={isEditingSuperAdmin}
+                                                                >
+                                                                    <FormControl>
+                                                                        <SelectTrigger
+                                                                            className={cn(
+                                                                                'h-10 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950/60',
+                                                                                isEditingSuperAdmin && 'bg-slate-100/80 dark:bg-slate-800/60',
+                                                                            )}
+                                                                        >
+                                                                            <SelectValue placeholder="Select an access level" />
+                                                                        </SelectTrigger>
+                                                                    </FormControl>
+                                                                    <SelectContent>
+                                                                        {isEditingSuperAdmin ? (
+                                                                            <SelectItem value="super_admin">{ROLE_LABELS.super_admin}</SelectItem>
+                                                                        ) : (
+                                                                            <>
+                                                                                {assignableRoles.map((role) => (
+                                                                                    <SelectItem key={role} value={role}>
+                                                                                        {ROLE_LABELS[role]}
+                                                                                    </SelectItem>
+                                                                                ))}
+                                                                                <SelectItem value="none">No access (revoked)</SelectItem>
+                                                                            </>
+                                                                        )}
+                                                                    </SelectContent>
+                                                                </Select>
+                                                                {isEditingSuperAdmin && (
+                                                                    <FormDescription className="text-xs text-slate-500">
+                                                                        Super Admin access is locked so every tenant keeps at least one Super Admin.
+                                                                    </FormDescription>
+                                                                )}
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+
+                                                    <FormItem>
+                                                        <FormLabel className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                                                            Sidebar access
+                                                        </FormLabel>
+                                                        <Select
+                                                            value={sidebarAccessMode}
+                                                            onValueChange={(value) => setSidebarAccessMode(value as 'inherit' | 'allowlist')}
+                                                        >
+                                                            <FormControl>
+                                                                <SelectTrigger className="h-10 rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950/60">
+                                                                    <SelectValue placeholder="Select visibility mode" />
+                                                                </SelectTrigger>
+                                                            </FormControl>
+                                                            <SelectContent>
+                                                                {menuAccessOptions.map((option) => (
+                                                                    <SelectItem key={option.value} value={option.value}>
+                                                                        {option.label}
+                                                                    </SelectItem>
+                                                                ))}
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <FormDescription className="text-xs text-slate-500">
+                                                            Default follows role permissions; custom lets you choose individual apps.
+                                                        </FormDescription>
+                                                    </FormItem>
+                                                </div>
+
+                                                {sidebarAccessMode !== 'inherit' && (
+                                                    <div className="space-y-3 rounded-xl border border-slate-200/85 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-4">
+                                                        <div className="flex items-center justify-between gap-3">
+                                                            <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                                                Visible apps ({selectedSidebarTargets.size})
+                                                            </div>
+                                                            <div className="flex gap-2">
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    onClick={selectAllSidebarTargets}
+                                                                    className="h-8 rounded-lg text-xs"
+                                                                >
+                                                                    Select all
+                                                                </Button>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    onClick={() => setSelectedSidebarTargets(new Set())}
+                                                                    className="h-8 rounded-lg text-xs text-slate-500"
+                                                                >
+                                                                    Clear all
+                                                                </Button>
+                                                            </div>
+                                                        </div>
+                                                        <div className="grid max-h-72 grid-cols-1 gap-2 overflow-auto rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 md:grid-cols-2">
+                                                            {allMenuItems.map((item) => (
+                                                                <label
+                                                                    key={item.href}
+                                                                    className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200/70 dark:border-slate-800 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20"
+                                                                >
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={selectedSidebarTargets.has(item.href)}
+                                                                        onChange={() => toggleSidebarTarget(item.href)}
+                                                                        className="h-4 w-4 rounded border-slate-300 accent-[#0c6b53]"
+                                                                    />
+                                                                    <span>{item.label}</span>
+                                                                </label>
+                                                            ))}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                                <div className="grid max-h-96 grid-cols-1 gap-2 overflow-auto rounded-md border bg-background p-3 md:grid-cols-2">
-                                                    {allMenuItems.map((item) => (
-                                                        <label key={item.href} className="flex cursor-pointer items-center gap-2 rounded-md border p-2 hover:bg-muted/50">
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={selectedSidebarTargets.has(item.href)}
-                                                                onChange={() => toggleSidebarTarget(item.href)}
-                                                                className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                                                            />
-                                                            <span className="text-sm">{item.label}</span>
-                                                        </label>
-                                                    ))}
-                                                </div>
+                                                )}
+
+                                                <FormField
+                                                    control={formMethods.control}
+                                                    name="notes"
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                                                                Administrative notes{' '}
+                                                                <span className="font-normal text-slate-400 dark:text-slate-500">(optional)</span>
+                                                            </FormLabel>
+                                                            <FormControl>
+                                                                <Textarea
+                                                                    placeholder="Background details or permission notes..."
+                                                                    rows={4}
+                                                                    className="rounded-lg border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950/60 text-sm resize-y"
+                                                                    {...field}
+                                                                />
+                                                            </FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
                                             </div>
                                         )}
 
-                                        <FormField control={formMethods.control} name="notes" render={({ field }) => (<FormItem><FormLabel>Administrative Notes</FormLabel><FormControl><Textarea placeholder="Background info or specific permission rationale..." rows={5} className="resize-none" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                                    </div>
-                                )}
-                            </form>
-                        </Form>
+                                        {/* Footer Actions */}
+                                        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 dark:border-slate-800 pt-5">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                Permissions take effect immediately for this workspace.
+                                            </p>
+                                            <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={() => onOpenChange(false)}
+                                                    disabled={isSaving}
+                                                    className="h-10 rounded-lg border-slate-200/90 dark:border-slate-700 px-5 text-sm font-medium whitespace-nowrap"
+                                                >
+                                                    Cancel
+                                                </Button>
+                                                <Button
+                                                    type="submit"
+                                                    form="add-user-form"
+                                                    disabled={isSaving}
+                                                    className="h-10 rounded-lg bg-[#0c6b53] hover:bg-[#095542] text-white px-6 text-sm font-semibold whitespace-nowrap"
+                                                >
+                                                    {isSaving ? (
+                                                        <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                                                    ) : (
+                                                        <Save className="mr-2 h-4 w-4" />
+                                                    )}
+                                                    {userToEdit
+                                                        ? 'Save changes'
+                                                        : isCreatingNewTenant
+                                                            ? 'Create tenant'
+                                                            : 'Create user'}
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </Form>
+                            </div>
+                        </section>
                     </div>
                 </ScrollArea>
-
-                <DialogFooter className="p-6 border-t bg-muted/10 shrink-0 sm:justify-between items-center">
-                    <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground italic font-medium">
-                        <Info className="h-4 w-4 text-primary" />
-                        <span>Provisioning a new user node establishes a secure identity in the Ogeemo Cloud.</span>
-                    </div>
-                    <div className="flex gap-3 w-full sm:w-auto">
-                        <Button type="button" variant="ghost" size="lg" onClick={() => onOpenChange(false)} disabled={isSaving} className="h-12 px-8">Cancel</Button>
-                        <Button type="submit" form="add-user-form" size="lg" className="px-12 font-bold shadow-xl" disabled={isSaving}>
-                            {isSaving ? <LoaderCircle className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />}
-                            {userToEdit ? 'Save Changes' : isCreatingNewTenant ? 'Create Tenant' : 'Provision User'}
-                        </Button>
-                    </div>
-                </DialogFooter>
             </DialogContent>
         </Dialog>
     );

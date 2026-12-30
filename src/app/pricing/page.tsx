@@ -71,7 +71,7 @@ const HIDDEN_TAXES = [
         number: "03.",
         title: "No Broken Accounting Syncs",
         description:
-            "Because our BKS General Ledger is built right into Ogeemo, every approved quote, logged hour, receipt, and paid invoice updates your books automatically. No QuickBooks bill, no third-party sync connectors, and no paying a bookkeeper to clean up duplicate entries.",
+            "Because our double-entry General Ledger is built right into Ogeemo, every approved quote, logged hour, receipt, and paid invoice flows straight into your books. No QuickBooks bill, no third-party sync connectors, and no paying a bookkeeper to clean up duplicate entries.",
     },
 ] as const;
 
@@ -88,9 +88,9 @@ const CORE_PLAN_FEATURES = [
     },
     {
         icon: BookOpen,
-        title: "Built-In BKS General Ledger",
+        title: "Built-In Double-Entry General Ledger",
         description:
-            "Audit-ready double-entry accounting, invoicing, tax tracking, and free CSV bank reconciliation (no QuickBooks or Xero required).",
+            "Full Chart of Accounts, GST/HST/PST tracking, period locking, timestamped audit logs, and CSV bank reconciliation—with Accountant-ready Trial Balance & GL exports (no QBO or Xero required).",
     },
     {
         icon: CreditCard,
@@ -107,8 +107,8 @@ const CORE_PLAN_FEATURES = [
 ] as const;
 
 const ADDITIONAL_SUITE_MODULES = [
-    "AI Intake Terminal — turn receipts and files into structured, audit-ready entries.",
-    "Integrated Payroll & Remittances",
+    "AI Intake Terminal — extracts receipt and bill details into draft entries with the source document attached, ready for your review and approval before posting.",
+    "Payroll & CRA Remittance Tracking — run pay periods, track source deductions and remittance due dates, and post straight to your ledger.",
     "GDrive Dual-Mirror Management",
     "Project & Job Tracker with Kanban Boards",
     "Inventory Manager & POS",
@@ -194,7 +194,7 @@ export default function PricingPage() {
                                 See What You Stop Paying For
                             </h2>
                             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                                Most small service businesses end up stitching together 3 or 4 disconnected apps just to quote a Client, log the work, and keep the books straight. With Ogeemo, your Lead-to-Ledger workflow—including a built-in BKS General Ledger—is all under one roof.
+                                Most small service businesses end up stitching together 3 or 4 disconnected apps just to quote a Client, log the work, and keep the books straight. With Ogeemo, your Lead-to-Ledger workflow—including a built-in double-entry General Ledger—is all under one roof.
                             </p>
                         </div>
 
@@ -436,7 +436,7 @@ export default function PricingPage() {
                                             </li>
                                             <li className="flex gap-2.5">
                                                 <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                                                <span>Built-in BKS General Ledger &amp; CSV bank reconciliation</span>
+                                                <span>Built-in Double-Entry General Ledger &amp; CSV bank reconciliation</span>
                                             </li>
                                             <li className="flex gap-2.5">
                                                 <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />

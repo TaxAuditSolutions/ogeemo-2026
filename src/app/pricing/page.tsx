@@ -3,16 +3,16 @@
 import { SiteHeader } from "@/components/landing/header";
 import { SiteFooter } from "@/components/landing/footer";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import Link from 'next/link';
 import {
     Check,
     Scale,
     ShieldCheck,
     Users,
-    Handshake,
+    MessageSquare,
     GraduationCap,
+    Vote,
     Crown,
     HelpCircle,
     BookOpen,
@@ -107,17 +107,26 @@ const CORE_PLAN_FEATURES = [
 ] as const;
 
 const ADDITIONAL_SUITE_MODULES = [
-    "Neural AI Ingestion Terminal — turn receipts and files into structured, audit-ready entries",
+    "AI Intake Terminal — turn receipts and files into structured, audit-ready entries.",
     "Integrated Payroll & Remittances",
     "GDrive Dual-Mirror Management",
     "Project & Job Tracker with Kanban Boards",
     "Inventory Manager & POS",
     "Capital Asset Management (CCA)",
-    "Hytexercise Wellness Manager — wellness activity logs for you and your team",
     "Data Portability & Secure Backups",
 ] as const;
 
 export default function PricingPage() {
+    const foundingOpen = FOUNDING_OFFER.isOpen;
+    // Toggle FOUNDING_OFFER.isOpen in src/lib/launch-offer.ts to switch both Hero
+    // and Closing CTAs back to "Start Your Trial — $70 CAD/mo" once the 100 spots fill.
+    const primaryCtaLabel = foundingOpen
+        ? "Claim a Founding Spot — 3 Months Free"
+        : `Start Your Trial — $${SUBSCRIPTION_FEE} CAD/mo`;
+    const primaryCtaSubtext = foundingOpen
+        ? `First ${FOUNDING_OFFER.totalSpots} businesses lock in $35 CAD/mo for life (50% off $${SUBSCRIPTION_FEE}/mo) · No contracts · Cancel anytime.`
+        : "No contracts. · No USD surprises. · Cancel anytime.";
+
     const foundingMeta = [
         foundingClaimLabel(),
         foundingCloseLabel() ? `Closes ${foundingCloseLabel()}` : null,
@@ -150,7 +159,7 @@ export default function PricingPage() {
                             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
                                 <Button asChild size="lg" className="h-14 px-8 text-lg font-bold shadow-lg w-full sm:w-auto">
                                     <Link href="/register" className="inline-flex items-center gap-2">
-                                        Start Your Trial — $70 CAD/mo
+                                        {primaryCtaLabel}
                                         <ArrowRight className="h-5 w-5" />
                                     </Link>
                                 </Button>
@@ -163,8 +172,8 @@ export default function PricingPage() {
                                     <Link href="/about#ethics">Compare Our Ethics</Link>
                                 </Button>
                             </div>
-                            <p className="text-sm text-slate-300 font-medium tracking-wide">
-                                No contracts. &nbsp;|&nbsp; No USD surprises. &nbsp;|&nbsp; Cancel anytime.
+                            <p className="text-sm text-slate-300 font-medium tracking-wide max-w-2xl">
+                                {primaryCtaSubtext}
                             </p>
                         </div>
                     </div>
@@ -392,6 +401,12 @@ export default function PricingPage() {
                                             </li>
                                         ))}
                                     </ul>
+                                    <div className="border-t border-slate-200/80 dark:border-slate-800 pt-3">
+                                        <p className="text-xs text-muted-foreground leading-relaxed">
+                                            <span className="font-semibold text-foreground">Bonus Team Perk:</span>{" "}
+                                            Also includes optional access to Hytexercise Wellness Manager for personal and team wellness activity logs.
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
 
@@ -429,10 +444,6 @@ export default function PricingPage() {
                                             </li>
                                             <li className="flex gap-2.5">
                                                 <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                                                <span>Free Ogeemo Community Membership for all users on your account</span>
-                                            </li>
-                                            <li className="flex gap-2.5">
-                                                <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                                                 <span>Billed in CAD · No contracts · Cancel anytime</span>
                                             </li>
                                         </ul>
@@ -446,177 +457,104 @@ export default function PricingPage() {
 
                                     <CardFooter className="bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 p-6">
                                         <Button asChild size="lg" className="w-full h-12 text-base font-bold">
-                                            <Link href="/register">Start Your Trial — $70 CAD/mo</Link>
+                                            <Link href="/register">{primaryCtaLabel}</Link>
                                         </Button>
                                     </CardFooter>
                                 </Card>
 
                                 {/* Founding 100 launch offer — rendered from src/lib/launch-offer.ts */}
-                                <div className="rounded-xl border border-primary/40 bg-primary/5 p-6 space-y-3">
-                                    <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                                        <Crown className="h-4 w-4" /> {FOUNDING_OFFER.headline}
-                                    </p>
-                                    <p className="text-xl font-bold font-headline text-foreground">
-                                        {FOUNDING_OFFER.terms}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground leading-relaxed">
-                                        The first {FOUNDING_OFFER.totalSpots} clients — the Founders — get 3 months free, then pay {FOUNDING_OFFER.lifetimePrice} (50% off ${SUBSCRIPTION_FEE} CAD). After the founding spots close, new subscriptions open with a {STANDARD_TRIAL_DAYS}-day free trial at ${SUBSCRIPTION_FEE} CAD/mo for up to 5 users.
-                                    </p>
-                                    {foundingMeta && (
-                                        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                                            {foundingMeta}
+                                {foundingOpen && (
+                                    <div className="rounded-xl border border-primary/40 bg-primary/5 p-6 space-y-3">
+                                        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                                            <Crown className="h-4 w-4" /> {FOUNDING_OFFER.headline}
                                         </p>
-                                    )}
-                                    <Button asChild variant="outline" className="w-full font-bold border-primary/40 text-foreground hover:bg-primary/10">
-                                        <Link href="/register">Claim a Founding Spot</Link>
-                                    </Button>
-                                </div>
+                                        <p className="text-xl font-bold font-headline text-foreground">
+                                            {FOUNDING_OFFER.terms}
+                                        </p>
+                                        <p className="text-sm text-muted-foreground leading-relaxed">
+                                            The first {FOUNDING_OFFER.totalSpots} clients — the Founders — get 3 months free, then pay {FOUNDING_OFFER.lifetimePrice} (50% off ${SUBSCRIPTION_FEE} CAD). After the founding spots close, new subscriptions open with a {STANDARD_TRIAL_DAYS}-day free trial at ${SUBSCRIPTION_FEE} CAD/mo for up to 5 users.
+                                        </p>
+                                        {foundingMeta && (
+                                            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                                                {foundingMeta}
+                                            </p>
+                                        )}
+                                        <Button asChild variant="outline" className="w-full font-bold border-primary/40 text-foreground hover:bg-primary/10">
+                                            <Link href="/register">Claim a Founding Spot — 3 Months Free</Link>
+                                        </Button>
+                                    </div>
+                                )}
                             </div>
-                        </div>
-
-                        {/* What you pay for vs. Included Free */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                            <Card className="border border-slate-200 dark:border-slate-800 bg-card shadow-sm">
-                                <CardHeader className="pb-3">
-                                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                                        What You Pay For
-                                    </p>
-                                    <CardTitle className="text-xl md:text-2xl font-bold font-headline pt-1">
-                                        Ogeemo Subscription — ${SUBSCRIPTION_FEE} CAD/mo
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Your business software subscription for up to 5 user seats (+$5/mo per extra user).
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-2 text-sm text-muted-foreground">
-                                    <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Every Ogeemo module unlocked — bookkeeping, CRM, payroll, projects, time, AI intake, and invoicing</span></div>
-                                    <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Price locked for the life of your active subscription</span></div>
-                                    <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>{STANDARD_TRIAL_DAYS}-day free trial after the Founding 100 spots close</span></div>
-                                </CardContent>
-                            </Card>
-
-                            <Card className="border border-primary/30 bg-primary/5 shadow-sm">
-                                <CardHeader className="pb-3">
-                                    <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                                        Included Free for Clients
-                                    </p>
-                                    <CardTitle className="text-xl md:text-2xl font-bold font-headline pt-1">
-                                        Ogeemo Community Membership — $0
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Community membership is never sold separately. It is free, and requires being an active Ogeemo client.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-2 text-sm text-muted-foreground">
-                                    <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Full Community Forum access for every user on your active Ogeemo account (Member-to-Member &amp; Member-to-Founders)</span></div>
-                                    <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Direct access to the Mentor Team, Founders, and partner network</span></div>
-                                    <div className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Voting power on the product roadmap and respectful peer collaboration</span></div>
-                                </CardContent>
-                            </Card>
                         </div>
                     </div>
                 </section>
 
-                {/* 5. Community Roles, Ethics & FAQ */}
+                {/* 5. Ogeemo Community Membership (Unified Section), Ethical Exit & FAQ */}
                 <section className="py-20 md:py-24 bg-slate-50/50 dark:bg-slate-950/30 border-b border-slate-200 dark:border-slate-800">
-                    <div className="container px-4 mx-auto max-w-6xl space-y-16">
-                        <div className="text-center max-w-3xl mx-auto space-y-3">
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                                The Ogeemo Community — Free for Every Client Account
-                            </p>
-                            <h2 className="text-3xl md:text-4xl font-bold font-headline tracking-tight text-foreground">
-                                One community. Three distinct roles.
-                            </h2>
-                            <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                                You don&apos;t pay to join the Ogeemo Community — membership comes free with every active client account. Inside, clients, partners, and mentors create mutual value and shape where the platform goes next.
-                            </p>
+                    <div className="container px-4 mx-auto max-w-6xl space-y-14">
+                        {/* Unified Ogeemo Community Membership Block */}
+                        <div className="rounded-2xl border border-primary/25 bg-card p-6 md:p-10 shadow-sm space-y-8">
+                            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200 dark:border-slate-800 pb-6">
+                                <div className="max-w-2xl space-y-2.5">
+                                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                                        Included Free · Never Sold Separately
+                                    </p>
+                                    <h2 className="text-3xl md:text-4xl font-bold font-headline tracking-tight text-foreground">
+                                        Ogeemo Community Membership — $0
+                                    </h2>
+                                    <p className="text-base text-muted-foreground leading-relaxed">
+                                        Community Membership is completely free with every active Ogeemo subscription and is never sold separately. Every user on your account automatically receives full access.
+                                    </p>
+                                </div>
+                                <div className="shrink-0 rounded-xl border border-primary/30 bg-primary/5 px-5 py-3 text-left md:text-right">
+                                    <p className="text-2xl font-bold font-mono tabular-nums text-primary">$0 CAD</p>
+                                    <p className="text-xs font-medium text-muted-foreground">
+                                        Covers every user on your account
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div className="space-y-2.5">
+                                    <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                                        <MessageSquare className="h-5 w-5" />
+                                    </div>
+                                    <h3 className="text-base font-bold text-foreground">
+                                        Member-to-Member &amp; Member-to-Founders Forums
+                                    </h3>
+                                    <p className="text-sm text-muted-foreground leading-relaxed">
+                                        Share practical workflows with fellow Canadian business owners and talk directly with the Ogeemo founders.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-2.5">
+                                    <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                                        <GraduationCap className="h-5 w-5" />
+                                    </div>
+                                    <h3 className="text-base font-bold text-foreground">
+                                        Direct Mentor Team Access
+                                    </h3>
+                                    <p className="text-sm text-muted-foreground leading-relaxed">
+                                        Get straightforward guidance from experienced operators, mentors, and our partner network without sales pressure.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-2.5">
+                                    <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                                        <Vote className="h-5 w-5" />
+                                    </div>
+                                    <h3 className="text-base font-bold text-foreground">
+                                        Product Roadmap Voting
+                                    </h3>
+                                    <p className="text-sm text-muted-foreground leading-relaxed">
+                                        Help decide which features, integrations, and accounting improvements Ogeemo builds next.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
 
-                        <Tabs defaultValue="members" className="w-full">
-                            <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-3 h-12 bg-card border border-slate-200 dark:border-slate-800 rounded-lg p-1">
-                                <TabsTrigger value="members" className="text-sm md:text-base font-semibold rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
-                                    Clients (Members)
-                                </TabsTrigger>
-                                <TabsTrigger value="partners" className="text-sm md:text-base font-semibold rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
-                                    Partners
-                                </TabsTrigger>
-                                <TabsTrigger value="mentors" className="text-sm md:text-base font-semibold rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all">
-                                    Mentors
-                                </TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="members" className="mt-6">
-                                <Card className="border border-slate-200 dark:border-slate-800 shadow-sm bg-card">
-                                    <CardContent className="p-6 md:p-8 grid md:grid-cols-[auto_1fr] gap-6 items-start">
-                                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                                            <Users className="h-6 w-6" />
-                                        </div>
-                                        <div className="space-y-3">
-                                            <h3 className="text-xl md:text-2xl font-bold font-headline text-foreground">
-                                                Every client account gets free Community membership.
-                                            </h3>
-                                            <p className="text-muted-foreground leading-relaxed">
-                                                Your subscription pays for the complete Ogeemo software stack — without hidden feature gates, upsells, or artificial limits. As an active Ogeemo client, your account also receives free membership in the Ogeemo Community.
-                                            </p>
-                                            <ul className="space-y-2 text-sm text-muted-foreground">
-                                                <li className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Full-suite software access for your business or organization</span></li>
-                                                <li className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Free Community membership for your account — roadmap voting and direct community influence</span></li>
-                                                <li className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Transparent subscription pricing and portable data if you ever leave</span></li>
-                                            </ul>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            </TabsContent>
-
-                            <TabsContent value="partners" className="mt-6">
-                                <Card className="border border-slate-200 dark:border-slate-800 shadow-sm bg-card">
-                                    <CardContent className="p-6 md:p-8 grid md:grid-cols-[auto_1fr] gap-6 items-start">
-                                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                                            <Handshake className="h-6 w-6" />
-                                        </div>
-                                        <div className="space-y-3">
-                                            <h3 className="text-xl md:text-2xl font-bold font-headline text-foreground">
-                                                Partners expand the ecosystem.
-                                            </h3>
-                                            <p className="text-muted-foreground leading-relaxed">
-                                                We build with partners, not at their expense. Strategic alliances, service collaborations, and shared growth opportunities are part of the Ogeemo model, not a separate premium layer hidden behind a sales pitch.
-                                            </p>
-                                            <ul className="space-y-2 text-sm text-muted-foreground">
-                                                <li className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Referral, collaboration, and co-selling opportunities</span></li>
-                                                <li className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Shared operational leverage through the common platform</span></li>
-                                                <li className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Longer-term alignment instead of transactional upsells</span></li>
-                                            </ul>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            </TabsContent>
-
-                            <TabsContent value="mentors" className="mt-6">
-                                <Card className="border border-slate-200 dark:border-slate-800 shadow-sm bg-card">
-                                    <CardContent className="p-6 md:p-8 grid md:grid-cols-[auto_1fr] gap-6 items-start">
-                                        <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                                            <GraduationCap className="h-6 w-6" />
-                                        </div>
-                                        <div className="space-y-3">
-                                            <h3 className="text-xl md:text-2xl font-bold font-headline text-foreground">
-                                                Mentors help members succeed.
-                                            </h3>
-                                            <p className="text-muted-foreground leading-relaxed">
-                                                Our mentors are real professionals committed to your growth. They are here to advise, challenge, and accelerate your plans without the fluff, the nonsense, or the sales pressure.
-                                            </p>
-                                            <ul className="space-y-2 text-sm text-muted-foreground">
-                                                <li className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Direct access to experienced operators and advisers</span></li>
-                                                <li className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Real accountability and professional standards</span></li>
-                                                <li className="flex gap-2.5"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" /><span>Support that reinforces the collective, not a paid gate</span></li>
-                                            </ul>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            </TabsContent>
-                        </Tabs>
-
                         {/* Anti-Greed Promises */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-card p-6 md:p-8 space-y-3">
                                 <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
                                     <Scale className="h-5 w-5" />
@@ -672,14 +610,17 @@ export default function PricingPage() {
                             ONE Business. ONE System. $70 CAD/month.
                         </h2>
                         <p className="text-lg text-slate-300 max-w-2xl mx-auto">
-                            Replace 3–4 separate software bills with one connected Canadian Business Operating System—with Ogeemo Community membership included free.
+                            Replace 3–4 separate software bills with one connected Canadian Business Operating System—built for real operations, priced in CAD, with zero per-seat traps.
                         </p>
                         <div className="pt-2 flex flex-col items-center gap-3">
                             <Button asChild size="lg" className="h-14 px-10 text-lg font-bold">
-                                <Link href="/register">Start Your Trial — $70 CAD/mo</Link>
+                                <Link href="/register" className="inline-flex items-center gap-2">
+                                    {primaryCtaLabel}
+                                    <ArrowRight className="h-5 w-5" />
+                                </Link>
                             </Button>
-                            <p className="text-sm text-slate-400">
-                                No contracts. &nbsp;|&nbsp; No USD surprises. &nbsp;|&nbsp; Cancel anytime.
+                            <p className="text-sm text-slate-300 max-w-2xl">
+                                {primaryCtaSubtext}
                             </p>
                         </div>
                     </div>

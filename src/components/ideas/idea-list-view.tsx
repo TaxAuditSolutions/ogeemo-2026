@@ -229,7 +229,7 @@ export function IdeaListView({ embedded = false }: { embedded?: boolean } = {}) 
         )}
 
         <section
-          aria-label="My Ideas"
+          aria-label="My Project Ideas"
           className={
             embedded
               ? 'w-full overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900'
@@ -239,7 +239,7 @@ export function IdeaListView({ embedded = false }: { embedded?: boolean } = {}) 
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 bg-[#eef5f2] dark:bg-slate-800/60 px-5 py-3.5">
             <div className="flex items-center gap-2.5">
               <h2 className="text-base font-bold tracking-tight text-[#23433a] dark:text-slate-100">
-                My Ideas
+                My Project Ideas
               </h2>
               <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                 {ideas.length} {ideas.length === 1 ? 'idea' : 'ideas'}

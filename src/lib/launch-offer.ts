@@ -13,6 +13,12 @@
  *    Founding 100 spots close.
  */
 export const FOUNDING_OFFER = {
+    /**
+     * Master toggle for the Founding 100 launch offer.
+     * Set to `false` once all 100 founding spots are filled to automatically
+     * switch Hero and Closing CTAs back to "Start Your Trial — $70 CAD/mo".
+     */
+    isOpen: true,
     /** Card/banner headline. */
     headline: 'The Founding 100',
     /** Short offer terms, exactly as promised on the homepage. */

@@ -168,7 +168,7 @@ export default function ProjectInstructionsPage() {
                       <strong>Create Projects &amp; Templates:</strong> Click <strong>Create a Project</strong> to start from scratch or reuse a saved project template.
                     </li>
                     <li>
-                      <strong>Switch Views:</strong> Use the top switcher to open the <Link href="/project-status" className="text-[#0c6b53] dark:text-emerald-400 font-medium">Board</Link> view (drag projects between Planning, Active, On Hold, and Completed) or the <Link href="/idea-board" className="text-[#0c6b53] dark:text-emerald-400 font-medium">Ideas</Link> board.
+                      <strong>Switch Views:</strong> Use the top switcher to open the <Link href="/project-status" className="text-[#0c6b53] dark:text-emerald-400 font-medium">Project Board</Link> view (drag projects between Planning, Active, On Hold, and Completed) or the <Link href="/idea-board" className="text-[#0c6b53] dark:text-emerald-400 font-medium">Ideas</Link> board.
                     </li>
                   </ul>
                 </div>

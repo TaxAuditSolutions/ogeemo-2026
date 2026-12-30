@@ -104,7 +104,7 @@ const ProjectColumn = ({
         </span>
       </div>
 
-      <div className="flex-1 space-y-3 p-3.5">
+      <div className="flex-1 space-y-2 p-3">
         {projects.length === 0 ? (
           <div className="flex h-28 items-center justify-center rounded-xl border border-dashed border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 px-4 text-center text-xs text-slate-400 dark:text-slate-500">
             Drop a project here

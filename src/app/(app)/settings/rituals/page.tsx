@@ -12,7 +12,7 @@ import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { getUserProfile, updateUserProfile, type PlanningRitual } from '@/core/user-profile-service';
 import { addMinutes, format, eachDayOfInterval, getDay, set, addDays, isWeekend, parseISO } from 'date-fns';
-import { LoaderCircle, Save, ArrowLeft, Calendar as CalendarIcon, X } from 'lucide-react';
+import { LoaderCircle, Save, ChevronLeft, Calendar as CalendarIcon } from 'lucide-react';
 import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { addTask, deleteRitualTasks } from '@/services/project-service';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -201,66 +201,225 @@ export default function PlanningRitualsPage() {
         }
     };
 
-    if (isLoading) return <div className="flex h-full w-full items-center justify-center"><LoaderCircle className="h-8 w-8 animate-spin" /></div>;
+    if (isLoading) {
+        return (
+            <div className="flex min-h-[50vh] w-full items-center justify-center">
+                <LoaderCircle className="h-8 w-8 animate-spin text-[#0c6b53] dark:text-emerald-400" />
+            </div>
+        );
+    }
 
     return (
-        <div className="p-4 sm:p-6 space-y-6">
-            <header className="relative text-center">
-                <div className="absolute top-0 right-0 flex items-center gap-2">
-                    <Button asChild variant="outline">
-                        <Link href="/calendar"><ArrowLeft className="mr-2 h-4 w-4" /> Back</Link>
-                    </Button>
+        <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+            <div className="print:hidden">
+                <Link
+                    href="/calendar"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
+                >
+                    <ChevronLeft className="h-4 w-4" />
+                    Back to Calendar
+                </Link>
+            </div>
+
+            <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-4">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                        <OgeemoIcon name="planning-rituals" className="h-10 w-10" framed={false} />
+                    </div>
+                    <div>
+                        <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                            Planning Rituals
+                        </h1>
+                        <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                            Schedule recurring daily wind-down and weekly review blocks on your calendar.
+                        </p>
+                    </div>
                 </div>
-                <h1 className="flex items-center justify-center gap-2.5 text-3xl font-bold text-primary">
-                    <OgeemoIcon name="planning-rituals" className="h-6 w-6" />
-                    Planning Rituals
-                </h1>
-                <p className="text-muted-foreground mt-2">Automate your focus blocks.</p>
             </header>
 
-            <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Card>
-                    <CardHeader><CardTitle>Daily Wind-down</CardTitle></CardHeader>
-                    <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+                        <CardTitle className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                            Daily Wind-down
+                        </CardTitle>
+                        <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                            Reserve a brief end-of-day block to wrap up tasks and plan tomorrow.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 p-6">
                         <div className="space-y-2">
-                            <Label>Start Date</Label>
+                            <Label className="text-slate-700 dark:text-slate-300">Start Date</Label>
                             <Popover open={isDailyPickerOpen} onOpenChange={setIsDailyPickerOpen}>
                                 <PopoverTrigger asChild>
-                                    <Button variant="outline" className={cn("w-full justify-start", !date && "text-muted-foreground")}>
-                                        <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {date ? format(date, "PPP") : <span>Pick a date</span>}
+                                    <Button
+                                        variant="outline"
+                                        className={cn(
+                                            "h-10 w-full justify-start rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 font-normal",
+                                            !date && "text-slate-400 dark:text-slate-500"
+                                        )}
+                                    >
+                                        <CalendarIcon className="mr-2 h-4 w-4 text-slate-400" />
+                                        {date ? <span className="tabular-nums">{format(date, "PPP")}</span> : <span>Pick a date</span>}
                                     </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0"><CustomCalendar mode="single" selected={date} onSelect={handleDailyDateSelect} initialFocus /></PopoverContent>
+                                <PopoverContent className="w-auto p-0">
+                                    <CustomCalendar mode="single" selected={date} onSelect={handleDailyDateSelect} initialFocus />
+                                </PopoverContent>
                             </Popover>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2"><Label>Time</Label><Input type="time" value={dailyRitual.time} onChange={e => setDailyRitual(p => ({ ...p, time: e.target.value }))} /></div>
-                            <div className="space-y-2"><Label>Duration</Label><Select value={String(dailyRitual.duration)} onValueChange={v => setDailyRitual(p => ({ ...p, duration: Number(v) }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="15">15 min</SelectItem><SelectItem value="25">25 min</SelectItem><SelectItem value="30">30 min</SelectItem></SelectContent></Select></div>
+                            <div className="space-y-2">
+                                <Label className="text-slate-700 dark:text-slate-300">Time</Label>
+                                <Input
+                                    type="time"
+                                    value={dailyRitual.time}
+                                    onChange={e => setDailyRitual(p => ({ ...p, time: e.target.value }))}
+                                    className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 tabular-nums"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="text-slate-700 dark:text-slate-300">Duration</Label>
+                                <Select
+                                    value={String(dailyRitual.duration)}
+                                    onValueChange={v => setDailyRitual(p => ({ ...p, duration: Number(v) }))}
+                                >
+                                    <SelectTrigger className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="15">15 min</SelectItem>
+                                        <SelectItem value="25">25 min</SelectItem>
+                                        <SelectItem value="30">30 min</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
-                        <div className="flex items-center space-x-2 pt-2">
-                            <Checkbox id="repeat-enabled" checked={dailyRitual.repeatEnabled} onCheckedChange={(checked) => setDailyRitual(p => ({...p, repeatEnabled: !!checked}))} />
-                            <Label htmlFor="repeat-enabled">Repeat for {dailyRitual.repeatCount} weekdays</Label>
+                        <div className="flex items-center space-x-2.5 rounded-xl border border-slate-200/75 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3.5 py-2.5">
+                            <Checkbox
+                                id="repeat-enabled"
+                                checked={dailyRitual.repeatEnabled}
+                                onCheckedChange={(checked) => setDailyRitual(p => ({ ...p, repeatEnabled: !!checked }))}
+                            />
+                            <Label htmlFor="repeat-enabled" className="cursor-pointer text-sm text-slate-700 dark:text-slate-300">
+                                Repeat for <span className="tabular-nums font-medium">{dailyRitual.repeatCount}</span> weekdays
+                            </Label>
                         </div>
                     </CardContent>
-                    <CardFooter><Button onClick={handleSaveDaily} disabled={isSavingDaily} className="w-full">{isSavingDaily && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}Save Daily</Button></CardFooter>
+                    <CardFooter className="border-t border-slate-100 dark:border-slate-800/80 px-6 py-4">
+                        <Button
+                            onClick={handleSaveDaily}
+                            disabled={isSavingDaily}
+                            className="h-10 w-full rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-medium shadow-xs"
+                        >
+                            {isSavingDaily ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                            Save daily ritual
+                        </Button>
+                    </CardFooter>
                 </Card>
 
-                <Card>
-                    <CardHeader><CardTitle>Weekly Review</CardTitle></CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="grid grid-cols-2 gap-2">
-                            <div className="space-y-2"><Label>From</Label>
-                                <Popover open={isWeeklyStartPickerOpen} onOpenChange={setIsWeeklyStartPickerOpen}><PopoverTrigger asChild><Button variant="outline" className="w-full justify-start">{weeklyStartDate ? format(weeklyStartDate, "PP") : "Start"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><CustomCalendar mode="single" selected={weeklyStartDate} onSelect={d => { setWeeklyStartDate(d); setIsWeeklyStartPickerOpen(false); }} initialFocus /></PopoverContent></Popover>
+                <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+                        <CardTitle className="text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                            Weekly Review
+                        </CardTitle>
+                        <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                            Protect time each week to review progress and set upcoming priorities.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 p-6">
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-2">
+                                <Label className="text-slate-700 dark:text-slate-300">From</Label>
+                                <Popover open={isWeeklyStartPickerOpen} onOpenChange={setIsWeeklyStartPickerOpen}>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            className={cn(
+                                                "h-10 w-full justify-start rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 font-normal",
+                                                !weeklyStartDate && "text-slate-400 dark:text-slate-500"
+                                            )}
+                                        >
+                                            <CalendarIcon className="mr-2 h-4 w-4 text-slate-400" />
+                                            <span className="truncate tabular-nums">
+                                                {weeklyStartDate ? format(weeklyStartDate, "PP") : "Start"}
+                                            </span>
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0">
+                                        <CustomCalendar
+                                            mode="single"
+                                            selected={weeklyStartDate}
+                                            onSelect={d => { setWeeklyStartDate(d); setIsWeeklyStartPickerOpen(false); }}
+                                            initialFocus
+                                        />
+                                    </PopoverContent>
+                                </Popover>
                             </div>
-                            <div className="space-y-2"><Label>To</Label>
-                                <Popover open={isWeeklyEndPickerOpen} onOpenChange={setIsWeeklyEndPickerOpen}><PopoverTrigger asChild><Button variant="outline" className="w-full justify-start">{weeklyEndDate ? format(weeklyEndDate, "PP") : "End"}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><CustomCalendar mode="single" selected={weeklyEndDate} onSelect={d => { setWeeklyEndDate(d); setIsWeeklyEndPickerOpen(false); }} initialFocus /></PopoverContent></Popover>
+                            <div className="space-y-2">
+                                <Label className="text-slate-700 dark:text-slate-300">To</Label>
+                                <Popover open={isWeeklyEndPickerOpen} onOpenChange={setIsWeeklyEndPickerOpen}>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            className={cn(
+                                                "h-10 w-full justify-start rounded-xl border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 font-normal",
+                                                !weeklyEndDate && "text-slate-400 dark:text-slate-500"
+                                            )}
+                                        >
+                                            <CalendarIcon className="mr-2 h-4 w-4 text-slate-400" />
+                                            <span className="truncate tabular-nums">
+                                                {weeklyEndDate ? format(weeklyEndDate, "PP") : "End"}
+                                            </span>
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0">
+                                        <CustomCalendar
+                                            mode="single"
+                                            selected={weeklyEndDate}
+                                            onSelect={d => { setWeeklyEndDate(d); setIsWeeklyEndPickerOpen(false); }}
+                                            initialFocus
+                                        />
+                                    </PopoverContent>
+                                </Popover>
                             </div>
                         </div>
-                        <div className="space-y-2"><Label>Day</Label><Select value={weeklyRitual.day} onValueChange={v => setWeeklyRitual(p => ({ ...p, day: v as DayOfWeek }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{daysOfWeek.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent></Select></div>
-                        <div className="space-y-2"><Label>Time</Label><Input type="time" value={weeklyRitual.time} onChange={e => setWeeklyRitual(p => ({ ...p, time: e.target.value }))} /></div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label className="text-slate-700 dark:text-slate-300">Day</Label>
+                                <Select
+                                    value={weeklyRitual.day}
+                                    onValueChange={v => setWeeklyRitual(p => ({ ...p, day: v as DayOfWeek }))}
+                                >
+                                    <SelectTrigger className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {daysOfWeek.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label className="text-slate-700 dark:text-slate-300">Time</Label>
+                                <Input
+                                    type="time"
+                                    value={weeklyRitual.time}
+                                    onChange={e => setWeeklyRitual(p => ({ ...p, time: e.target.value }))}
+                                    className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700 tabular-nums"
+                                />
+                            </div>
+                        </div>
                     </CardContent>
-                    <CardFooter><Button onClick={handleSaveWeekly} disabled={isSavingWeekly} className="w-full">{isSavingWeekly && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}Save Weekly</Button></CardFooter>
+                    <CardFooter className="border-t border-slate-100 dark:border-slate-800/80 px-6 py-4">
+                        <Button
+                            onClick={handleSaveWeekly}
+                            disabled={isSavingWeekly}
+                            className="h-10 w-full rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-medium shadow-xs"
+                        >
+                            {isSavingWeekly ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                            Save weekly ritual
+                        </Button>
+                    </CardFooter>
                 </Card>
             </div>
         </div>

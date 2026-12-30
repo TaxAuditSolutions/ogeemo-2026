@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { Suspense } from 'react';
@@ -9,10 +8,10 @@ const WorkActivityView = dynamic(
   () => import('@/components/reports/work-activity-view').then((mod) => mod.WorkActivityView),
   {
     loading: () => (
-      <div className="flex h-screen w-full items-center justify-center">
-        <div className="text-center space-y-4">
-          <LoaderCircle className="h-10 w-10 animate-spin text-primary mx-auto" />
-          <p className="text-muted-foreground font-bold uppercase tracking-widest text-xs">Assembling activity nodes...</p>
+      <div className="flex min-h-[60vh] w-full items-center justify-center">
+        <div className="text-center space-y-3">
+          <LoaderCircle className="h-8 w-8 animate-spin text-[#0c6b53] dark:text-emerald-400 mx-auto" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">Loading work activity report...</p>
         </div>
       </div>
     ),
@@ -21,7 +20,13 @@ const WorkActivityView = dynamic(
 
 export default function WorkActivityPage() {
   return (
-    <Suspense fallback={<div className="flex h-screen w-full items-center justify-center"><LoaderCircle className="h-10 w-10 animate-spin text-primary" /></div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] w-full items-center justify-center">
+          <LoaderCircle className="h-8 w-8 animate-spin text-[#0c6b53] dark:text-emerald-400" />
+        </div>
+      }
+    >
       <WorkActivityView />
     </Suspense>
   );

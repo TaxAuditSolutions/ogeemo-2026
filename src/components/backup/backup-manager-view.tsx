@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import Link from 'next/link';
 import {
     LoaderCircle,
     CheckCircle,
@@ -17,6 +18,7 @@ import {
     Download,
     ChevronDown,
     ChevronRight,
+    ChevronLeft,
 } from 'lucide-react';
 import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
 import { useToast } from '@/hooks/use-toast';
@@ -286,42 +288,58 @@ export function BackupManagerView() {
     );
 
     return (
-        <div className="p-4 sm:p-6 space-y-6 flex flex-col items-center max-w-6xl mx-auto">
-            <header className="print:hidden flex items-center gap-3.5">
-                <OgeemoIcon name="backups" className="h-12 w-12 shrink-0" />
+        <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+            <div className="print:hidden">
+                <Link
+                    href="/settings"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
+                >
+                    <ChevronLeft className="h-4 w-4" />
+                    Back to Settings
+                </Link>
+            </div>
+
+            <header className="print:hidden flex items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                    <OgeemoIcon name="backups" className="h-10 w-10" framed={false} />
+                </div>
                 <div>
-                    <h1 className="text-3xl font-bold font-headline text-primary uppercase tracking-tight">Backup &amp; Portability</h1>
-                    <p className="text-muted-foreground">Back up your data, restore from a backup, or export it for use anywhere.</p>
+                    <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                        Backup &amp; Portability
+                    </h1>
+                    <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                        Back up your database, restore a point-in-time snapshot, or export your data in portable formats.
+                    </p>
                 </div>
             </header>
 
-            <div className="w-full max-w-2xl space-y-6">
-                <Alert className="bg-primary/5 border-primary/20">
-                    <ShieldCheck className="h-4 w-4 text-primary" />
-                    <AlertTitle>Data Portability Mandate</AlertTitle>
-                    <AlertDescription className="text-xs space-y-2">
-                        <p>Ogeemo operates on an <strong>"Ethical Exit"</strong> policy. You own your data - exports are free, server-side, and stored in your secure backups bucket.</p>
-                        <p className="font-bold text-primary">Your data remains accessible and free to export even if your subscription is terminated.</p>
+            <div className="space-y-6">
+                <Alert className="rounded-2xl border-emerald-200/80 dark:border-emerald-900/60 bg-[#eef5f2]/70 dark:bg-emerald-950/30">
+                    <ShieldCheck className="h-4 w-4 text-[#0c6b53] dark:text-emerald-400" />
+                    <AlertTitle className="text-[#23433a] dark:text-emerald-200">Data Portability Mandate</AlertTitle>
+                    <AlertDescription className="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+                        <p>Ogeemo operates on an <strong>&ldquo;Ethical Exit&rdquo;</strong> policy. You own your data — exports are free, server-side, and stored in your secure backups bucket.</p>
+                        <p className="font-semibold text-[#0c6b53] dark:text-emerald-400">Your data remains accessible and free to export even if your subscription is terminated.</p>
                     </AlertDescription>
                 </Alert>
 
                 {/* 1. BACK UP */}
-                <Card className="shadow-lg border-primary/10">
-                    <CardHeader className="bg-primary/5 border-b">
-                        <CardTitle className="text-base flex items-center gap-2">
-                            <OgeemoIcon name="backups" className="h-5 w-5" /> Backup
+                <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+                        <CardTitle className="flex items-center gap-2 text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                            <OgeemoIcon name="backups" className="h-5 w-5" framed={false} /> Backup
                         </CardTitle>
-                        <CardDescription>
-                            Create a point-in-time copy of your business database in Ogeemo's secure backups bucket
-                            (<code>gs://{bucketName}/firestore-exports/{selectedScope}/</code>).
+                        <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                            Create a point-in-time copy of your business database in Ogeemo&apos;s secure backups bucket
+                            (<code className="text-[11px]">gs://{bucketName}/firestore-exports/{selectedScope}/</code>).
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-4 p-6">
                         <div className="space-y-2">
-                            <Label htmlFor="backup-scope">Backup scope</Label>
+                            <Label htmlFor="backup-scope" className="text-slate-700 dark:text-slate-300">Backup scope</Label>
                             <select
                                 id="backup-scope"
-                                className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="h-10 w-full rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c6b53]"
                                 value={selectedScope}
                                 onChange={(event) => setSelectedScope(event.target.value as BackupScopeLabel)}
                                 disabled={isBackingUp}
@@ -332,82 +350,86 @@ export function BackupManagerView() {
                                     </option>
                                 ))}
                             </select>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {selectedScopeConfig.description}
                                 {selectedScopeConfig.collectionIds
                                     ? ` Collections: ${selectedScopeConfig.collectionIds.join(', ')}.`
                                     : ''}
                             </p>
                         </div>
-                        <Button onClick={handleBackUpNow} disabled={isBackingUp} className="w-full h-12 text-base font-bold shadow-lg">
+                        <Button
+                            onClick={handleBackUpNow}
+                            disabled={isBackingUp}
+                            className="h-11 w-full rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white font-medium shadow-xs"
+                        >
                             {isBackingUp ? (
-                                <LoaderCircle className="mr-2 h-5 w-5 animate-spin" />
+                                <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                             ) : (
-                                <OgeemoIcon name="backups" className="mr-2 h-5 w-5" />
+                                <OgeemoIcon name="backups" className="mr-2 h-4 w-4" framed={false} />
                             )}
                             {isBackingUp ? 'Backing up...' : `Back up ${selectedScopeConfig.title.toLowerCase()} now`}
                         </Button>
                         {backupTask.status !== 'idle' && <TaskBlock task={backupTask} />}
 
-                        <div className="pt-2 border-t">
+                        <div className="border-t border-slate-100 dark:border-slate-800/80 pt-4">
                             <div className="flex items-center justify-between">
-                                <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Recent backups</h4>
-                                <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={refreshBackups} disabled={isLoadingList}>
+                                <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">Recent backups</h4>
+                                <Button variant="ghost" size="sm" className="h-8 rounded-lg text-xs" onClick={refreshBackups} disabled={isLoadingList}>
                                     Refresh
                                 </Button>
                             </div>
-                            {isLoadingList && <p className="text-sm text-muted-foreground py-2">Loading backups...</p>}
+                            {isLoadingList && <p className="py-2 text-sm text-slate-500 dark:text-slate-400">Loading backups...</p>}
                             {!isLoadingList && listError && (
-                                <p className="text-sm text-destructive py-2">{listError}</p>
+                                <p className="py-2 text-sm text-destructive">{listError}</p>
                             )}
                             {!isLoadingList && !listError && databaseBackups.length === 0 && (
-                                <p className="text-sm text-muted-foreground py-2">
+                                <p className="py-2 text-sm text-slate-500 dark:text-slate-400">
                                     No backups yet. Press <strong>Back up now</strong> to create your first one.
                                 </p>
                             )}
                             {!isLoadingList && !listError && groupedDatabaseBackups.length > 0 && (
-                                <div className="space-y-4 pt-2">
+                                <div className="space-y-4 pt-3">
                                     {groupedDatabaseBackups.map((group) => (
-                                        <div key={group.scopeLabel} className="rounded-lg border p-3 space-y-2">
-                                            <div className="flex items-center justify-between gap-2 border-b pb-2">
+                                        <div key={group.scopeLabel} className="space-y-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 p-3.5">
+                                            <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-2">
                                                 <div>
-                                                    <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                                                    <p className="text-xs font-semibold text-[#0c6b53] dark:text-emerald-400">
                                                         {group.title}
                                                     </p>
-                                                    <p className="text-[11px] font-mono text-muted-foreground">
+                                                    <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                                                         firestore-exports/{group.scopeLabel}/
                                                     </p>
                                                 </div>
-                                                <span className="text-xs text-muted-foreground">
+                                                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                                                     {group.items.length} backup{group.items.length === 1 ? '' : 's'}
                                                 </span>
                                             </div>
-                                            <ul className="divide-y">
+                                            <ul className="divide-y divide-slate-200/70 dark:divide-slate-800">
                                                 {group.items.map((backup) => {
                                                     const isExpanded = expandedBackup === backup.prefix;
                                                     return (
-                                                        <li key={backup.prefix} className="py-2.5 space-y-2">
+                                                        <li key={backup.prefix} className="space-y-2 py-2.5">
                                                             <div className="flex flex-wrap items-center justify-between gap-2">
                                                                 <div className="min-w-0">
-                                                                    <p className="text-sm font-medium">{formatBackupDate(backup.updatedAt)}</p>
-                                                                    <p className="text-xs text-muted-foreground">
+                                                                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100 tabular-nums">{formatBackupDate(backup.updatedAt)}</p>
+                                                                    <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                                                                         {backup.fileCount} file{backup.fileCount === 1 ? '' : 's'} &middot; {formatBytes(backup.totalSize)}
                                                                     </p>
                                                                 </div>
-                                                                <div className="flex gap-2 shrink-0">
+                                                                <div className="flex shrink-0 gap-2">
                                                                     <Button
                                                                         size="sm"
                                                                         variant="outline"
-                                                                        className="h-8 text-xs"
+                                                                        className="h-8 rounded-lg border-slate-200/90 dark:border-slate-700 text-xs"
                                                                         onClick={() => setExpandedBackup(isExpanded ? null : backup.prefix)}
                                                                     >
-                                                                        {isExpanded ? <ChevronDown className="h-3.5 w-3.5 mr-1" /> : <ChevronRight className="h-3.5 w-3.5 mr-1" />}
+                                                                        {isExpanded ? <ChevronDown className="mr-1 h-3.5 w-3.5" /> : <ChevronRight className="mr-1 h-3.5 w-3.5" />}
                                                                         Files
                                                                     </Button>
                                                                     <Button
                                                                         size="sm"
                                                                         variant="outline"
-                                                                        className="h-8 text-xs"
+                                                                        className="h-8 rounded-lg border-slate-200/90 dark:border-slate-700 text-xs"
                                                                         onClick={() => {
                                                                             setRestoreTarget(backup.prefix);
                                                                             setRestoreConfirmText('');
@@ -415,12 +437,12 @@ export function BackupManagerView() {
                                                                             document.getElementById('restore-target')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                                                         }}
                                                                     >
-                                                                        <RotateCcw className="h-3.5 w-3.5 mr-1" /> Restore this
+                                                                        <RotateCcw className="mr-1 h-3.5 w-3.5" /> Restore this
                                                                     </Button>
                                                                 </div>
                                                             </div>
                                                             {isExpanded && (
-                                                                <ul className="pl-3 space-y-1 max-h-56 overflow-y-auto border-l-2 border-muted">
+                                                                <ul className="max-h-56 space-y-1 overflow-y-auto border-l-2 border-slate-200 dark:border-slate-700 pl-3">
                                                                     {backup.files.map((file) => {
                                                                         const relativePath = shortObjectPath(backup.prefix, file.path);
                                                                         const description = describeBackupObject(relativePath);
@@ -428,19 +450,19 @@ export function BackupManagerView() {
                                                                         return (
                                                                             <li key={file.path} className="flex items-center justify-between gap-2 text-xs">
                                                                                 <span className="min-w-0 flex-1" title={file.path}>
-                                                                                    <span className="block truncate font-medium">{description.label}</span>
+                                                                                    <span className="block truncate font-medium text-slate-800 dark:text-slate-200">{description.label}</span>
                                                                                     {description.description && (
-                                                                                        <span className="block truncate text-muted-foreground">
+                                                                                        <span className="block truncate text-slate-500 dark:text-slate-400">
                                                                                             {description.description}
                                                                                         </span>
                                                                                     )}
                                                                                 </span>
-                                                                                <span className="flex items-center gap-2 text-muted-foreground shrink-0">
+                                                                                <span className="flex shrink-0 items-center gap-2 text-slate-500 dark:text-slate-400 tabular-nums">
                                                                                     {formatBytes(file.size)}
                                                                                     <button
                                                                                         type="button"
                                                                                         aria-label={`Download ${description.label} (${relativePath})`}
-                                                                                        className="p-1 rounded hover:bg-muted text-primary disabled:opacity-50"
+                                                                                        className="rounded p-1 text-[#0c6b53] dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 disabled:opacity-50"
                                                                                         disabled={downloadingPath === file.path}
                                                                                         onClick={() => handleDownloadFile(file.path)}
                                                                                     >
@@ -469,17 +491,17 @@ export function BackupManagerView() {
                 </Card>
 
                 {/* 2. RESTORE */}
-                <Card className="shadow-lg border-destructive/20">
-                    <CardHeader className="bg-primary/5 border-b">
-                        <CardTitle className="text-base flex items-center gap-2">
-                            <RotateCcw className="h-5 w-5 text-destructive" /> Restore
+                <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+                        <CardTitle className="flex items-center gap-2 text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                            <RotateCcw className="h-4 w-4 text-destructive" /> Restore
                         </CardTitle>
-                        <CardDescription>
+                        <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
                             Recover your business database from one of the backups listed above.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <Alert className="border-destructive/50 bg-destructive/5">
+                    <CardContent className="space-y-4 p-6">
+                        <Alert className="rounded-xl border-destructive/40 bg-destructive/5">
                             <XCircle className="h-4 w-4 text-destructive" />
                             <AlertTitle>Restoring overwrites matching records</AlertTitle>
                             <AlertDescription className="text-xs">
@@ -488,10 +510,10 @@ export function BackupManagerView() {
                             </AlertDescription>
                         </Alert>
                         <div className="space-y-2">
-                            <Label htmlFor="restore-target">Backup to restore</Label>
+                            <Label htmlFor="restore-target" className="text-slate-700 dark:text-slate-300">Backup to restore</Label>
                             <select
                                 id="restore-target"
-                                className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="h-10 w-full rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c6b53]"
                                 value={restoreTarget}
                                 onChange={(event) => setRestoreTarget(event.target.value)}
                                 disabled={isRestoring || databaseBackups.length === 0}
@@ -511,7 +533,7 @@ export function BackupManagerView() {
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="restore-confirm">Type {RESTORE_CONFIRM_WORD} to confirm</Label>
+                            <Label htmlFor="restore-confirm" className="text-slate-700 dark:text-slate-300">Type {RESTORE_CONFIRM_WORD} to confirm</Label>
                             <Input
                                 id="restore-confirm"
                                 value={restoreConfirmText}
@@ -519,44 +541,50 @@ export function BackupManagerView() {
                                 placeholder={RESTORE_CONFIRM_WORD}
                                 autoComplete="off"
                                 disabled={isRestoring}
+                                className="h-10 rounded-xl border-slate-200/90 dark:border-slate-700"
                             />
                         </div>
                         <Button
                             variant="destructive"
-                            className="w-full"
+                            className="h-10 w-full rounded-xl font-medium"
                             disabled={isRestoring || !restoreTarget || restoreConfirmText !== RESTORE_CONFIRM_WORD}
                             onClick={handleRestore}
                         >
-                            {isRestoring ? <LoaderCircle className="mr-2 h-5 w-5 animate-spin" /> : <RotateCcw className="mr-2 h-5 w-5" />}
+                            {isRestoring ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <RotateCcw className="mr-2 h-4 w-4" />}
                             {isRestoring ? 'Restoring...' : 'Restore backup'}
                         </Button>
                         {restoreTask.status !== 'idle' && <TaskBlock task={restoreTask} />}
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                             Restores bring back business records only. Member accounts and passwords are never included in
-                            exports - members sign in as usual after a restore.
+                            exports — members sign in as usual after a restore.
                         </p>
                     </CardContent>
                 </Card>
 
                 {/* 3. EXPORT */}
-                <Card className="shadow-lg border-primary/10">
-                    <CardHeader className="bg-primary/5 border-b">
-                        <CardTitle className="text-base flex items-center gap-2">
-                            <FileDown className="h-5 w-5 text-primary" /> Export
+                <Card className="overflow-hidden rounded-2xl border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                    <CardHeader className="border-b border-slate-200/70 dark:border-slate-800 bg-[#eef5f2] dark:bg-emerald-950/35 px-6 py-4">
+                        <CardTitle className="flex items-center gap-2 text-base font-semibold text-[#23433a] dark:text-emerald-200">
+                            <FileDown className="h-4 w-4 text-[#0c6b53] dark:text-emerald-400" /> Export
                         </CardTitle>
-                        <CardDescription>
-                            Take your data with you in portable formats - no cloud console or special tools needed.
+                        <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                            Take your data with you in portable formats — no cloud console or special tools needed.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border">
+                    <CardContent className="space-y-3 p-6">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 p-4">
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold">Member directory (CSV)</p>
-                                <p className="text-xs text-muted-foreground">
-                                    Emails, names, roles and workspace - opens in Excel, Google Sheets, HR and CRM tools.
+                                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Member directory (CSV)</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    Emails, names, roles and workspace — opens in Excel, Google Sheets, HR and CRM tools.
                                 </p>
                             </div>
-                            <Button size="sm" onClick={handleExportDirectory} disabled={isExportingDirectory} className="shrink-0">
+                            <Button
+                                size="sm"
+                                onClick={handleExportDirectory}
+                                disabled={isExportingDirectory}
+                                className="h-9 shrink-0 rounded-xl bg-[#0c6b53] hover:bg-[#095542] text-white px-4 font-medium"
+                            >
                                 {isExportingDirectory ? (
                                     <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                                 ) : (
@@ -565,27 +593,27 @@ export function BackupManagerView() {
                                 {isExportingDirectory ? 'Preparing...' : 'Download'}
                             </Button>
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 p-4">
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold">Database backup files</p>
-                                <p className="text-xs text-muted-foreground">
-                                    Firestore's native export format - downloadable file by file from the Backup list above.
+                                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Database backup files</p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    Firestore&apos;s native export format — downloadable file by file from the Backup list above.
                                 </p>
                             </div>
-                            <Button size="sm" variant="outline" asChild className="shrink-0">
+                            <Button size="sm" variant="outline" asChild className="h-9 shrink-0 rounded-xl border-slate-200/90 dark:border-slate-700 px-3.5">
                                 <a href={storageConsoleUrl(bucketName)} target="_blank" rel="noopener noreferrer">
                                     Open bucket <ExternalLink className="ml-2 h-3.5 w-3.5" />
                                 </a>
                             </Button>
                         </div>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                             Database exports can be imported back into any Firestore project; the member directory CSV is
                             ready for spreadsheets and third-party tools.
                         </p>
                     </CardContent>
-                </Card >
-            </div >
-        </div >
+                </Card>
+            </div>
+        </div>
     );
 }
 

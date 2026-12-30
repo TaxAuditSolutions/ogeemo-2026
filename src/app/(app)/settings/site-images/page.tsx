@@ -7,9 +7,9 @@ import { LoaderCircle } from 'lucide-react';
 
 export default function SiteImagesPage() {
   return (
-    <div className="p-4 sm:p-6 space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-8">
       <SettingsPageHeader pageTitle="Site Images" />
-      <Suspense fallback={<div className="flex h-64 items-center justify-center"><LoaderCircle className="h-8 w-8 animate-spin" /></div>}>
+      <Suspense fallback={<div className="flex h-64 items-center justify-center"><LoaderCircle className="h-8 w-8 animate-spin text-[#0c6b53] dark:text-emerald-400" /></div>}>
         <SiteImagesManager />
       </Suspense>
     </div>

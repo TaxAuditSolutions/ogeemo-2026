@@ -77,33 +77,43 @@ export function ChangePasswordDialog({ isOpen, onOpenChange, user, onPasswordCha
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="rounded-2xl border-slate-200/85 dark:border-slate-800 sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Change Password for {user?.displayName}</DialogTitle>
-          <DialogDescription>
-            Enter a new password for this user.
+          <DialogTitle className="text-xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
+            Change Password
+          </DialogTitle>
+          <DialogDescription className="text-sm text-slate-500 dark:text-slate-400">
+            Set a new password for{' '}
+            <strong className="font-semibold text-slate-900 dark:text-slate-100">
+              {user?.displayName || user?.email}
+            </strong>
+            .
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-2">
             <FormField
               control={form.control}
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New Password</FormLabel>
+                  <FormLabel className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                    New password
+                  </FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Input
                         type={showPassword ? 'text' : 'password'}
                         placeholder="••••••••"
+                        className="h-10 rounded-lg border-slate-200/90 dark:border-slate-700 pr-10"
                         {...field}
                       />
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 text-slate-400 hover:text-slate-700 hover:bg-transparent"
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -114,13 +124,23 @@ export function ChangePasswordDialog({ isOpen, onOpenChange, user, onPasswordCha
                 </FormItem>
               )}
             />
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={isSaving}>
+            <DialogFooter className="gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                disabled={isSaving}
+                className="h-10 rounded-lg border-slate-200/90 dark:border-slate-700 px-5"
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSaving}>
+              <Button
+                type="submit"
+                disabled={isSaving}
+                className="h-10 rounded-lg bg-[#0c6b53] hover:bg-[#095542] text-white px-5 font-semibold"
+              >
                 {isSaving && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
-                Save Password
+                Save password
               </Button>
             </DialogFooter>
           </form>

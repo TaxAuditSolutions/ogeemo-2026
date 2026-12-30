@@ -10,6 +10,7 @@ const createNextConfig = (phase) => ({
     "localhost",
   ],
   experimental: {
+    turbopackFileSystemCacheForDev: false,
     serverActions: {
       allowedOrigins: [
         "**.run.app",
@@ -17,6 +18,10 @@ const createNextConfig = (phase) => ({
         "localhost:3000",
       ],
     },
+  },
+  onDemandEntries: {
+    maxInactiveAge: 30 * 1000,
+    pagesBufferLength: 2,
   },
   typescript: {
     ignoreBuildErrors: true,

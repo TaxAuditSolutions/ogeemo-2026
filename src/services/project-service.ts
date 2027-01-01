@@ -203,6 +203,11 @@ const docToTask = (doc: any): TaskEvent => {
         ritualType: data.ritualType,
         workOrderId: data.workOrderId || null,
         activityType: data.activityType || 'task',
+        locationName: data.locationName || undefined,
+        routeOrder: typeof data.routeOrder === 'number' ? data.routeOrder : undefined,
+        assignedEmployeeIds: Array.isArray(data.assignedEmployeeIds) ? data.assignedEmployeeIds : undefined,
+        assignedWorkerName: data.assignedWorkerName || undefined,
+        problemNote: data.problemNote || undefined,
     };
 };
 

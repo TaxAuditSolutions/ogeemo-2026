@@ -18,6 +18,7 @@ export interface JobVisitLike {
 }
 
 export interface DirectWorkOrderInputLike {
+  workType?: 'client' | 'internal';
   contactId: string;
   title: string;
   scheduledStart?: Date | null;
@@ -26,8 +27,9 @@ export interface DirectWorkOrderInputLike {
 }
 
 export function validateDirectWorkOrder(input: DirectWorkOrderInputLike): string | null {
-  if (!input.contactId.trim()) return 'Select a client.';
-  if (!input.title.trim()) return 'Enter a job title.';
+  const isInternal = input.workType === 'internal';
+  if (!isInternal && !input.contactId.trim()) return 'Select a client.';
+  if (!input.title.trim()) return 'Enter a work description.';
   if (input.scheduledStart || input.scheduledEnd) {
     if (!input.scheduledStart || !input.scheduledEnd) return 'Choose both a start and end time.';
     if (!Number.isFinite(input.scheduledStart.getTime()) || !Number.isFinite(input.scheduledEnd.getTime())) return 'Choose a valid visit time.';

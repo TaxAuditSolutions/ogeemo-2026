@@ -58,6 +58,11 @@ export interface Event {
   workOrderId?: string | null;
   jobVisitId?: string | null;
   locationId?: string | null;
+  locationName?: string | null;
+  routeOrder?: number | null;
+  assignedEmployeeIds?: string[];
+  assignedWorkerName?: string | null;
+  problemNote?: string | null;
   crewId?: string | null;
   activityType?: ActivityType;
 }

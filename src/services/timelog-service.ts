@@ -19,6 +19,24 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 import { billedDeleteProblem, billedUpdateProblem, timeLogProblem } from '@/lib/time-entry-lock';
 
+function stripUndefinedDeep<T>(value: T): T {
+  if (value === null || value === undefined) return value;
+  if (value instanceof Date || value instanceof Timestamp) return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefinedDeep(item)) as unknown as T;
+  }
+  if (typeof value === 'object') {
+    const cleaned: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) {
+        cleaned[k] = stripUndefinedDeep(v);
+      }
+    }
+    return cleaned as T;
+  }
+  return value;
+}
+
 export interface WorkdaySiteVisitEntry {
   id: string;
   siteName: string;
@@ -47,6 +65,25 @@ export interface WorkdayIssueEntry {
   summary: string;
 }
 
+export interface TimesheetChangeEntry {
+  id: string;
+  changedAt: string; // ISO timestamp
+  changedBy: string;
+  role: 'employee' | 'manager';
+  summary: string;
+  reason?: string;
+}
+
+export interface WorkdayTaskOutcomeEntry {
+  id: string;
+  worksite: string;
+  taskTitle: string;
+  note?: string;
+  outcome: 'completed' | 'incomplete' | 'issue';
+  taskId?: string | null;
+  workOrderId?: string | null;
+}
+
 export interface TimeLog {
   id: string;
   workerId: string;
@@ -59,6 +96,9 @@ export interface TimeLog {
   crewId?: string | null;
   startTime: Date;
   endTime: Date;
+  /** Original unmodified timestamps captured when employee tapped Start/End Workday. */
+  recordedStartTime?: Date | null;
+  recordedEndTime?: Date | null;
   durationSeconds: number;
   location?: string;
   subject?: string;
@@ -69,19 +109,24 @@ export interface TimeLog {
   updatedBy?: string;
   createdAt?: Date;
   updatedAt?: Date;
-  status: 'unprocessed' | 'processed' | 'ready-for-payroll';
+  status: 'unprocessed' | 'processed' | 'ready-for-payroll' | 'returned-for-correction';
   isBillable?: boolean;
   billableRate?: number;
   // Billing state (OG-070): set when this record is placed on an invoice,
   // cleared when that invoice is deleted or the entry is removed from it.
   billedInvoiceId?: string | null;
   billedAt?: Date | null;
-  // Simplified Employee Workday metadata (stored directly on timeLogs so Payroll & Management Timesheets share one source of truth).
+  // Simplified Employee Workday & Timesheet Audit metadata (stored directly on timeLogs so Payroll & Management share one source of truth).
   workdaySource?: 'employee-workday' | 'field-timer' | 'manual';
   siteVisits?: WorkdaySiteVisitEntry[];
   workNotes?: WorkdayNoteEntry[];
   reportedIssues?: WorkdayIssueEntry[];
+  taskOutcomes?: WorkdayTaskOutcomeEntry[];
   breakMinutes?: number;
+  employeeAdjustmentReason?: string;
+  managerVerificationNote?: string;
+  returnedReason?: string;
+  changeHistory?: TimesheetChangeEntry[];
 }
 
 const TIME_LOGS_COLLECTION = 'timeLogs';
@@ -127,13 +172,22 @@ async function getCurrentOrgId(): Promise<string> {
 
 const docToTimeLog = (doc: any): TimeLog => {
   const data = doc.data();
+  const toDateSafe = (val: any): Date | null => {
+    if (!val) return null;
+    if (val instanceof Date) return val;
+    if (typeof val?.toDate === 'function') return val.toDate();
+    const parsed = new Date(val);
+    return Number.isFinite(parsed.getTime()) ? parsed : null;
+  };
   return {
     id: doc.id,
     ...data,
-    startTime: (data.startTime as Timestamp)?.toDate(),
-    endTime: (data.endTime as Timestamp)?.toDate(),
-    createdAt: (data.createdAt as Timestamp)?.toDate() ?? data.createdAt,
-    updatedAt: (data.updatedAt as Timestamp)?.toDate() ?? data.updatedAt,
+    startTime: toDateSafe(data.startTime) || new Date(),
+    endTime: toDateSafe(data.endTime) || new Date(),
+    recordedStartTime: toDateSafe(data.recordedStartTime),
+    recordedEndTime: toDateSafe(data.recordedEndTime),
+    createdAt: toDateSafe(data.createdAt) ?? data.createdAt,
+    updatedAt: toDateSafe(data.updatedAt) ?? data.updatedAt,
     status: data.status || 'unprocessed',
     isBillable: data.isBillable || false,
     billableRate: data.billableRate || 0,
@@ -141,7 +195,7 @@ const docToTimeLog = (doc: any): TimeLog => {
     contactId: data.contactId || null,
     contactName: data.contactName || null,
     billedInvoiceId: data.billedInvoiceId || null,
-    billedAt: (data.billedAt as Timestamp)?.toDate() ?? data.billedAt ?? null,
+    billedAt: toDateSafe(data.billedAt),
   } as TimeLog;
 };
 
@@ -174,7 +228,7 @@ export async function addTimeLog(data: Omit<TimeLog, 'id'>): Promise<TimeLog> {
   const orgId = await getCurrentOrgId();
   const currentUser = getCurrentAuthContext();
   const now = new Date();
-  const dataToSave = {
+  const dataToSave = stripUndefinedDeep({
     ...data,
     orgId,
     createdBy: currentUser.uid,
@@ -182,7 +236,7 @@ export async function addTimeLog(data: Omit<TimeLog, 'id'>): Promise<TimeLog> {
     createdAt: now,
     updatedAt: now,
     status: data.status || 'unprocessed',
-  };
+  });
   const docRef = await addDoc(collection(db, TIME_LOGS_COLLECTION), dataToSave);
   return { id: docRef.id, ...dataToSave };
 }
@@ -202,11 +256,11 @@ export async function updateTimeLog(id: string, data: Partial<Omit<TimeLog, 'id'
   const problem = timeLogProblem(data, snapshot.data());
   if (problem) throw new Error(problem);
 
-  await updateDoc(logRef, {
+  await updateDoc(logRef, stripUndefinedDeep({
     ...data,
     updatedBy: currentUser.uid,
     updatedAt: new Date(),
-  });
+  }));
 }
 
 export async function deleteTimeLog(id: string): Promise<void> {

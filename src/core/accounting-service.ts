@@ -397,6 +397,8 @@ export interface WorkOrder {
   updatedAt?: Date;
   workOrderNumber: string;
   title?: string | null;
+  workType?: 'client' | 'internal';
+  projectId?: string | null;
   quoteId?: string | null;
   /** Source quote reference - stamped at conversion so it survives quote deletion. */
   sourceQuoteNumber?: string | null;
@@ -408,6 +410,7 @@ export interface WorkOrder {
   supplierId?: string | null;
   totalAmount: number;
   status: WorkOrderStatus;
+  accessNotes?: string;
   scheduledDate?: Date | null;
   /** Exact window for the primary/next visit. Legacy scheduledDate remains supported. */
   scheduledStart?: Date | null;
@@ -2811,15 +2814,19 @@ const docToWorkOrder = (doc: any): WorkOrder => {
     createdBy: data.createdBy,
     updatedBy: data.updatedBy,
     workOrderNumber: data.workOrderNumber,
+    title: data.title || '',
+    workType: data.workType === 'internal' ? 'internal' : 'client',
+    projectId: data.projectId || null,
     quoteId: data.quoteId || null,
     sourceQuoteNumber: data.sourceQuoteNumber || null,
     customId: data.customId || '',
     businessNumber: data.businessNumber,
-    companyName: data.companyName,
-    contactId: data.contactId,
+    companyName: data.companyName || (data.workType === 'internal' ? 'Internal' : ''),
+    contactId: data.contactId || '',
     supplierId: data.supplierId || null,
     totalAmount: data.totalAmount,
     status: data.status || 'pending',
+    accessNotes: data.accessNotes || '',
     scheduledDate: toClientDate(data.scheduledDate) || null,
     scheduledStart: toClientDate(data.scheduledStart) || null,
     scheduledEnd: toClientDate(data.scheduledEnd) || null,
@@ -3488,7 +3495,9 @@ export interface DirectWorkOrderVisitInput {
 }
 
 export interface CreateDirectWorkOrderInput {
+  workType?: 'client' | 'internal';
   contactId: string;
+  projectId?: string | null;
   title: string;
   companyName: string;
   notes: string;
@@ -3505,6 +3514,7 @@ export interface CreateDirectWorkOrderInput {
 }
 
 export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): Promise<WorkOrder> {
+  const workType: 'client' | 'internal' = input.workType === 'internal' ? 'internal' : 'client';
   const assignedEmployeeIds = Array.from(new Set((input.assignedEmployeeIds ?? []).filter(Boolean)));
   const normalizedVisits: DirectWorkOrderVisitInput[] =
     input.visits && input.visits.length > 0
@@ -3522,6 +3532,7 @@ export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): 
 
   const firstVisit = normalizedVisits[0] ?? null;
   const problem = validateDirectWorkOrder({
+    workType,
     contactId: input.contactId,
     title: input.title,
     scheduledStart: firstVisit?.scheduledStart ?? input.scheduledStart,
@@ -3532,6 +3543,7 @@ export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): 
 
   for (const v of normalizedVisits) {
     const vProblem = validateDirectWorkOrder({
+      workType,
       contactId: input.contactId,
       title: v.title || input.title,
       scheduledStart: v.scheduledStart,
@@ -3583,15 +3595,18 @@ export async function createDirectWorkOrder(input: CreateDirectWorkOrderInput): 
   const workOrderData: Omit<WorkOrder, 'id' | 'createdAt'> = {
     workOrderNumber,
     title: input.title.trim(),
+    workType,
+    projectId: input.projectId || null,
     quoteId: null,
     sourceQuoteNumber: null,
     customId: '',
     businessNumber: '',
-    companyName: input.companyName.trim(),
-    contactId: input.contactId,
+    companyName: input.companyName.trim() || (workType === 'internal' ? 'Internal' : ''),
+    contactId: input.contactId || '',
     supplierId: null,
     totalAmount: resolvedTotal,
     status: firstVisit ? 'scheduled' : 'pending',
+    accessNotes: input.accessNotes?.trim() || '',
     scheduledDate: firstVisit?.scheduledStart ?? null,
     scheduledStart: firstVisit?.scheduledStart ?? null,
     scheduledEnd: firstVisit?.scheduledEnd ?? null,

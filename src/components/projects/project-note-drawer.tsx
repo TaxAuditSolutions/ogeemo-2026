@@ -170,7 +170,7 @@ export function ProjectNoteDrawer({
                   {noteToEdit ? 'Project file note' : 'Add file note'}
                 </SheetTitle>
                 <SheetDescription className="truncate text-xs">
-                  {createdTimestamp ? `Recorded ${createdTimestamp}` : `Saved to ${project.name} and Activity Manager`}
+                  {createdTimestamp ? `Recorded ${createdTimestamp}` : `Saved to ${project.name} and Action Manager`}
                 </SheetDescription>
               </div>
             </div>
@@ -289,7 +289,7 @@ export function ProjectNoteDrawer({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete file note?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently remove &ldquo;{noteToEdit?.title}&rdquo; from {project.name} and Activity Manager.
+              This will permanently remove &ldquo;{noteToEdit?.title}&rdquo; from {project.name} and Action Manager.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

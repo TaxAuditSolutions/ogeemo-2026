@@ -13,6 +13,7 @@
         "quick-entry"
       ],
       "keywords": [
+        "action manager",
         "calendar",
         "slot",
         "quick entry",
@@ -21,12 +22,13 @@
         "enter",
         "add",
         "appointment",
-        "all day"
+        "all day",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Open Calendar at /calendar and click an empty time slot. Type a one-line entry and press Enter to save it and move to the next slot. Calendar slots can use 5-to-60-minute divisions. Use the expansion option when the one-line entry needs the full Activity Manager form. The Add + button opens the complete New Calendar Entry dialog at the current date and time; its When band also offers Next free slot, Pick a time, and No set time. All-day notes can be entered in the all-day area.",
+      "content": "Open Calendar at /calendar and click an empty time slot. Type a one-line entry and press Enter to save it and move to the next slot. Calendar slots can use 5-to-60-minute divisions. Use the expansion option when the one-line entry needs the full Action Manager form. The Add + button opens the complete New Calendar Entry dialog at the current date and time; its When band also offers Next free slot, Pick a time, and No set time. All-day notes can be entered in the all-day area.",
       "sourceFiles": [
         "src/components/calendar/calendar-view.tsx",
         "src/components/calendar/quick-entry-input.tsx",
@@ -79,6 +81,7 @@
         "troubleshooting"
       ],
       "keywords": [
+        "action manager",
         "amber",
         "overdue",
         "unfinished",
@@ -87,12 +90,13 @@
         "task",
         "ritual",
         "drag forward",
-        "past"
+        "past",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "An unfinished scheduled task whose end time has passed is considered overdue and can appear amber so it can be dragged forward. Stored appointments and daily or weekly planning rituals are not flagged overdue. Completed items are not overdue. This distinction is why existing appointments keep their stored appointment type when opened in the Activity Manager. A newly created activity is stored as a task, so a missed scheduled activity can be flagged overdue.",
+      "content": "An unfinished scheduled task whose end time has passed is considered overdue and can appear amber so it can be dragged forward. Stored appointments and daily or weekly planning rituals are not flagged overdue. Completed items are not overdue. This distinction is why existing appointments keep their stored appointment type when opened in the Action Manager. A newly created activity is stored as a task, so a missed scheduled activity can be flagged overdue.",
       "sourceFiles": [
         "src/lib/calendar-quick-entry.ts",
         "src/components/calendar/CalendarEvent.tsx"
@@ -111,18 +115,20 @@
         "reschedule"
       ],
       "keywords": [
+        "action manager",
         "drag",
         "drop",
         "move",
         "reschedule",
         "duration",
         "slot",
-        "time"
+        "time",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Drag a calendar event to another visible slot to reschedule it. Dropping preserves the event's planned duration while changing its Start and End to the destination slot. Open the event in Activity Manager when more detailed schedule, billing, notes, or time-session changes are needed.",
+      "content": "Drag a calendar event to another visible slot to reschedule it. Dropping preserves the event's planned duration while changing its Start and End to the destination slot. Open the event in Action Manager when more detailed schedule, billing, notes, or time-session changes are needed.",
       "sourceFiles": [
         "src/components/calendar/calendar-view.tsx",
         "src/lib/calendar-quick-entry.ts"
@@ -396,6 +402,7 @@
         "navigation"
       ],
       "keywords": [
+        "action manager",
         "log time",
         "schedule task",
         "work report",
@@ -409,7 +416,7 @@
       "audiences": [
         "all"
       ],
-      "content": "A contact row's three-dot menu connects the identity to work: Log Time opens the time-entry dialog for that contact; Schedule Task opens Activity Manager with the contact preselected; Generate Work Report opens Work Activity with the contact filter; Create Invoice opens invoice creation; Start Project opens project creation; and View Documents opens the contact's document folder when one exists. Open Client Record or click the contact's name for the consolidated client view.",
+      "content": "A contact row's three-dot menu connects the identity to work: Log Time opens the time-entry dialog for that contact; Schedule Task opens Action Manager with the contact preselected; Generate Work Report opens Work Activity with the contact filter; Create Invoice opens invoice creation; Start Project opens project creation; and View Documents opens the contact's document folder when one exists. Open Client Record or click the contact's name for the consolidated client view.",
       "sourceFiles": [
         "src/components/contacts/contacts-view.tsx",
         "src/components/contacts/client-record-view.tsx"
@@ -428,6 +435,7 @@
         "overview"
       ],
       "keywords": [
+        "action manager",
         "client record",
         "overview",
         "recent activity",
@@ -437,12 +445,13 @@
         "projects",
         "notes",
         "invoicing",
-        "documents"
+        "documents",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Click a contact's name in Contacts Hub to open the consolidated Client Record. Its section dropdown provides Overview, Notes, Tasks, Projects, Schedule, Invoicing, and Documents. Overview includes a date-filterable Recent Activity stream, summary cards for projects, active tasks, scheduled tasks, and Accounts Receivable, plus Client Details and Key Information. The Activity Manager button starts work with this contact. The action menu also provides Edit Details, Schedule Task, Generate Work Report, Create Invoice, Start Project, and View Documents.",
+      "content": "Click a contact's name in Contacts Hub to open the consolidated Client Record. Its section dropdown provides Overview, Notes, Tasks, Projects, Schedule, Invoicing, and Documents. Overview includes a date-filterable Recent Activity stream, summary cards for projects, active tasks, scheduled tasks, and Accounts Receivable, plus Client Details and Key Information. The Action Manager button starts work with this contact. The action menu also provides Edit Details, Schedule Task, Generate Work Report, Create Invoice, Start Project, and View Documents.",
       "sourceFiles": [
         "src/components/contacts/client-record-view.tsx"
       ]

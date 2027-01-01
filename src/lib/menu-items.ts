@@ -13,10 +13,10 @@ export interface MenuItem {
 }
 
 const combinedMenuItems: MenuItem[] = [
-  { href: "/action-manager/manage", label: "My Action Chips", icon: OGEEMO_ICONS['my-menu'], keywords: ["action chip library", "my menu", "manage my menu", "manage shortcuts", "chips", "shortcuts", "action manager", "customize"] },
+  { href: "/action-manager/manage", label: "My Action Chips", icon: OGEEMO_ICONS['my-menu'], keywords: ["action chip library", "my menu", "manage my menu", "manage shortcuts", "chips", "shortcuts", "customize"] },
   { href: "/knowledge-base", label: "Knowledge Base", icon: OGEEMO_ICONS['knowledge-base'] },
   { href: "/learn", label: "Learn Ogeemo", icon: OGEEMO_ICONS['learn-ogeemo'] },
-  { href: "/event-manager", label: "Activity Manager", icon: OGEEMO_ICONS['activity-manager'] },
+  { href: "/event-manager", label: "Action Manager", icon: OGEEMO_ICONS['activity-manager'], keywords: ["activity manager", "event manager", "time manager", "command centre"] },
   { href: "/", label: "Ogeemo Web", icon: OGEEMO_ICONS['ogeemo-web'] },
   { href: "/hr-manager", label: "HR Hub", icon: OGEEMO_ICONS['hr-hub'] },
   { href: "/crm/plan", label: "CRM Hub", icon: OGEEMO_ICONS['crm-hub'] },

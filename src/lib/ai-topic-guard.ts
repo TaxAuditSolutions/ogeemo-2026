@@ -22,7 +22,7 @@ const OGEEMO_KEYWORDS = [
   // Calendar / appointments / tasks
   'calendar', 'appointment', 'appointments', 'meeting', 'meetings',
   'event', 'events', 'schedule', 'scheduling', 'booking',
-  'task', 'tasks', 'to-do', 'todo', 'to do', 'activity manager',
+  'task', 'tasks', 'to-do', 'todo', 'to do', 'action manager', 'activity manager',
   'activity', 'activities', 'reminder', 'reminders',
   // Projects
   'project', 'projects', 'project list', 'project planner', 'project board',

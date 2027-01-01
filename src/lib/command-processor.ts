@@ -58,7 +58,6 @@ const commandMap: Record<string, { target: string; label: string; category: stri
     'chips': shortcutsCommand,
     'mychips': shortcutsCommand,
     'mymenu': shortcutsCommand,
-    'actionmanager': shortcutsCommand,
     'dashboard': shortcutsCommand,
     'shortcuts': shortcutsCommand,
     'myshortcuts': shortcutsCommand,
@@ -83,20 +82,21 @@ const commandMap: Record<string, { target: string; label: string; category: stri
     'copilot': { target: '/co-pilot', label: 'AI Co-Pilot', category: 'Intelligence' },
     'aidispatch': { target: '/co-pilot', label: 'AI Co-Pilot', category: 'Intelligence' },
     'dispatch': { target: '/co-pilot', label: 'AI Co-Pilot', category: 'Intelligence' },
-    'commandcentre': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
-    'commandcenter': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
+    'commandcentre': { target: '/event-manager', label: 'Action Manager', category: 'Workspace' },
+    'commandcenter': { target: '/event-manager', label: 'Action Manager', category: 'Workspace' },
     'ogeemoai': { target: '/co-pilot', label: 'Ogeemo Co-Pilot', category: 'Intelligence' },
-    'mastermind': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
-    'eventmanager': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
-    'activitymanager': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
-    'timemanager': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
-    // "Time log" is the Worker Time Log Report (the knowledge base says so too), not the Activity Manager.
+    'mastermind': { target: '/event-manager', label: 'Action Manager', category: 'Workspace' },
+    'eventmanager': { target: '/event-manager', label: 'Action Manager', category: 'Workspace' },
+    'actionmanager': { target: '/event-manager', label: 'Action Manager', category: 'Workspace' },
+    'activitymanager': { target: '/event-manager', label: 'Action Manager', category: 'Workspace' },
+    'timemanager': { target: '/event-manager', label: 'Action Manager', category: 'Workspace' },
+    // "Time log" is the Worker Time Log Report (the knowledge base says so too), not the Action Manager.
     'timelog': { target: '/reports/time-log', label: 'Employee Time Log Report', category: 'Workspace' },
-    'timesheet': { target: '/event-manager', label: 'Activity Manager', category: 'Workspace' },
-    'timer': { target: '/event-manager?startTimer=true', label: 'Activity Manager Timer', category: 'Workspace' },
-    'starttimer': { target: '/event-manager?startTimer=true', label: 'Activity Manager Timer', category: 'Workspace' },
-    'logtime': { target: '/event-manager?startTimer=true', label: 'Activity Manager Timer', category: 'Workspace' },
-    'tracktime': { target: '/event-manager?startTimer=true', label: 'Activity Manager Timer', category: 'Workspace' },
+    'timesheet': { target: '/event-manager', label: 'Action Manager', category: 'Workspace' },
+    'timer': { target: '/event-manager?startTimer=true', label: 'Action Manager Timer', category: 'Workspace' },
+    'starttimer': { target: '/event-manager?startTimer=true', label: 'Action Manager Timer', category: 'Workspace' },
+    'logtime': { target: '/event-manager?startTimer=true', label: 'Action Manager Timer', category: 'Workspace' },
+    'tracktime': { target: '/event-manager?startTimer=true', label: 'Action Manager Timer', category: 'Workspace' },
 
     // Finances & Accounting
     'accounting': { target: '/accounting', label: 'Accounting Hub', category: 'Finances' },
@@ -536,9 +536,9 @@ export function processCommand(input: string): CommandResult {
             return {
                 type: 'action',
                 target: `/event-manager${title ? `?title=${encodeURIComponent(title)}` : ''}`,
-                label: 'Activity Manager',
+                label: 'Action Manager',
                 message: 'Action: [Schedule Entry]',
-                description: title ? `"${title}" is ready to add to the timeline.` : 'Activity Manager is ready.',
+                description: title ? `"${title}" is ready to add to the timeline.` : 'Action Manager is ready.',
                 category: 'Workspace',
             };
         }
@@ -651,7 +651,7 @@ export function processCommand(input: string): CommandResult {
             return {
                 type: 'action',
                 target: `/event-manager?startTimer=true${titleTarget}`,
-                label: 'Activity Manager Timer',
+                label: 'Action Manager Timer',
                 message: `Timer: [${derivedTitle || target || 'Start timer'}]`,
                 description: derivedTitle ? `A timer for "${derivedTitle}" is ready to start.` : 'A live recording session is ready to start.',
                 category: 'Operations',

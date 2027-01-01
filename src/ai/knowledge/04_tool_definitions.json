@@ -39,7 +39,7 @@
     },
     {
       "name": "createTask",
-      "description": "Creates a task in the Activity Manager: a to-do, or a scheduled task. For an appointment, meeting or call at a set time, use createAppointment instead.",
+      "description": "Creates a task in the Action Manager: a to-do, or a scheduled task. For an appointment, meeting or call at a set time, use createAppointment instead.",
       "sideEffects": "WRITES a document to the Firestore 'tasks' collection with status 'todo', stamped with the workspace so the app lists it. A task with no date and no project is a To-Do List item. If the database is unavailable nothing is written and the reply says the task was NOT created.",
       "auth": "Requires a signed-in user in a workspace with the editor, org_admin or super_admin role; a viewer is refused."
     },
@@ -107,7 +107,7 @@
     "examples": [
       {
         "say": "timer, start timer, log time, track time",
-        "does": "opens /event-manager?startTimer=true (Activity Manager timer)"
+        "does": "opens /event-manager?startTimer=true (Action Manager timer)"
       },
       {
         "say": "activity manager, time manager",

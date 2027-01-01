@@ -78,7 +78,7 @@ export const ACTIVITY_QUICK_SHORTCUT_CATALOG: readonly ActivityQuickShortcut[] =
   {
     id: 'new-work-order',
     label: 'New Work Order',
-    description: 'Start a new client work order directly from Activity Manager.',
+    description: 'Start a new client work order directly from Action Manager.',
     icon: 'work-orders',
     category: 'Work & Field',
     action: { type: 'dialog', dialog: 'work-order' },

@@ -59,11 +59,11 @@ function ActivityManagerHeaderButton() {
         <Button
           asChild
           className="flex h-8 items-center gap-2 rounded-full border border-black/10 bg-white/35 px-3 py-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-white/50"
-          aria-label="Open the Activity Manager"
+          aria-label="Open the Action Manager"
         >
           <Link href="/event-manager">
             <OgeemoIcon name="activity-manager" className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Activity Manager</span>
+            <span className="hidden sm:inline">Action Manager</span>
           </Link>
         </Button>
       </TooltipTrigger>

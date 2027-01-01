@@ -98,7 +98,7 @@ export function CustomizeShortcutsDialog({
             Customize Quick Access Shortcuts
           </DialogTitle>
           <DialogDescription className="text-sm text-slate-600 dark:text-slate-400">
-            Choose up to {MAX_QUICK_SHORTCUTS} shortcuts for the bottom of Activity Manager and arrange their order.
+            Choose up to {MAX_QUICK_SHORTCUTS} shortcuts for the bottom of Action Manager and arrange their order.
           </DialogDescription>
         </DialogHeader>
 

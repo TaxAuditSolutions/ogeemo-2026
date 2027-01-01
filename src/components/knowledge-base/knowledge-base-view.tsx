@@ -97,7 +97,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/co-pilot': 'Operational Co-Pilot',
   '/contacts': 'Contacts Hub',
   '/document-manager': 'Document Manager',
-  '/event-manager': 'Activity Manager',
+  '/event-manager': 'Action Manager',
   '/field-app': 'Field App',
   '/field-operations': 'Field Operations Hub',
   '/field-operations/dispatch': 'Dispatch',
@@ -130,7 +130,7 @@ const WELCOME: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
   content:
-    'Ask me how Ogeemo works and I’ll retrieve verified instructions with clickable source articles. Coverage includes **BKS Accounting**, **Quotes & Invoices**, **Field App & Work Orders**, **Time Tracking & Payroll**, **Activity Manager**, **Projects**, **Contacts**, **Calendar**, **Document Manager**, **Inventory**, **Co-Pilot**, **Settings**, and **Action Chips**.',
+    'Ask me how Ogeemo works and I’ll retrieve verified instructions with clickable source articles. Coverage includes **BKS Accounting**, **Quotes & Invoices**, **Field App & Work Orders**, **Time Tracking & Payroll**, **Action Manager**, **Projects**, **Contacts**, **Calendar**, **Document Manager**, **Inventory**, **Co-Pilot**, **Settings**, and **Action Chips**.',
 };
 
 interface StarterQuestion {
@@ -143,7 +143,7 @@ const STARTER_QUESTIONS: StarterQuestion[] = [
   { module: 'Quotes & Invoices', question: 'How do I convert an approved quote into an invoice?' },
   { module: 'Time Tracking', question: 'Which logged time is billable and ready to invoice?' },
   { module: 'Calendar', question: 'Why did my unfinished calendar item turn amber?' },
-  { module: 'Activity Manager', question: 'How does Next free slot choose an appointment time?' },
+  { module: 'Action Manager', question: 'How does Next free slot choose an appointment time?' },
   { module: 'Contacts', question: 'How do folders and duplicate checks work when adding a contact?' },
   { module: 'Navigation', question: 'How do I customize My Action Chips in the sidebar?' },
   { module: 'Settings', question: 'What can Viewer, Editor, Admin, and Super Admin roles do?' },
@@ -359,7 +359,7 @@ export function KnowledgeBaseView({ articles = [] }: { articles?: PublicKnowledg
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-[#0c6b53] dark:hover:text-emerald-400 transition-colors"
         >
           <ChevronLeft className="h-4 w-4" />
-          Back to Activity Manager
+          Back to Action Manager
         </Link>
       </div>
 

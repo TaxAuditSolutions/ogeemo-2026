@@ -229,7 +229,7 @@ export function ActivityManagerHub() {
 
     toast({
       title: 'Shortcuts Updated',
-      description: 'Your Activity Manager quick access bar has been saved.',
+      description: 'Your Action Manager quick access bar has been saved.',
     });
   };
 
@@ -334,7 +334,7 @@ export function ActivityManagerHub() {
             onClick={() => navigateMode('menu')}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" /> Activity Manager
+            <ArrowLeft className="h-4 w-4" /> Action Manager
           </button>
           <Button asChild variant="outline" size="sm">
             <Link href="/meetings">
@@ -413,7 +413,7 @@ export function ActivityManagerHub() {
         </div>
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100">
-            Activity Manager
+            Action Manager
           </h1>
           <p className="mt-0.5 text-sm sm:text-base text-slate-500 dark:text-slate-400">
             What would you like to do?

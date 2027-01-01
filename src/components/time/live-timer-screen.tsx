@@ -348,7 +348,7 @@ export function LiveTimerScreen({
         className="inline-flex items-center gap-1 text-sm font-medium text-[#0c6b53] dark:text-emerald-400 transition-opacity hover:opacity-80"
       >
         <ChevronLeft className="h-4 w-4" />
-        <span>Back to Activity Manager</span>
+        <span>Back to Action Manager</span>
       </button>
 
       {/* Header lockup matching Ogeemo Projects, Create Work & Log Time */}

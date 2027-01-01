@@ -378,7 +378,7 @@ export function ClientRecordView() {
         <div className="flex items-center gap-2">
           <Button asChild>
             <Link href={`/event-manager?contactId=${contact.id}`}>
-              <OgeemoIcon name="activity-manager" className="mr-2 h-4 w-4" /> Activity Manager
+              <OgeemoIcon name="activity-manager" className="mr-2 h-4 w-4" /> Action Manager
             </Link>
           </Button>
           <DropdownMenu>
@@ -694,7 +694,7 @@ export function ClientRecordView() {
           <CardContent className="space-y-2">
             {tasks.length === 0 && (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No notes yet — record one with the Activity Manager button above.
+                No notes yet — record one with the Action Manager button above.
               </p>
             )}
             {[...tasks]

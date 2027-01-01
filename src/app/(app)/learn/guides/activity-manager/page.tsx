@@ -18,8 +18,8 @@ export default function TimeManagerInstructionsPage() {
     return (
         <div className="p-4 sm:p-6 space-y-6">
             <SectionHeader
-                parent={{ label: 'Activity Manager', href: '/event-manager' }}
-                title="How to Use the Activity Manager"
+                parent={{ label: 'Action Manager', href: '/event-manager' }}
+                title="How to Use the Action Manager"
                 description="Your central hub for logging past work, scheduling future events, and tracking time live."
             />
 
@@ -55,7 +55,7 @@ export default function TimeManagerInstructionsPage() {
                                         <li>Use <strong>Select an existing activity</strong> to search open activities by subject, notes, client, or project. Turn on <strong>Show completed activities</strong> when you need a completed record.</li>
                                         <li><strong>Quick actions</strong> (<Star className="inline h-4 w-4"/>) mirrors your <strong>My Action Chips</strong> list in the same order. Choose <strong>Action Chip Library</strong> to customize the list and its order.</li>
                                     </ul>
-                                    <p>Activity Manager asks for confirmation before a selection or internal Action Chip discards unsaved edits.</p>
+                                    <p>Action Manager asks for confirmation before a selection or internal Action Chip discards unsaved edits.</p>
                                 </div>
                             </AccordionContent>
                         </AccordionItem>

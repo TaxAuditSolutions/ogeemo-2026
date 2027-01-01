@@ -69,8 +69,8 @@ export function QuickEntryInput({ placeholder = 'Type a to-do, press Enter', onS
       />
       <button
         type="button"
-        title="Open in the Activity Manager for more detail"
-        aria-label="Open in the Activity Manager"
+        title="Open in the Action Manager for more detail"
+        aria-label="Open in the Action Manager"
         className="flex-shrink-0 rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
         // Keep the text box focused so clicking this does not trigger the save-on-blur first.
         onMouseDown={(event) => event.preventDefault()}

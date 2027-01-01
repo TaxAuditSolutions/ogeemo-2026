@@ -51,7 +51,7 @@ type CombinedActivity = {
   durationSeconds: number;
   isBillable: boolean;
   billableRate: number;
-  source: 'Manual Log' | 'Activity Manager' | 'Field App' | 'Ritual';
+  source: 'Manual Log' | 'Action Manager' | 'Field App' | 'Ritual';
   type: 'Staff / Employee' | 'Ritual';
   scheduledOnly?: boolean;
 };
@@ -125,7 +125,7 @@ export function WorkActivityView() {
         durationSeconds: t.duration || 0,
         isBillable: t.isBillable || false,
         billableRate: t.billableRate || 0,
-        source: (t.ritualType ? 'Ritual' : 'Activity Manager') as 'Ritual' | 'Activity Manager',
+        source: (t.ritualType ? 'Ritual' : 'Action Manager') as 'Ritual' | 'Action Manager',
         type: (t.ritualType ? 'Ritual' : 'Staff / Employee') as 'Ritual' | 'Staff / Employee',
         scheduledOnly: isScheduledPlaceholder(t),
       })),

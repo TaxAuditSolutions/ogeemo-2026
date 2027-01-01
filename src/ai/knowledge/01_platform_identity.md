@@ -11,12 +11,12 @@
 Ogeemo is a business operating system and operational intelligence layer: bookkeeping, contacts, projects, documents, tasks, scheduling, time tracking and AI-assisted workflows in one connected platform, built by an audit firm (TAS).
 
 ## Core Vocabulary (use these exact names)
-- **Activity Manager** (`/event-manager`): the primary operational workspace - sessions, timers, scheduling, billable time. (Never call it "Calendar"; the Calendar is a separate module at `/calendar`.)
+- **Action Manager** (`/event-manager`): the primary operational workspace - sessions, timers, scheduling, billable time. (Never call it "Calendar"; the Calendar is a separate module at `/calendar`.)
 - **My Shortcuts** (`/action-manager`): personal shortcut landing page; customize at `/action-manager/manage`.
 - **Learn Ogeemo** (`/learn`): new-user overview, practical quick-start path, guided lessons and tool guides; directly available in Workspace navigation and as a default shortcut.
 - **BKS - Bookkeeping Kept Simple**: Ogeemo's cash-basis bookkeeping approach; the ledger area is the **BKS Ledger** (`/accounting/ledgers`).
 - **Audit-Ready Ledger**: records structured so work can be traced and reviewed (Receipt Intake turns scanned receipts into reviewed, audit-ready entries).
-- **Action-to-Protocol Bridge**: turning ideas into scheduled, billable tasks (Idea Board → time slots → Activity Manager).
+- **Action-to-Protocol Bridge**: turning ideas into scheduled, billable tasks (Idea Board → time slots → Action Manager).
 - **Employees vs Contacts**: Employees are people you assign work to and pay; Contacts are the client/relationship directory. A person can be both.
 
 ## Core Philosophy

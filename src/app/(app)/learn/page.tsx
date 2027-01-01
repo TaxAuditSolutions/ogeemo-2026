@@ -64,7 +64,7 @@ const LEARN_STEPS: LearnStep[] = [
     icon: OGEEMO_ICONS['calendar'],
     title: 'Time, tasks & meetings',
     description:
-      'The Calendar, Tasks, and Activity Manager keep your day moving — schedule, track, and never lose a follow-up.',
+      'The Calendar, Tasks, and Action Manager keep your day moving — schedule, track, and never lose a follow-up.',
     links: [
       { label: 'Open the Calendar', href: '/calendar' },
       { label: 'Open Tasks', href: '/to-do' },
@@ -139,8 +139,8 @@ const QUICK_START_STEPS: Array<{
   },
   {
     title: 'Schedule or record the work',
-    description: 'Use Activity Manager to plan appointments, record activity and track time against the client or project.',
-    link: { label: 'Open Activity Manager', href: '/event-manager' },
+    description: 'Use Action Manager to plan appointments, record activity and track time against the client or project.',
+    link: { label: 'Open Action Manager', href: '/event-manager' },
   },
 ];
 
@@ -149,7 +149,7 @@ const LEARN_GUIDES: { group: string; guides: { slug: string; title: string; desc
   {
     group: 'Workspace guides',
     guides: [
-      { slug: 'activity-manager', title: 'Activity Manager', description: 'Plan and run your day: events, tasks, and follow-ups in one place.', icon: 'activity-manager' },
+      { slug: 'activity-manager', title: 'Action Manager', description: 'Plan and run your day: events, tasks, and follow-ups in one place.', icon: 'activity-manager' },
       { slug: 'gtd', title: 'Tasks, projects and GTD', description: 'How work flows through Ogeemo, from idea to done.', icon: 'ogeemo-method' },
       { slug: 'calendar', title: 'Calendar', description: 'Scheduling, reminders, and planning rituals on one calendar.', icon: 'calendar-guide' },
       { slug: 'meetings', title: 'Meetings & agendas', description: 'Build meeting agendas and send them to the calendar.', icon: 'meetings' },
@@ -259,7 +259,7 @@ function LearnOgeemoContent() {
       <div className="mx-auto max-w-3xl">
         <Button asChild variant="outline" size="sm">
           <Link href="/event-manager">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Activity Manager
+            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Action Manager
           </Link>
         </Button>
 
@@ -493,7 +493,7 @@ function LearnOgeemoContent() {
           <p className="text-xs text-muted-foreground">
             Finished the path? You are ready for everyday work —{' '}
             <Link href="/event-manager" className="underline">
-              back to Activity Manager
+              back to Action Manager
             </Link>{' '}
             or straight to{' '}
             <Link href="/action-manager" className="underline">

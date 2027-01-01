@@ -83,7 +83,7 @@ const CORE_PLAN_FEATURES = [
     },
     {
         icon: Briefcase,
-        title: "Activity Manager",
+        title: "Action Manager",
         description: "Quoting, job scheduling, work orders, and mobile time tracking.",
     },
     {

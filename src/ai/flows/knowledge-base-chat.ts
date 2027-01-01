@@ -75,7 +75,7 @@ export const knowledgeBaseChatFlow = ai.defineFlow(
 
     if (isLiveAccountQuestion(message)) {
       return {
-        reply: 'I can explain how Ogeemo works, but the Knowledge Base is read-only and cannot inspect your live workspace records. For live account questions, try the [Operational Co-Pilot](/co-pilot) or open the relevant screen directly—such as [Calendar](/calendar), [Activity Manager](/event-manager), [Accounts Receivable](/accounting/accounts-receivable), or the [Time Log Report](/reports/time-log). I can explain how any of these features work.',
+        reply: 'I can explain how Ogeemo works, but the Knowledge Base is read-only and cannot inspect your live workspace records. For live account questions, try the [Operational Co-Pilot](/co-pilot) or open the relevant screen directly—such as [Calendar](/calendar), [Action Manager](/event-manager), [Accounts Receivable](/accounting/accounts-receivable), or the [Time Log Report](/reports/time-log). I can explain how any of these features work.',
         citations: [], store: 'source-fallback' as const, candidateCount: 0,
       };
     }
@@ -94,7 +94,7 @@ export const knowledgeBaseChatFlow = ai.defineFlow(
 
     if (retrieval.chunks.length === 0) {
       return {
-        reply: 'I don’t have verified documentation for that yet. Try asking with a specific Ogeemo module or feature name—such as **BKS Accounting**, **Quotes and Invoices**, **Time Tracking**, **Payroll**, **Activity Manager**, **Projects**, **Contacts**, **Calendar**, **Document Manager**, or **Settings**—or switch to the **Browse Articles** tab to search every documented topic directly. I won’t guess when the Knowledge Base does not cover an answer.',
+        reply: 'I don’t have verified documentation for that yet. Try asking with a specific Ogeemo module or feature name—such as **BKS Accounting**, **Quotes and Invoices**, **Time Tracking**, **Payroll**, **Action Manager**, **Projects**, **Contacts**, **Calendar**, **Document Manager**, or **Settings**—or switch to the **Browse Articles** tab to search every documented topic directly. I won’t guess when the Knowledge Base does not cover an answer.',
         citations: [], store: retrieval.store, candidateCount: retrieval.candidateCount,
       };
     }

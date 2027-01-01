@@ -79,7 +79,7 @@ export function buildAiAppointment(input: AiAppointmentInput, ctx: AiAppointment
   if (end.getTime() <= start.getTime()) return { ok: false, error: 'The end time must be after the start time.' };
   const minutes = Math.round((end.getTime() - start.getTime()) / MINUTE_MS);
   if (minutes > MAX_APPOINTMENT_MINUTES) {
-    return { ok: false, error: 'An appointment can be at most 12 hours long. For longer work, use the Activity Manager.' };
+    return { ok: false, error: 'An appointment can be at most 12 hours long. For longer work, use the Action Manager.' };
   }
 
   const contactId = input.contactId === undefined ? '' : String(input.contactId).trim();

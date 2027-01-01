@@ -90,7 +90,7 @@ export default function CalendarInstructionsPage() {
                                 <li>Click the all-day row to add a note for the whole day. Press Esc to close the box.</li>
                                 <li>Drag any note to a new time or day to rearrange your plan. Notes that were not finished on time turn amber so you can drag them forward.</li>
                                 <li>Tick the box on a note to mark it done.</li>
-                                <li>Click the expand icon in the entry box, or click a note and choose Open / Edit, to add detail in the Activity Manager. The note keeps its time.</li>
+                                <li>Click the expand icon in the entry box, or click a note and choose Open / Edit, to add detail in the Action Manager. The note keeps its time.</li>
                                 <li>A note is planned time only. It does not count as worked or billable time until you log time on it.</li>
                             </ul>
                         </div>

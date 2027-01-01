@@ -83,7 +83,7 @@ export default function UserManagerPage() {
           >
             <Link href="/event-manager">
               <ChevronLeft className="mr-1.5 h-4 w-4" />
-              Return to Activity Manager
+              Return to Action Manager
             </Link>
           </Button>
         </div>

@@ -28,7 +28,7 @@ const guideSections: { title: string; icon: OgeemoIconName; description: string;
     icon: 'your-day',
     description: 'How your day-to-day tools work.',
     links: [
-      { label: 'Activity Manager guide', href: '/learn/guides/activity-manager' },
+      { label: 'Action Manager guide', href: '/learn/guides/activity-manager' },
       { label: 'Tasks, projects and GTD', href: '/learn/guides/gtd' },
       { label: 'Calendar guide', href: '/learn/guides/calendar' },
       { label: 'Action Chip Library guide', href: '/learn/guides/customize-shortcuts' },

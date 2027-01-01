@@ -144,7 +144,7 @@ export default function FeaturesPage() {
             overview: "With 5-minute time slots, the Calendar makes it easy to schedule jobs and capture quick client calls or administrative tasks that usually go unbilled.",
             usageSteps: [
                 { title: "Schedule with Fidelity", description: "Drag tasks from your project & job tracker directly into the calendar. Use the slots to define exactly when work will happen.", icon: OGEEMO_ICONS['calendar'] },
-                { title: "Start Live Sessions", description: "Use the 'Time Sessions' card in the Activity Manager to start a live timer. Your active context follows you across the app as you work.", icon: OGEEMO_ICONS['activity-manager'] },
+                { title: "Start Live Sessions", description: "Use the 'Time Sessions' card in the Action Manager to start a live timer. Your active context follows you across the app as you work.", icon: OGEEMO_ICONS['activity-manager'] },
                 { title: "Capture the Micro", description: "Record even 5-minute consults. These slots sync natively with your built-in cash-based bookkeeping and invoicing for accurate billable time recovery.", icon: OGEEMO_ICONS['work-activity-summary'] }
             ]
         },

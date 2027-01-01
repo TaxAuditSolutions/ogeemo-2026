@@ -126,6 +126,7 @@
         "clients"
       ],
       "keywords": [
+        "action manager",
         "client time log",
         "client time log report",
         "client hours",
@@ -136,12 +137,13 @@
         "unbilled",
         "prepare invoices",
         "accounts receivable",
-        "client engagement"
+        "client engagement",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Open Client Time Log Report at /reports/client-time-log to see the work done for clients. Only entries that have a client attached appear; internal work is left out. Pick a client with the contact selector and set a Start and End date, then use Clear Filters to reset. Columns are Client, Employee, Date, Subject, Duration and Billing; click a heading to sort. Scheduled-only entries are labelled Scheduled – not yet worked and are not counted in the Billable Totals row. With a client selected, Create Invoice for that client opens a new invoice for them with that client's eligible, unbilled, worked entries in the current view pre-checked in Add from Time Log, so narrow the date range first if you only want part of the period. Use + Log Time Event to add a missed entry. As on the Employee Time Log Report, manual entries can be edited or deleted, while Activity Manager entries open in Activity Manager.",
+      "content": "Open Client Time Log Report at /reports/client-time-log to see the work done for clients. Only entries that have a client attached appear; internal work is left out. Pick a client with the contact selector and set a Start and End date, then use Clear Filters to reset. Columns are Client, Employee, Date, Subject, Duration and Billing; click a heading to sort. Scheduled-only entries are labelled Scheduled – not yet worked and are not counted in the Billable Totals row. With a client selected, Create Invoice for that client opens a new invoice for them with that client's eligible, unbilled, worked entries in the current view pre-checked in Add from Time Log, so narrow the date range first if you only want part of the period. Use + Log Time Event to add a missed entry. As on the Employee Time Log Report, manual entries can be edited or deleted, while Action Manager entries open in Action Manager.",
       "sourceFiles": [
         "src/app/(app)/reports/client-time-log/page.tsx"
       ]
@@ -214,7 +216,7 @@
     },
     {
       "id": "time.entries.invoiced-lock",
-      "module": "Activity Manager",
+      "module": "Action Manager",
       "title": "Invoiced time and activities cannot be deleted or changed",
       "routes": [
         "/event-manager",
@@ -227,6 +229,7 @@
         "delete"
       ],
       "keywords": [
+        "action manager",
         "invoiced",
         "on an invoice",
         "cannot be deleted",
@@ -240,7 +243,8 @@
         "audit trail",
         "rate",
         "client",
-        "hours"
+        "hours",
+        "activity manager"
       ],
       "audiences": [
         "all"
@@ -254,7 +258,7 @@
     },
     {
       "id": "action-manager.shortcuts.links",
-      "module": "Activity Manager",
+      "module": "Action Manager",
       "title": "My Action Chips: custom links, labels and duplicates",
       "routes": [
         "/action-manager/manage",
@@ -265,6 +269,7 @@
         "business-rule"
       ],
       "keywords": [
+        "action manager",
         "my favorite shortcuts",
         "my favorites",
         "my shortcuts",
@@ -282,7 +287,8 @@
         "path",
         "javascript",
         "another site",
-        "customize shortcuts"
+        "customize shortcuts",
+        "activity manager"
       ],
       "audiences": [
         "all"
@@ -296,7 +302,7 @@
     },
     {
       "id": "action-manager.archive.restore",
-      "module": "Activity Manager",
+      "module": "Action Manager",
       "title": "Archiving and restoring tasks and ideas, and why a task cannot be deleted",
       "routes": [
         "/event-manager",
@@ -311,6 +317,7 @@
         "delete"
       ],
       "keywords": [
+        "action manager",
         "archive",
         "archived",
         "archive task",
@@ -327,7 +334,8 @@
         "work order",
         "quote",
         "delete project",
-        "empty archive"
+        "empty archive",
+        "activity manager"
       ],
       "audiences": [
         "all"
@@ -441,6 +449,7 @@
         "how-to"
       ],
       "keywords": [
+        "action manager",
         "payroll",
         "run payroll",
         "hours tracked",
@@ -455,12 +464,13 @@
         "payroll time",
         "Employees",
         "deductions",
-        "net pay"
+        "net pay",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Run Payroll at /accounting/payroll/run is a three-step flow: select a pay period, select Employees, then review and submit. For each Employee it adds up the time worked in the period, counting both Activity Manager time and manual time logs, and shows it as hours tracked. Planned schedule spans with no session recorded are never paid. For an hourly Employee, gross pay is hours times the hourly rate. For a salaried Employee the Rate is the annual salary, and pay is that salary for exactly the period selected, prorated by the number of days: a 7-day period pays 7/365 of the year, a full calendar year pays the whole salary, and leap years and periods that cross New Year are handled exactly. The review step names the length of the period. Deductions are an estimate: a percentage of gross pay, 20% by default, which can be changed in Payroll Settings or for a single run on this screen. Net pay is gross minus that estimate. A period and at least one Employee are required to submit. The pay period comes from the workspace pay schedule; see the pay periods and deductions entry.",
+      "content": "Run Payroll at /accounting/payroll/run is a three-step flow: select a pay period, select Employees, then review and submit. For each Employee it adds up the time worked in the period, counting both Action Manager time and manual time logs, and shows it as hours tracked. Planned schedule spans with no session recorded are never paid. For an hourly Employee, gross pay is hours times the hourly rate. For a salaried Employee the Rate is the annual salary, and pay is that salary for exactly the period selected, prorated by the number of days: a 7-day period pays 7/365 of the year, a full calendar year pays the whole salary, and leap years and periods that cross New Year are handled exactly. The review step names the length of the period. Deductions are an estimate: a percentage of gross pay, 20% by default, which can be changed in Payroll Settings or for a single run on this screen. Net pay is gross minus that estimate. A period and at least one Employee are required to submit. The pay period comes from the workspace pay schedule; see the pay periods and deductions entry.",
       "sourceFiles": [
         "src/components/accounting/run-payroll-view.tsx",
         "docs/time-billing-model.md"
@@ -516,6 +526,7 @@
         "overview"
       ],
       "keywords": [
+        "action manager",
         "time log",
         "time logs",
         "Employee time log report",
@@ -528,12 +539,13 @@
         "clear filters",
         "sort",
         "totals",
-        "where do i find time logs"
+        "where do i find time logs",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Open Employee Time Log Report at /reports/time-log (it is in the sidebar's Workspace group). It combines two sources in one table: manually logged time cards and Activity Manager activities that have recorded time. Columns are Employee, Client, Date, Billing status, Notes and Duration; click Employee, Client, Date or Billing to sort. Use the Employee picker and the Start and End date filters, or click a Employee's name to show only their entries, and Clear Filters to reset. The footer shows Total Hours (Actual Worked), Scheduled (not yet worked), Billable Hours Only and Total Billable Amount. Entries with no client show as Internal.",
+      "content": "Open Employee Time Log Report at /reports/time-log (it is in the sidebar's Workspace group). It combines two sources in one table: manually logged time cards and Action Manager activities that have recorded time. Columns are Employee, Client, Date, Billing status, Notes and Duration; click Employee, Client, Date or Billing to sort. Use the Employee picker and the Start and End date filters, or click a Employee's name to show only their entries, and Clear Filters to reset. The footer shows Total Hours (Actual Worked), Scheduled (not yet worked), Billable Hours Only and Total Billable Amount. Entries with no client show as Internal.",
       "sourceFiles": [
         "src/app/(app)/reports/time-log/page.tsx"
       ]
@@ -586,6 +598,7 @@
         "actions"
       ],
       "keywords": [
+        "action manager",
         "row menu",
         "edit details",
         "edit activity",
@@ -596,12 +609,13 @@
         "calendar event",
         "restricted",
         "manual log",
-        "activity manager entry"
+        "activity manager entry",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Each Time Log row has a three-dot menu. Add to Invoice sends an eligible entry to invoicing; Schedule an event opens Activity Manager prefilled with the entry's title, notes and client; View Employee Documents opens the Employee's document folder when there is one. For a manually logged entry, Edit Details reopens the time card and Delete permanently removes it after confirmation. For an Activity Manager entry, Edit Activity opens it in Activity Manager instead, and it cannot be deleted from this report: calendar events must be deleted from the Calendar or the Task Board.",
+      "content": "Each Time Log row has a three-dot menu. Add to Invoice sends an eligible entry to invoicing; Schedule an event opens Action Manager prefilled with the entry's title, notes and client; View Employee Documents opens the Employee's document folder when there is one. For a manually logged entry, Edit Details reopens the time card and Delete permanently removes it after confirmation. For an Action Manager entry, Edit Activity opens it in Action Manager instead, and it cannot be deleted from this report: calendar events must be deleted from the Calendar or the Task Board.",
       "sourceFiles": [
         "src/app/(app)/reports/time-log/page.tsx"
       ]
@@ -619,6 +633,7 @@
         "sessions"
       ],
       "keywords": [
+        "action manager",
         "timer",
         "start session",
         "start new session",
@@ -629,12 +644,13 @@
         "session notes",
         "active session",
         "time sessions",
-        "track time"
+        "track time",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Open an activity in Activity Manager and find the Time Sessions card. Choose Start New Session to run the timer; if the activity has not been saved yet, Ogeemo first saves it as an In Progress activity (untitled ones are named Untitled Session). While it runs the card shows an Active session clock; choose Pause Session and Resume Session as needed, and the paused time is not counted. Add notes in Active Session Notes. Choose Stop & Log, or Log Session, to record the elapsed time as a session on the activity and clear the timer. Logging with no elapsed time is refused. Only one timer can run at a time: starting a second on another activity is refused and names the one already running, because the first one You can also start a timer from a calendar event's menu using Start Timer.",
+      "content": "Open an activity in Action Manager and find the Time Sessions card. Choose Start New Session to run the timer; if the activity has not been saved yet, Ogeemo first saves it as an In Progress activity (untitled ones are named Untitled Session). While it runs the card shows an Active session clock; choose Pause Session and Resume Session as needed, and the paused time is not counted. Add notes in Active Session Notes. Choose Stop & Log, or Log Session, to record the elapsed time as a session on the activity and clear the timer. Logging with no elapsed time is refused. Only one timer can run at a time: starting a second on another activity is refused and names the one already running, because the first one You can also start a timer from a calendar event's menu using Start Timer.",
       "sourceFiles": [
         "src/components/time/time-manager-view.tsx",
         "src/components/calendar/CalendarEvent.tsx"
@@ -806,6 +822,7 @@
         "billing"
       ],
       "keywords": [
+        "action manager",
         "field app timer",
         "pause",
         "resume",
@@ -819,12 +836,13 @@
         "switch job",
         "clock out",
         "reload",
-        "saved timer"
+        "saved timer",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "The Field App shift timer includes safeguards to keep labor records accurate for payroll and client invoicing. No double-counted time: you cannot clock into the Field App while an Activity Manager timer is running, and you cannot start an Activity Manager timer while a Field App shift timer is active; stop or clock out of the running timer first. Changing jobs: while clocked in, you cannot switch to another work order until you clock out of the current shift. Persistence across reloads: your active timer, paused duration, selected job, location, and field notes are saved locally in the browser so refreshing or switching apps does not lose your shift. Minimum shift length and breaks: shifts shorter than 60 seconds are cleared without creating a time log. If you pause a shift for a break and then tap Clock Out while still paused, the shift ends at the moment the pause began so paused break time is never counted or billed. Billing rates and locks: when Mark session as billable client labor is checked, Ogeemo resolves the client's billing rate (or the default billable rate) and links the time log to the employee, client, work order, and visit as an unprocessed log ready for review in /reports/time-log. Once that time log is placed on an invoice, its duration, billing rate, client, and employee are locked unless it is removed from the invoice.",
+      "content": "The Field App shift timer includes safeguards to keep labor records accurate for payroll and client invoicing. No double-counted time: you cannot clock into the Field App while an Action Manager timer is running, and you cannot start an Action Manager timer while a Field App shift timer is active; stop or clock out of the running timer first. Changing jobs: while clocked in, you cannot switch to another work order until you clock out of the current shift. Persistence across reloads: your active timer, paused duration, selected job, location, and field notes are saved locally in the browser so refreshing or switching apps does not lose your shift. Minimum shift length and breaks: shifts shorter than 60 seconds are cleared without creating a time log. If you pause a shift for a break and then tap Clock Out while still paused, the shift ends at the moment the pause began so paused break time is never counted or billed. Billing rates and locks: when Mark session as billable client labor is checked, Ogeemo resolves the client's billing rate (or the default billable rate) and links the time log to the employee, client, work order, and visit as an unprocessed log ready for review in /reports/time-log. Once that time log is placed on an invoice, its duration, billing rate, client, and employee are locked unless it is removed from the invoice.",
       "sourceFiles": [
         "src/components/field-app/field-app-view.tsx",
         "src/lib/timer-state.ts",

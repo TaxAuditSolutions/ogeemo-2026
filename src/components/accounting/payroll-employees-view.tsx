@@ -363,7 +363,7 @@ export function PayrollEmployeesView() {
                     <div className="prose prose-sm dark:prose-invert max-w-none">
                         <ul>
                             <li><strong>Employees:</strong> Payroll deductions (tax, CPP, EI) are calculated and remitted through the payroll system, and they receive a T4 slip.</li>
-                            <li><strong>Hours:</strong> Time is logged for employees in the Time Log and Activity Manager, and feeds each payroll run.</li>
+                            <li><strong>Hours:</strong> Time is logged for employees in the Time Log and Action Manager, and feeds each payroll run.</li>
                             <li><strong>Adding someone:</strong> Add Employee opens the Add New Contact form set to Individual and Employee.</li>
                         </ul>
                     </div>

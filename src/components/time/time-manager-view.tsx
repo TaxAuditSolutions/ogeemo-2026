@@ -587,7 +587,7 @@ export function TimeManagerView() {
                         <p className="text-muted-foreground mt-1">Plan and organize your meeting.</p>
                     </div>
                     <Button variant="outline" onClick={() => setIsAgendaFormOpen(false)}>
-                        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Activity Manager
+                        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Action Manager
                     </Button>
                 </div>
                 <AgendaForm onSuccess={() => setIsAgendaFormOpen(false)} />
@@ -608,12 +608,12 @@ export function TimeManagerView() {
                             if (confirmDiscardChanges()) router.push('/event-manager');
                         }}
                     >
-                        <ArrowLeft className="mr-1.5 h-4 w-4" /> Activity Manager Menu
+                        <ArrowLeft className="mr-1.5 h-4 w-4" /> Action Manager Menu
                     </Button>
                 </div>
                 <header className="w-full max-w-4xl flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold font-headline text-primary">Activity Manager</h1>
+                        <h1 className="text-3xl font-bold font-headline text-primary">Action Manager</h1>
                         <p className="text-sm text-muted-foreground mt-1">
                             {eventToEdit ? 'Update the details of this activity.' : 'Create a new activity. You can update any details later.'}
                         </p>

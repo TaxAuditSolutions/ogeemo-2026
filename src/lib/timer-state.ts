@@ -137,7 +137,7 @@ export function fieldTimerRunningBlock(rawFieldTimer: string | null | undefined)
 export function activityTimerRunningBlock(rawActivityTimer: string | null | undefined): string | null {
   const activity = parseTimerState(rawActivityTimer);
   if (!activity || !activity.isActive) return null;
-  const label = activity.notes ? `"${activity.notes}"` : 'an activity in the Activity Manager';
+  const label = activity.notes ? `"${activity.notes}"` : 'an activity in the Action Manager';
   return `A timer is already running on ${label}. Stop or save that timer before clocking into a field shift, or your hours would be double-counted.`;
 }
 

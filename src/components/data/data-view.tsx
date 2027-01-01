@@ -188,7 +188,7 @@ export function UserListView({ onOpenHelp }: UserListViewProps = {}) {
       }
       toast({
         title: 'Added to Employees',
-        description: `${profile.displayName || email} can now be assigned work in the Activity Manager.`,
+        description: `${profile.displayName || email} can now be assigned work in the Action Manager.`,
       });
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Failed to add worker', description: error.message });

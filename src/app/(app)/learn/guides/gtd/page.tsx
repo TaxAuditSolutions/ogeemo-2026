@@ -48,7 +48,7 @@ export default function GtdInstructionsPage() {
                         <p>
                             <strong>Enter information once and use it wherever you need it.</strong>
                         </p>
-                        <h3>Projects, Tasks and Activity Manager</h3>
+                        <h3>Projects, Tasks and Action Manager</h3>
                         <ul>
                             <li>
                                 <strong>Projects — What you're working toward:</strong> Use Projects to organize work that involves multiple activities or steps. Manage them in the <Link href="/projects" className="text-primary hover:underline">Project Manager</Link>.
@@ -57,7 +57,7 @@ export default function GtdInstructionsPage() {
                                 <strong>Tasks — What needs to be done:</strong> Use Tasks to keep track of the individual actions needed to move work forward. Tasks live on visual boards within each project.
                             </li>
                              <li>
-                                <strong>Activity Manager — What happened and when:</strong> Use the <Link href="/event-manager" className="text-primary hover:underline">Activity Manager</Link> to record appointments, calls, meetings, work sessions and other business activity. Link activities to clients and projects so your records stay connected, including the short jobs that usually get missed.
+                                <strong>Action Manager — What happened and when:</strong> Use the <Link href="/event-manager" className="text-primary hover:underline">Action Manager</Link> to record appointments, calls, meetings, work sessions and other business activity. Link activities to clients and projects so your records stay connected, including the short jobs that usually get missed.
                             </li>
                         </ul>
                         <p>
@@ -81,7 +81,7 @@ export default function GtdInstructionsPage() {
                                     <ul>
                                         <li><strong>For Actions:</strong> Use the <strong><Link href="/projects/inbox/tasks" className="text-primary hover:underline">"Action Items"</Link></strong> project as your primary inbox for to-dos.</li>
                                         <li><strong>For Possibilities:</strong> Use the <strong><Link href="/idea-board" className="text-primary hover:underline">Idea Board</Link></strong> for vague thoughts or future "maybe" items.</li>
-                                        <li><strong>For Appointments:</strong> Schedule fixed commitments directly in the <strong><Link href="/event-manager" className="text-primary hover:underline">Activity Manager</Link></strong>.</li>
+                                        <li><strong>For Appointments:</strong> Schedule fixed commitments directly in the <strong><Link href="/event-manager" className="text-primary hover:underline">Action Manager</Link></strong>.</li>
                                     </ul>
                                 </div>
                             </AccordionContent>

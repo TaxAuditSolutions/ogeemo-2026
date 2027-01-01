@@ -1122,7 +1122,7 @@ export function CalendarView() {
                 <DropdownMenuItem asChild>
                   <Link href="/event-manager" className="flex items-center gap-2 cursor-pointer">
                     <OgeemoIcon name="activity-manager" className="h-4 w-4" />
-                    <span>Activity Manager</span>
+                    <span>Action Manager</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

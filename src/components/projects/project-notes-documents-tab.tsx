@@ -350,7 +350,7 @@ export function ProjectNotesDocumentsTab({
               Synced with Activity &amp; Document Manager
             </p>
             <p className="mt-1">
-              File notes recorded here stay linked to this project and its client in Activity Manager. Project documents
+              File notes recorded here stay linked to this project and its client in Action Manager. Project documents
               bring together files uploaded for this project alongside generated invoices, quotes, and work orders.
             </p>
           </PopoverContent>

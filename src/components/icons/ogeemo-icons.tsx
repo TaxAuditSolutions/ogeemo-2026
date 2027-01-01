@@ -352,7 +352,7 @@ export const OGEEMO_PRECISION_ICON_CATALOG: readonly OgeemoIconCatalogEntry[] = 
   { key: 'my-menu', label: 'My Menu', family: 'Workspace & Navigation' },
   { key: 'your-day', label: 'Your Day', family: 'Workspace & Navigation' },
   { key: 'manage-my-menu', label: 'Manage My Menu', family: 'Workspace & Navigation' },
-  { key: 'activity-manager', label: 'Activity Manager', family: 'Workspace & Navigation', note: 'Vector Orbit (colour)' },
+  { key: 'activity-manager', label: 'Action Manager', family: 'Workspace & Navigation', note: 'Vector Orbit (colour)' },
   { key: 'workflows', label: 'Workflows', family: 'Workspace & Navigation' },
   { key: 'advanced-search', label: 'Advanced Search', family: 'Workspace & Navigation' },
   { key: 'calendar', label: 'Calendar', family: 'Workspace & Navigation' },
@@ -446,7 +446,7 @@ export const OGEEMO_PRECISION_ICON_CATALOG: readonly OgeemoIconCatalogEntry[] = 
 
   // Signature & Brand Marks (7)
   { key: 'ogeemo-favicon', label: 'Ogeemo Standard Icon', family: 'Brand & Utility', revisedInV5: true, note: 'Site favicon & app icon' },
-  { key: 'activity-manager-mono', label: 'Activity Manager (Monochrome)', family: 'Brand & Utility', revisedInV5: true, note: 'Vector Orbit (monochrome)' },
+  { key: 'activity-manager-mono', label: 'Action Manager (Monochrome)', family: 'Brand & Utility', revisedInV5: true, note: 'Vector Orbit (monochrome)' },
   { key: 'calendar-guide', label: 'Calendar Guide', family: 'Brand & Utility' },
   { key: 'calendar-settings', label: 'Calendar Settings', family: 'Brand & Utility' },
   { key: 'create-reminder', label: 'Create Reminder', family: 'Brand & Utility' },

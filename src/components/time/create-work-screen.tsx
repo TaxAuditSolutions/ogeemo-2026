@@ -83,7 +83,7 @@ export function CreateWorkScreen({
   projectToEditId = null,
   initialValues,
   data,
-  backLabel = 'Activity Manager',
+  backLabel = 'Action Manager',
   onBack,
   onSaved,
   onProjectCreated,
@@ -277,7 +277,7 @@ export function CreateWorkScreen({
         });
         toast({
           title: workType === 'appointment' ? 'Appointment Scheduled' : 'Task Created',
-          description: schedule.isScheduled ? 'Added to your Activity Manager and Calendar.' : 'Saved to your Activity Manager.',
+          description: schedule.isScheduled ? 'Added to your Action Manager and Calendar.' : 'Saved to your Action Manager.',
         });
       }
       await data.reloadEvents();

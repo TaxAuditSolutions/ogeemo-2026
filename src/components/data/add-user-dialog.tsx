@@ -443,7 +443,7 @@ export function AddUserDialog({ isOpen, onOpenChange, onUserAdded, userToEdit, p
                                                         Add to Employees
                                                     </Label>
                                                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                        Makes this person assignable in Activity Manager, Time Logs, and Payroll.
+                                                        Makes this person assignable in Action Manager, Time Logs, and Payroll.
                                                     </p>
                                                 </div>
                                             </div>

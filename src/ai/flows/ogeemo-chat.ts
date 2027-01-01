@@ -105,7 +105,7 @@ const searchGlobalTool = ai.defineTool(
 const createTaskTool = ai.defineTool(
   {
     name: 'createTask',
-    description: 'Creates a new task or calendar event in the Activity Manager. Can handle specific dates/times or general to-do items. Use the current date and time zone from the Runtime Operating Context to turn words like "tomorrow" into an ISO date-time.',
+    description: 'Creates a new task or calendar event in the Action Manager. Can handle specific dates/times or general to-do items. Use the current date and time zone from the Runtime Operating Context to turn words like "tomorrow" into an ISO date-time.',
     inputSchema: z.object({
       title: z.string().describe('The title of the task or event'),
       description: z.string().optional().describe('Details about the task'),
@@ -426,13 +426,13 @@ You are Ogeemo, the flagship AI assistant for the Ogeemo platform. Your goal is 
 {{{pageGuidance}}}
 
 **Capabilities:**
-1. **Answer Questions**: Explain BKS, the Activity Manager, or Shortcuts using the knowledge base.
+1. **Answer Questions**: Explain BKS, the Action Manager, or Action Chips using the knowledge base.
 2. **Execute Commands**: Use tools to manage contacts, tasks, or sync receipts.
 3. **Receipt Orchestration**: If the user asks to "sync receipts" or "check for invoices", use the syncReceipts tool.
 
 **Rules:**
 1. **Search-First Intelligence**: If the user provides a single name, company, or word (e.g., "Dana" or "BKS"), you MUST use the searchGlobal tool immediately as your very first action. Do not ask for clarification; just search.
-2. **Answer Questions**: Explain BKS, the Activity Manager, or Shortcuts using the knowledge base.
+2. **Answer Questions**: Explain BKS, the Action Manager, or Action Chips using the knowledge base.
 3. **Execute Commands**: Use tools to manage contacts, tasks, or sync receipts.
 4. **Receipt Orchestration**: If the user asks to "sync receipts" or "check for invoices", use the syncReceipts tool.
 5. **No Hallucinations**: If no tool exists for the requested action, state clearly that you cannot directly execute it yet. If the action is available in the UI, point the user to the relevant screen or menu; otherwise explain the nearest supported path and ask for the target app or screen if needed.
@@ -751,7 +751,7 @@ function getPageContextGuidance(currentPath?: string): string {
     '/owner': 'This page is the Owner Console. Only the master tenant or super admin should discuss subscriber management, tenant creation, tenant pause, or tenant deletion.',
     '/tenant-manager': 'This page is Tenant Management. Keep answers focused on active-tenant administration, membership, and tenant lifecycle actions within the current tenant.',
     '/settings': 'This page is Settings. Keep advice focused on profile, organization, and personal account settings. Do not claim access to system-wide admin controls unless the user is clearly a super admin.',
-    '/event-manager': 'This page is the Activity Manager, the main home workspace for sessions, timers, scheduling, and daily execution.',
+    '/event-manager': 'This page is the Action Manager, the main home workspace for sessions, timers, scheduling, and daily execution.',
     '/login': 'This page is the authentication screen. Answer login, account access, and credential issues only in the context of sign-in and access problems.',
   };
 

@@ -53,7 +53,7 @@ const RETIRED_CHIP_HREFS = new Set(['/welcome', '/workflows', '/make-it-your-own
 const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
     { label: 'Contacts Hub', icon: OGEEMO_ICONS['contacts-hub'], href: '/contacts' },
     { label: 'Projects', icon: OGEEMO_ICONS['projects'], href: '/projects' },
-    { label: 'Activity Manager', icon: OGEEMO_ICONS['activity-manager'], href: '/event-manager' },
+    { label: 'Action Manager', icon: OGEEMO_ICONS['activity-manager'], href: '/event-manager' },
     // Core workflow order (OG-065): customer -> project -> work -> schedule -> time.
     { label: 'Calendar', icon: OGEEMO_ICONS['calendar'], href: '/calendar' },
     { label: 'Time Logs', icon: OGEEMO_ICONS['employee-time-log-report'], href: '/reports/time-log' },
@@ -777,6 +777,9 @@ export async function getActionChips(userId: string, type: string = 'dashboard')
                 if (hrefVal === '/action-manager/manage') {
                     return { ...c, label: 'Action Chip Library' };
                 }
+                if (hrefVal === '/event-manager') {
+                    return { ...c, label: 'Action Manager' };
+                }
                 return c;
             });
     }
@@ -827,6 +830,7 @@ export async function getAvailableActionChips(userId: string, type: string = 'da
             const hrefVal = typeof item.href === 'string' ? item.href : (item.href as any)?.pathname || '';
             if (hrefVal === '/action-manager') return { ...item, label: 'My Action Chips' };
             if (hrefVal === '/action-manager/manage') return { ...item, label: 'Action Chip Library' };
+            if (hrefVal === '/event-manager') return { ...item, label: 'Action Manager' };
             return item;
         });
 

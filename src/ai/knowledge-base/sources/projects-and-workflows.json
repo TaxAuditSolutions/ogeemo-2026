@@ -2,7 +2,7 @@
   "documents": [
     {
       "id": "activity-manager.selection-and-quick-actions",
-      "module": "Activity Manager",
+      "module": "Action Manager",
       "title": "Select an existing activity and Quick actions",
       "routes": [
         "/event-manager"
@@ -14,6 +14,7 @@
         "favorites"
       ],
       "keywords": [
+        "action manager",
         "select activity",
         "existing activity",
         "search activities",
@@ -28,7 +29,8 @@
         "my favorites",
         "my shortcuts",
         "favorite actions",
-        "new activity"
+        "new activity",
+        "activity manager"
       ],
       "audiences": [
         "all"
@@ -42,7 +44,7 @@
     },
     {
       "id": "activity-manager.capture.types-and-fields",
-      "module": "Activity Manager",
+      "module": "Action Manager",
       "title": "Subject, Notes and the activity form fields",
       "routes": [
         "/event-manager"
@@ -53,6 +55,7 @@
         "activity-types"
       ],
       "keywords": [
+        "action manager",
         "action",
         "task",
         "appointment",
@@ -64,12 +67,13 @@
         "notes",
         "create",
         "activity",
-        "type"
+        "type",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Open Activity Manager at /event-manager. There is no Action, Project, or Note chooser: every activity is filled in the same way. Enter the required Subject, then set When, and optionally Client, Project, Assign to, and Notes. Client, Project, and Assign to are optional searchable dropdowns. Behind the scenes a new activity is stored as a task; an older appointment, project, or note record keeps its stored type when opened and saved. To link an activity to a project, use the Project dropdown.",
+      "content": "Open Action Manager at /event-manager. There is no Action, Project, or Note chooser: every activity is filled in the same way. Enter the required Subject, then set When, and optionally Client, Project, Assign to, and Notes. Client, Project, and Assign to are optional searchable dropdowns. Behind the scenes a new activity is stored as a task; an older appointment, project, or note record keeps its stored type when opened and saved. To link an activity to a project, use the Project dropdown.",
       "sourceFiles": [
         "src/components/time/activity-form-fields.tsx",
         "src/components/time/time-manager-view.tsx",
@@ -78,7 +82,7 @@
     },
     {
       "id": "activity-manager.when.next-free-slot",
-      "module": "Activity Manager",
+      "module": "Action Manager",
       "title": "How Next free slot chooses a time",
       "routes": [
         "/event-manager"
@@ -89,6 +93,7 @@
         "business-rule"
       ],
       "keywords": [
+        "action manager",
         "next free",
         "available",
         "slot",
@@ -98,12 +103,13 @@
         "30 minutes",
         "working hours",
         "assignee",
-        "auto populate"
+        "auto populate",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "For a new activity opened directly in Activity Manager, the When band defaults to Next free slot. Ogeemo searches the selected assignee's scheduled, unfinished, timed events for the first 30-minute gap inside 9:00 AM–5:00 PM. It searches today from the next five-minute boundary, then subsequent weekdays. Today is still allowed on a weekend. Completed, all-day, unscheduled, and untimed items do not block a slot. The suggestion follows an assignee change until the user edits the date or time. If no suitable time exists within 14 days, no slot is suggested.",
+      "content": "For a new activity opened directly in Action Manager, the When band defaults to Next free slot. Ogeemo searches the selected assignee's scheduled, unfinished, timed events for the first 30-minute gap inside 9:00 AM–5:00 PM. It searches today from the next five-minute boundary, then subsequent weekdays. Today is still allowed on a weekend. Completed, all-day, unscheduled, and untimed items do not block a slot. The suggestion follows an assignee change until the user edits the date or time. If no suitable time exists within 14 days, no slot is suggested.",
       "sourceFiles": [
         "src/lib/next-free-slot.ts",
         "src/hooks/use-activity-form.ts",
@@ -112,7 +118,7 @@
     },
     {
       "id": "activity-manager.when.choices-and-editing",
-      "module": "Activity Manager",
+      "module": "Action Manager",
       "title": "When choices and schedule preservation",
       "routes": [
         "/event-manager"
@@ -123,6 +129,7 @@
         "editing"
       ],
       "keywords": [
+        "action manager",
         "when",
         "pick a time",
         "no set time",
@@ -132,7 +139,8 @@
         "end",
         "existing",
         "calendar click",
-        "change time"
+        "change time",
+        "activity manager"
       ],
       "audiences": [
         "all"
@@ -146,7 +154,7 @@
     },
     {
       "id": "activity-manager.save.controls",
-      "module": "Activity Manager",
+      "module": "Action Manager",
       "title": "Save, Save & New, Cancel and Delete",
       "routes": [
         "/event-manager"
@@ -157,6 +165,7 @@
         "save"
       ],
       "keywords": [
+        "action manager",
         "save",
         "save and new",
         "save & new",
@@ -164,19 +173,20 @@
         "delete",
         "create activity",
         "buttons",
-        "top"
+        "top",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "Save, Save & New, and Cancel are in a row at the top of Activity Manager, above the New activity, Select an existing activity, and Quick actions toolbar. Save stores the activity and returns to the previous page. Save & New stores it, refreshes the calendar used for availability, resets the form, and suggests another free slot so the just-used time is not reused. Cancel asks before discarding unsaved edits, then returns to the previous page. A Subject is required before Save or Save & New. Delete Activity is at the bottom of the form when editing an existing activity; deletion returns Activity Manager to a clean New activity state.",
+      "content": "Save, Save & New, and Cancel are in a row at the top of Action Manager, above the New activity, Select an existing activity, and Quick actions toolbar. Save stores the activity and returns to the previous page. Save & New stores it, refreshes the calendar used for availability, resets the form, and suggests another free slot so the just-used time is not reused. Cancel asks before discarding unsaved edits, then returns to the previous page. A Subject is required before Save or Save & New. Delete Activity is at the bottom of the form when editing an existing activity; deletion returns Action Manager to a clean New activity state.",
       "sourceFiles": [
         "src/components/time/time-manager-view.tsx"
       ]
     },
     {
       "id": "activity-manager.time-sessions",
-      "module": "Activity Manager",
+      "module": "Action Manager",
       "title": "Time sessions and billing",
       "routes": [
         "/event-manager"
@@ -187,6 +197,7 @@
         "billing"
       ],
       "keywords": [
+        "action manager",
         "timer",
         "session",
         "actual time",
@@ -194,7 +205,8 @@
         "hourly rate",
         "status",
         "time log",
-        "pause"
+        "pause",
+        "activity manager"
       ],
       "audiences": [
         "all"
@@ -218,6 +230,7 @@
         "overview"
       ],
       "keywords": [
+        "action manager",
         "project list",
         "register",
         "sort",
@@ -228,12 +241,13 @@
         "Employee",
         "unassigned",
         "select",
-        "columns"
+        "columns",
+        "activity manager"
       ],
       "audiences": [
         "all"
       ],
-      "content": "The Project List shows Project Name, Contact (Client/Lead), Current Status, Employee, and Actions. Click a heading to sort by name, contact, status, or Employee; click again to reverse. Ties sort by project name, and empty values such as Unassigned always sink to the bottom. Status sorts by lifecycle order. The Employee column is derived from Activity Manager entries linked to the project and lists each Employee's name. Click a project name to open its Task Board.",
+      "content": "The Project List shows Project Name, Contact (Client/Lead), Current Status, Employee, and Actions. Click a heading to sort by name, contact, status, or Employee; click again to reverse. Ties sort by project name, and empty values such as Unassigned always sink to the bottom. Status sorts by lifecycle order. The Employee column is derived from Action Manager entries linked to the project and lists each Employee's name. Click a project name to open its Task Board.",
       "sourceFiles": [
         "src/components/tasks/project-list-view.tsx",
         "src/lib/project-picker.ts"
@@ -417,6 +431,7 @@
         "template"
       ],
       "keywords": [
+        "action manager",
         "schedule to calendar",
         "schedule step",
         "save to templates",
@@ -429,7 +444,7 @@
       "audiences": [
         "all"
       ],
-      "content": "Schedule to Calendar on a planner step opens that step in Activity Manager. If the step already has a linked task, the existing task opens; otherwise Activity Manager opens with the step's title, description, and project prefilled and a 30-minute window starting now. Save to Templates in the planner stores the plan as a reusable template. The template can later be chosen when creating a project.",
+      "content": "Schedule to Calendar on a planner step opens that step in Action Manager. If the step already has a linked task, the existing task opens; otherwise Action Manager opens with the step's title, description, and project prefilled and a 30-minute window starting now. Save to Templates in the planner stores the plan as a reusable template. The template can later be chosen when creating a project.",
       "sourceFiles": [
         "src/components/tasks/project-steps-view.tsx",
         "src/app/(app)/projects/create/page.tsx"
@@ -438,7 +453,7 @@
     {
       "id": "projects.activity-link",
       "module": "Projects",
-      "title": "How projects connect to Activity Manager",
+      "title": "How projects connect to Action Manager",
       "routes": [
         "/event-manager"
       ],
@@ -448,6 +463,7 @@
         "how-to"
       ],
       "keywords": [
+        "action manager",
         "project picker",
         "activity manager",
         "project",
@@ -462,7 +478,7 @@
       "audiences": [
         "all"
       ],
-      "content": "In Activity Manager, the Project picker links an activity to a project. Its ordering buttons are Active first, By client, and A-Z; none hides a project. Active first lists the chosen client's open work first, then In progress and Planning projects, with Completed projects dimmed at the bottom but still selectable. By client groups by contact, and projects without a client appear under No client. Each result shows the client and status. A new project can be created from the picker with a name and Create; it starts in Planning.",
+      "content": "In Action Manager, the Project picker links an activity to a project. Its ordering buttons are Active first, By client, and A-Z; none hides a project. Active first lists the chosen client's open work first, then In progress and Planning projects, with Completed projects dimmed at the bottom but still selectable. By client groups by contact, and projects without a client appear under No client. Each result shows the client and status. A new project can be created from the picker with a name and Create; it starts in Planning.",
       "sourceFiles": [
         "src/components/time/activity-form-fields.tsx",
         "src/lib/project-picker.ts"

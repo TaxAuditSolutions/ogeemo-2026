@@ -20,8 +20,6 @@ import {
   ArrowUpZA,
   BookOpen,
   Check,
-  ChevronDown,
-  ChevronUp,
   ExternalLink,
   GripVertical,
   LoaderCircle,
@@ -85,7 +83,7 @@ const CATEGORY_DEFINITIONS: CategoryDefinition[] = [
   { key: 'resources', filterLabel: 'Resources', sectionTitle: 'Resources' },
 ];
 
-const RETIRED_HREFS = new Set(['/welcome', '/workflows', '/make-it-your-own', '/action-manager']);
+const RETIRED_HREFS = new Set(['/welcome', '/workflows', '/make-it-your-own', '/action-manager', '/tools/image-generator']);
 
 const EXACT_CATEGORY_BY_HREF: Record<string, Exclude<CategoryKey, 'all'>> = {
   // Workspace & navigation
@@ -96,7 +94,6 @@ const EXACT_CATEGORY_BY_HREF: Record<string, Exclude<CategoryKey, 'all'>> = {
   '/user-manager': 'workspace',
   '/backup': 'workspace',
   '/image-manager': 'workspace',
-  '/tools/image-generator': 'workspace',
   '/google': 'workspace',
   '/': 'workspace',
   '/owner': 'workspace',
@@ -239,7 +236,6 @@ const serializeChipOrder = (chips: ActionChipData[]): string =>
 interface MyActionChipRowProps {
   chip: ActionChipData;
   index: number;
-  totalCount: number;
   onMove: (dragIndex: number, hoverIndex: number) => void;
   onInsertCatalogChip: (chip: ActionChipData, insertIndex: number) => void;
   onRemove: (chip: ActionChipData) => void;
@@ -248,7 +244,6 @@ interface MyActionChipRowProps {
 function MyActionChipRow({
   chip,
   index,
-  totalCount,
   onMove,
   onInsertCatalogChip,
   onRemove,
@@ -259,7 +254,9 @@ function MyActionChipRow({
 
   const Icon = resolveChipIcon(chip);
   const label = resolveDisplayLabel(chip);
-  const external = isExternalHref(chip);
+  const { mode: openMode, target: openTarget } = openModeFor(chip.href);
+  const external = openMode === 'external';
+  const canOpen = (openMode === 'internal' || openMode === 'external') && Boolean(openTarget);
 
   const [{ isDragging }, drag] = useDrag(
     () => ({
@@ -311,6 +308,18 @@ function MyActionChipRow({
 
   drag(drop(rowRef));
 
+  const iconEl = external ? (
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#0c6b53]/20 bg-[#E8F5F0] text-[#0c6b53]">
+      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+    </span>
+  ) : Icon ? (
+    <Icon className="h-6 w-6 shrink-0" />
+  ) : (
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-500">
+      <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+    </span>
+  );
+
   return (
     <div
       ref={rowRef}
@@ -322,60 +331,45 @@ function MyActionChipRow({
       )}
     >
       <GripVertical className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-slate-600" aria-hidden="true" />
-      {external ? (
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#0c6b53]/20 bg-[#E8F5F0] text-[#0c6b53]">
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-        </span>
-      ) : Icon ? (
-        <Icon className="h-6 w-6 shrink-0" />
+      {canOpen ? (
+        <a
+          href={openTarget}
+          target="_blank"
+          rel="noopener noreferrer"
+          draggable={false}
+          title={`Open ${label} in a new tab`}
+          className="group/link flex min-w-0 flex-1 items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c6b53]/40"
+        >
+          {iconEl}
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800 transition-colors group-hover/link:text-[#0c6b53]">
+            {label}
+          </span>
+          <ExternalLink
+            className="h-3.5 w-3.5 shrink-0 text-[#0c6b53] opacity-0 transition-opacity group-hover/link:opacity-80 group-focus-visible/link:opacity-80"
+            aria-hidden="true"
+          />
+        </a>
       ) : (
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-500">
-          <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-        </span>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {iconEl}
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800" title={label}>
+            {label}
+          </span>
+        </div>
       )}
-      <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-800" title={label}>
-        {label}
-      </span>
-      <div className="flex items-center gap-0.5 shrink-0">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (index > 0) onMove(index, index - 1);
-          }}
-          disabled={index === 0}
-          aria-label={`Move ${label} up`}
-          title="Move up"
-          className="flex h-6 w-5 items-center justify-center rounded text-slate-400 opacity-0 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus-visible:opacity-100 group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-0"
-        >
-          <ChevronUp className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (index < totalCount - 1) onMove(index, index + 1);
-          }}
-          disabled={index >= totalCount - 1}
-          aria-label={`Move ${label} down`}
-          title="Move down"
-          className="flex h-6 w-5 items-center justify-center rounded text-slate-400 opacity-0 transition-opacity hover:bg-slate-100 hover:text-slate-700 focus-visible:opacity-100 group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-0"
-        >
-          <ChevronDown className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove(chip);
-          }}
-          aria-label={`Remove ${label} from My Action Chips`}
-          title="Remove"
-          className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c6b53]/40"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onRemove(chip);
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        aria-label={`Remove ${label} from My Action Chips`}
+        title="Remove"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c6b53]/40"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
     </div>
   );
 }
@@ -922,7 +916,7 @@ export function ManageDashboardView() {
               </div>
               <div className="mt-1 flex items-center justify-between gap-2">
                 <p className="text-xs text-slate-500">
-                  Drag to reorder. × removes a chip.
+                  Click to open · Drag to reorder · × removes.
                 </p>
                 <div className="flex items-center gap-1 shrink-0" role="group" aria-label="Sort My Action Chips">
                   <button
@@ -957,7 +951,6 @@ export function ManageDashboardView() {
                       key={normalizeChipKey(chip)}
                       chip={chip}
                       index={index}
-                      totalCount={draftUserChips.length}
                       onMove={moveDraftChip}
                       onInsertCatalogChip={addChipToDraft}
                       onRemove={removeChipFromDraft}

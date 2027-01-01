@@ -1,7 +1,7 @@
 'use server';
 
-import { getFirebaseServices } from '@/firebase';
-import { collection, addDoc, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
+import { getAdminDb } from '@/core/firebase-admin';
 import { sendFormNotification } from '@/core/email-service';
 
 const MAX_FIELD_LENGTH = 5000;
@@ -11,9 +11,10 @@ function clean(value: unknown): string {
 }
 
 /**
- * Saves a partnership application from the public Partners page into the
- * `inquiries` collection (so it appears in the in-app Inquiries inbox) and
- * emails the team mailboxes (notifications@ogeemo.com + dan@ogeemo.com).
+ * Saves a partnership or Approved Mentor application from the public Partners page
+ * into the `inquiries` collection using the Admin SDK (so public submissions can
+ * reliably record notification delivery status without client-side permission errors)
+ * and emails the team mailboxes (notifications@ogeemo.com + dan@ogeemo.com).
  */
 export async function submitPartnershipApplication(data: {
   name: string;
@@ -35,11 +36,14 @@ export async function submitPartnershipApplication(data: {
       return { success: false, error: 'Please fill in all required fields.' };
     }
 
-    const { db } = getFirebaseServices();
+    const db = getAdminDb();
+    if (!db) {
+      throw new Error('Database is not available. Please try again later.');
+    }
 
     const isMentorApplication = focus.toLowerCase().includes('mentor');
 
-    const inquiryRef = await addDoc(collection(db, 'inquiries'), {
+    const inquiryRef = await db.collection('inquiries').add({
       type: 'partnership',
       name,
       company,
@@ -50,7 +54,7 @@ export async function submitPartnershipApplication(data: {
       targetEmail: 'dan@ogeemo.com',
       status: 'new',
       notified: false,
-      createdAt: serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     });
 
     const result = await sendFormNotification({
@@ -69,9 +73,9 @@ export async function submitPartnershipApplication(data: {
       replyTo: email,
     });
 
-    await updateDoc(inquiryRef, {
+    await inquiryRef.update({
       notified: result.sent,
-      notifiedAt: serverTimestamp(),
+      notifiedAt: FieldValue.serverTimestamp(),
       notifyError: result.error || null,
     });
 

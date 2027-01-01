@@ -44,8 +44,21 @@ const OGEEMO_KEYWORDS = [
   'tenant', 'tenants', 'org', 'organization', 'workspace', 'user', 'users',
   'role', 'roles', 'admin', 'administrator', 'editor', 'viewer', 'super_admin',
   'org_admin', 'master tenant', 'mastertenant',
-  // Features / shortcuts
-  'shortcut', 'shortcuts', 'feature', 'features', 'function', 'functions',
+  // Accounting & BKS
+  'accounting', 'bookkeeping', 'ledger', 'ledgers', 'reconcile', 'reconciliation',
+  'bank statement', 'bank statements', 'petty cash', 'loan', 'loans', 'asset', 'assets',
+  'income statement', 'financial snapshot', 'sales tax', 'tax', 'taxes', 'tax category',
+  'service item', 'service items', 'work order', 'work orders', 'inventory',
+  // Payroll & team
+  'payroll', 'pay run', 'employee', 'employees', 'contractor', 'contractors', 'worker', 'workers',
+  // Field operations & Field App
+  'field app', 'field operations', 'dispatch', 'clock in', 'clock out', 'job visit', 'shift', 'shifts',
+  // Co-Pilot & Document Manager
+  'co-pilot', 'copilot', 'document manager', 'folder', 'folders', 'google drive', 'drive folder',
+  // Features / Action Chips / Settings
+  'action chip', 'action chips', 'chip library', 'shortcut', 'shortcuts',
+  'feature', 'features', 'function', 'functions', 'settings', 'password', 'invite', 'invitation',
+  'next free slot', 'save & new', 'amber', 'idea board', 'report', 'reports', 'inquiry', 'inquiries',
   // Records / data
   'record', 'records', 'data', 'client', 'clients', 'customer', 'customers',
   'vendor', 'vendors', 'supplier', 'suppliers',

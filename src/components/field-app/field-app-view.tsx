@@ -18,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format, isSameDay } from 'date-fns';
 import { useRouter } from 'next/navigation';
 import { Logo } from '../logo';
-import { OgeemoIcon } from '@/components/icons/ogeemo-icons';
+import { OgeemoIcon, OgeemoInfoIcon } from '@/components/icons/ogeemo-icons';
 import { useAuth } from '@/context/auth-context';
 import { getUserProfile, type UserProfile } from '@/core/user-profile-service';
 import {
@@ -56,6 +56,7 @@ import { getContacts, type Contact } from '@/services/contact-service';
 import { cn } from '@/lib/utils';
 import { CreateWorkOrderDialog } from '@/components/accounting/create-work-order-dialog';
 import { WorkOrderDetailView } from '@/components/accounting/work-order-detail-view';
+import { ArticulatedShiftTimer } from './articulated-shift-timer';
 
 const formatTimeDisplay = (totalSeconds: number): string => {
     if (totalSeconds < 0) totalSeconds = 0;
@@ -69,7 +70,10 @@ const FIELD_TIMER_KEY = FIELD_TIMER_STORAGE_KEY;
 type TimerState = FieldTimerLike;
 const parseFieldTimer = parseFieldTimerState;
 
-export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePresetId } = {}) {
+export function FieldAppView({
+    rolePreset = 'default',
+    embedded = false,
+}: { rolePreset?: RolePresetId; embedded?: boolean } = {}) {
     const { user } = useAuth();
     const { toast } = useToast();
     const router = useRouter();
@@ -100,6 +104,8 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
     const [timerJobTitle, setTimerJobTitle] = useState<string | null>(null);
     const [isTimerPaused, setIsTimerPaused] = useState(false);
     const [elapsedTime, setElapsedTime] = useState(0);
+    const [pausedTime, setPausedTime] = useState(0);
+    const [shiftStartTime, setShiftStartTime] = useState<number | null>(null);
     const [location, setLocation] = useState('');
     const [sessionNotes, setSessionNotes] = useState('');
     const [appendNotesToWorkOrder, setAppendNotesToWorkOrder] = useState(true);
@@ -179,7 +185,10 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                     if (state.notes) setSessionNotes(state.notes);
                     if (state.workOrderId) setSelectedWorkOrderId(state.workOrderId);
                     if (state.jobVisitId) setSelectedVisitId(state.jobVisitId);
+                    setShiftStartTime(state.startTime);
                     setElapsedTime(fieldTimerElapsedSeconds(state));
+                    const currentPause = state.isPaused && state.pauseTime ? Math.max(0, Math.floor((Date.now() - state.pauseTime) / 1000)) : 0;
+                    setPausedTime(state.totalPausedDuration + currentPause);
                 } else {
                     localStorage.removeItem(FIELD_TIMER_KEY);
                 }
@@ -198,13 +207,17 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
     const syncElapsedFromStorage = useCallback(() => {
         const state = parseFieldTimer(localStorage.getItem(FIELD_TIMER_KEY));
         if (state) {
-            setElapsedTime(fieldTimerElapsedSeconds(state));
+            const now = Date.now();
+            const currentPause = state.isPaused && state.pauseTime ? Math.max(0, Math.floor((now - state.pauseTime) / 1000)) : 0;
+            setElapsedTime(fieldTimerElapsedSeconds(state, now));
+            setPausedTime(state.totalPausedDuration + currentPause);
+            setShiftStartTime(state.startTime);
             setIsTimerPaused(state.isPaused);
         }
     }, []);
 
     useEffect(() => {
-        if (isClockedIn && !isTimerPaused) {
+        if (isClockedIn) {
             syncElapsedFromStorage();
             timerRef.current = setInterval(syncElapsedFromStorage, 1000);
         } else {
@@ -378,7 +391,9 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
         setIsClockedIn(true);
         setTimerJobTitle(state.jobTitle || null);
         setIsTimerPaused(false);
+        setShiftStartTime(startTime);
         setElapsedTime(0);
+        setPausedTime(0);
 
         if (selectedWorkOrder && user) {
             try {
@@ -459,7 +474,9 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
             setIsClockedIn(false);
             setTimerJobTitle(null);
             setIsTimerPaused(false);
+            setShiftStartTime(null);
             setElapsedTime(0);
+            setPausedTime(0);
             toast({ variant: 'destructive', title: 'Shift could not be saved', description: 'The saved timer was damaged. Clock in again.' });
             setIsSubmitting(false);
             return;
@@ -500,7 +517,9 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                 setIsClockedIn(false);
                 setTimerJobTitle(null);
                 setIsTimerPaused(false);
+                setShiftStartTime(null);
                 setElapsedTime(0);
+                setPausedTime(0);
                 toast({ title: 'Shift too short to log', description: 'Less than a minute was worked, so nothing was saved.' });
                 return;
             }
@@ -522,7 +541,9 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
             setIsClockedIn(false);
             setTimerJobTitle(null);
             setIsTimerPaused(false);
+            setShiftStartTime(null);
             setElapsedTime(0);
+            setPausedTime(0);
             setLocation('');
             setSessionNotes('');
             setSelectedWorkOrderId('');
@@ -638,33 +659,138 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
     const selectedJobLabel = selectedWorkOrder
         ? `${selectedWorkOrder.workOrderNumber}${selectedWorkOrder.title ? ` — ${selectedWorkOrder.title}` : ''}`
         : timerJobTitle || 'Selected work order';
+    const resolvedDisplayRate = resolveClientBillingRate(selectedClientContact, DEFAULT_BILLABLE_RATE);
+    const scheduledVisitDurationSeconds =
+        selectedVisit?.scheduledStart && selectedVisit?.scheduledEnd
+            ? Math.max(
+                0,
+                Math.round(
+                    (new Date(selectedVisit.scheduledEnd).getTime() - new Date(selectedVisit.scheduledStart).getTime()) / 1000,
+                ),
+            )
+            : null;
+    const handleStampFieldNote = (milestone: string) => {
+        const line = `[${format(new Date(), 'h:mm a')}] ${milestone}`;
+        setSessionNotes((prev) => (prev.trim() ? `${prev.trimEnd()}\n${line}` : line));
+    };
 
     if (isLoading) {
         return (
-            <div className="flex h-screen w-full items-center justify-center">
+            <div className={cn('flex w-full items-center justify-center', embedded ? 'py-20' : 'h-screen')}>
                 <LoaderCircle className="h-10 w-10 animate-spin text-primary" />
             </div>
         );
     }
 
     return (
-        <div className="flex flex-col min-h-screen bg-muted/20">
-            <header className="flex flex-wrap items-center justify-between gap-2 p-4 border-b bg-background shadow-sm">
-                <Logo />
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button size="sm" onClick={() => setIsCreateWoOpen(true)}>
-                        <Plus className="mr-1.5 h-4 w-4" /> Create Work Order
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => router.push('/field-operations')}>
-                        <OgeemoIcon name="field-app" className="mr-2 h-4 w-4" /> Field Ops Hub
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={() => router.push('/action-manager')}>
-                        <OgeemoIcon name="my-menu" className="mr-2 h-4 w-4" /> Hub
-                    </Button>
-                </div>
-            </header>
+        <div className={cn('flex flex-col', embedded ? 'min-h-0' : 'min-h-screen bg-muted/20')}>
+            {!embedded && (
+                <header className="flex flex-wrap items-center justify-between gap-2 p-4 border-b bg-background shadow-sm">
+                    <Logo />
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button size="sm" onClick={() => setIsCreateWoOpen(true)}>
+                            <Plus className="mr-1.5 h-4 w-4" /> Create Work Order
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => router.push('/field-operations')}>
+                            <OgeemoIcon name="field-app" className="mr-2 h-4 w-4" /> Field Ops Hub
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => router.push('/action-manager')}>
+                            <OgeemoIcon name="my-menu" className="mr-2 h-4 w-4" /> Hub
+                        </Button>
+                    </div>
+                </header>
+            )}
 
-            <main className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-6">
+            <main className={cn('flex-1 w-full space-y-6', embedded ? 'p-0' : 'p-4 sm:p-6 max-w-6xl mx-auto')}>
+                {embedded ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-slate-600 dark:text-slate-400">
+                            Full work order execution queue, on-site materials &amp; parts entry, and articulated shift chronometer.
+                        </p>
+                        <Button size="sm" className="bg-[#0c6b53] hover:bg-[#095541] text-white" onClick={() => setIsCreateWoOpen(true)}>
+                            <Plus className="mr-1.5 h-4 w-4" /> Create Work Order
+                        </Button>
+                    </div>
+                ) : (
+                <div className="flex items-start gap-3.5">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                        <OgeemoIcon name="field-app" className="h-8 w-8" framed={false} />
+                    </div>
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                            <h1 className="text-2xl sm:text-3xl font-bold font-headline tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                                Field App
+                            </h1>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <button
+                                        type="button"
+                                        aria-label="What is the Field App and how to use it"
+                                        title="About Field App & how to use this page"
+                                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c6b53]/50"
+                                    >
+                                        <OgeemoInfoIcon className="h-5 w-5" />
+                                    </button>
+                                </PopoverTrigger>
+                                <PopoverContent
+                                    align="start"
+                                    className="w-96 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-lg space-y-3.5 text-sm"
+                                >
+                                    <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                                        <OgeemoInfoIcon className="h-5 w-5 shrink-0" />
+                                        <h2 className="font-semibold text-slate-900 dark:text-slate-100">
+                                            About Field App
+                                        </h2>
+                                    </div>
+
+                                    <div className="space-y-1">
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-[#0c6b53] dark:text-emerald-400">
+                                            What this page is
+                                        </p>
+                                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                            The Field App is your mobile-friendly workspace for{' '}
+                                            <strong className="font-medium text-slate-800 dark:text-slate-100">on-site job execution and shift time logging</strong>.
+                                            Time, field notes, and materials recorded here link directly to your{' '}
+                                            <strong className="font-medium text-slate-800 dark:text-slate-100">Work Orders</strong>,{' '}
+                                            <strong className="font-medium text-slate-800 dark:text-slate-100">Time Log &amp; Work Activity reports</strong>,{' '}
+                                            <strong className="font-medium text-slate-800 dark:text-slate-100">Payroll</strong>, and{' '}
+                                            <strong className="font-medium text-slate-800 dark:text-slate-100">Invoicing</strong>.
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-[#0c6b53] dark:text-emerald-400">
+                                            How to use it
+                                        </p>
+                                        <ol className="list-decimal space-y-1.5 pl-4 text-slate-600 dark:text-slate-300 leading-relaxed">
+                                            <li>
+                                                <strong className="font-medium text-slate-800 dark:text-slate-100">Select a Work Order:</strong>{' '}
+                                                Choose an assigned job from <em>My Jobs</em> (or switch to <em>All Jobs</em>, search by WO #, or tap <em>Create Work Order</em>). Selecting a job loads its site address, client contact actions, access instructions, and scheduled visits.
+                                            </li>
+                                            <li>
+                                                <strong className="font-medium text-slate-800 dark:text-slate-100">Clock In &amp; Track Time:</strong>{' '}
+                                                Tap <em>Clock In</em> to start the shift timer and automatically move the work order to <em>In Progress</em>. Use <em>Pause</em> for breaks—your timer stays saved even if you reload the page.
+                                            </li>
+                                            <li>
+                                                <strong className="font-medium text-slate-800 dark:text-slate-100">Log Notes &amp; Materials:</strong>{' '}
+                                                While clocked in, enter work performed, choose whether the labor is billable, append notes to the work order, and add any parts or materials used on site.
+                                            </li>
+                                            <li>
+                                                <strong className="font-medium text-slate-800 dark:text-slate-100">Clock Out &amp; Complete:</strong>{' '}
+                                                Tap <em>Clock Out</em> to save your time log (shifts under 1 minute are not saved). Mark individual visits done, then mark the entire work order completed when it is ready for invoicing.
+                                            </li>
+                                        </ol>
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Select an active work order, clock in on site, log field notes and materials, and complete jobs ready for invoicing.
+                        </p>
+                    </div>
+                </div>
+                )}
+
                 <Card className="border-t-4 border-t-primary shadow-md">
                     <CardContent className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
@@ -673,9 +799,9 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                             </div>
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <h1 className="text-lg font-bold text-foreground">
+                                    <h2 className="text-lg font-bold text-foreground">
                                         {profile?.displayName || user?.displayName || 'Employee'}
-                                    </h1>
+                                    </h2>
                                     <Badge variant="secondary" className="text-xs">
                                         ID: {workerRecord?.employeeNumber || profile?.employeeNumber || 'Unassigned'}
                                     </Badge>
@@ -1050,39 +1176,22 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                           </div>
                         )}
 
-                        <div className="text-center py-8 bg-muted/30 rounded-xl border border-dashed border-muted-foreground/30 relative">
-                            {isClockedIn && (
-                                <Badge className="absolute top-2 right-2 bg-green-500">Active</Badge>
-                            )}
-                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-1">Elapsed Work Time</p>
-                            <p className={cn("text-5xl font-bold font-mono", isTimerPaused ? 'text-muted-foreground' : 'text-primary')}>
-                                {formatTimeDisplay(elapsedTime)}
-                            </p>
-                            {isClockedIn && (
-                                <p className="text-xs text-muted-foreground mt-2 flex items-center justify-center gap-1">
-                                    <MapPin className="h-3 w-3" /> {location}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            {!isClockedIn ? (
-                                <Button size="lg" className="col-span-2 h-14 text-lg shadow-md" onClick={handleClockIn}>
-                                    <LogIn className="mr-2 h-5 w-5" /> Clock In
-                                </Button>
-                            ) : (
-                                <>
-                                    <Button size="lg" variant="outline" className="h-14 border-2" onClick={handlePauseResume}>
-                                        {isTimerPaused ? <Play className="mr-2 h-5 w-5" /> : <Pause className="mr-2 h-5 w-5" />}
-                                        {isTimerPaused ? "Resume" : "Pause"}
-                                    </Button>
-                                    <Button size="lg" variant="destructive" className="h-14 shadow-md" onClick={handleClockOut} disabled={isSubmitting}>
-                                        {isSubmitting ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <LogOut className="mr-2 h-4 w-4" />}
-                                        Clock Out
-                                    </Button>
-                                </>
-                            )}
-                        </div>
+                        <ArticulatedShiftTimer
+                            isClockedIn={isClockedIn}
+                            isTimerPaused={isTimerPaused}
+                            elapsedSeconds={elapsedTime}
+                            pausedSeconds={pausedTime}
+                            shiftStartTime={shiftStartTime}
+                            location={location}
+                            isBillable={isBillable}
+                            billableRate={resolvedDisplayRate}
+                            scheduledDurationSeconds={scheduledVisitDurationSeconds}
+                            isSubmitting={isSubmitting}
+                            onClockIn={() => void handleClockIn()}
+                            onPauseResume={handlePauseResume}
+                            onClockOut={() => void handleClockOut()}
+                            onStampNote={handleStampFieldNote}
+                        />
                     </CardContent>
                 </Card>
 
@@ -1307,9 +1416,11 @@ export function FieldAppView({ rolePreset = 'default' }: { rolePreset?: RolePres
                 </div>
             </main>
 
-            <footer className="p-4 text-center text-[10px] text-muted-foreground border-t bg-background">
-                <p>Ogeemo v1.2 | Logged in as {user?.email}</p>
-            </footer>
+            {!embedded && (
+                <footer className="p-4 text-center text-[10px] text-muted-foreground border-t bg-background">
+                    <p>Ogeemo v1.2 | Logged in as {user?.email}</p>
+                </footer>
+            )}
 
             <CreateWorkOrderDialog
                 open={isCreateWoOpen}

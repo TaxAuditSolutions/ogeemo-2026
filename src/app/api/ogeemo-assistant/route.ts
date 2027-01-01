@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ogeemoAgent, orchestrateContactCapability } from '@/ai/flows/ogeemo-chat';
+import { classifyGeminiError, hasConfiguredGeminiApiKey } from '@/ai/genkit';
 import { buildDeterministicContactDraft, reconcileContactDraftAction, resolveAssistantCapabilityActionWithRepair, type AssistantMessageAction } from '@/ai/assistant-actions';
 import { getCurrentSessionContext } from '@/app/actions';
 import { getAdminDb } from '@/core/firebase-admin';
@@ -173,10 +174,16 @@ export async function POST(request: NextRequest) {
             }
         }
 
+        if (!hasConfiguredGeminiApiKey()) {
+            const classified = classifyGeminiError(new Error('API_KEY_INVALID'));
+            return NextResponse.json({ error: classified.message }, { status: classified.status });
+        }
+
         // The Genkit assistant answers. A separate guide-based Cloud Function used to be asked first and Genkit only
         // ran when it missed; that function is retired, so the operational assistant is tried first and the
         // general-knowledge one second.
         let operationalOutcome: 'accepted' | 'empty_reply' | 'refusal_pattern' | 'error' = 'error';
+        let operationalError: unknown = null;
         try {
             const genkitResult = await ogeemoAgent({
                 message: question,
@@ -205,7 +212,13 @@ export async function POST(request: NextRequest) {
             console.info('/api/ogeemo-assistant genkit-operational-miss', { genkitOperationalOutcome: operationalOutcome });
         } catch (fallbackError) {
             operationalOutcome = 'error';
+            operationalError = fallbackError;
             console.warn('/api/ogeemo-assistant genkit operational assistant failed', fallbackError);
+        }
+
+        if (operationalOutcome === 'error') {
+            const classified = classifyGeminiError(operationalError);
+            return NextResponse.json({ error: classified.message }, { status: classified.status });
         }
 
         // The operational assistant did not answer. Revert to Ogeemo-only: refuse

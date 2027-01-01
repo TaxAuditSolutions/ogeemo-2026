@@ -1,0 +1,8 @@
+{
+  "name": "Ogeemo",
+  "description": "Ogeemo business operating system connecting activities, calendar, contacts, projects, time tracking, documents, and Bookkeeping Kept Simple (BKS).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

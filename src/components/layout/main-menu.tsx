@@ -40,7 +40,7 @@ export const groupedMenuItems: Record<string, { icon: any; items: string[]; mast
     Accounting: { icon: OGEEMO_ICONS['accounting-hub'], items: ['/accounting', '/accounting/ai-audit', '/accounting/audit-readiness', '/accounting/invoices/create', '/accounting/quotes/create', '/accounting/quotes', '/accounting/accounts-receivable', '/accounting/service-items'] },
     Reports: { icon: OGEEMO_ICONS['reports-hub'], items: ['/reports', '/reports/work-activity', '/reports/client-statement', '/reports/time-log', '/reports/client-time-log', '/reports/search'] },
     Growth: { icon: OGEEMO_ICONS['marketing'], items: ['/feedback', '/', '/marketing-manager', '/idea-board'] },
-    Administration: { icon: OGEEMO_ICONS['settings'], items: ['/image-manager', '/backup', '/tools/image-generator', '/user-manager'] },
+    Administration: { icon: OGEEMO_ICONS['settings'], items: ['/image-manager', '/backup', '/user-manager'] },
     'Google Apps': { icon: OGEEMO_ICONS['google-apps'], items: ['/google'] },
 };
 
@@ -69,12 +69,14 @@ const GroupedMenuView = memo(({ pathname, isAdmin, isMasterTenant, accessLevel, 
                                             key={app.href}
                                             asChild
                                             variant="ghost"
-                                            className="w-full justify-start gap-3 h-9 text-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                                            className="w-full justify-start gap-2.5 h-9 text-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                                         >
                                             <a href={app.href} target="_blank" rel="noopener noreferrer">
-                                                <AppIcon className="h-4 w-4" />
-                                                <span>{app.name}</span>
-                                                <ExternalLink className="ml-auto h-3 w-3" />
+                                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] bg-white/95 p-[2px] shadow-xs ring-1 ring-black/10">
+                                                    <AppIcon className="h-4 w-4 shrink-0" />
+                                                </span>
+                                                <span className="truncate">{app.name}</span>
+                                                <ExternalLink className="ml-auto h-3 w-3 shrink-0 opacity-65" />
                                             </a>
                                         </Button>
                                     );

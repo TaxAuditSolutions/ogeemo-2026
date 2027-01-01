@@ -1,52 +1,52 @@
-
 // @/lib/google-apps.ts
+import type { ComponentType } from 'react';
 import {
-    Calendar,
-    MessageSquare, // Using MessageSquare for Chat
-    Users,
-    FileText,
-    Pencil,
-    Folder,
-    Bot, // Using Bot for Gemini
-    Mail,
-    Lightbulb,
-    Map,
-    Video,
-    Camera,
-    Sheet,
-    Presentation, // Using Presentation for Slides
-    Globe,
-    BookOpen,
-    Search,
-    Users2,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+  GoogleCalendarIcon,
+  GoogleChatIcon,
+  GoogleContactsIcon,
+  GoogleDocsIcon,
+  GoogleDrawingsIcon,
+  GoogleDriveIcon,
+  GoogleGeminiIcon,
+  GoogleGmailIcon,
+  GoogleGroupsIcon,
+  GoogleKeepIcon,
+  GoogleMapsIcon,
+  GoogleMeetIcon,
+  GoogleMessagesIcon,
+  GoogleNotebookLMIcon,
+  GooglePhotosIcon,
+  GoogleSearchIcon,
+  GoogleSheetsIcon,
+  GoogleSitesIcon,
+  GoogleSlidesIcon,
+} from '@/components/google/google-app-icons';
 
 export interface GoogleApp {
-    name: string;
-    href: string;
-    icon: LucideIcon;
+  name: string;
+  href: string;
+  icon: ComponentType<{ className?: string }>;
 }
 
-// Using Lucide icons for consistency
+// Enhanced full-color vector Google Workspace icons shared by /google and the sidebar
 export const allApps: GoogleApp[] = [
-    { name: "Calendar", href: "https://calendar.google.com/", icon: Calendar },
-    { name: "Chat", href: "https://chat.google.com/", icon: MessageSquare },
-    { name: "Contacts", href: "https://contacts.google.com/", icon: Users },
-    { name: "Docs", href: "https://docs.google.com/", icon: FileText },
-    { name: "Drawings", href: "https://docs.google.com/drawings/", icon: Pencil },
-    { name: "Drive", href: "https://drive.google.com/", icon: Folder },
-    { name: "Gemini", href: "https://gemini.google.com/app", icon: Bot },
-    { name: "Gmail", href: "https://mail.google.com/", icon: Mail },
-    { name: "Google Groups", href: "https://groups.google.com/", icon: Users2 },
-    { name: "Keep", href: "https://keep.google.com/", icon: Lightbulb },
-    { name: "Maps", href: "https://maps.google.com/", icon: Map },
-    { name: "Meet", href: "https://meet.google.com/", icon: Video },
-    { name: "Text Messages", href: "https://messages.google.com/web/", icon: MessageSquare },
-    { name: "Notebook LM", href: "https://notebooklm.google.com/", icon: BookOpen },
-    { name: "Photos", href: "https://photos.google.com/", icon: Camera },
-    { name: "Sheets", href: "https://sheets.google.com/", icon: Sheet },
-    { name: "Sites", href: "https://sites.google.com/", icon: Globe },
-    { name: "Slides", href: "https://slides.google.com/", icon: Presentation },
-    { name: "Google Search", href: "https://drive.google.com/drive/search?q=", icon: Search },
+  { name: 'Calendar', href: 'https://calendar.google.com/', icon: GoogleCalendarIcon },
+  { name: 'Chat', href: 'https://chat.google.com/', icon: GoogleChatIcon },
+  { name: 'Contacts', href: 'https://contacts.google.com/', icon: GoogleContactsIcon },
+  { name: 'Docs', href: 'https://docs.google.com/', icon: GoogleDocsIcon },
+  { name: 'Drawings', href: 'https://docs.google.com/drawings/', icon: GoogleDrawingsIcon },
+  { name: 'Drive', href: 'https://drive.google.com/', icon: GoogleDriveIcon },
+  { name: 'Gemini', href: 'https://gemini.google.com/app', icon: GoogleGeminiIcon },
+  { name: 'Gmail', href: 'https://mail.google.com/', icon: GoogleGmailIcon },
+  { name: 'Google Groups', href: 'https://groups.google.com/', icon: GoogleGroupsIcon },
+  { name: 'Keep', href: 'https://keep.google.com/', icon: GoogleKeepIcon },
+  { name: 'Maps', href: 'https://maps.google.com/', icon: GoogleMapsIcon },
+  { name: 'Meet', href: 'https://meet.google.com/', icon: GoogleMeetIcon },
+  { name: 'Text Messages', href: 'https://messages.google.com/web/', icon: GoogleMessagesIcon },
+  { name: 'Notebook LM', href: 'https://notebooklm.google.com/', icon: GoogleNotebookLMIcon },
+  { name: 'Photos', href: 'https://photos.google.com/', icon: GooglePhotosIcon },
+  { name: 'Sheets', href: 'https://sheets.google.com/', icon: GoogleSheetsIcon },
+  { name: 'Sites', href: 'https://sites.google.com/', icon: GoogleSitesIcon },
+  { name: 'Slides', href: 'https://slides.google.com/', icon: GoogleSlidesIcon },
+  { name: 'Google Search', href: 'https://drive.google.com/drive/search?q=', icon: GoogleSearchIcon },
 ];

@@ -2,7 +2,7 @@
 
 import { getAdminAuth, getAdminDb } from '@/core/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
-import type { AccessLevel, SidebarAccessConfig } from '@/core/user-profile-service';
+import type { AccessLevel, FieldAppViewMode, SidebarAccessConfig } from '@/core/user-profile-service';
 import { isAdminRole, mayChangeRole, mayEditUser, mayInvite } from '@/lib/access-rules';
 import { oneLine } from '@/lib/ai-input';
 import { strongPasswordSchema } from '@/lib/password-policy';
@@ -54,6 +54,7 @@ export async function updateUserInTenant(data: {
     notes?: string;
     newRole?: AccessLevel | 'none';
     sidebarAccess?: SidebarAccessConfig;
+    fieldAppView?: FieldAppViewMode;
 }) {
     const { actor, adminAuth, adminDb } = await requireActor();
 
@@ -80,6 +81,9 @@ export async function updateUserInTenant(data: {
     if (data.sidebarAccess !== undefined && actor.uid === target.uid && !isAdminRole(actor.accessLevel)) {
         throw new Error('Unauthorized: Only an administrator can change menu access.');
     }
+    if (data.fieldAppView !== undefined && !isAdminRole(actor.accessLevel)) {
+        throw new Error('Unauthorized: Only an administrator can change Field App view mode.');
+    }
 
     const updateData: { [key: string]: any } = {
         updatedAt: FieldValue.serverTimestamp(),
@@ -89,6 +93,9 @@ export async function updateUserInTenant(data: {
     if (data.notes !== undefined) updateData.notes = String(data.notes).slice(0, 2000);
     if (data.sidebarAccess !== undefined) {
         updateData.sidebarAccess = data.sidebarAccess.mode === 'inherit' ? { mode: 'inherit' } : data.sidebarAccess;
+    }
+    if (data.fieldAppView === 'management' || data.fieldAppView === 'employee') {
+        updateData.fieldAppView = data.fieldAppView;
     }
     if (roleChange) {
         updateData.accessLevel = data.newRole === 'none' ? FieldValue.delete() : data.newRole;

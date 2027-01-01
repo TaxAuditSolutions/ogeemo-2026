@@ -19,6 +19,34 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 import { billedDeleteProblem, billedUpdateProblem, timeLogProblem } from '@/lib/time-entry-lock';
 
+export interface WorkdaySiteVisitEntry {
+  id: string;
+  siteName: string;
+  address?: string;
+  arrivedAt: string; // ISO timestamp
+  workOrderId?: string | null;
+  jobVisitId?: string | null;
+  contactId?: string | null;
+  assignedWork?: string;
+}
+
+export interface WorkdayNoteEntry {
+  id: string;
+  createdAt: string; // ISO timestamp
+  siteName?: string;
+  workOrderId?: string | null;
+  text: string;
+}
+
+export interface WorkdayIssueEntry {
+  id: string;
+  createdAt: string; // ISO timestamp
+  siteName: string;
+  workOrderId?: string | null;
+  jobVisitId?: string | null;
+  summary: string;
+}
+
 export interface TimeLog {
   id: string;
   workerId: string;
@@ -48,6 +76,12 @@ export interface TimeLog {
   // cleared when that invoice is deleted or the entry is removed from it.
   billedInvoiceId?: string | null;
   billedAt?: Date | null;
+  // Simplified Employee Workday metadata (stored directly on timeLogs so Payroll & Management Timesheets share one source of truth).
+  workdaySource?: 'employee-workday' | 'field-timer' | 'manual';
+  siteVisits?: WorkdaySiteVisitEntry[];
+  workNotes?: WorkdayNoteEntry[];
+  reportedIssues?: WorkdayIssueEntry[];
+  breakMinutes?: number;
 }
 
 const TIME_LOGS_COLLECTION = 'timeLogs';

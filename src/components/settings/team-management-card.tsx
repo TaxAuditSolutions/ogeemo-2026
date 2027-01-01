@@ -39,11 +39,14 @@ import {
   Lock,
   Pencil,
   KeyRound,
+  Briefcase,
+  Smartphone,
 } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
-import { getUsers, type UserProfile, type AccessLevel } from '@/core/user-profile-service';
+import { getUsers, resolveFieldAppView, type UserProfile, type AccessLevel, type FieldAppViewMode } from '@/core/user-profile-service';
 import { updateUserAccess, removeUser } from '@/app/actions/org-actions';
+import { updateUserInTenant } from '@/app/actions/user-actions';
 import { getAssignableRoles, canAccessUserManager } from '@/core/rbac';
 import { AddUserDialog } from '@/components/data/add-user-dialog';
 import { InviteUserDialog } from '@/components/settings/invite-user-dialog';
@@ -102,6 +105,21 @@ export function TeamManagementCard() {
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Update Failed', description: error.message });
       loadTeam(); // Revert on failure
+    }
+  };
+
+  const handleFieldAppViewChange = async (userId: string, mode: FieldAppViewMode) => {
+    if (!user) return;
+    setUsers(prev => prev.map(u => u.id === userId ? { ...u, fieldAppView: mode } : u));
+    try {
+      await updateUserInTenant({ targetUid: userId, fieldAppView: mode });
+      toast({
+        title: 'Field App View Updated',
+        description: `User will now open the Field App in ${mode === 'management' ? 'Management View' : 'Employee View'}.`,
+      });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Update Failed', description: error.message });
+      loadTeam();
     }
   };
 
@@ -183,11 +201,15 @@ export function TeamManagementCard() {
                   <TableRow>
                     <TableHead>User Identity</TableHead>
                     <TableHead>Authority Level</TableHead>
+                    <TableHead>Field App View</TableHead>
                     <TableHead className="text-right w-12">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {users.map((teamUser) => (
+                  {users.map((teamUser) => {
+                    const effectiveFieldView = resolveFieldAppView(teamUser);
+                    const isDefaultFieldView = !teamUser.fieldAppView;
+                    return (
                     <TableRow key={teamUser.id} className="group">
                       <TableCell>
                         <div className="flex flex-col">
@@ -209,6 +231,19 @@ export function TeamManagementCard() {
                           )}
                         </div>
                       </TableCell>
+                      <TableCell>
+                        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+                          {effectiveFieldView === 'management' ? (
+                            <Briefcase className="h-3.5 w-3.5 text-[#0c6b53] dark:text-emerald-400" />
+                          ) : (
+                            <Smartphone className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+                          )}
+                          <span>{effectiveFieldView === 'management' ? 'Management View' : 'Employee View'}</span>
+                          {isDefaultFieldView && (
+                            <span className="text-[11px] font-normal text-muted-foreground">(default)</span>
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell className="text-right">
                         {(canManageTeam || teamUser.id === user?.uid) ? (
                           <DropdownMenu>
@@ -226,6 +261,21 @@ export function TeamManagementCard() {
                               <DropdownMenuItem onSelect={() => handleChangePassword(teamUser)}>
                                 <KeyRound className="mr-2 h-4 w-4" /> Change Password
                               </DropdownMenuItem>
+
+                              {canManageTeam && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">Field App Workspace</DropdownMenuLabel>
+                                  <DropdownMenuItem onSelect={() => handleFieldAppViewChange(teamUser.id, 'management')}>
+                                    <Briefcase className="mr-2 h-4 w-4 text-[#0c6b53]" />
+                                    <span>Management View</span>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onSelect={() => handleFieldAppViewChange(teamUser.id, 'employee')}>
+                                    <Smartphone className="mr-2 h-4 w-4 text-slate-500" />
+                                    <span>Employee View</span>
+                                  </DropdownMenuItem>
+                                </>
+                              )}
 
                               {canManageTeam && teamUser.id !== user?.uid && (
                                 <>
@@ -251,7 +301,8 @@ export function TeamManagementCard() {
                         ) : null}
                       </TableCell>
                     </TableRow>
-                  ))}
+                  );
+                  })}
                 </TableBody>
               </Table>
             </div>

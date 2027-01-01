@@ -12,8 +12,6 @@ export const assistantLimiter = createRateLimiter({ max: 30, windowMs: MINUTE })
 export const knowledgeLimiter = createRateLimiter({ max: 30, windowMs: MINUTE });
 /** Chat subject lines (one is requested per new thread). */
 export const titleLimiter = createRateLimiter({ max: 20, windowMs: MINUTE });
-/** Image generation: each call is billed per image. */
-export const imageLimiter = createRateLimiter({ max: 6, windowMs: MINUTE });
 /** The sandbox agent. */
 export const sandboxLimiter = createRateLimiter({ max: 20, windowMs: MINUTE });
 

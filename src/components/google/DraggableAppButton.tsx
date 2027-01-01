@@ -1,60 +1,94 @@
-
-"use client";
+'use client';
 
 import React, { useRef } from 'react';
 import { useDrag, useDrop } from 'react-dnd';
-import { Button } from '@/components/ui/button';
 import { ExternalLink, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { type GoogleApp } from '@/lib/google-apps';
 
 interface DraggableAppButtonProps {
-    app: GoogleApp;
-    index: number;
-    moveApp: (dragIndex: number, hoverIndex: number) => void;
+  app: GoogleApp;
+  index: number;
+  moveApp: (dragIndex: number, hoverIndex: number) => void;
+  draggable?: boolean;
 }
 
 interface DragItem {
-    index: number;
+  index: number;
 }
 
-export const DraggableAppButton = ({ app, index, moveApp }: DraggableAppButtonProps) => {
-    const ref = useRef<HTMLDivElement>(null);
-    const Icon = app.icon;
+export const DraggableAppButton = ({
+  app,
+  index,
+  moveApp,
+  draggable = true,
+}: DraggableAppButtonProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const Icon = app.icon;
 
-    const [{ isDragging }, drag] = useDrag({
-        type: 'APP_BUTTON',
-        item: () => ({ index }),
-        collect: (monitor) => ({
-            isDragging: monitor.isDragging(),
-        }),
-    });
+  const [{ isDragging }, drag] = useDrag({
+    type: 'APP_BUTTON',
+    canDrag: draggable,
+    item: () => ({ index }),
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+    }),
+  });
 
-    const [, drop] = useDrop({
-        accept: 'APP_BUTTON',
-        hover(item: DragItem, monitor) {
-            if (!ref.current) return;
+  const [, drop] = useDrop({
+    accept: 'APP_BUTTON',
+    canDrop: () => draggable,
+    hover(item: DragItem) {
+      if (!ref.current || !draggable) return;
 
-            const dragIndex = item.index;
-            const hoverIndex = index;
+      const dragIndex = item.index;
+      const hoverIndex = index;
 
-            if (dragIndex === hoverIndex) return;
-            
-            moveApp(dragIndex, hoverIndex);
-            item.index = hoverIndex;
-        },
-    });
+      if (dragIndex === hoverIndex) return;
 
+      moveApp(dragIndex, hoverIndex);
+      item.index = hoverIndex;
+    },
+  });
+
+  if (draggable) {
     drag(drop(ref));
+  }
 
-    return (
-        <div ref={ref} className={cn("relative", isDragging && "opacity-50")}>
-            <Button asChild className="w-full justify-start pl-8 border-b-4 border-primary/70 bg-primary text-primary-foreground hover:bg-primary/90 active:mt-1 active:border-b-2 active:border-primary/90">
-                <a href={app.href} target="_blank" rel="noopener noreferrer">
-                    <Icon className="mr-2 h-6 w-6" /> {app.name} <ExternalLink className="ml-auto h-3 w-3" />
-                </a>
-            </Button>
-            <GripVertical className="absolute left-2 top-1/2 -translate-y-1/2 h-5 w-5 text-primary-foreground/70 cursor-move" />
-        </div>
-    );
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        'google-app-chip-host group select-none',
+        draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
+        isDragging && 'opacity-45'
+      )}
+    >
+      <a
+        href={app.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={`Open ${app.name} in a new tab`}
+        className="action-chip google-app-chip"
+      >
+        <GripVertical
+          className={cn(
+            'h-3.5 w-3.5 shrink-0 transition-colors',
+            draggable
+              ? 'text-slate-500/70 group-hover:text-[#0c6b53] dark:text-slate-400/70 dark:group-hover:text-emerald-300'
+              : 'opacity-25 text-slate-400'
+          )}
+          aria-hidden="true"
+        />
+        <span className="google-chip-badge">
+          <Icon className="h-[20px] w-[20px] shrink-0" />
+        </span>
+        <span className="google-chip-label text-left">{app.name}</span>
+        <ExternalLink
+          className="h-3.5 w-3.5 shrink-0 text-slate-500/75 transition-colors group-hover:text-[#0c6b53] dark:text-slate-400 dark:group-hover:text-emerald-300"
+          aria-hidden="true"
+        />
+      </a>
+    </div>
+  );
 };

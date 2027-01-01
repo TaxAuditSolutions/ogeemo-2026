@@ -63,6 +63,18 @@ function getFunctionsService() {
 export type AccessLevel = 'super_admin' | 'org_admin' | 'editor' | 'viewer';
 export type MentorshipRole = 'Apprentice' | 'Mentor_Apprentice' | 'Certified_Mentor';
 export type SidebarAccessMode = 'inherit' | 'allowlist' | 'blocklist';
+export type FieldAppViewMode = 'management' | 'employee';
+
+export function resolveFieldAppView(
+    profile?: { fieldAppView?: FieldAppViewMode | null; accessLevel?: AccessLevel | null } | null,
+    fallbackAccessLevel?: AccessLevel | null,
+): FieldAppViewMode {
+    if (profile?.fieldAppView === 'management' || profile?.fieldAppView === 'employee') {
+        return profile.fieldAppView;
+    }
+    const level = profile?.accessLevel ?? fallbackAccessLevel;
+    return level === 'super_admin' || level === 'org_admin' ? 'management' : 'employee';
+}
 
 export interface SidebarAccessConfig {
     mode?: SidebarAccessMode;
@@ -110,6 +122,7 @@ export interface UserProfile {
     orgId?: string;
     accessLevel?: AccessLevel;
     sidebarAccess?: SidebarAccessConfig;
+    fieldAppView?: FieldAppViewMode;
 
     // Legacy / Business Logic Roles
     role?: MentorshipRole;

@@ -1,6 +1,5 @@
-
-import { FieldAppView } from '@/components/field-app/field-app-view';
+import { FieldAppWorkspace } from '@/components/field-app/field-app-workspace';
 
 export default function FieldAppPage() {
-  return <FieldAppView />;
+  return <FieldAppWorkspace />;
 }

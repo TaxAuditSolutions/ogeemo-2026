@@ -5,15 +5,18 @@ import {
   doc,
   getDocs,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import { getFirebaseServices } from '@/firebase';
+
+export type InquiryStatus = 'new' | 'read' | 'replied' | 'archived';
 
 export interface InquiryRecord {
   id: string;
   /** Which form produced this inquiry: 'contact' | 'partnership'. */
   type: string;
-  /** 'new' | 'read' */
-  status: string;
+  /** Workflow state: 'new' | 'read' | 'replied' | 'archived'. */
+  status: InquiryStatus;
   /** Whether the team notification email was sent for this submission. */
   notified?: boolean;
   notifiedAt?: unknown;
@@ -28,31 +31,52 @@ export interface InquiryRecord {
   subject?: string;
   message?: string;
   targetEmail?: string;
+  internalNotes?: string;
+  linkedContactId?: string | null;
+  repliedAt?: Date | null;
+  updatedAt?: Date | null;
   createdAt: Date | null;
 }
 
 const INQUIRIES_COLLECTION = 'inquiries';
 
+function parseDate(raw: any): Date | null {
+  if (!raw) return null;
+  if (raw instanceof Date) return raw;
+  if (typeof raw.toDate === 'function') return raw.toDate();
+  if (typeof raw === 'string') {
+    const parsed = new Date(raw);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+  if (typeof raw.seconds === 'number') {
+    return new Date(raw.seconds * 1000);
+  }
+  return null;
+}
+
+function normalizeStatus(raw: unknown): InquiryStatus {
+  if (raw === 'new' || raw === 'read' || raw === 'replied' || raw === 'archived') {
+    return raw;
+  }
+  return 'new';
+}
+
 function docToInquiry(snap: any): InquiryRecord {
   const data = snap.data() || {};
-  let createdAt: Date | null = null;
-  const raw = data.createdAt;
-  if (raw && typeof raw.toDate === 'function') {
-    createdAt = raw.toDate();
-  } else if (typeof raw === 'string') {
-    const parsed = new Date(raw);
-    createdAt = isNaN(parsed.getTime()) ? null : parsed;
-  } else if (raw && typeof raw.seconds === 'number') {
-    createdAt = new Date(raw.seconds * 1000);
-  }
-  return { id: snap.id, ...data, createdAt } as InquiryRecord;
+  return {
+    id: snap.id,
+    ...data,
+    status: normalizeStatus(data.status),
+    createdAt: parseDate(data.createdAt),
+    repliedAt: parseDate(data.repliedAt),
+    updatedAt: parseDate(data.updatedAt),
+  } as InquiryRecord;
 }
 
 /**
- * Lists all inquiries (contact + partnership submissions) for the admin
+ * Lists all inquiries (contact + partnership/mentor submissions) for the admin
  * Inquiries inbox. Sorted newest-first. Sorting happens client-side so a
- * single-collection query works no matter how createdAt was stored
- * (serverTimestamp vs ISO string from older submissions).
+ * single-collection query works no matter how createdAt was stored.
  */
 export async function getInquiries(): Promise<InquiryRecord[]> {
   const { db } = getFirebaseServices();
@@ -65,11 +89,55 @@ export async function getInquiries(): Promise<InquiryRecord[]> {
     .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
 }
 
-/** Marks an inquiry as read (or back to new). */
-export async function setInquiryStatus(inquiryId: string, status: 'new' | 'read'): Promise<void> {
+/** Updates an inquiry's workflow status. */
+export async function setInquiryStatus(inquiryId: string, status: InquiryStatus): Promise<void> {
   const { db } = getFirebaseServices();
   if (!db) {
     throw new Error('Firestore is not initialized');
   }
-  await updateDoc(doc(db, INQUIRIES_COLLECTION, inquiryId), { status });
+  const now = new Date();
+  const payload: Record<string, unknown> = { status, updatedAt: now };
+  if (status === 'replied') {
+    payload.repliedAt = now;
+  }
+  await updateDoc(doc(db, INQUIRIES_COLLECTION, inquiryId), payload);
+}
+
+/** Marks multiple unread inquiries as read in a single batch. */
+export async function markInquiriesAsRead(inquiryIds: string[]): Promise<void> {
+  if (inquiryIds.length === 0) return;
+  const { db } = getFirebaseServices();
+  if (!db) {
+    throw new Error('Firestore is not initialized');
+  }
+  const now = new Date();
+  const batch = writeBatch(db);
+  for (const id of inquiryIds) {
+    batch.update(doc(db, INQUIRIES_COLLECTION, id), { status: 'read', updatedAt: now });
+  }
+  await batch.commit();
+}
+
+/** Saves private internal follow-up notes on an inquiry. */
+export async function updateInquiryNotes(inquiryId: string, internalNotes: string): Promise<void> {
+  const { db } = getFirebaseServices();
+  if (!db) {
+    throw new Error('Firestore is not initialized');
+  }
+  await updateDoc(doc(db, INQUIRIES_COLLECTION, inquiryId), {
+    internalNotes: internalNotes.trim(),
+    updatedAt: new Date(),
+  });
+}
+
+/** Links an inquiry to a created Ogeemo Contact/Prospect record so it is not duplicated. */
+export async function linkInquiryContact(inquiryId: string, contactId: string): Promise<void> {
+  const { db } = getFirebaseServices();
+  if (!db) {
+    throw new Error('Firestore is not initialized');
+  }
+  await updateDoc(doc(db, INQUIRIES_COLLECTION, inquiryId), {
+    linkedContactId: contactId,
+    updatedAt: new Date(),
+  });
 }

@@ -230,7 +230,6 @@ export const OGEEMO_ICON_BY_HREF: Record<string, OgeemoIconName> = {
   '/marketing-manager': 'marketing',
   '/google': 'google-apps',
   '/hytexercise': 'hytexercise',
-  '/tools/image-generator': 'image-generator',
   '/settings': 'settings',
   '/settings/site-images': 'image-manager',
   '/settings/rituals': 'planning-rituals',

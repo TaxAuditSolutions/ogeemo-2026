@@ -255,7 +255,7 @@
     {
       "id": "action-manager.shortcuts.links",
       "module": "Activity Manager",
-      "title": "My Shortcuts: custom links, labels and duplicates",
+      "title": "My Action Chips: custom links, labels and duplicates",
       "routes": [
         "/action-manager/manage",
         "/action-manager"
@@ -737,6 +737,98 @@
         "src/lib/duration-source.ts",
         "docs/time-billing-model.md",
         "src/components/time/time-manager-view.tsx"
+      ]
+    },
+    {
+      "id": "field-app.overview-and-workflow",
+      "module": "Field Operations",
+      "title": "Field App: Management View, Employee View (My Workday) and how to use it",
+      "routes": [
+        "/field-app",
+        "/settings",
+        "/field-operations",
+        "/accounting/work-orders"
+      ],
+      "intents": [
+        "overview",
+        "how-to",
+        "workflow"
+      ],
+      "keywords": [
+        "field app",
+        "field operations",
+        "management view",
+        "employee view",
+        "my workday",
+        "start workday",
+        "end workday",
+        "add worksite",
+        "site visits",
+        "report issue",
+        "assign sites",
+        "crew timesheets",
+        "clock in",
+        "clock out",
+        "work order",
+        "shift timer",
+        "on site",
+        "technician",
+        "field notes",
+        "materials",
+        "parts",
+        "job visit"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The Field App at /field-app offers two tailored views controlled by your Settings: Employee View ('My Workday') for field staff and Management View for managers and administrators. Which view opens automatically is controlled in Settings > Team & Authority (/settings) under the Field App View column (super admins and org admins default to Management View and can switch freely between Management View and Employee View; editors and viewers default to Employee View). Employee View ('My Workday') is a simplified daily timesheet workflow with no pause buttons during the shift: (1) Pick your starting worksite from Today's assigned sites (or enter a custom location) and tap Start workday. (2) When moving to the next job or supply stop, tap + Add worksite to log a timestamped arrival in Site visits. (3) Mark assigned sites Completed as you finish them, tap Report issue to alert management immediately, or tap + Add work note to record job details. (4) At the end of the day, tap End workday to review and adjust your Start time, End time, optional unpaid break deduction, and closing note before submitting your timesheet directly to management and Payroll. Management View has three tabs: (1) Crew & Timesheets — review every employee's workday timesheet, chronological site visits, notes, and reported issues, edit times, export CSV, print, or approve for payroll; (2) Assign Sites & Tasks — schedule worksites and tasks for any employee (creating real Work Orders and Job Visits that immediately appear in their Employee View route); and (3) Work Orders & Timer — the full work-order execution queue, materials/parts logging, and articulated shift timer.",
+      "sourceFiles": [
+        "src/components/field-app/field-app-workspace.tsx",
+        "src/components/field-app/employee-workday-view.tsx",
+        "src/components/field-app/management-field-view.tsx",
+        "src/components/field-app/field-app-view.tsx",
+        "src/components/settings/team-management-card.tsx",
+        "src/core/user-profile-service.ts"
+      ]
+    },
+    {
+      "id": "field-app.timer-rules-and-safeguards",
+      "module": "Field Operations",
+      "title": "Field App timer rules: breaks, minimum length, billing rates and double-counting prevention",
+      "routes": [
+        "/field-app",
+        "/reports/time-log",
+        "/event-manager"
+      ],
+      "intents": [
+        "business-rule",
+        "troubleshooting",
+        "billing"
+      ],
+      "keywords": [
+        "field app timer",
+        "pause",
+        "resume",
+        "break",
+        "short shift",
+        "one minute",
+        "under a minute",
+        "double count",
+        "activity timer running",
+        "billable rate",
+        "switch job",
+        "clock out",
+        "reload",
+        "saved timer"
+      ],
+      "audiences": [
+        "all"
+      ],
+      "content": "The Field App shift timer includes safeguards to keep labor records accurate for payroll and client invoicing. No double-counted time: you cannot clock into the Field App while an Activity Manager timer is running, and you cannot start an Activity Manager timer while a Field App shift timer is active; stop or clock out of the running timer first. Changing jobs: while clocked in, you cannot switch to another work order until you clock out of the current shift. Persistence across reloads: your active timer, paused duration, selected job, location, and field notes are saved locally in the browser so refreshing or switching apps does not lose your shift. Minimum shift length and breaks: shifts shorter than 60 seconds are cleared without creating a time log. If you pause a shift for a break and then tap Clock Out while still paused, the shift ends at the moment the pause began so paused break time is never counted or billed. Billing rates and locks: when Mark session as billable client labor is checked, Ogeemo resolves the client's billing rate (or the default billable rate) and links the time log to the employee, client, work order, and visit as an unprocessed log ready for review in /reports/time-log. Once that time log is placed on an invoice, its duration, billing rate, client, and employee are locked unless it is removed from the invoice.",
+      "sourceFiles": [
+        "src/components/field-app/field-app-view.tsx",
+        "src/lib/timer-state.ts",
+        "src/lib/field-app-sessions.ts"
       ]
     }
   ]

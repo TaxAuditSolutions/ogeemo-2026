@@ -3,6 +3,7 @@ import { ai } from '@/ai/genkit';
 import { retrieveKnowledge } from '@/ai/knowledge-base/retrieve';
 import { knowledgeCitations } from '@/ai/knowledge-base/retriever';
 import { KNOWLEDGE_AUDIENCES } from '@/ai/knowledge-base/types';
+import { isOgeemoRelated, ogeemoOnlyRefusal } from '@/lib/ai-topic-guard';
 
 /** Room for the model's hidden thinking AND the visible answer (see the comment where it is used). */
 export const KNOWLEDGE_MAX_OUTPUT_TOKENS = 4000;
@@ -62,9 +63,19 @@ export const knowledgeBaseChatFlow = ai.defineFlow(
     outputSchema,
   },
   async ({ message, history, currentPath, accessLevel }) => {
+    // Reject non-Ogeemo questions before any retrieval or model call (zero tokens, zero cost).
+    if (!isOgeemoRelated(message)) {
+      return {
+        reply: ogeemoOnlyRefusal(),
+        citations: [],
+        store: 'source-fallback' as const,
+        candidateCount: 0,
+      };
+    }
+
     if (isLiveAccountQuestion(message)) {
       return {
-        reply: 'I can explain how Ogeemo works, but the Knowledge Base is read-only and cannot inspect your account records. Open the relevant Ogeemo screen for current information—for example, [Calendar](/calendar) for appointments, [Activity Manager](/event-manager) for activities, or the [Time Log Report](/reports/time-log) for hours worked and billable time. I can explain how any of these work.',
+        reply: 'I can explain how Ogeemo works, but the Knowledge Base is read-only and cannot inspect your live workspace records. For live account questions, try the [Operational Co-Pilot](/co-pilot) or open the relevant screen directly—such as [Calendar](/calendar), [Activity Manager](/event-manager), [Accounts Receivable](/accounting/accounts-receivable), or the [Time Log Report](/reports/time-log). I can explain how any of these features work.',
         citations: [], store: 'source-fallback' as const, candidateCount: 0,
       };
     }
@@ -83,7 +94,7 @@ export const knowledgeBaseChatFlow = ai.defineFlow(
 
     if (retrieval.chunks.length === 0) {
       return {
-        reply: 'I don’t have verified documentation for that yet. Try asking about the Activity Manager, Calendar, or sidebar navigation, or rephrase your question with the Ogeemo feature name. I won’t guess when the knowledge base does not cover an answer.',
+        reply: 'I don’t have verified documentation for that yet. Try asking with a specific Ogeemo module or feature name—such as **BKS Accounting**, **Quotes and Invoices**, **Time Tracking**, **Payroll**, **Activity Manager**, **Projects**, **Contacts**, **Calendar**, **Document Manager**, or **Settings**—or switch to the **Browse Articles** tab to search every documented topic directly. I won’t guess when the Knowledge Base does not cover an answer.',
         citations: [], store: retrieval.store, candidateCount: retrieval.candidateCount,
       };
     }
@@ -95,13 +106,15 @@ export const knowledgeBaseChatFlow = ai.defineFlow(
     ].join('\n')).join('\n\n');
 
     const system = `You are Ask Ogeemo, the read-only assistant inside Ogeemo Knowledge Base.
-Answer only from the supplied source documents. Explain the current Ogeemo behaviour accurately and concisely in clear Markdown.
+Answer STRICTLY about Ogeemo and ONLY from the supplied source documents. Never go beyond Ogeemo or use outside general knowledge.
+If the user asks about anything outside Ogeemo (general knowledge, external advice, unrelated writing, coding, math, news, etc.), reply strictly with: "I can only answer questions about Ogeemo."
+Explain the current Ogeemo behaviour accurately and concisely in clear Markdown.
 For how-to questions, provide short numbered steps when useful. Link to an Ogeemo screen only when that exact route appears in the supplied sources.
 Do not create, edit, delete, complete, or schedule records. Do not claim to have inspected private account data.
 Do not invent routes, buttons, features, rules, or source citations. Do not mention internal code filenames.
 Return only the answer itself. Never add a Sources section, source IDs, raw HTML, or a citation appendix; the application adds verified citations separately.
 Use Markdown links only for relative Ogeemo routes supplied in the sources. Never create external links.
-If the sources do not fully answer the question, state the limitation and answer only the supported part.
+If the sources do not fully answer an Ogeemo question, state the limitation and answer only the supported part.
 Current page: ${currentPath ?? '/knowledge-base'}.
 
 Supplied sources:

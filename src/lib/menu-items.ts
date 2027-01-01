@@ -24,7 +24,6 @@ const combinedMenuItems: MenuItem[] = [
   { href: "/marketing-manager", label: "Marketing", icon: OGEEMO_ICONS['marketing'] },
   { href: "/google", label: "Google Apps", icon: OGEEMO_ICONS['google-apps'] },
   { href: "/hytexercise", label: "Hytexercise", icon: OGEEMO_ICONS['hytexercise'] },
-  { href: "/tools/image-generator", label: "Image Generator", icon: OGEEMO_ICONS['image-generator'] },
   { href: "/settings", label: "Settings", icon: OGEEMO_ICONS['settings'] },
   { href: "/image-manager", label: "Image Manager", icon: OGEEMO_ICONS['image-manager'] },
   { href: "/backup", label: "Backups", icon: OGEEMO_ICONS['backups'] },

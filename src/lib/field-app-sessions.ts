@@ -34,7 +34,7 @@ export function isWorkOrderAssignedToWorkerIds(
   visits: ReadonlyArray<AssignableVisitLike>,
   workerIds: ReadonlyArray<string | null | undefined>,
 ): boolean {
-  const candidateIds = new Set(workerIds.filter((v): v is string => Boolean(v && v.trim())));
+  const candidateIds = new Set(workerIds.filter((v): v is string => typeof v === 'string' && v.trim().length > 0));
   if (candidateIds.size === 0) return false;
   if (wo.assignedWorkerId && candidateIds.has(wo.assignedWorkerId)) return true;
   if (wo.assignedEmployeeIds?.some((id) => candidateIds.has(id))) return true;

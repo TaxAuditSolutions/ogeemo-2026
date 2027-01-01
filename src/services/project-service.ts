@@ -48,7 +48,7 @@ const AVAILABLE_ACCOUNTING_NAV_ITEMS_COLLECTION = 'availableAccountingNavItems';
 const HR_QUICK_NAV_ITEMS_COLLECTION = 'hrQuickNavItems';
 const AVAILABLE_HR_NAV_ITEMS_COLLECTION = 'availableHrNavItems';
 
-const RETIRED_CHIP_HREFS = new Set(['/welcome', '/workflows', '/make-it-your-own']);
+const RETIRED_CHIP_HREFS = new Set(['/welcome', '/workflows', '/make-it-your-own', '/tools/image-generator']);
 
 const defaultChips: Omit<ActionChipData, 'id' | 'userId'>[] = [
     { label: 'Contacts Hub', icon: OGEEMO_ICONS['contacts-hub'], href: '/contacts' },

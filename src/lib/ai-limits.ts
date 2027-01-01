@@ -14,6 +14,8 @@ export const knowledgeLimiter = createRateLimiter({ max: 30, windowMs: MINUTE })
 export const titleLimiter = createRateLimiter({ max: 20, windowMs: MINUTE });
 /** The sandbox agent. */
 export const sandboxLimiter = createRateLimiter({ max: 20, windowMs: MINUTE });
+/** Image generation requests. */
+export const imageLimiter = createRateLimiter({ max: 10, windowMs: MINUTE });
 
 /** The message shown when a limit is hit. */
 export function tooManyRequests(retryAfterSeconds: number): string {
